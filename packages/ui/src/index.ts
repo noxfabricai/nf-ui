@@ -4,3 +4,8 @@ export * from "./filter.js";
 export * from "./table.js";
 export * from "./resources.js";
 export * from "./workspace.js";
+export * from "./time-range.js";
+export * from "./metrics.js";
+export * from "./payload.js";
+export * from "./delivery.js";
+export * from "./traces.js";

@@ -815,3 +815,27 @@ aside .nf-nav button {
     display: none;
   }
 }
+.app .inspect {
+  display: block;
+  border: 0;
+}
+.app .chart > .nf-observe {
+  padding: 0;
+  border: 0;
+}
+.app .nf-chart output {
+  font-variant-numeric: tabular-nums;
+}
+.app .nf-inspector .nf-row .nf-button {
+  width: auto;
+}
+.app .nf-detail .nf-inspector {
+  padding: 8px 0;
+  border: 0;
+}
+.app .nf-observe .nf-row button {
+  height: auto;
+}
+.app .nf-events .nf-muted {
+  white-space: normal;
+}

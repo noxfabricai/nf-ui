@@ -392,3 +392,312 @@
     min-height: 44px;
   }
 }
+
+/* Observability */
+.nf-observe {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.nf-observe :is(label, summary) {
+  font-size: 13px;
+  min-width: 0;
+}
+.nf-observe label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  color: var(--nf-sub);
+}
+.nf-observe summary {
+  cursor: pointer;
+  line-height: var(--nf-row);
+  border-top: 1px solid var(--nf-line);
+}
+.nf-observe :is(code, pre),
+.nf-json,
+.nf-log,
+.nf-events time {
+  font:
+    12px/1.65 "Commit Mono",
+    ui-monospace,
+    monospace;
+}
+.nf-observe pre {
+  margin: 0;
+  padding: 12px;
+  background: var(--nf-quiet);
+  white-space: pre-wrap;
+}
+.nf-observe a {
+  color: var(--nf-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nf-observe .nf-row > strong {
+  margin-right: auto;
+}
+.nf-observe .nf-row > * {
+  max-width: 100%;
+  min-width: 0;
+}
+.nf-observe .nf-row input[type="number"] {
+  width: 88px;
+}
+.nf-muted,
+.nf-axis,
+.nf-plot small,
+.nf-events time,
+.nf-log time {
+  color: var(--nf-sub);
+  font-size: 12px;
+}
+.nf-key {
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 8px;
+}
+.nf-key i,
+.nf-events i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.nf-plot {
+  position: relative;
+  margin-left: 48px;
+  height: 150px;
+}
+.nf-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.nf-plot small {
+  position: absolute;
+  right: calc(100% + 6px);
+  top: 0;
+  min-height: 0;
+  letter-spacing: normal;
+  margin: 0;
+  font-weight: 400;
+}
+.nf-plot small:last-child {
+  top: auto;
+  bottom: 0;
+}
+.nf-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.nf-chart input[type="range"] {
+  padding: 0;
+  margin: 0;
+  height: 14px;
+  accent-color: var(--nf-accent);
+  width: 100%;
+  cursor: pointer;
+}
+.nf-chart output,
+.nf-reason {
+  background: var(--nf-paper);
+  border: 1px solid var(--nf-line);
+  padding: 10px;
+  font-size: 13px;
+  border-radius: var(--nf-radius);
+}
+.nf-chip {
+  padding: 6px 8px;
+  font-size: 12px;
+  background: var(--nf-quiet);
+  border-radius: var(--nf-radius);
+  border-left: 3px solid var(--nf-edge);
+}
+.nf-chip[data-result="firing"] {
+  border-color: var(--nf-danger);
+}
+.nf-chip[data-result="pending"],
+.nf-reason {
+  border-left: 3px solid var(--nf-warning);
+}
+.nf-reason {
+  display: grid;
+  gap: 8px;
+}
+.nf-log,
+.nf-json {
+  max-height: 320px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+  padding: 4px;
+}
+.nf-box :is(.nf-json, .nf-events) button:not(.nf-button),
+.nf-box .nf-log > div > button:not(.nf-button) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  width: 100%;
+  padding: 5px 8px;
+  box-sizing: border-box;
+  border-radius: 4px;
+}
+.nf-box .nf-json button:not(.nf-button) {
+  width: max-content;
+  min-width: 100%;
+  white-space: pre;
+}
+.nf-box :is(.nf-log, .nf-json, .nf-events) button:not(.nf-button):hover {
+  background: var(--nf-quiet);
+}
+.nf-log > div > button {
+  flex-wrap: wrap;
+}
+.nf-log b {
+  color: var(--nf-sub);
+}
+.nf-inspector {
+  container-type: inline-size;
+}
+.nf-columns {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2.4fr);
+  gap: 20px;
+  align-items: start;
+}
+.nf-columns > div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--nf-line);
+}
+@container (max-width:680px) {
+  .nf-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nf-columns > div + div {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--nf-line);
+    padding-top: 12px;
+  }
+}
+.nf-events time {
+  margin-left: auto;
+}
+.nf-events .nf-muted {
+  padding: 4px 8px;
+}
+.nf-events > div > button {
+  margin: 2px 0;
+}
+.nf-box .nf-span,
+.nf-box button.nf-span:not(.nf-button) {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: 160px 1fr 76px;
+  text-align: left;
+  width: 100%;
+  min-height: var(--nf-row);
+  height: auto;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--nf-line);
+  box-sizing: border-box;
+  white-space: normal;
+}
+.nf-box button.nf-span:hover {
+  background: var(--nf-quiet);
+}
+.nf-span code {
+  text-align: right;
+}
+.nf-track {
+  height: 14px;
+  border-radius: 3px;
+  position: relative;
+  background: repeating-linear-gradient(
+    to right,
+    var(--nf-edge) 0 1px,
+    transparent 1px 25%
+  );
+}
+.nf-track i {
+  position: absolute;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 3px;
+}
+.nf-map {
+  background: radial-gradient(var(--nf-edge) 0.8px, transparent 1px) 0 0/14px
+    14px;
+  position: relative;
+}
+.nf-map svg {
+  display: block;
+}
+.nf-box .nf-map button:not(.nf-button) {
+  position: absolute;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  text-align: left;
+  justify-content: start;
+  padding: 12px;
+  font-size: 12px;
+  height: 98px;
+  width: 171px;
+  border-radius: var(--nf-radius);
+  border: 1px solid var(--nf-edge);
+  background: var(--nf-surface);
+}
+.nf-map strong {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nf-box .nf-map button[aria-pressed="true"] {
+  border-color: var(--nf-accent);
+  box-shadow: 0 0 0 1px var(--nf-accent);
+}
+.nf-observe .nf-button[aria-pressed="true"] {
+  background: var(--nf-tint);
+  font-weight: 600;
+}
+.nf-chart .nf-plot small {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.nf-chart .nf-axis {
+  margin-left: 48px;
+  font-variant-numeric: tabular-nums;
+}
+.nf-chart input[type="range"] {
+  width: calc(100% - 48px);
+  margin-left: 48px;
+}
+.nf-chart .nf-axis span:last-child {
+  text-align: right;
+}
+.nf-chart .nf-axis span {
+  min-width: 0;
+}
+.nf-observe .nf-plot svg {
+  width: 100%;
+  height: 100%;
+}
+.nf-map svg {
+  width: 100%;
+  height: 100%;
+}

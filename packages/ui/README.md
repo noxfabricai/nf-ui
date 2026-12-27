@@ -31,3 +31,14 @@ Version 0.2 adds DataTable, FilterBuilder, SavedViews, ResourceTree, SplitPanel,
 Import query and URL helpers from `@noxfabric/ui/models`. Pass stable resource IDs, scope cache keys by workspace and abort obsolete searches using the supplied signal. Use the paged table for variable-height content.
 
 [Explore live examples and prop contracts](https://noxfabricai.github.io/nf-ui/#DataTable)
+
+## Observability and debugging
+
+Version 0.3 includes TimeRangePicker, ChartPanel, MetricsExplorer, LiveLogViewer, TraceWaterfall, ServiceTopology, JSONInspector, EventTimeline, MessageInspector and AlertRuleEditor. These components share the existing Theme wrapper and stylesheet.
+
+- Model time ranges as half-open UTC millisecond intervals. Supply IANA time zones for display. Encode and restore ranges through `@noxfabric/ui/models`.
+- Use null for missing observations. The chart groups series by unit, and alerts evaluate ordered samples.
+- Keep log subscriptions stable and return cleanup. Supply unique IDs, sanitized log messages and safe headers. Use a synchronous JSON redactor for payloads, responses and span metadata. Never deliver secrets to browser clients.
+- For replay, return a confirmed attempt with a unique ID, request ID, response, payload, HTTP code, timestamp and duration. Reject failures and persist confirmed results in your host.
+
+[Observability examples](https://noxfabricai.github.io/nf-ui/#TimeRangePicker) · [Trace investigation](https://noxfabricai.github.io/nf-ui/#ServiceTopology)

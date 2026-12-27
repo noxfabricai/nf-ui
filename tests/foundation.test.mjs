@@ -72,6 +72,11 @@ test("interactive modules retain client boundaries", () => {
     "table",
     "filter",
     "workspace",
+    "time-range",
+    "metrics",
+    "payload",
+    "delivery",
+    "traces",
   ])
     assert.match(js(module), /^["']use client["']/);
   assert.doesNotMatch(js("index") + js("primitives"), /use client/);

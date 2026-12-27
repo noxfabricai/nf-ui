@@ -1,3 +1,4 @@
+import { ChartPanel, MessageInspector } from "@noxfabric/ui";
 import {
   DataTable,
   SplitPanel,
@@ -43,7 +44,6 @@ import {
   ExternalLink,
   Building2,
   Activity,
-  TriangleAlert,
   Menu,
 } from "lucide-react";
 import "./style.css";
@@ -240,8 +240,7 @@ function App() {
     [modal, M] = useState(""),
     [sel, S] = useState([]),
     [toast, T] = useState(""),
-    [target, B] = useState([]),
-    [find, F] = useState("");
+    [target, B] = useState([]);
   const timer = useRef();
   function notify(s) {
     T(s);
@@ -380,211 +379,105 @@ function App() {
         )
       ][states.indexOf(x.status)]++,
   );
-  const max = Math.max(2, ...bins.map((b) => b.reduce((a, x) => a + x))),
-    top = Math.ceil(max / (max > 40 ? 50 : 2)) * (max > 40 ? 50 : 2);
-  const clock = (t) => new Date(t).toISOString().slice(11, 19);
-  const tab = p.tab || "Overview",
-    events = [
-      "Queued",
-      "Sent",
-      m.status,
-      "Webhook attempted",
-      ...audit
-        .filter((x) => x.action === "Replay webhook" && x.ids.includes(m.id))
-        .reverse()
-        .map(() => "Webhook replayed"),
-    ];
-  const attempts = events.length - 3;
+  const startTime = base - hours * 3600000;
+  const chartSeries = states.map((label, k) => ({
+    id: label,
+    label,
+    unit: "emails",
+    tone: tones[label],
+    points: bins.map((bin, i) => ({
+      time: startTime + (i * (base - startTime)) / 96,
+      value: bin[k],
+    })),
+  }));
   const suppressed =
     audit.find((x) => x.emails.includes(m.to) && x.action.includes("suppress"))
       ?.action === "Add suppression";
-  const raw = JSON.stringify(
-    {
-      event: events[p.event ?? 2],
-      message_id: m.id,
-      from: "hello@acme.io",
-      to: m.to,
-      subject: m.subject,
-      status: m.status,
-      timestamp: new Date(
-        (p.event ?? 2) < 4
-          ? m.time + ((p.event ?? 2) - 2) * 1000
-          : audit
-              .filter(
-                (x) => x.action === "Replay webhook" && x.ids.includes(m.id),
-              )
-              .reverse()[p.event - 4]?.time || m.time,
-      ).toISOString(),
-    },
-    null,
-    2,
-  );
-  const headers =
-    "From: Acme <hello@acme.io>\nTo: " +
-    m.to +
-    "\nSubject: " +
-    m.subject +
-    "\nMessage-ID: <" +
-    m.id +
-    "@acme.io>\nDate: " +
-    new Date(m.time).toUTCString() +
-    "\nContent-Type: text/html; charset=UTF-8";
-  const hooks = (
-    <>
-      <div className="line">
-        <h3>Webhook attempts ({attempts})</h3>
-        <button onClick={() => action("Replay webhook")}>
-          <RefreshCw />
-          Replay
-        </button>
-      </div>
-      {Array.from({ length: attempts }, (_, i) => (
-        <p key={i}>
-          <code>
-            #{i + 1} · {i ? "200 OK · 84ms" : "503 Service unavailable · 312ms"}
-          </code>
-          {tab === "Webhooks" && (
-            <pre>
-              {i ? '{"received":true}' : '{"error":"Temporarily unavailable"}'}
-            </pre>
-          )}
-        </p>
-      ))}
-    </>
-  );
-  const timeline = (
-    <section className="timeline">
-      <h2>Event timeline</h2>
-      {events.map((e, i) => (
-        <button
-          key={i}
-          className={
-            "plain " +
-            (p.event == i ? "chosen " : "") +
-            (i === 2 ? m.status : "")
-          }
-          onClick={() => {
-            F("");
-            go({ event: String(i), tab: "Payload" });
-          }}
-        >
-          <i />
-          {e}
-          <code>
-            {clock(
-              i < 4
-                ? m.time + (i - 2) * 1000
-                : audit
-                    .filter(
-                      (x) =>
-                        x.action === "Replay webhook" && x.ids.includes(m.id),
-                    )
-                    .reverse()[i - 4].time,
-            )}
-          </code>
-        </button>
-      ))}
-      <small>All times in UTC</small>
-    </section>
-  );
+  const reason = {
+    Bounced: "550 5.1.1 — Recipient mailbox unavailable",
+    Failed: "554 5.7.1 — Rejected by recipient policy",
+    Deferred: "451 4.7.1 — Temporary rate limit, retry later",
+  }[m.status];
+  const headers = [
+    "From: Acme <hello@acme.io>",
+    "To: " + m.to,
+    "Subject: " + m.subject,
+    "Message-ID: <" + m.id + "@acme.io>",
+    "Date: " + new Date(m.time).toUTCString(),
+    "Content-Type: text/html; charset=UTF-8",
+  ].join("\n");
+  const events = ["Queued", "Sent", m.status].map((label, i) => {
+    const time = m.time + (i - 2) * 1000;
+    return {
+      id: String(i),
+      correlationId: m.id,
+      time,
+      label,
+      status: i === 2 ? tones[m.status] : "info",
+      payload: {
+        event: label,
+        message_id: m.id,
+        to: m.to,
+        subject: m.subject,
+        timestamp: new Date(time).toISOString(),
+      },
+    };
+  });
+  function attempt(id, time, code) {
+    const requestId = "req_" + id;
+    return {
+      id,
+      time,
+      requestId,
+      code,
+      durationMs: code === 200 ? 84 : 312,
+      response:
+        code === 200
+          ? { received: true }
+          : { error: "Temporarily unavailable" },
+      payload: {
+        event: "message." + m.status.toLowerCase(),
+        message_id: m.id,
+        request_id: requestId,
+        timestamp: new Date(time).toISOString(),
+        response_code: code,
+      },
+    };
+  }
+  const attempts = [
+    attempt(m.id.slice(4), m.time + 1000, 503),
+    ...audit
+      .filter((x) => x.action === "Replay webhook" && x.ids.includes(m.id))
+      .reverse()
+      .map((x) => attempt(String(x.time), x.time, 200)),
+  ];
   const panel = (
-    <section className="details">
-      <div className="line">
-        <h2>{m.subject}</h2>
-        <Status s={m.status} />
-      </div>
-      <p>From　 hello@acme.io</p>
-      <p>
-        To　　 {m.to} {copy(m.to)}
-      </p>
-      <div className="tabs">
-        {[
-          ...(!full ? ["Timeline"] : []),
-          "Overview",
-          "Headers",
-          "Payload",
-          "Webhooks",
-        ].map((t) => (
-          <button
-            className={
-              "plain " +
-              ((p.tab || (!full ? "Timeline" : "Overview")) === t
-                ? "active"
-                : "")
-            }
-            key={t}
-            onClick={() => {
-              F("");
-              go({ tab: t, event: "" });
-            }}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      {!full && (!p.tab || tab === "Timeline") ? (
-        timeline
-      ) : tab === "Overview" ? (
-        <>
-          {m.status !== "Delivered" ? (
-            <article>
-              <h3>
-                <TriangleAlert />{" "}
-                {m.status === "Bounced" ? "Bounce reason" : "Delivery issue"}
-              </h3>
-              <p>
-                {
-                  {
-                    Bounced: "550 5.1.1 — Recipient mailbox unavailable",
-                    Failed: "554 5.7.1 — Rejected by recipient policy",
-                    Deferred: "451 4.7.1 — Temporary rate limit, retry later",
-                  }[m.status]
-                }
-              </p>
-              <p>
-                Check the recipient address and server policy before resending.
-              </p>
-              <code>req_{m.id.slice(4)}</code>
-              {copy("req_" + m.id.slice(4))}
-              <p>
-                <button onClick={() => M("Suppression manager")}>
-                  View suppression
-                </button>
-              </p>
-            </article>
-          ) : (
-            <p>Accepted by the recipient server · 250 OK</p>
-          )}
-          {hooks}
-        </>
-      ) : tab === "Webhooks" ? (
-        hooks
-      ) : (
-        <>
-          <div className="line">
-            <input
-              type="search"
-              placeholder="Search data"
-              value={find}
-              onChange={(e) => F(e.target.value)}
-            />
-            {copy(tab === "Headers" ? headers : raw)}
-            {btn("Download data", Download, () =>
-              download(
-                tab === "Headers" ? "headers.txt" : "payload.json",
-                tab === "Headers" ? headers : raw,
-              ),
-            )}
-          </div>
-          <pre>
-            {(tab === "Headers" ? headers : raw)
-              .split("\n")
-              .filter((x) => x.toLowerCase().includes(find.toLowerCase()))
-              .join("\n") || "No matches"}
-          </pre>
-        </>
-      )}
-    </section>
+    <MessageInspector
+      message={{
+        ...m,
+        from: "hello@acme.io",
+        tone: tones[m.status],
+        reason,
+        requestId: "req_" + m.id.slice(4),
+        headers,
+        suppressed,
+      }}
+      events={events}
+      attempts={attempts}
+      selected={p.event}
+      tab={p.tab || "Overview"}
+      onNavigate={(tab, event) => go({ tab, event })}
+      onSuppression={() => M("Suppression manager")}
+      onReplay={async () => {
+        const time = Date.now();
+        A([
+          { time, action: "Replay webhook", ids: [m.id], emails: [m.to] },
+          ...audit,
+        ]);
+        notify("Simulated replay recorded");
+        return attempt(String(time), time, 200);
+      }}
+    />
   );
   const nav = (title, Icon, fn, on) => (
     <button
@@ -745,10 +638,7 @@ function App() {
                 <code>{m.id}</code>
                 {copy(m.id)} · {iso(m)}
               </p>
-              <div className="inspect">
-                {timeline}
-                {panel}
-              </div>
+              <div className="inspect">{panel}</div>
             </>
           ) : (
             <>
@@ -805,49 +695,13 @@ function App() {
                     />
                   ))}
                 </div>
-                <div
-                  className="plot"
-                  role="img"
-                  aria-label="Email volume by status over time"
-                >
-                  {[top, top / 2, 0].map((n) => (
-                    <div
-                      key={n}
-                      className="grid"
-                      style={{ bottom: (n / top) * 100 + "%" }}
-                    >
-                      <code>{n}</code>
-                    </div>
-                  ))}
-                  {bins.map((b, j) => (
-                    <div
-                      key={j}
-                      className="bar"
-                      title={
-                        clock(base - ((96 - j) * day * hours) / 24 / 96) +
-                        " UTC\n" +
-                        b.map((n, i) => states[i] + ": " + n).join("\n")
-                      }
-                    >
-                      {b.map((n, i) => (
-                        <div
-                          key={i}
-                          className={states[i]}
-                          style={{ height: (n / top) * 100 + "%" }}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-                <div className="axis">
-                  {Array.from({ length: 9 }, (_, i) => (
-                    <code key={i}>
-                      {i === 8
-                        ? "Now"
-                        : clock(base - (8 - i) * hours * 450000).slice(0, 5)}
-                    </code>
-                  ))}
-                </div>
+                <ChartPanel
+                  title="Delivery volume"
+                  series={chartSeries}
+                  range={{ start: startTime, end: base, zone: "UTC" }}
+                  buckets={24}
+                  aggregation="sum"
+                />
               </section>
               <div className="line tools">
                 <label className="search">
