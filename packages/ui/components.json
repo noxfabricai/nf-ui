@@ -815,6 +815,158 @@
       "category": "Identity",
       "boundary": "client",
       "file": "identity"
+    },
+    {
+      "name": "PolicyEditor",
+      "file": "policy",
+      "category": "Identity",
+      "boundary": "client",
+      "useWhen": "Edit allow and deny statements with visual and JSON modes.",
+      "description": "Unsupported clauses stay intact in JSON mode. Supply host schema validation. Wildcard grants require confirmation.",
+      "example": "<PolicyEditor value={{statements:[]}} onChange={()=>{}} />",
+      "props": {
+        "value": "PolicyDocument",
+        "onChange": "Policy callback",
+        "validate": "Optional host validation"
+      },
+      "required": [
+        "value",
+        "onChange"
+      ]
+    },
+    {
+      "name": "NetworkAllowlistEditor",
+      "file": "network-audit",
+      "category": "Identity",
+      "boundary": "client",
+      "useWhen": "Review IPv4 and IPv6 allowlist changes.",
+      "description": "Ranges are normalized and checked for duplicate and overlapping entries. A /0 range warns about unrestricted access.",
+      "example": "<NetworkAllowlistEditor networks={[\"192.0.2.0/24\"]} onConfirm={()=>{}} />",
+      "props": {
+        "networks": "string[]",
+        "onConfirm": "Normalized ranges callback"
+      },
+      "required": [
+        "networks",
+        "onConfirm"
+      ]
+    },
+    {
+      "name": "AuditLogExplorer",
+      "file": "network-audit",
+      "category": "Identity",
+      "boundary": "client",
+      "useWhen": "Investigate sanitized audit events with URL-backed filters.",
+      "description": "Supply authorized and already sanitized records. Export requires both canExport and a host callback. The date bounds are UTC.",
+      "example": "<AuditLogExplorer records={[]} />",
+      "props": {
+        "records": "AuditRecord[]",
+        "urlPrefix": "string",
+        "canExport": "boolean",
+        "onExport": "Authorized export callback"
+      },
+      "required": [
+        "records"
+      ]
+    },
+    {
+      "name": "ScopePicker",
+      "file": "credentials",
+      "category": "Identity",
+      "boundary": "client",
+      "useWhen": "Select named API credential scopes.",
+      "description": "Provide authorized scope choices and manage the selection in the host.",
+      "example": "<ScopePicker scopes={[{id:\"read\",label:\"Read events\"}]} selected={[]} onChange={()=>{}} />",
+      "props": {
+        "scopes": "Choice[]",
+        "selected": "string[]",
+        "onChange": "Selection callback",
+        "disabled": "boolean"
+      },
+      "required": [
+        "scopes",
+        "selected",
+        "onChange"
+      ]
+    },
+    {
+      "name": "ApiKeyManager",
+      "file": "credentials",
+      "category": "Identity",
+      "boundary": "client",
+      "useWhen": "Create, rotate and revoke API credentials.",
+      "description": "Supply sanitized metadata and perform writes in the host. Creation and rotation return a one-time value displayed only until dismissed.",
+      "example": "<ApiKeyManager keys={[]} environments={[]} scopes={[]} onCreate={async()=>({secret:\"demo\"})} onRotate={async()=>({secret:\"demo\"})} onRevoke={async()=>{}} />",
+      "props": {
+        "keys": "ApiKeyRecord[]",
+        "scopes": "Choice[]",
+        "environments": "Choice[]",
+        "onCreate": "Host creation callback",
+        "onRotate": "Host rotation callback",
+        "onRevoke": "Host revocation callback"
+      },
+      "required": [
+        "keys",
+        "scopes",
+        "environments",
+        "onCreate",
+        "onRotate",
+        "onRevoke"
+      ]
+    },
+    {
+      "name": "SecretManager",
+      "file": "credentials",
+      "category": "Identity",
+      "boundary": "client",
+      "useWhen": "Review secret versions and authorized rotation history.",
+      "description": "Never pass raw values through metadata. A host reveal callback retrieves one value on demand. Dismissal clears the revealed value.",
+      "example": "<SecretManager name=\"Delivery token\" versions={[]} />",
+      "props": {
+        "name": "string",
+        "versions": "SecretVersion[]",
+        "onReveal": "Authorized version reveal callback"
+      },
+      "required": [
+        "name",
+        "versions"
+      ]
+    },
+    {
+      "name": "ApprovalPanel",
+      "file": "approvals",
+      "category": "Identity",
+      "boundary": "client",
+      "useWhen": "Review a change request and record a decision.",
+      "description": "Server callbacks must authorize decisions and check the revision. Supply sanitized change details, decision history and refresh when required.",
+      "example": "<ApprovalPanel request={{id:\"req\",revision:\"r1\",title:\"Network change\",status:\"pending\",reviewers:[],requiredApprovals:1,history:[]}} onDecide={async()=>{throw Error()}} />",
+      "props": {
+        "request": "ApprovalRequest",
+        "canDecide": "boolean",
+        "requireReason": "boolean",
+        "onDecide": "Revision-validated decision callback",
+        "onRefresh": "Refresh request callback"
+      },
+      "required": [
+        "request",
+        "onDecide"
+      ]
+    },
+    {
+      "name": "PageOutline",
+      "file": "page-outline",
+      "boundary": "client",
+      "useWhen": "Navigate desktop headings with a guide that follows heading depth.",
+      "description": "Render unique target IDs and pass items in document order. Depth starts at zero. Build target scroll margins around the sticky header.",
+      "example": "<PageOutline items={[{id:\"overview\",label:\"Overview\",depth:0},{id:\"usage\",label:\"Usage\",depth:1}]} />",
+      "props": {
+        "items": "PageOutlineItem[]",
+        "label": "string",
+        "headerOffset": "number"
+      },
+      "required": [
+        "items"
+      ]
     }
   ],
   "models": {
@@ -839,7 +991,11 @@
       "dependencyLevels",
       "ruleConflicts",
       "summarizePlan",
-      "isSensitiveField"
+      "isSensitiveField",
+      "normalizeNetwork",
+      "reviewNetworks",
+      "readAuditFilters",
+      "writeAuditFilters"
     ]
   }
 }

@@ -27,3 +27,8 @@ export * from "./changes.js";
 export * from "./graph.js";
 export * from "./rules.js";
 export * from "./identity.js";
+export * from "./policy.js";
+export * from "./network-audit.js";
+export * from "./approvals.js";
+export * from "./credentials.js";
+export * from "./page-outline.js";

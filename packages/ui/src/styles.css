@@ -832,3 +832,83 @@
 .nf-graph li {
   margin-block: 6px;
 }
+
+.nf-page-outline {
+  display: none;
+  position: sticky;
+  align-self: start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 3px 12px 0;
+  color: var(--nf-ink);
+}
+@media (min-width: 1200px) {
+  .nf-page-outline {
+    display: block;
+  }
+}
+.nf-page-outline > strong {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+.nf-outline-list {
+  position: relative;
+}
+.nf-outline-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-outline-guide {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.nf-page-outline:dir(rtl) .nf-outline-guide {
+  transform: scaleX(-1);
+}
+.nf-outline-list a {
+  display: block;
+  color: var(--nf-sub);
+  font-size: 14px;
+  line-height: 20px;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+[data-density="compact"] .nf-outline-list a {
+  padding-block: 2px;
+}
+.nf-outline-list a:hover,
+.nf-outline-list a[data-visible] {
+  color: var(--nf-accent);
+}
+.nf-outline-list a[aria-current] {
+  font-weight: 650;
+}
+.nf-outline-list a:focus-visible {
+  outline: 2px solid var(--nf-accent);
+  outline-offset: -2px;
+}
+.nf-outline-active {
+  opacity: 0;
+  clip-path: inset(
+    var(--nf-outline-start, 0px) -2px var(--nf-outline-end, 0px)
+  );
+  transition:
+    clip-path 180ms ease,
+    opacity 180ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-outline-active {
+    transition: none;
+  }
+}
+.nf-secret {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

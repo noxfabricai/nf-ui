@@ -452,3 +452,20 @@ pre {
     padding: 18px 8px;
   }
 }
+
+@media (min-width: 1200px) {
+  .layout {
+    grid-template-columns: 230px minmax(0, 1fr) 168px;
+    column-gap: clamp(24px, 3.2vw, 44px);
+  }
+}
+.usage-reference[id],
+.props-reference[id] {
+  scroll-margin-top: 82px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.site) {
+    scroll-behavior: smooth;
+  }
+}

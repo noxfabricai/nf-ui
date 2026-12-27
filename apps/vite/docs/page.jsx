@@ -2,9 +2,10 @@ import { IdentityPreview } from "../../next/identity-demos.jsx";
 import { LifecyclePreview } from "../../next/lifecycle-demos.jsx";
 import { ObservabilityPreview } from "./observability.jsx";
 import { CollectionPreview } from "./collections.jsx";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import {
   Theme,
+  PageOutline,
   Metric,
   Button,
   CopyButton,
@@ -226,12 +227,23 @@ export function Page() {
     return () => query.removeEventListener("change", update);
   }, []);
   useEffect(() => {
-    const scroll = () =>
-      A(
-        [...document.querySelectorAll("section[id]")]
-          .reverse()
-          .find((s) => s.getBoundingClientRect().top < 120)?.id || "Overview",
-      );
+    const nodes = Array.from(document.querySelectorAll("main > section[id]"));
+    const passed = new Set();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < 120)
+            passed.add(entry.target);
+          else passed.delete(entry.target);
+        }
+        A(
+          [...nodes].reverse().find((node) => passed.has(node))?.id ||
+            "Overview",
+        );
+      },
+      { rootMargin: "-68px 0px -78% 0px" },
+    );
+    nodes.forEach((node) => observer.observe(node));
     const key = (e) => {
       if (e.key === "Escape") {
         Q("");
@@ -244,14 +256,30 @@ export function Page() {
         search.current.focus();
       }
     };
-    scroll();
-    window.addEventListener("scroll", scroll);
     window.addEventListener("keydown", key);
     return () => {
-      window.removeEventListener("scroll", scroll);
+      observer.disconnect();
       window.removeEventListener("keydown", key);
     };
   }, []);
+  const outline = useMemo(() => {
+    const group =
+      sections.find(([, links]) =>
+        links.some(([name]) => id(name) === active),
+      ) ?? sections[0];
+    return group[1].flatMap(([name]) => {
+      const anchor = id(name);
+      return [
+        { id: anchor, label: name, depth: 0 },
+        ...(anchor === active && catalog.components.some((c) => c.name === name)
+          ? [
+              { id: anchor + "-usage", label: "Usage", depth: 1 },
+              { id: anchor + "-props", label: "Props", depth: 1 },
+            ]
+          : []),
+      ];
+    });
+  }, [active]);
   return (
     <Theme
       className="site"
@@ -525,76 +553,82 @@ export function Page() {
               <p>
                 {c.useWhen} {c.description || snippets[c.name]}
               </p>
-              <div className="preview">
-                {c.category === "Identity" ? (
-                  <IdentityPreview name={c.name} />
-                ) : c.category === "Lifecycle" ? (
-                  <LifecyclePreview name={c.name} />
-                ) : c.category === "Observability" ? (
-                  <ObservabilityPreview name={c.name} />
-                ) : c.file ? (
-                  <CollectionPreview name={c.name} />
-                ) : (
-                  <Preview name={c.name} />
-                )}
-              </div>
-              <Code
-                text={
-                  (c.file ? '"use client"\n\n' : "") +
-                  "import { " +
-                  c.name +
-                  ' } from "@noxfabric/ui"\n\n' +
-                  c.example
-                }
-              />
-              {c.name === "FilterBuilder" && (
-                <>
-                  <h3>Query helpers</h3>
-                  <p>
-                    Use the same parsed tree in a client or server module. URL
-                    helpers accept a CollectionView and encode the query,
-                    visible columns, sort, page and range in a versioned search
-                    string.
-                  </p>
-                  <Code
-                    text={`import { parseFilter, matchFilter } from "@noxfabric/ui/models"
+              <div id={c.name + "-usage"} className="usage-reference">
+                <div className="preview">
+                  {c.category === "Identity" ? (
+                    <IdentityPreview name={c.name} />
+                  ) : c.category === "Lifecycle" ? (
+                    <LifecyclePreview name={c.name} />
+                  ) : c.category === "Observability" ? (
+                    <ObservabilityPreview name={c.name} />
+                  ) : c.name === "PageOutline" ? (
+                    <IdentityPreview name={c.name} />
+                  ) : c.file ? (
+                    <CollectionPreview name={c.name} />
+                  ) : (
+                    <Preview name={c.name} />
+                  )}
+                </div>
+                <Code
+                  text={
+                    (c.file ? '"use client"\n\n' : "") +
+                    "import { " +
+                    c.name +
+                    ' } from "@noxfabric/ui"\n\n' +
+                    c.example
+                  }
+                />
+                {c.name === "FilterBuilder" && (
+                  <>
+                    <h3>Query helpers</h3>
+                    <p>
+                      Use the same parsed tree in a client or server module. URL
+                      helpers accept a CollectionView and encode the query,
+                      visible columns, sort, page and range in a versioned
+                      search string.
+                    </p>
+                    <Code
+                      text={`import { parseFilter, matchFilter } from "@noxfabric/ui/models"
 
 const fields = {region: "text", count: "number"} as const
 const query = parseFilter("region:East AND count>=10", fields)
 const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
-                  />
-                </>
-              )}
-              <h3>Props</h3>
-              {Object.entries(c.props).map(([k, v]) => (
-                <div key={k} className="spec">
-                  <code>
-                    {k}
-                    {c.required.includes(k) ? "" : "?"}
-                  </code>
-                  <code>{Array.isArray(v) ? v.join(" | ") : v}</code>
-                </div>
-              ))}
-              {c.name === "StatusIndicator" && (
-                <p>Required children provide the status label.</p>
-              )}
-              <p>
-                {!c.file &&
-                  "Supports testId and applicable native attributes. "}
-                <a
-                  href={
-                    repo +
-                    "/blob/main/packages/ui/src/" +
-                    (c.file ||
-                      (c.name === "CopyButton"
-                        ? "copy-button"
-                        : "primitives")) +
-                    ".tsx"
-                  }
-                >
-                  View {c.propsType} ↗
-                </a>
-              </p>
+                    />
+                  </>
+                )}
+              </div>
+              <div id={c.name + "-props"} className="props-reference">
+                <h3>Props</h3>
+                {Object.entries(c.props).map(([k, v]) => (
+                  <div key={k} className="spec">
+                    <code>
+                      {k}
+                      {c.required.includes(k) ? "" : "?"}
+                    </code>
+                    <code>{Array.isArray(v) ? v.join(" | ") : v}</code>
+                  </div>
+                ))}
+                {c.name === "StatusIndicator" && (
+                  <p>Required children provide the status label.</p>
+                )}
+                <p>
+                  {!c.file &&
+                    "Supports testId and applicable native attributes. "}
+                  <a
+                    href={
+                      repo +
+                      "/blob/main/packages/ui/src/" +
+                      (c.file ||
+                        (c.name === "CopyButton"
+                          ? "copy-button"
+                          : "primitives")) +
+                      ".tsx"
+                    }
+                  >
+                    View {c.propsType} ↗
+                  </a>
+                </p>
+              </div>
             </section>
           ))}
           <section id="Templates">
@@ -634,6 +668,7 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
             </p>
           </section>
         </main>
+        <PageOutline items={outline} />
       </div>
     </Theme>
   );

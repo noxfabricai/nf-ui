@@ -62,3 +62,11 @@ import { yamlCodec } from '@noxfabric/ui/yaml'
 Masking hides values from the screen and copied diffs. Never send secrets to browser clients, and validate and authorize every change on the server.
 
 [Lifecycle examples](https://noxfabricai.github.io/nf-ui/#ResourceWizard)
+
+## Identity and governance
+
+The role editor submits explicit edits with the source revision. The access inspector shows decisions supplied by your application. Use `PolicyEditor` with your schema validator and authorize every write in the backend.
+
+Pass sanitized records to `AuditLogExplorer` and `ApprovalPanel`. Export requires a host callback and permission. Keep credential values out of metadata, logs, and exports. Supply values only through the API key creation, rotation, and secret reveal callbacks.
+
+Use `PageOutline` with unique target IDs and depth starting at zero. Set scroll margins on the target headings for the sticky header. The outline appears on screens 1200px and wider.

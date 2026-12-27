@@ -6,7 +6,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v0.4.0"><img src="docs/assets/chip-release.svg" alt="Release v0.4.0"></a>
+  <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v0.5.0"><img src="docs/assets/chip-release.svg" alt="Release v0.5.0"></a>
   <a href="https://www.npmjs.com/package/@noxfabric/ui"><img src="docs/assets/chip-npm.svg" alt="npm package @noxfabric/ui"></a>
   <a href="https://github.com/noxfabricai/nf-ui/actions/workflows/check.yml"><img src="https://github.com/noxfabricai/nf-ui/actions/workflows/check.yml/badge.svg?branch=main" alt="Foundation workflow"></a>
   <a href="https://github.com/noxfabricai/nf-ui/actions/workflows/pages.yml"><img src="https://github.com/noxfabricai/nf-ui/actions/workflows/pages.yml/badge.svg?branch=main" alt="Documentation workflow"></a>
@@ -29,7 +29,7 @@ nf-ui is NoxFabric’s React design system for cloud consoles and developer tool
   <a href="https://vite.dev/"><img src="docs/assets/vite.svg" height="26" alt="Vite logo"></a>&nbsp; Vite
 </p>
 
-The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.4.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
+The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.5.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
 
 **Planned** · Standalone [Next.js](https://github.com/noxfabricai/nf-ui/issues/44) and [Vite](https://github.com/noxfabricai/nf-ui/issues/46) starter templates are tracked separately from the working examples.
 
@@ -71,6 +71,16 @@ export default function Delivery() {
 
 The clipboard control owns its client boundary and needs a secure browser context. In the App Router, pass event handlers to `Button` from a client component.
 
+## Identity and governance
+
+Review privilege changes, inspect host authorization decisions, and manage policy, credentials, approval requests, and audit events. The host authorizes all writes, validates revisions, and supplies sanitized metadata.
+
+- [Permissions and roles](https://noxfabricai.github.io/nf-ui/#RoleEditor)
+- [Policy editing](https://noxfabricai.github.io/nf-ui/#PolicyEditor)
+- [Network allowlists](https://noxfabricai.github.io/nf-ui/#NetworkAllowlistEditor)
+- [API keys and secret history](https://noxfabricai.github.io/nf-ui/#ApiKeyManager)
+- [Audit and approval review](https://noxfabricai.github.io/nf-ui/#AuditLogExplorer)
+
 ## Observability and debugging
 
 | Workflow | Components |
@@ -94,7 +104,7 @@ Use stable IDs for events, spans and log entries. Keep authorization and sensiti
 
 ## Collections and workspaces
 
-The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 37 components.
+The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 48 components.
 
 | Workflow | Components |
 | --- | --- |
