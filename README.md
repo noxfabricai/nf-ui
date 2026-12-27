@@ -70,7 +70,7 @@ Use stable IDs for events, spans and log entries. Keep authorization and sensiti
 
 ## Collections and workspaces
 
-The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 27 components.
+The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 37 components.
 
 | Workflow | Components |
 | --- | --- |

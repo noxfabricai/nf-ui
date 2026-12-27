@@ -1,6 +1,11 @@
 export * from "./primitives.js";
 export * from "./copy-button.js";
-export * from "./filter.js";
+export {
+  FilterBuilder,
+  SavedViews,
+  type FilterBuilderProps,
+  type SavedViewsProps,
+} from "./filter.js";
 export * from "./table.js";
 export * from "./resources.js";
 export * from "./workspace.js";
@@ -9,3 +14,15 @@ export * from "./metrics.js";
 export * from "./payload.js";
 export * from "./delivery.js";
 export * from "./traces.js";
+export {
+  ResourceWizard,
+  KeyValueEditor,
+  type WizardStep,
+  type ResourceWizardProps,
+  type KeyValueEntry,
+  type KeyValueEditorProps,
+} from "./provisioning.js";
+export * from "./configuration.js";
+export * from "./changes.js";
+export * from "./graph.js";
+export * from "./rules.js";

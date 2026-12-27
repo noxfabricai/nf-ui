@@ -1,0 +1,272 @@
+"use client";
+import { useState, useRef, useMemo } from "react";
+import { Button } from "./primitives.js";
+import { CopyButton } from "./copy-button.js";
+import { FieldInputs } from "./provisioning.js";
+import {
+  configurationDiff,
+  validateFields,
+  type ResourceField,
+  type ResourceValues,
+} from "./lifecycle-models.js";
+
+type Config = Record<string, unknown>;
+type Mode = "Form" | "JSON" | "YAML";
+/** Supplies YAML mode. `@noxfabric/ui/yaml` provides one built on the optional `yaml` peer. */
+export type ConfigCodec = {
+  parse: (text: string) => unknown;
+  stringify: (value: unknown) => string;
+};
+export type ConfigState = {
+  value: Config;
+  dirty: boolean;
+  valid: boolean;
+  errors: Record<string, string>;
+};
+export type ConfigurationEditorProps = {
+  initial: Config;
+  fields: ResourceField[];
+  yaml?: ConfigCodec;
+  onChange: (state: ConfigState) => void;
+};
+function parse(text: string, mode: Mode, yaml?: ConfigCodec): Config {
+  let parsed: unknown;
+  if (mode === "JSON") {
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      const message = (e as Error).message;
+      const position = Number(
+        message.match(/position (\d+)/)?.[1] ?? text.length,
+      );
+      const lines = text.slice(0, position).split("\n");
+      throw Error(
+        "JSON syntax error at line " +
+          lines.length +
+          ", column " +
+          (lines[lines.length - 1].length + 1),
+      );
+    }
+  } else parsed = yaml!.parse(text);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    throw Error("Use an object at the document root.");
+  JSON.stringify(parsed, (_, v) => {
+    if (typeof v === "number" && !Number.isFinite(v))
+      throw Error("Use finite numbers.");
+    return v;
+  });
+  return parsed as Config;
+}
+export function ConfigurationEditor({
+  initial,
+  fields,
+  yaml,
+  onChange,
+}: ConfigurationEditorProps) {
+  const [value, setValue] = useState(initial),
+    [mode, setMode] = useState<Mode>("Form"),
+    [source, setSource] = useState(""),
+    [problem, setProblem] = useState("");
+  const baseline = useRef(JSON.stringify(initial));
+  const dirty = !!problem || JSON.stringify(value) !== baseline.current;
+  const errors = validateFields(fields, value as ResourceValues);
+  function change(next: Config) {
+    const validation = validateFields(fields, next as ResourceValues);
+    setProblem("");
+    setValue(next);
+    onChange({
+      value: next,
+      dirty: JSON.stringify(next) !== baseline.current,
+      valid: !Object.keys(validation).length,
+      errors: validation,
+    });
+  }
+  function edit(text: string) {
+    setSource(text);
+    let next: Config;
+    try {
+      next = parse(text, mode, yaml);
+    } catch (e) {
+      const message = (e as Error).message;
+      setProblem(message);
+      onChange({
+        value,
+        dirty: true,
+        valid: false,
+        errors: { source: message },
+      });
+      return;
+    }
+    change(next);
+  }
+  function switchMode(next: Mode) {
+    if (next === mode) return;
+    setSource(
+      next === "YAML" ? yaml!.stringify(value) : JSON.stringify(value, null, 2),
+    );
+    setMode(next);
+  }
+  return (
+    <div className="nf-box nf-stack nf-life">
+      <div className="nf-row">
+        {(yaml
+          ? (["Form", "JSON", "YAML"] as const)
+          : (["Form", "JSON"] as const)
+        ).map((name) => (
+          <Button
+            key={name}
+            aria-pressed={name === mode}
+            disabled={!!problem && name !== mode}
+            onClick={() => switchMode(name)}
+          >
+            {name}
+          </Button>
+        ))}
+        <span role="status">
+          {dirty ? "Modified" : "Unchanged"} ·{" "}
+          {problem || Object.keys(errors).length ? "Invalid" : "Valid"}
+        </span>
+      </div>
+      {mode === "Form" ? (
+        <FieldInputs
+          fields={fields}
+          values={value as ResourceValues}
+          errors={errors}
+          onChange={change}
+        />
+      ) : (
+        <>
+          <textarea
+            aria-label={mode + " configuration"}
+            value={source}
+            rows={10}
+            spellCheck={false}
+            aria-invalid={!!problem}
+            onChange={(e) => edit(e.target.value)}
+          />
+          {problem ? (
+            <span role="alert">{problem}</span>
+          ) : (
+            Object.entries(errors).map(([key, v]) => (
+              <span role="alert" key={key}>
+                {key} · {v}
+              </span>
+            ))
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export type DiffViewerProps = {
+  before: Config;
+  after: Config;
+  mask?: string[];
+};
+export function DiffViewer({ before, after, mask }: DiffViewerProps) {
+  const [split, setSplit] = useState(true),
+    [index, setIndex] = useState(0),
+    root = useRef<HTMLTableSectionElement>(null);
+  const diff = useMemo(() => {
+    try {
+      const rows = configurationDiff(before, after, mask);
+      return {
+        rows,
+        hits: rows.flatMap((r, i) => (r.kind === "same" ? [] : [i])),
+        patch: rows
+          .map(
+            (r) =>
+              (r.kind === "same" ? " " : r.kind === "add" ? "+" : "-") + r.text,
+          )
+          .join("\n"),
+      };
+    } catch {
+      return null;
+    }
+  }, [before, after, mask]);
+  if (!diff)
+    return (
+      <p role="alert">
+        Cannot compare this input. Supply smaller JSON objects without cycles.
+      </p>
+    );
+  const { rows, hits, patch } = diff;
+  const selected = index % hits.length;
+  function jump(delta: number) {
+    const next = (selected + delta + hits.length) % hits.length;
+    setIndex(next);
+    root.current
+      ?.querySelectorAll("tr")
+      [hits[next]]?.scrollIntoView({ block: "nearest" });
+  }
+  return (
+    <div className="nf-box nf-stack nf-life">
+      <div className="nf-row">
+        <Button onClick={() => setSplit(!split)}>
+          {split ? "Inline" : "Side by side"}
+        </Button>
+        <Button disabled={!hits.length} onClick={() => jump(-1)}>
+          Previous change
+        </Button>
+        <Button disabled={!hits.length} onClick={() => jump(1)}>
+          Next change
+        </Button>
+        <output>
+          {hits.length ? selected + 1 + " of " + hits.length : "No changes"}
+        </output>
+        <CopyButton text={patch} label="Copy diff" />
+      </div>
+      <div className="nf-overflow nf-patch" tabIndex={0}>
+        <table aria-label="Configuration differences">
+          <thead>
+            <tr>
+              {(split
+                ? ["Old", "Before", "New", "After"]
+                : ["Old", "New", "Content"]
+              ).map((h) => (
+                <th key={h} scope="col">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody ref={root}>
+            {rows.map((r, i) => (
+              <tr
+                key={String(r.before) + "-" + r.after}
+                aria-current={hits[selected] === i}
+                data-kind={r.kind}
+              >
+                <td>{r.before}</td>
+                {split && (
+                  <td>
+                    {r.before && (
+                      <code>
+                        {r.kind === "remove" ? "- " : ""}
+                        {r.text}
+                      </code>
+                    )}
+                  </td>
+                )}
+                <td>{r.after}</td>
+                <td>
+                  {(!split || r.after) && (
+                    <code>
+                      {r.kind === "add"
+                        ? "+ "
+                        : r.kind === "remove"
+                          ? "- "
+                          : ""}
+                      {r.text}
+                    </code>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

@@ -428,6 +428,181 @@
         "edges": "array of from and to IDs",
         "onSelect": "service callback"
       }
+    },
+    {
+      "name": "ResourceWizard",
+      "file": "provisioning",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Guide conditional resource creation with review and drafts.",
+      "description": "Steps can be hidden with when. Only fields marked persist are saved to the versioned draft, and password or secret-like keys are never saved. Submission is locked while onCreate is pending. Validate and authorize again on the server.",
+      "example": "<ResourceWizard steps={[{id:\"basics\",title:\"Basics\",fields:[{key:\"name\",label:\"Name\",required:true,persist:true}]}]} estimate={()=>\"$10/month\"} onCreate={async values=>console.log(values)} />",
+      "required": ["steps", "estimate", "onCreate"],
+      "props": {
+        "steps": "WizardStep[]",
+        "initial": "values",
+        "draft": "storage, key and version",
+        "estimate": "values → ReactNode",
+        "onCreate": "values → Promise<void>"
+      }
+    },
+    {
+      "name": "KeyValueEditor",
+      "file": "provisioning",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Edit tags, headers and environment variables.",
+      "description": "Controlled rows with stable IDs. Masking only hides the value on screen; the host still holds it.",
+      "example": "<KeyValueEditor rows={[{id:\"1\",key:\"REGION\",value:\"eu-west\"}]} onChange={rows=>console.log(rows)} newRow={()=>({id:crypto.randomUUID(),key:\"\",value:\"\"})} />",
+      "required": ["rows", "onChange", "newRow"],
+      "props": {
+        "rows": "KeyValueEntry[]",
+        "onChange": "rows callback",
+        "newRow": "() → KeyValueEntry",
+        "duplicates": "allow, exact or ignore-case",
+        "validate": "entry → error"
+      }
+    },
+    {
+      "name": "ConfigurationEditor",
+      "file": "configuration",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Edit settings as a form, JSON or YAML.",
+      "description": "Unknown fields survive mode changes. YAML mode appears when a codec is supplied: install yaml and pass yamlCodec from @noxfabric/ui/yaml. initial is read once; change the key to load another resource.",
+      "example": "<ConfigurationEditor initial={{name:\"api\"}} fields={[{key:\"name\",label:\"Name\",required:true,persist:true}]} onChange={state=>console.log(state.valid)} />",
+      "required": ["initial", "fields", "onChange"],
+      "props": {
+        "initial": "object",
+        "fields": "ResourceField[]",
+        "yaml": "ConfigCodec",
+        "onChange": "value, dirty, valid and errors"
+      }
+    },
+    {
+      "name": "DiffViewer",
+      "file": "configuration",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Review configuration changes before deploying.",
+      "description": "Keys are sorted and sensitive names are masked on both sides before comparing and copying, so a change to a masked value is not shown. Pass stable object references to avoid recomputing.",
+      "example": "<DiffViewer before={{replicas:1}} after={{replicas:2}} />",
+      "required": ["before", "after"],
+      "props": {
+        "before": "object",
+        "after": "object",
+        "mask": "extra key names"
+      }
+    },
+    {
+      "name": "ChangePreview",
+      "file": "changes",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Explain the impact of a plan before applying it.",
+      "description": "Apply stays disabled until the current plan is reviewed. A new revision discards the plan and aborts the preview. The server must reject stale plan IDs.",
+      "example": "<ChangePreview revision=\"r2\" preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} apply={async(planId,revision)=>console.log(planId,revision)} />",
+      "required": ["revision", "preview", "apply"],
+      "props": {
+        "revision": "string",
+        "preview": "revision, signal → Promise<ChangePlan>",
+        "apply": "plan ID, revision → Promise<void>",
+        "actionLabel": "string",
+        "label": "ReactNode"
+      }
+    },
+    {
+      "name": "DeploymentManager",
+      "file": "changes",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Inspect a rollout and choose a recovery revision.",
+      "description": "Compares the current and chosen revision, then requires a reviewed rollback plan. The host supplies stage progress and operation links.",
+      "example": "<DeploymentManager current={{id:\"r2\",config:{replicas:2}}} versions={[{id:\"r1\",config:{replicas:1}}]} stages={[]} preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} rollback={async(from,to,planId)=>console.log(from,to,planId)} />",
+      "required": ["current", "versions", "stages", "preview", "rollback"],
+      "props": {
+        "current": "Revision",
+        "versions": "Revision[]",
+        "stages": "DeploymentStage[]",
+        "mask": "extra key names",
+        "preview": "from, to, signal → Promise<ChangePlan>",
+        "rollback": "from, to, plan ID → Promise<void>"
+      }
+    },
+    {
+      "name": "DeleteDialog",
+      "file": "changes",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Confirm a destructive action.",
+      "description": "Modal that lists dependencies and, at high severity, requires typing the resource name. Render it only while confirming. The host closes it after onDelete resolves and authorizes the deletion.",
+      "example": "<DeleteDialog resource=\"api\" dependencies={[\"worker\"]} onDelete={async()=>{}} onCancel={()=>{}} />",
+      "required": ["resource", "dependencies", "onDelete", "onCancel"],
+      "props": {
+        "resource": "string",
+        "dependencies": "string[]",
+        "severity": "standard or high",
+        "onDelete": "() → Promise<void>",
+        "onCancel": "callback"
+      }
+    },
+    {
+      "name": "UnsavedChangesGuard",
+      "file": "changes",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Offer save, discard or cancel when leaving edits.",
+      "description": "Set pending when the host router intercepts a navigation. Browser unload is warned while dirty; in-app routing must be intercepted by the host.",
+      "example": "<UnsavedChangesGuard dirty pending={false} onSave={async()=>{}} onLeave={choice=>console.log(choice)} onCancel={()=>{}} />",
+      "required": ["dirty", "pending", "onSave", "onLeave", "onCancel"],
+      "props": {
+        "dirty": "boolean",
+        "pending": "boolean",
+        "onSave": "() → Promise<void>",
+        "onLeave": "saved, discard or clean",
+        "onCancel": "callback"
+      }
+    },
+    {
+      "name": "DependencyGraph",
+      "file": "graph",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Explore upstream and downstream infrastructure.",
+      "description": "Handles cycles and disconnected resources. proposed marks changing resources and their transitive dependents. A text view carries the same relationships. Keep resources referentially stable.",
+      "example": "<DependencyGraph resources={[{id:\"db\",label:\"Database\",dependsOn:[]},{id:\"api\",label:\"API\",dependsOn:[\"db\"]}]} proposed={[\"db\"]} />",
+      "required": ["resources"],
+      "props": {
+        "resources": "ResourceNode[]",
+        "selected": "resource ID",
+        "onSelect": "resource callback",
+        "proposed": "resource IDs"
+      }
+    },
+    {
+      "name": "RulesEditor",
+      "file": "rules",
+      "category": "Lifecycle",
+      "boundary": "client",
+      "useWhen": "Compose ordered routing or policy rules.",
+      "description": "Controlled rules with nested AND/OR predicates and an explicit default action. The host evaluator decides matches; rules with identical predicates and different actions are flagged.",
+      "example": "<RulesEditor fields={{to:\"text\"}} actions={[\"allow\",\"block\"]} value={{rules:[],defaultAction:\"allow\"}} onChange={v=>console.log(v)} newRule={()=>({id:crypto.randomUUID(),name:\"\",when:{field:\"to\",operator:\":\",value:\"\"},action:\"block\"})} evaluate={()=>({matched:[],action:\"allow\"})} />",
+      "required": [
+        "fields",
+        "actions",
+        "value",
+        "onChange",
+        "newRule",
+        "evaluate"
+      ],
+      "props": {
+        "fields": "field types",
+        "actions": "string[]",
+        "value": "RuleSet",
+        "onChange": "rule set callback",
+        "newRule": "() → Rule",
+        "evaluate": "sample, rules → matched IDs and action"
+      }
     }
   ],
   "models": {
@@ -443,7 +618,15 @@
       "encodeTimeRange",
       "decodeTimeRange",
       "aggregateSamples",
-      "evaluateAlert"
+      "evaluateAlert",
+      "validateFields",
+      "draftValues",
+      "maskedConfig",
+      "configurationDiff",
+      "affectedResources",
+      "dependencyLevels",
+      "ruleConflicts",
+      "summarizePlan"
     ]
   }
 }

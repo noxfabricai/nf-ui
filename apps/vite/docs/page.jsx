@@ -1,3 +1,4 @@
+import { LifecyclePreview } from "./lifecycle.jsx";
 import { ObservabilityPreview } from "./observability.jsx";
 import { CollectionPreview } from "./collections.jsx";
 import React, { useEffect, useState, useRef } from "react";
@@ -52,7 +53,15 @@ const sections = [
   ],
   [
     "Observability",
-    catalog.components.filter((c) => c.category).map((c) => [c.name, Box]),
+    catalog.components
+      .filter((c) => c.category === "Observability")
+      .map((c) => [c.name, Box]),
+  ],
+  [
+    "Lifecycle",
+    catalog.components
+      .filter((c) => c.category === "Lifecycle")
+      .map((c) => [c.name, Box]),
   ],
   [
     "Resources",
@@ -300,7 +309,9 @@ export function Page() {
                       Q("");
                     }}
                   >
-                    {["Components", "Observability"].includes(group) ? null : (
+                    {["Components", "Observability", "Lifecycle"].includes(
+                      group,
+                    ) ? null : (
                       <Icon />
                     )}
                     {name}
@@ -469,7 +480,9 @@ export function Page() {
                 {c.useWhen} {c.description || snippets[c.name]}
               </p>
               <div className="preview">
-                {c.category === "Observability" ? (
+                {c.category === "Lifecycle" ? (
+                  <LifecyclePreview name={c.name} />
+                ) : c.category === "Observability" ? (
                   <ObservabilityPreview name={c.name} />
                 ) : c.file ? (
                   <CollectionPreview name={c.name} />

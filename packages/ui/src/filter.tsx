@@ -12,7 +12,7 @@ import {
   type StorageAdapter,
 } from "./models.js";
 
-function Editor({
+export function PredicateEditor({
   node,
   fields,
   change,
@@ -40,7 +40,7 @@ function Editor({
         </legend>
         {node.children.map((c, i) => (
           <div className="nf-row" key={i}>
-            <Editor
+            <PredicateEditor
               node={c}
               fields={fields}
               change={(v) =>
@@ -169,7 +169,7 @@ export function FilterBuilder({ fields, query, onApply }: FilterBuilderProps) {
         </Button>
       </div>
       {tree ? (
-        <Editor fields={fields} node={tree} change={edit} />
+        <PredicateEditor fields={fields} node={tree} change={edit} />
       ) : (
         <>
           <input

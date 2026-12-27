@@ -1,0 +1,109 @@
+import { test, expect } from "@playwright/test";
+
+const button = (scope, name) =>
+  scope.getByRole("button", { name, exact: true });
+async function demo(page, name) {
+  await page.goto("/docs/#" + name);
+  const el = page.locator("#" + name + " .preview");
+  await el.scrollIntoViewIfNeeded();
+  return el;
+}
+test.beforeEach(({ page }) => {
+  page.on("pageerror", (e) => {
+    throw e;
+  });
+});
+
+test("wizard validates, keeps values, drops secrets from drafts and creates once", async ({
+  page,
+}) => {
+  const el = await demo(page, "ResourceWizard");
+  await button(el, "Continue").click();
+  await expect(el.getByRole("alert")).toHaveText("Required");
+  await el.getByLabel("Name").fill("api");
+  await el.getByLabel("Public endpoint").check();
+  await button(el, "Continue").click();
+  await el.getByLabel("Domain").fill("api.example.com");
+  await el.getByLabel("Access token").fill("hunter2");
+  await button(el, "Save draft").click();
+  await button(el, "Back").click();
+  await expect(el.getByLabel("Name")).toHaveValue("api");
+  await button(el, "Continue").click();
+  await button(el, "Continue").click();
+  await expect(el).not.toContainText("hunter2");
+  await expect(el).toContainText("$24 / month");
+  await button(el, "Create resource").click();
+  await expect(el).toContainText("Resource created");
+});
+
+test("key-value rows keep focus when reordered", async ({ page }) => {
+  const el = await demo(page, "KeyValueEditor");
+  await button(el, "Move down 1").press("Enter");
+  await expect(el.getByLabel("Key 2")).toBeFocused();
+  await expect(el.getByLabel("Key 2")).toHaveValue("REGION");
+  await button(el, "Add entry").press("Enter");
+  await expect(el.getByLabel("Key 3")).toBeFocused();
+});
+
+test("configuration keeps unknown fields and reports the parse position", async ({
+  page,
+}) => {
+  const el = await demo(page, "ConfigurationEditor");
+  await el.getByLabel("Name").fill("edge");
+  await button(el, "YAML").click();
+  const source = el.getByLabel("YAML configuration");
+  await expect(source).toHaveValue(/team: core/);
+  await source.fill("a: 1\na: 2");
+  await expect(el.getByRole("alert")).toContainText("line 2");
+  await expect(button(el, "Form")).toBeDisabled();
+});
+
+test("diff masks secrets and rollback requires a reviewed plan", async ({
+  page,
+}) => {
+  const el = await demo(page, "DeploymentManager");
+  await el.getByLabel("Recovery version").selectOption("r17");
+  await expect(el).not.toContainText("secret");
+  await button(el, "Preview changes").click();
+  await expect(button(el, "Roll back")).toBeDisabled();
+  await el.getByLabel("I reviewed this plan").check();
+  await button(el, "Roll back").click();
+  await expect(el).toContainText("Rollback accepted");
+});
+
+test("destructive and unsaved dialogs gate actions and restore focus", async ({
+  page,
+}) => {
+  let el = await demo(page, "DeleteDialog");
+  await button(el, "Delete api").click();
+  const dialog = page.getByRole("dialog");
+  await expect(button(dialog, "Delete resource")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(button(el, "Delete api")).toBeFocused();
+  el = await demo(page, "UnsavedChangesGuard");
+  await button(el, "Leave page").click();
+  await button(page.getByRole("dialog"), "Save and leave").click();
+  await expect(el.getByRole("status")).toHaveText("Left · saved");
+});
+
+test("dependency graph zooms and rules report matches, in dark compact", async ({
+  page,
+}) => {
+  let el = await demo(page, "DependencyGraph");
+  await button(el, "Zoom in").click();
+  await expect(button(el, "Reset zoom")).toHaveText("125%");
+  await expect(el).toContainText("Affected dependents · Worker, Scheduler");
+  await button(page, "Toggle theme").click();
+  await button(page, "Switch to compact").click();
+  el = await demo(page, "RulesEditor");
+  await button(el, "Add rule").click();
+  await expect(el.getByLabel("Rule 2 name")).toBeFocused();
+  const sample = el.getByLabel("Sample input");
+  await sample.fill('{"to":"a@example.com","size":2000}');
+  await button(el, "Evaluate sample").click();
+  await expect(el).toContainText("Action · hold");
+  await expect(el.getByText("Overlapping match")).toHaveCount(2);
+  await sample.fill("nope");
+  await button(el, "Evaluate sample").click();
+  await expect(el.getByRole("alert")).toBeVisible();
+});

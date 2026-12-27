@@ -42,3 +42,18 @@ Version 0.3 includes TimeRangePicker, ChartPanel, MetricsExplorer, LiveLogViewer
 - For replay, return a confirmed attempt with a unique ID, request ID, response, payload, HTTP code, timestamp and duration. Reject failures and persist confirmed results in your host.
 
 [Observability examples](https://noxfabricai.github.io/nf-ui/#TimeRangePicker) · [Trace investigation](https://noxfabricai.github.io/nf-ui/#ServiceTopology)
+
+## Resource lifecycle
+
+Version 0.4 adds ResourceWizard, KeyValueEditor, ConfigurationEditor, DiffViewer, ChangePreview, DeploymentManager, DeleteDialog, UnsavedChangesGuard, DependencyGraph and RulesEditor. Data, evaluation and every mutation stay in your host.
+
+YAML mode is optional. Install `yaml` and pass the codec:
+
+```tsx
+import { ConfigurationEditor } from '@noxfabric/ui'
+import { yamlCodec } from '@noxfabric/ui/yaml'
+```
+
+Masking hides values from the screen and copied diffs. Never send secrets to browser clients, and validate and authorize every change on the server.
+
+[Lifecycle examples](https://noxfabricai.github.io/nf-ui/#ResourceWizard)

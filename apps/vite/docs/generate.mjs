@@ -78,6 +78,13 @@ const types = [
   "payload",
   "delivery",
   "traces",
+  "lifecycle-models",
+  "provisioning",
+  "configuration",
+  "changes",
+  "graph",
+  "rules",
+  "yaml",
 ]
   .map((name) =>
     readFileSync("../../packages/ui/dist/" + name + ".d.ts", "utf8"),

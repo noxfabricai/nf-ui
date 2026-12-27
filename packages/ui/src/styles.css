@@ -701,3 +701,134 @@
   width: 100%;
   height: 100%;
 }
+.nf-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: var(--nf-radius);
+  border: 1px solid var(--nf-edge);
+  color: var(--nf-ink);
+  background: var(--nf-surface);
+  font:
+    12px "Commit Mono",
+    ui-monospace,
+    monospace;
+  resize: vertical;
+}
+.nf-life :is(textarea, progress, a):focus-visible {
+  outline: 2px solid var(--nf-accent);
+  outline-offset: 2px;
+}
+.nf-life a {
+  color: inherit;
+}
+.nf-life label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nf-life progress {
+  accent-color: var(--nf-accent);
+  height: 6px;
+}
+.nf-fields {
+  display: grid;
+  gap: 10px;
+}
+.nf-fields label {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  font-size: 13px;
+}
+.nf-fields label > :is(input:not([type="checkbox"]), select) {
+  width: min(100%, 320px);
+}
+.nf-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--nf-sub);
+}
+.nf-steps [aria-current="step"] {
+  color: var(--nf-ink);
+  font-weight: 600;
+}
+.nf-review {
+  margin: 0;
+  border-top: 1px solid var(--nf-line);
+}
+.nf-review > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--nf-line);
+}
+.nf-review dt {
+  color: var(--nf-sub);
+}
+.nf-review dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.nf-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nf-counts > div {
+  display: grid;
+  min-width: 80px;
+  padding: 8px 10px;
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+  font-size: 12px;
+  color: var(--nf-sub);
+}
+.nf-counts strong {
+  font-size: 20px;
+  color: var(--nf-ink);
+}
+.nf-patch {
+  max-height: 320px;
+}
+.nf-patch td {
+  height: auto;
+  padding-block: 2px;
+}
+.nf-patch code {
+  white-space: pre;
+  font:
+    12px "Commit Mono",
+    ui-monospace,
+    monospace;
+}
+.nf-patch [data-kind="add"] {
+  background: color-mix(in srgb, var(--nf-success) 14%, var(--nf-surface));
+}
+.nf-patch [data-kind="remove"] {
+  background: color-mix(in srgb, var(--nf-danger) 14%, var(--nf-surface));
+}
+.nf-patch [aria-current="true"] {
+  box-shadow: inset 3px 0 var(--nf-accent);
+}
+.nf-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nf-rules > li {
+  padding: 10px;
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+}
+.nf-graph .nf-map button[data-change] {
+  border-style: dashed;
+  border-color: var(--nf-warning);
+}
+.nf-graph li {
+  margin-block: 6px;
+}
