@@ -4,15 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "docs": "node docs/generate.mjs && vite build docs --base ./ --outDir ../dist/docs --emptyOutDir && vite build --base ./ --outDir dist/docs/console && vite build docs --ssr page.jsx --outDir ../dist/server --emptyOutDir && node docs/prerender.mjs"
   },
   "dependencies": {
-    "@noxfabric/ui": "0.1.0",
-    "react": "^19",
-    "react-dom": "^19",
     "@fontsource-variable/instrument-sans": "^6",
     "@fontsource/commit-mono": "^6",
-    "lucide-react": "^1.96.0"
+    "@noxfabric/ui": "0.1.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19",
+    "react-dom": "^19"
   },
   "devDependencies": {
     "vite": "^8"

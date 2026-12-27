@@ -1,5 +1,7 @@
 # nf-ui
 
+[Documentation](https://noxfabricai.github.io/nf-ui/) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Releases](https://github.com/noxfabricai/nf-ui/releases)
+
 React components for cloud consoles and developer tools. The foundation includes five typed exports, scoped CSS tokens, light and dark themes, and two density settings.
 
 ## Run locally
@@ -45,3 +47,7 @@ Import the stylesheet once in your Vite entry, App Router root layout, or Pages 
 ## Development
 
 Run `npm run check` for tests and both production builds. See [AGENTS.md](AGENTS.md) and the [machine-readable catalog](packages/ui/components.json) for integration guidance. The repository uses the [MIT license](LICENSE).
+
+## Documentation site
+
+Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main. The [agent index](https://noxfabricai.github.io/nf-ui/llms.txt) links to generated component metadata, theme values and type declarations.

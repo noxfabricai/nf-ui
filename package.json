@@ -11,14 +11,15 @@
     "dev:vite": "npm run build:ui && npm run dev -w demo-vite",
     "dev:next": "npm run build:ui && npm run dev -w demo-next",
     "test": "npm run build:ui && node --test tests/*.test.mjs",
-    "check": "npm test && npm run build"
+    "check": "npm test && npm run build",
+    "docs": "npm run build:ui && npm run docs -w demo-vite"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/node": "^22",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "typescript": "^5.9.3"
   }
 }

@@ -1,0 +1,524 @@
+import React, { useEffect, useState, useRef } from "react";
+import {
+  Theme,
+  Metric,
+  Button,
+  CopyButton,
+  StatusIndicator,
+} from "@noxfabric/ui";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  Moon,
+  Sun,
+  Search,
+  Menu,
+  X,
+  Code2,
+  Layers,
+  Type,
+  Palette,
+  PanelTop,
+  Terminal,
+  Box,
+  BookOpen,
+  Check,
+  Copy,
+} from "lucide-react";
+import data from "./generated.json";
+const { tokens, catalog } = data;
+const repo = "https://github.com/noxfabricai/nf-ui";
+const sections = [
+  [
+    "Get started",
+    [
+      ["Overview", Layers],
+      ["Installation", Terminal],
+    ],
+  ],
+  [
+    "Foundations",
+    [
+      ["Colors", Palette],
+      ["Typography", Type],
+      ["Density", PanelTop],
+    ],
+  ],
+  ["Components", catalog.components.map((c) => [c.name, Box])],
+  [
+    "Resources",
+    [
+      ["Templates", BookOpen],
+      ["Agent tools", Code2],
+    ],
+  ],
+];
+const id = (s) => s.replaceAll(" ", "-");
+const snippets = {
+  Theme:
+    "The wrapper scopes CSS variables and color scheme. Nest it to preview a different theme inside a page.",
+  Button:
+    'Defaults to a native button. Set type="submit" for forms. Loading disables the control. Give icon buttons an accessible name.',
+  CopyButton:
+    "Requires a secure browser context. Success or failure is announced in the button. Supply a descriptive label and non-sensitive text.",
+  Metric:
+    "Format values before rendering. Pass the same formatted string on server and client to avoid a hydration mismatch.",
+  StatusIndicator:
+    "Always include a visible state label so the dot is never the only way to identify a status.",
+};
+function Code({ text }) {
+  const [state, set] = useState("");
+  return (
+    <div className="code">
+      <pre>{text}</pre>
+      <button
+        aria-label="Copy snippet"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            set("Copied");
+          } catch {
+            set("Select text to copy");
+          }
+          setTimeout(() => set(""), 2500);
+        }}
+      >
+        {state === "Copied" ? <Check /> : <Copy />}
+        <span aria-live="polite">{state}</span>
+      </button>
+    </div>
+  );
+}
+function Mark() {
+  return (
+    <svg className="art" viewBox="0 0 300 240" aria-hidden="true">
+      <defs>
+        <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r=".85" fill="currentColor" opacity=".27" />
+        </pattern>
+      </defs>
+      <rect width="300" height="240" fill="url(#dots)" />
+      {[130, 94, 58].map((y, i) => (
+        <g
+          key={y}
+          transform={"translate(150 " + y + ")"}
+          stroke="currentColor"
+          strokeLinejoin="round"
+        >
+          <path d="M-103 0 0 52 103 0V10L0 62 -103 10Z" fill="currentColor" />
+          <path d="M-103 0 0 -52 103 0 0 52Z" fill="var(--nf-surface)" />
+          {i === 2 ? (
+            <g transform="matrix(1 .5 -1 .5 0 -52)" fill="currentColor">
+              {[0, 1, 2].map((j) => (
+                <path
+                  key={j}
+                  d="M0 0h14l-16 47h-14Z"
+                  transform={"translate(" + (40 + j * 19) + " 28)"}
+                />
+              ))}
+            </g>
+          ) : null}
+          {Array.from({ length: 18 }, (_, k) => (
+            <path
+              key={k}
+              stroke="var(--nf-surface)"
+              d={"M" + (-100 + k * 5.5) + " " + (3 + k * 2.77) + "v5"}
+            />
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+function Preview({ name }) {
+  const [active, set] = useState(false);
+  if (name === "Theme")
+    return (
+      <Theme
+        theme="dark"
+        density="compact"
+        style={{ padding: 18, borderRadius: 6 }}
+      >
+        Console
+      </Theme>
+    );
+  if (name === "Metric")
+    return <Metric label="Delivered" value="10,511" detail="90.8%" />;
+  if (name === "CopyButton")
+    return <CopyButton text="msg_123" label="Copy ID" />;
+  if (name === "Button")
+    return (
+      <>
+        <Button tone="primary" onClick={() => set(!active)}>
+          {active ? "View saved" : "Save view"}
+        </Button>
+        <Button onClick={() => set(false)}>Reset</Button>
+        <Button disabled>Disabled</Button>
+      </>
+    );
+  return (
+    <>
+      {["success", "warning", "danger", "info", "neutral"].map((s, i) => (
+        <StatusIndicator key={s} status={s}>
+          {["Delivered", "Bounced", "Failed", "Deferred", "Queued"][i]}
+        </StatusIndicator>
+      ))}
+    </>
+  );
+}
+const setup =
+  "git clone https://github.com/noxfabricai/nf-ui.git\ncd nf-ui\nnpm ci\nnpm run dev:vite";
+const example = `import '@noxfabric/ui/styles.css'
+import { Theme, StatusIndicator } from '@noxfabric/ui'
+
+export function Health() {
+  return (
+    <Theme>
+      <StatusIndicator status="success">Operational</StatusIndicator>
+    </Theme>
+  )
+}`;
+export function Page() {
+  const [dark, D] = useState(false),
+    [dense, H] = useState(false),
+    [q, Q] = useState(""),
+    [active, A] = useState("Overview"),
+    [open, O] = useState(false);
+  const search = useRef(null);
+  useEffect(() => {
+    const scroll = () =>
+      A(
+        [...document.querySelectorAll("section[id]")]
+          .reverse()
+          .find((s) => s.getBoundingClientRect().top < 120)?.id || "Overview",
+      );
+    const key = (e) => {
+      if (e.key === "Escape") {
+        Q("");
+        O(false);
+        search.current.blur();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        O(true);
+        search.current.focus();
+      }
+    };
+    scroll();
+    window.addEventListener("scroll", scroll);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("keydown", key);
+    };
+  }, []);
+  return (
+    <Theme
+      className="site"
+      theme={dark ? "dark" : "light"}
+      density={dense ? "compact" : "comfortable"}
+    >
+      <header>
+        <div className="head">
+          <button
+            className="mobile"
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+            onClick={() => O(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+          <a href="#Overview" className="logo">
+            <svg viewBox="0 0 36 28" fill="currentColor">
+              {[0, 10, 20].map((n) => (
+                <path
+                  key={n}
+                  transform={"translate(" + n + " 0)"}
+                  d="M10 2h6L6 26H0Z"
+                />
+              ))}
+            </svg>
+            nf-ui
+          </a>
+          <code>v{catalog.version}</code>
+          <label>
+            <Search />
+            <input
+              ref={search}
+              type="search"
+              placeholder="Search docs"
+              aria-label="Search documentation"
+              value={q}
+              onFocus={() => O(true)}
+              onChange={(e) => Q(e.target.value)}
+            />
+            <kbd>⌘ K</kbd>
+          </label>
+          <a href={repo} className="github">
+            GitHub <ArrowUpRight />
+          </a>
+          <button aria-label="Toggle theme" onClick={() => D(!dark)}>
+            {dark ? <Sun /> : <Moon />}
+          </button>
+        </div>
+      </header>
+      <div className="layout">
+        <nav className={open ? "open" : ""} aria-label="Documentation">
+          {sections.map(([group, items]) => {
+            const results = items.filter(([name]) =>
+              (name + " " + group + " " + (snippets[name] || ""))
+                .toLowerCase()
+                .includes(q.toLowerCase()),
+            );
+            return results.length ? (
+              <div key={group}>
+                <b>{group}</b>
+                {results.map(([name, Icon]) => (
+                  <a
+                    key={name}
+                    href={"#" + id(name)}
+                    aria-current={active === id(name) ? "location" : undefined}
+                    onClick={() => {
+                      O(false);
+                      Q("");
+                    }}
+                  >
+                    {group === "Components" ? null : <Icon />}
+                    {name}
+                  </a>
+                ))}
+              </div>
+            ) : null;
+          })}
+          <p className="empty">No matches</p>
+        </nav>
+        <main>
+          <section id="Overview">
+            <div className="hero">
+              <div>
+                <small>NOXFABRIC / UI</small>
+                <h1>Design system</h1>
+                <p>
+                  React components and design tokens for cloud consoles,
+                  developer tools, and operational dashboards.
+                </p>
+                <div className="actions">
+                  <a
+                    className="nf-button"
+                    data-tone="primary"
+                    href="#Installation"
+                  >
+                    Get started <ArrowRight />
+                  </a>
+                  <a className="nf-button" href="./console/">
+                    Open console <ArrowUpRight />
+                  </a>
+                </div>
+              </div>
+              <Mark />
+            </div>
+            <div className="split">
+              <h2>Component preview</h2>
+              <button
+                className="switch"
+                aria-pressed={dense}
+                onClick={() => H(!dense)}
+              >
+                <span />
+                Compact
+              </button>
+            </div>
+            <div className="sample">
+              <div className="surface">
+                <div className="split">
+                  <h3>Delivery activity</h3>
+                  <StatusIndicator status="success">
+                    Operational
+                  </StatusIndicator>
+                </div>
+                <div className="metrics">
+                  <Metric label="Total emails" value="11,572" />
+                  <Metric label="Delivered" value="10,511" detail="90.8%" />
+                  <Metric label="Bounced" value="520" detail="4.5%" />
+                </div>
+                <div className="split">
+                  <code>msg_01JBDUF8ZJ</code>
+                  <CopyButton text="msg_01JBDUF8ZJ" label="Copy ID" />
+                </div>
+              </div>
+            </div>
+          </section>
+          <section id="Installation">
+            <small>GET STARTED</small>
+            <h2>Installation</h2>
+            <p>
+              Use Node.js 24 and npm 11. Run the Vite console from the
+              repository, or replace the last command with{" "}
+              <code>npm run dev:next</code> for both Next.js routers.
+            </p>
+            <Code text={setup} />
+            <h3>Use in another project</h3>
+            <p>
+              From the workspace root, build and pack the library. Install the
+              resulting tarball in your React project using its local path.
+            </p>
+            <Code text={"npm run build:ui\nnpm pack -w @noxfabric/ui"} />
+            <p>
+              Import styles once in your Vite entry, App Router root layout or
+              Pages Router custom App. Keep event handlers in client modules.
+            </p>
+            <Code text={example} />
+          </section>
+          <section id="Colors">
+            <small>FOUNDATIONS</small>
+            <h2>Colors</h2>
+            <p>
+              Neutral surfaces keep delivery states distinct. Toggle the theme
+              to inspect each value. Override these variables on your Theme
+              element.
+            </p>
+            <div className="colors">
+              {Object.entries(tokens[dark ? "dark" : "light"])
+                .filter(
+                  ([k]) =>
+                    !["--nf-radius", "--nf-control", "--nf-row"].includes(k),
+                )
+                .map(([k, v]) => (
+                  <div key={k}>
+                    <div style={{ background: "var(" + k + ")" }} />
+                    <code>{k}</code>
+                    <p>{v}</p>
+                  </div>
+                ))}
+            </div>
+          </section>
+          <section id="Typography">
+            <small>FOUNDATIONS</small>
+            <h2>Typography</h2>
+            <p>
+              Instrument Sans for the interface and Commit Mono for code and
+              identifiers. These docs self-host both fonts. The package uses
+              system fallbacks unless you load your own fonts.
+            </p>
+            {Object.entries(tokens.typography.sizes).map(([k, v], i) => (
+              <div className="spec" key={k}>
+                <code>
+                  {k} · {v}px
+                </code>
+                <span style={{ fontSize: v, fontWeight: i < 2 ? 600 : 500 }}>
+                  {
+                    [
+                      "Resource overview",
+                      "10,511",
+                      "Delivery activity",
+                      "Save view",
+                      "Delivered",
+                    ][i]
+                  }
+                </span>
+              </div>
+            ))}
+            <div className="spec">
+              <code>code · 13px</code>
+              <code>msg_01JBDUF8ZJ</code>
+            </div>
+          </section>
+          <section id="Density">
+            <small>FOUNDATIONS</small>
+            <h2>Density</h2>
+            <p>
+              Comfortable uses 40px rows and 32px controls. Compact uses 32px
+              rows and 28px controls. Touch buttons retain a 44px minimum
+              height. Both use a 6px corner radius.
+            </p>
+            <Button onClick={() => H(!dense)}>
+              Switch to {dense ? "comfortable" : "compact"}
+            </Button>
+          </section>
+          {catalog.components.map((c) => (
+            <section id={c.name} key={c.name}>
+              <small>COMPONENTS / {c.boundary.toUpperCase()}</small>
+              <h2>{c.name}</h2>
+              <p>
+                {c.useWhen} {snippets[c.name]}
+              </p>
+              <div className="preview">
+                <Preview name={c.name} />
+              </div>
+              <Code
+                text={
+                  "import { " +
+                  c.name +
+                  ' } from "@noxfabric/ui"\n\n' +
+                  c.example
+                }
+              />
+              <h3>Props</h3>
+              {Object.entries(c.props).map(([k, v]) => (
+                <div key={k} className="spec">
+                  <code>
+                    {k}
+                    {c.required.includes(k) ? "" : "?"}
+                  </code>
+                  <code>{Array.isArray(v) ? v.join(" | ") : v}</code>
+                </div>
+              ))}
+              {c.name === "StatusIndicator" && (
+                <p>Required children provide the status label.</p>
+              )}
+              <p>
+                Supports <code>testId</code> and applicable native attributes.{" "}
+                <a
+                  href={
+                    repo +
+                    "/blob/main/packages/ui/src/" +
+                    (c.name === "CopyButton" ? "copy-button" : "primitives") +
+                    ".tsx"
+                  }
+                >
+                  View {c.propsType} ↗
+                </a>
+              </p>
+            </section>
+          ))}
+          <section id="Templates">
+            <small>RESOURCES</small>
+            <h2>Templates</h2>
+            <p>
+              Run the <a href="./console/">Vite email console</a> or explore the{" "}
+              <a href={repo + "/tree/main/apps/next"}>Next.js examples</a>.
+              Standalone templates are planned in the{" "}
+              <a href={repo + "/milestone/7"}>developer templates milestone</a>.
+            </p>
+          </section>
+          <section id="Agent-tools">
+            <small>RESOURCES</small>
+            <h2>Agent tools</h2>
+            <p>
+              Use the catalog to discover components and their rendering
+              boundaries. Check the declarations in the full reference before
+              generating code. Only the five documented exports are available in
+              this version.
+            </p>
+            {[
+              "components.json",
+              "tokens.json",
+              "llms.txt",
+              "llms-full.txt",
+            ].map((f) => (
+              <a className="spec" key={f} href={"./" + f}>
+                <code>{f}</code>
+                <ArrowUpRight />
+              </a>
+            ))}
+            <p>
+              <a href={repo + "/blob/main/AGENTS.md"}>
+                Contributor instructions ↗
+              </a>
+            </p>
+          </section>
+        </main>
+      </div>
+    </Theme>
+  );
+}

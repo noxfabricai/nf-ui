@@ -6,3 +6,5 @@ dist/
 .env*
 .DS_Store
 next-env.d.ts
+/apps/vite/docs/public/
+/apps/vite/docs/generated.json

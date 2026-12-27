@@ -15,3 +15,9 @@
 - [Next.js App Router](apps/next/app/page.tsx)
 - [Next.js Pages Router](apps/next/pages/classic.tsx)
 - [Vite email console](apps/vite/src.jsx)
+
+## Hosted reference
+
+- [Docs](https://noxfabricai.github.io/nf-ui/)
+- [Full reference](https://noxfabricai.github.io/nf-ui/llms-full.txt)
+- [Tokens](https://noxfabricai.github.io/nf-ui/tokens.json)
