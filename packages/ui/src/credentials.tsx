@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Button, StatusIndicator } from "./primitives.js";
+import { ConfirmDialog, Dialog } from "./dialog.js";
+import { Checkbox, Field, Select, TextArea, TextInput } from "./forms.js";
+import { Notice } from "./layout.js";
 import { reviewNetworks } from "./governance-models.js";
 
 type Choice = { id: string; label: string };
@@ -21,20 +24,18 @@ export function ScopePicker({
     <fieldset disabled={disabled} className="nf-row">
       <legend>Scopes</legend>
       {scopes.map((scope) => (
-        <label key={scope.id}>
-          <input
-            type="checkbox"
-            checked={selected.includes(scope.id)}
-            onChange={(e) =>
-              onChange(
-                e.target.checked
-                  ? [...selected, scope.id]
-                  : selected.filter((id) => id !== scope.id),
-              )
-            }
-          />{" "}
-          {scope.label}
-        </label>
+        <Checkbox
+          key={scope.id}
+          label={scope.label}
+          checked={selected.includes(scope.id)}
+          onChange={(e) =>
+            onChange(
+              e.target.checked
+                ? [...selected, scope.id]
+                : selected.filter((id) => id !== scope.id),
+            )
+          }
+        />
       ))}
     </fieldset>
   );
@@ -43,38 +44,22 @@ export function ScopePicker({
 function SecretDialog({
   secret,
   onClose,
+  returnFocusRef,
 }: {
   secret: string;
   onClose: () => void;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const id = useId();
-  useEffect(() => {
-    const node = dialog.current!;
-    const opener = document.activeElement as HTMLElement | null;
-    node.showModal();
-    return () => {
-      node.close();
-      opener?.focus();
-    };
-  }, []);
   return (
-    <dialog
-      className="nf-box nf-dialog nf-life"
-      ref={dialog}
-      aria-labelledby={id}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
+    <Dialog
+      title="Credential value"
+      description="Store this value securely before dismissing it."
+      onClose={onClose}
+      returnFocusRef={returnFocusRef}
+      footer={<Button onClick={onClose}>Dismiss value</Button>}
     >
-      <div className="nf-stack">
-        <strong id={id}>Credential value</strong>
-        <p>Store this value securely before dismissing it.</p>
-        <code className="nf-secret">{secret}</code>
-        <Button onClick={onClose}>Dismiss value</Button>
-      </div>
-    </dialog>
+      <code className="nf-secret">{secret}</code>
+    </Dialog>
   );
 }
 
@@ -103,6 +88,8 @@ export type ApiKeyManagerProps = {
   onRotate: (id: string) => Promise<{ secret: string }>;
   onRevoke: (id: string) => Promise<void>;
 };
+const operationFailed =
+  "Could not complete the credential operation. Refresh key metadata before retrying.";
 export function ApiKeyManager({
   keys,
   scopes,
@@ -127,6 +114,9 @@ export function ApiKeyManager({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const running = useRef(false);
+  // The control that opened a dialog, or the table once that control is disabled.
+  const origin = useRef<HTMLElement | null>(null);
+  const table = useRef<HTMLDivElement>(null);
   const destroy = () => setShown("");
   const validIds = selected.filter((id) => scopes.some((s) => s.id === id));
   const key = keys.find(
@@ -179,7 +169,15 @@ export function ApiKeyManager({
     setMessage("");
     try {
       if (mode === "revoke") {
-        await onRevoke(key!.id);
+        // The host may disable or remove the row before this resolves.
+        const opener = origin.current;
+        origin.current = table.current;
+        try {
+          await onRevoke(key!.id);
+        } catch (reason) {
+          origin.current = opener;
+          throw reason;
+        }
         setMessage("Key revoked.");
       } else {
         const result =
@@ -192,10 +190,10 @@ export function ApiKeyManager({
         setShown(result.secret);
       }
       setConfirmation(undefined);
-    } catch {
-      setError(
-        "Could not complete the credential operation. Refresh key metadata before retrying.",
-      );
+    } catch (reason) {
+      // The confirmation dialog shows its own message.
+      if (mode !== "create") throw reason;
+      setError(operationFailed);
     } finally {
       running.current = false;
       setBusy(false);
@@ -203,7 +201,7 @@ export function ApiKeyManager({
   }
   return (
     <div className="nf-box nf-stack nf-life">
-      <div className="nf-overflow">
+      <div className="nf-overflow" ref={table} tabIndex={-1}>
         <table aria-label="API keys">
           <thead>
             <tr>
@@ -236,22 +234,22 @@ export function ApiKeyManager({
                 <td>
                   <div className="nf-row">
                     <Button
-                      disabled={
-                        busy || !!shown || k.rotationState === "revoked"
-                      }
-                      onClick={() =>
-                        setConfirmation({ id: k.id, action: "rotate" })
-                      }
+                      disabled={k.rotationState === "revoked"}
+                      onClick={(e) => {
+                        origin.current = e.currentTarget;
+                        setMessage("");
+                        setConfirmation({ id: k.id, action: "rotate" });
+                      }}
                     >
                       Rotate {k.name}
                     </Button>
                     <Button
-                      disabled={
-                        busy || !!shown || k.rotationState === "revoked"
-                      }
-                      onClick={() =>
-                        setConfirmation({ id: k.id, action: "revoke" })
-                      }
+                      disabled={k.rotationState === "revoked"}
+                      onClick={(e) => {
+                        origin.current = e.currentTarget;
+                        setMessage("");
+                        setConfirmation({ id: k.id, action: "revoke" });
+                      }}
                     >
                       Revoke {k.name}
                     </Button>
@@ -263,49 +261,42 @@ export function ApiKeyManager({
         </table>
       </div>
       {confirmation && key && (
-        <div
-          className="nf-row"
-          role="group"
-          aria-label="Confirm credential action"
-        >
-          Confirm {confirmation.action} for {key.name}?
-          <Button
-            tone={confirmation.action === "revoke" ? "danger" : "primary"}
-            disabled={busy}
-            onClick={() => execute(confirmation.action)}
-          >
-            Confirm {confirmation.action}
-          </Button>
-          <Button disabled={busy} onClick={() => setConfirmation(undefined)}>
-            Cancel
-          </Button>
-        </div>
+        <ConfirmDialog
+          title={`Confirm ${confirmation.action} for ${key.name}?`}
+          description={
+            confirmation.action === "revoke"
+              ? "Clients that use this key will lose access."
+              : "A new value is created and shown once."
+          }
+          tone={confirmation.action === "revoke" ? "danger" : "primary"}
+          confirmLabel={"Confirm " + confirmation.action}
+          errorMessage={operationFailed}
+          returnFocusRef={origin}
+          onConfirm={() => execute(confirmation.action)}
+          onCancel={() => setConfirmation(undefined)}
+        />
       )}
-      {confirmation && !key && (
+      {confirmation && !key && !busy && (
         <p role="status">The key is no longer available for this action.</p>
       )}
       <form
         className="nf-stack"
         onSubmit={(e) => {
           e.preventDefault();
+          origin.current = (e.nativeEvent as SubmitEvent).submitter;
           void execute("create");
         }}
       >
-        <fieldset className="nf-stack" disabled={busy || !!shown}>
+        <fieldset className="nf-stack" disabled={busy}>
           <legend>Create an API key</legend>
-          <label>
-            Key name{" "}
-            <input
-              required
+          <Field label="Key name" required>
+            <TextInput
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-          </label>
-          <label>
-            Environment{" "}
-            <select
-              required
-              aria-label="Environment"
+          </Field>
+          <Field label="Environment" required>
+            <Select
               value={form.environment}
               onChange={(e) =>
                 setForm({ ...form, environment: e.target.value })
@@ -317,29 +308,31 @@ export function ApiKeyManager({
                   {env.label}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
-            Expiry date (UTC){" "}
-            <input
-              required
+            </Select>
+          </Field>
+          <Field label="Expiry date (UTC)" required>
+            <TextInput
               type="date"
               value={form.expiresAt}
               onChange={(e) => setForm({ ...form, expiresAt: e.target.value })}
             />
-          </label>
+          </Field>
           <ScopePicker
             scopes={scopes}
             selected={validIds}
             onChange={setSelected}
           />
-          <label>
-            Network restrictions{" "}
-            <textarea
+          <Field
+            label="Network restrictions"
+            optional
+            hint="One IPv4 or IPv6 range per line."
+          >
+            <TextArea
+              code
               value={form.networks}
               onChange={(e) => setForm({ ...form, networks: e.target.value })}
             />
-          </label>
+          </Field>
           <div>
             <Button type="submit" tone="primary">
               Create key
@@ -347,9 +340,23 @@ export function ApiKeyManager({
           </div>
         </fieldset>
       </form>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
-      {shown && <SecretDialog secret={shown} onClose={destroy} />}
+      {error && (
+        <Notice role="alert" tone="danger">
+          {error}
+        </Notice>
+      )}
+      {message && (
+        <Notice role="status" tone="success">
+          {message}
+        </Notice>
+      )}
+      {shown && (
+        <SecretDialog
+          secret={shown}
+          onClose={destroy}
+          returnFocusRef={origin}
+        />
+      )}
     </div>
   );
 }

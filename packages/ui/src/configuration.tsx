@@ -1,7 +1,8 @@
 "use client";
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useId } from "react";
 import { Button } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
+import { TextArea } from "./forms.js";
 import { FieldInputs } from "./provisioning.js";
 import {
   configurationDiff,
@@ -67,6 +68,7 @@ export function ConfigurationEditor({
     [mode, setMode] = useState<Mode>("Form"),
     [source, setSource] = useState(""),
     [problem, setProblem] = useState("");
+  const errorId = useId();
   const baseline = useRef(JSON.stringify(initial));
   const dirty = !!problem || JSON.stringify(value) !== baseline.current;
   const errors = validateFields(fields, value as ResourceValues);
@@ -136,23 +138,29 @@ export function ConfigurationEditor({
         />
       ) : (
         <>
-          <textarea
+          <TextArea
+            code
             aria-label={mode + " configuration"}
             value={source}
             rows={10}
             spellCheck={false}
             aria-invalid={!!problem}
+            aria-describedby={
+              problem || Object.keys(errors).length ? errorId : undefined
+            }
             onChange={(e) => edit(e.target.value)}
           />
-          {problem ? (
-            <span role="alert">{problem}</span>
-          ) : (
-            Object.entries(errors).map(([key, v]) => (
-              <span role="alert" key={key}>
-                {key} · {v}
-              </span>
-            ))
-          )}
+          <div className="nf-stack" id={errorId}>
+            {problem ? (
+              <span role="alert">{problem}</span>
+            ) : (
+              Object.entries(errors).map(([key, v]) => (
+                <span role="alert" key={key}>
+                  {key} · {v}
+                </span>
+              ))
+            )}
+          </div>
         </>
       )}
     </div>

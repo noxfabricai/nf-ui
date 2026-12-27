@@ -7,6 +7,7 @@ import {
   type CSSProperties,
 } from "react";
 import { Button } from "./primitives.js";
+import { Pagination } from "./layout.js";
 export type Column<T> = {
   id: string;
   label: string;
@@ -327,25 +328,15 @@ export function DataTable<T>({
         </table>
       </div>
       {paged && (
-        <div className="nf-row nf-foot">
-          <span>
-            {count ? start + 1 : 0}–{start + visible.length} of {count}
-          </span>
-          <Button
-            aria-label="Previous page"
-            disabled={page <= 1}
-            onClick={() => changePage(page - 1)}
-          >
-            ‹
-          </Button>
-          <Button
-            aria-label="Next page"
-            disabled={start + size >= count}
-            onClick={() => changePage(page + 1)}
-          >
-            ›
-          </Button>
-        </div>
+        <Pagination
+          className="nf-foot"
+          label={label + " pages"}
+          page={page}
+          hasNext={start + size < count}
+          onPage={changePage}
+          showPages={false}
+          summary={`${count ? start + 1 : 0}–${start + visible.length} of ${count}`}
+        />
       )}
     </div>
   );

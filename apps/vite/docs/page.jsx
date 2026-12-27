@@ -2,6 +2,7 @@ import { IdentityPreview } from "../../next/identity-demos.jsx";
 import { LifecyclePreview } from "../../next/lifecycle-demos.jsx";
 import { ObservabilityPreview } from "./observability.jsx";
 import { CollectionPreview } from "./collections.jsx";
+import { PrimitivePreview } from "./primitives.jsx";
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import {
   Theme,
@@ -61,6 +62,18 @@ const sections = [
   [
     "Components",
     catalog.components.filter((c) => !c.category).map((c) => [c.name, Box]),
+  ],
+  [
+    "Forms",
+    catalog.components
+      .filter((c) => c.category === "Forms")
+      .map((c) => [c.name, Box]),
+  ],
+  [
+    "Console primitives",
+    catalog.components
+      .filter((c) => c.category === "Console")
+      .map((c) => [c.name, Box]),
   ],
   [
     "Observability",
@@ -536,6 +549,8 @@ export function Page() {
                   >
                     {[
                       "Components",
+                      "Forms",
+                      "Console primitives",
                       "Observability",
                       "Lifecycle",
                       "Identity and governance",
@@ -821,7 +836,9 @@ export function Page() {
               </p>
               <div id={c.name + "-usage"} className="usage-reference">
                 <div className="preview">
-                  {c.category === "Identity" ? (
+                  {["Forms", "Console"].includes(c.category) ? (
+                    <PrimitivePreview name={c.name} />
+                  ) : c.category === "Identity" ? (
                     <IdentityPreview name={c.name} />
                   ) : c.category === "Lifecycle" ? (
                     <LifecyclePreview name={c.name} />
@@ -837,7 +854,9 @@ export function Page() {
                 </div>
                 <Code
                   text={
-                    (c.file ? '"use client"\n\n' : "") +
+                    (c.file && c.boundary === "client"
+                      ? '"use client"\n\n'
+                      : "") +
                     "import { " +
                     c.name +
                     ' } from "@noxfabric/ui"\n\n' +
@@ -878,7 +897,7 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
                   <p>Required children provide the status label.</p>
                 )}
                 <p>
-                  {!c.file &&
+                  {(!c.file || ["Forms", "Console"].includes(c.category)) &&
                     "Supports testId and applicable native attributes. "}
                   <a
                     href={

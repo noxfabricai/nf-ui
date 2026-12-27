@@ -54,6 +54,11 @@ writeFileSync(out + "llms.txt", links + "\n");
 const types = [
   "primitives",
   "copy-button",
+  "forms",
+  "layout",
+  "dialog",
+  "tabs",
+  "toast",
   "models",
   "table",
   "filter",
