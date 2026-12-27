@@ -11,9 +11,7 @@ h3 {
   --side: 240px;
   color: var(--nf-ink);
   background: var(--nf-paper);
-  font:
-    14px "Instrument Sans Variable",
-    system-ui;
+  font: 14px var(--nf-font-ui);
   height: 100dvh;
   display: grid;
   grid-template: 56px 1fr / var(--side) minmax(0, 1fr);
@@ -102,7 +100,7 @@ button:active:not(:disabled) {
 .primary:hover:not(:disabled),
 .app > [role="status"]:not(:empty) {
   background: var(--nf-accent);
-  color: var(--nf-surface);
+  color: var(--nf-on-accent);
   border-color: transparent;
 }
 .primary:hover {
@@ -339,9 +337,7 @@ footer {
 code,
 pre,
 kbd {
-  font:
-    12px "Commit Mono",
-    monospace;
+  font: 12px var(--nf-font-mono);
 }
 .chart code {
   font-size: 11px;

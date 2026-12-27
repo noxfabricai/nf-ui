@@ -158,11 +158,12 @@ test("documentation follows system theme even before hydration", async ({
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/docs/");
   const site = page.locator(".site");
-  await expect(site).toHaveAttribute("data-theme", "dark");
+  await expect(site).toHaveAttribute("data-theme", "system");
+  await expect(site).toHaveCSS("color-scheme", "dark");
   await button(page, "Toggle theme").click();
   await expect(site).toHaveCSS("color-scheme", "light");
   await button(page, "Toggle theme").click();
   await expect(site).toHaveCSS("color-scheme", "dark");
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(site).toHaveAttribute("data-theme", "light");
+  await expect(site).toHaveCSS("color-scheme", "light");
 });

@@ -38,15 +38,86 @@ Theme defines these tokens for your own layouts:
 | Tokens | Use |
 | --- | --- |
 | `--nf-space-xs` to `--nf-space-xl` | 4, 8, 12, 16 and 24px spacing |
-| `--nf-text-xs` to `--nf-text-xl` | 12, 13, 14, 16 and 24px type |
-| `--nf-shadow-raised`, `--nf-shadow-overlay` | Elevation |
+| `--nf-text-xs`, `-sm`, `-md`, `-lg`, `-figure`, `-xl` | 12, 13, 14, 16, 20 and 24px type |
+| `--nf-radius`, `--nf-radius-sm`, `--nf-radius-xs` | 6px controls and panels, 4px nested items, 3px chart marks |
+| `--nf-font-ui`, `--nf-font-heading`, `--nf-font-mono` | Font stacks |
+| `--nf-accent`, `--nf-on-accent`, `--nf-accent-ink` | Primary fill, the text on it, and accent-colored links, selection marks and native controls |
+| `--nf-danger-fill`, `--nf-on-danger` | Destructive button fill and its text |
+| `--nf-chart-1` to `--nf-chart-6` | Categorical series, separate from the status colors |
+| `--nf-shadow-raised`, `--nf-shadow-overlay`, `--nf-backdrop` | Elevation and the dialog backdrop |
+| `--nf-hover`, `--nf-pressed` | Translucent washes on buttons |
 | `--nf-focus`, `--nf-focus-width`, `--nf-focus-offset` | Focus ring, independent of `--nf-accent` |
 | `--nf-control-edge` | Boundary of inputs, selects and resize handles |
 | `--nf-control-small` | Height of small buttons |
 
 ### Contrast
 
-In the default themes, the focus ring and input boundaries reach at least 3:1 against adjacent surfaces, and button and status text reaches 4.5:1. WCAG 2.2 exempts inactive controls from both minimums. Disabled buttons use neutral colors and keep their text at 4.5:1, but their borders are intentionally below 3:1. Secondary button borders are also below 3:1, because the text label identifies the control. Check contrast again when you override colors.
+In the default themes, the focus ring and input boundaries reach at least 3:1 against adjacent surfaces, and button and status text reaches 4.5:1. WCAG 2.2 exempts inactive controls from both minimums. Disabled buttons use neutral colors and keep their text at 4.5:1, but their borders are intentionally below 3:1. Secondary button borders are also below 3:1, because the text label identifies the control. The six chart colors reach 3:1 against the surface. Check contrast again when you override colors.
+
+## Theme modes
+
+Theme defaults to `theme="light"`. Four modes are available:
+
+| Mode | Result |
+| --- | --- |
+| `light`, `dark` | Always that theme |
+| `system` | Follows the device setting |
+| `inherit` | Follows the nearest ancestor with `data-theme` set to `light`, `dark` or `system`. It is light when there is none |
+
+The ancestor can be another Theme or your own element, such as `<html data-theme="system">`. The modes are plain CSS, so server-rendered pages paint correctly before hydration or without JavaScript. An inherited Theme takes the mode only. Tokens set directly on the outer Theme stay there.
+
+nf-ui never injects a script. To apply a stored preference before paint, set `data-theme` on html from the inline script that your content security policy already allows, and use `theme="inherit"` below it:
+
+```html
+<html data-theme="system">
+  <head>
+    <script nonce="{your request nonce}">
+      const saved = localStorage.getItem("theme")
+      if (saved === "light" || saved === "dark")
+        document.documentElement.dataset.theme = saved
+    </script>
+  </head>
+</html>
+```
+
+In Next.js, add `suppressHydrationWarning` to html, because the script changes the attribute before React starts.
+
+## Brand inputs
+
+Set brand inputs on any ancestor, and every Theme below it picks them up. The default palette stays in place without them.
+
+```css
+:root {
+  --nf-brand-light-paper: #f5f8ff;
+  --nf-brand-light-surface: #ffffff;
+  --nf-brand-light-ink: #0f1b3d;
+  --nf-brand-light-accent: #2563eb;
+  --nf-brand-light-on-accent: #ffffff;
+  --nf-brand-dark-accent: #7aa2ff;
+  --nf-brand-dark-on-accent: #0b1430;
+}
+```
+
+Every color and shadow token has a `--nf-brand-light-*` and a `--nf-brand-dark-*` input. Font, type size and radius tokens have one shared input, such as `--nf-brand-font-ui` or `--nf-brand-radius`. The font inputs accept the names that font loaders generate, for example `variable: "--nf-brand-font-ui"` with `next/font`. Headings use the surrounding font until `--nf-brand-font-heading` is set.
+
+Values are chosen in this order:
+
+1. A token set on the Theme, such as `style={{ "--nf-accent": "#2563eb" }}`. It applies to that Theme only.
+2. The brand input.
+3. For `sub`, `line`, `edge`, `quiet` and `tint`, a mix of the brand ink and surface when both are set.
+4. The default.
+
+Links, selection marks and native controls use `accent-ink`, which follows the accent. Give a pale accent a darker `accent-ink` in the light theme. `sub`, `control-edge`, `focus`, `danger-fill` and `on-danger` are the other inputs to adjust when a palette needs more contrast. The defaults and a blue and a yellow brand are tested in both themes. Other palettes need their own checks. `npx --package=@noxfabric/cli noxfabric theme brand.json` writes the CSS from a JSON file and reports the contrast of common token pairs.
+
+### Token versioning
+
+The tokens listed under `theming` in `components.json`, and their brand inputs, are public API. Before 1.0, a minor release may rename or remove one, and its release notes say so. Patch releases only add tokens or correct a default for accessibility. `--nf-when-*`, `--nf-derived-*` and variables declared inside a component are internal.
+
+### Changes from 0.5
+
+- The second chart color is `#c97b1d` in the light theme, because `#d68623` reached only 2.9:1 on white. The dark theme keeps the old value.
+- Digits have equal widths in apps built with Vite, as they already had elsewhere. The CSS minifier used to drop that setting.
+- Text on primary buttons uses `--nf-on-accent`, which defaults to `--nf-surface` as before.
 
 ## Collections and workspaces
 

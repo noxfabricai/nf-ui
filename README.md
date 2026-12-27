@@ -52,7 +52,7 @@ npx --package=@noxfabric/cli noxfabric banner
 
 For YAML editing, install `yaml` and pass `yamlCodec` from `@noxfabric/ui/yaml` to ConfigurationEditor.
 
-Import the stylesheet once in your Vite entry, App Router root layout or Pages Router custom App. Wrap the components in `Theme` to scope light or dark colors and comfortable or compact density.
+Import the stylesheet once in your Vite entry, App Router root layout or Pages Router custom App. Wrap the components in `Theme` to scope colors and comfortable or compact density. The theme can be light, dark, the device setting (`system`) or the one around it (`inherit`). Set [brand inputs](packages/ui/README.md#brand-inputs) to use your own colors and fonts.
 
 ```tsx
 import '@noxfabric/ui/styles.css'
@@ -137,7 +137,7 @@ Run `npm run dev:next` in another terminal for the Next.js examples. Both comman
 | --- | --- |
 | [UI package](packages/ui) | Inspect the public types and scoped styles |
 | [Vite console](apps/vite) | Filter email logs, preview a row and inspect its timeline |
-| [Next.js](apps/next) | Open `/` for App Router and `/classic` for Pages Router |
+| [Next.js](apps/next) | Open `/` and `/theme` for App Router, `/classic` and `/theme-classic` for Pages Router |
 
 The console uses synthetic data. Actions and preferences are stored in the browser. The explorer and inspector are reference screens, outside the package API.
 

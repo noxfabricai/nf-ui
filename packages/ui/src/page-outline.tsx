@@ -181,7 +181,7 @@ export function PageOutline({
           <path
             ref={highlight}
             fill="none"
-            stroke="var(--nf-accent)"
+            stroke="var(--nf-accent-ink)"
             strokeLinecap="round"
             className="nf-outline-active"
           />

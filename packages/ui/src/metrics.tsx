@@ -22,14 +22,7 @@ const format = (n: number | null) =>
   n === null
     ? "No sample"
     : n.toLocaleString("en-US", { maximumFractionDigits: 3 });
-const colors = [
-  "#218e73",
-  "#d68623",
-  "#5286d9",
-  "#cc596b",
-  "#9764cb",
-  "#5b99a3",
-];
+const chartColors = 6;
 function Chart({
   title,
   range,
@@ -45,7 +38,7 @@ function Chart({
   const data = series.flatMap((s, i) => {
     const color = s.tone
       ? "var(--nf-" + s.tone + ")"
-      : colors[i % colors.length];
+      : "var(--nf-chart-" + ((i % chartColors) + 1) + ")";
     const current = {
       name: s.label,
       color,

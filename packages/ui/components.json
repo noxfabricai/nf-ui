@@ -7,12 +7,14 @@
     {
       "name": "Theme",
       "boundary": "universal",
-      "useWhen": "Scope colors and density around nf-ui components.",
-      "description": "The wrapper scopes CSS variables and color scheme. Defaults to theme=\"light\" and density=\"comfortable\". Nest it to preview a different theme inside a page. Override --nf-focus to change the focus ring independently of --nf-accent.",
+      "useWhen": "Scope colors, theme mode and density around nf-ui components.",
+      "description": "The wrapper scopes CSS variables and color scheme. Defaults to theme=\"light\" and density=\"comfortable\". theme=\"system\" follows the device and theme=\"inherit\" follows the nearest ancestor with a data-theme of light, dark or system, such as html, and is light without one. Both work in CSS alone. Set --nf-brand-* inputs on any ancestor to brand every Theme below it, or a token such as --nf-focus on one Theme to change only that Theme.",
       "props": {
         "theme": [
           "light",
-          "dark"
+          "dark",
+          "system",
+          "inherit"
         ],
         "density": [
           "comfortable",
@@ -1029,6 +1031,136 @@
       "reviewNetworks",
       "readAuditFilters",
       "writeAuditFilters"
+    ]
+  },
+  "theming": {
+    "colorInputs": "--nf-brand-{light|dark}-{token} for every token in the groups with perTheme",
+    "sharedInputs": "--nf-brand-{token} for every font, text and radius token",
+    "precedence": [
+      "A token set on the Theme",
+      "The brand input",
+      "A color derived from the brand ink and surface: sub, line, edge, quiet and tint",
+      "The default"
+    ],
+    "groups": [
+      {
+        "name": "Color",
+        "useWhen": "Surfaces, text and separators.",
+        "perTheme": true,
+        "tokens": [
+          "--nf-paper",
+          "--nf-surface",
+          "--nf-ink",
+          "--nf-sub",
+          "--nf-line",
+          "--nf-edge",
+          "--nf-quiet",
+          "--nf-tint"
+        ]
+      },
+      {
+        "name": "Accent",
+        "useWhen": "Filled primary controls use accent with on-accent. Links, selection marks and native controls use accent-ink.",
+        "perTheme": true,
+        "tokens": [
+          "--nf-accent",
+          "--nf-on-accent",
+          "--nf-accent-ink"
+        ]
+      },
+      {
+        "name": "Status",
+        "useWhen": "State colors. Destructive buttons use danger-fill with on-danger.",
+        "perTheme": true,
+        "tokens": [
+          "--nf-success",
+          "--nf-warning",
+          "--nf-info",
+          "--nf-danger",
+          "--nf-danger-fill",
+          "--nf-on-danger"
+        ]
+      },
+      {
+        "name": "Interaction",
+        "useWhen": "Input boundaries, focus ring, and the washes and backdrop drawn over other content.",
+        "perTheme": true,
+        "tokens": [
+          "--nf-control-edge",
+          "--nf-focus",
+          "--nf-hover",
+          "--nf-pressed",
+          "--nf-backdrop"
+        ]
+      },
+      {
+        "name": "Focus geometry",
+        "useWhen": "Width and offset of the focus ring.",
+        "tokens": [
+          "--nf-focus-width",
+          "--nf-focus-offset"
+        ]
+      },
+      {
+        "name": "Chart",
+        "useWhen": "Categorical series without a tone, in order. They carry no status meaning.",
+        "perTheme": true,
+        "tokens": [
+          "--nf-chart-1",
+          "--nf-chart-2",
+          "--nf-chart-3",
+          "--nf-chart-4",
+          "--nf-chart-5",
+          "--nf-chart-6"
+        ]
+      },
+      {
+        "name": "Elevation",
+        "useWhen": "Shadows for raised and overlaid surfaces.",
+        "perTheme": true,
+        "tokens": [
+          "--nf-shadow-raised",
+          "--nf-shadow-overlay"
+        ]
+      },
+      {
+        "name": "Typography",
+        "useWhen": "Font stacks and type sizes. The heading font is inherited until a brand sets it.",
+        "tokens": [
+          "--nf-font-ui",
+          "--nf-font-heading",
+          "--nf-font-mono",
+          "--nf-text-xs",
+          "--nf-text-sm",
+          "--nf-text-md",
+          "--nf-text-lg",
+          "--nf-text-figure",
+          "--nf-text-xl"
+        ]
+      },
+      {
+        "name": "Radius",
+        "useWhen": "Controls and panels use radius, nested items radius-sm, and chart marks radius-xs.",
+        "tokens": [
+          "--nf-radius",
+          "--nf-radius-sm",
+          "--nf-radius-xs"
+        ]
+      },
+      {
+        "name": "Spacing and density",
+        "useWhen": "Shared gaps, and control and row heights per density.",
+        "tokens": [
+          "--nf-space-xs",
+          "--nf-space-sm",
+          "--nf-space-md",
+          "--nf-space-lg",
+          "--nf-space-xl",
+          "--nf-control",
+          "--nf-control-small",
+          "--nf-row"
+        ]
+      }
     ]
   }
 }
