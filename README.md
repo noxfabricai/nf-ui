@@ -1,5 +1,13 @@
 # ![nf-ui — NoxFabric design system](docs/assets/nf-ui.svg)
 
+<p>
+  <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v0.4.0"><img src="docs/assets/chip-release.svg" alt="Release v0.4.0"></a>
+  <a href="https://www.npmjs.com/package/@noxfabric/ui"><img src="docs/assets/chip-npm.svg" alt="npm package @noxfabric/ui"></a>
+  <a href="https://github.com/noxfabricai/nf-ui/actions/workflows/check.yml"><img src="https://github.com/noxfabricai/nf-ui/actions/workflows/check.yml/badge.svg?branch=main" alt="Foundation workflow"></a>
+  <a href="https://github.com/noxfabricai/nf-ui/actions/workflows/pages.yml"><img src="https://github.com/noxfabricai/nf-ui/actions/workflows/pages.yml/badge.svg?branch=main" alt="Documentation workflow"></a>
+  <a href="LICENSE"><img src="docs/assets/chip-license.svg" alt="MIT license"></a>
+</p>
+
 Engineered by [NoxFabric](https://noxfabric.com/?ref=github)
 
 nf-ui is NoxFabric’s React design system for cloud consoles and developer tools. It pairs typed components with scoped CSS variables so a dense log table and a resource detail view can share the same typography, colors and spacing.

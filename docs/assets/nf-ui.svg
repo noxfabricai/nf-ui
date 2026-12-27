@@ -3,9 +3,18 @@
   <desc id="desc">The three slashes of the nf-ui mark repeated on a stack of interface layers.</desc>
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      .top {animation: settle 1.6s cubic-bezier(.2,.8,.2,1)}
-      .middle {animation: settle 1.1s cubic-bezier(.2,.8,.2,1)}
-      @keyframes settle {from {transform:translateY(20px)} to {transform:translateY(0)}}
+      .top { animation: settle 900ms cubic-bezier(.22,1,.36,1) both; }
+      .middle { animation: settle 720ms 80ms cubic-bezier(.22,1,.36,1) both; }
+      .trace { animation: trace 1.3s 200ms ease-out both; }
+      @keyframes settle {
+        from { transform: translateY(16px); }
+        to { transform: translateY(0); }
+      }
+      @keyframes trace {
+        from { stroke-dashoffset: 240; opacity: 0; }
+        32% { opacity: .8; }
+        to { stroke-dashoffset: 0; opacity: .65; }
+      }
     }
   </style>
   <defs>
@@ -26,6 +35,8 @@
   <use href="#mark" transform="translate(56 46) scale(2.35)" fill="#fafafa"/>
   <text x="161" y="106" fill="#fafafa" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="78" letter-spacing="-4">nf-ui</text>
   <text x="57" y="147" fill="#c9c9c9" font-family="monospace" font-size="16" letter-spacing="2">NOXFABRIC / DESIGN SYSTEM</text>
+  <path class="trace" d="M548 147h56l38-19m241-64h23l24-12" fill="none"
+    stroke="#a5a5a5" stroke-width="1.25" stroke-dasharray="240" opacity=".65"/>
   <g transform="translate(753 68)">
     <use href="#plate" y="54"/>
     <g class="middle"><use href="#plate" y="27"/></g>
