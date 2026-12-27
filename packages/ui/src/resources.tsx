@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, useRef, type KeyboardEvent } from "react";
+import { isPlainClick, LinkButton, type LinkComponent } from "./links.js";
 import { Button } from "./primitives.js";
 export type Resource = { id: string; label: string; scope: string };
 type Page = { items: Resource[]; more: boolean };
@@ -326,13 +327,28 @@ export type Command = {
   destructive?: boolean;
   run: () => void | Promise<void>;
 };
+/**
+ * A command that goes to a page. Choosing it closes the palette and returns
+ * focus to the control that opened it, then the link navigates.
+ */
+export type CommandLink = {
+  id: string;
+  label: string;
+  group: string;
+  href: string;
+};
 export type CommandPaletteProps = {
   shortcut?: string;
-  search: (query: string, signal: AbortSignal) => Promise<Command[]>;
+  search: (
+    query: string,
+    signal: AbortSignal,
+  ) => Promise<(Command | CommandLink)[]>;
+  linkComponent?: LinkComponent;
 };
 export function CommandPalette({
   shortcut = "k",
   search,
+  linkComponent,
 }: CommandPaletteProps) {
   const dialog = useRef<HTMLDialogElement>(null),
     previous = useRef<HTMLElement | null>(null);
@@ -378,6 +394,7 @@ export function CommandPalette({
         {open && (
           <Results
             search={search}
+            linkComponent={linkComponent}
             recent={recent}
             done={(id) => {
               if (id)
@@ -392,10 +409,12 @@ export function CommandPalette({
 }
 function Results({
   search,
+  linkComponent,
   recent,
   done,
 }: {
   search: CommandPaletteProps["search"];
+  linkComponent?: LinkComponent;
   recent: string[];
   done: (id?: string) => void;
 }) {
@@ -405,7 +424,7 @@ function Results({
     [error, setError] = useState(false);
   const { data, notice } = useResults(q, (s) => search(q, s));
   const list = data || [];
-  const blocks = new Map<string, Command[]>();
+  const blocks = new Map<string, (Command | CommandLink)[]>();
   if (!q && recent.length)
     blocks.set(
       "Recent",
@@ -438,7 +457,7 @@ function Results({
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           const items = Array.from(
             e.currentTarget.querySelectorAll<HTMLElement>(
-              "input,button:not(:disabled)",
+              "input,button:not(:disabled),a[href]",
             ),
           );
           e.preventDefault();
@@ -473,8 +492,13 @@ function Results({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && list.length && !busy)
-                execute([...blocks.values()].flat()[0]);
+              if (e.key !== "Enter" || !list.length || busy) return;
+              const first = [...blocks.values()].flat()[0];
+              if ("href" in first)
+                e.currentTarget.parentElement
+                  ?.querySelector<HTMLAnchorElement>("a[href]")
+                  ?.click();
+              else execute(first);
             }}
           />
           {notice}
@@ -483,11 +507,26 @@ function Results({
             items.length ? (
               <div className="nf-stack" key={group}>
                 <b>{group}</b>
-                {items.map((c) => (
-                  <Button disabled={busy} key={c.id} onClick={() => execute(c)}>
-                    {c.label}
-                  </Button>
-                ))}
+                {items.map((c) =>
+                  "href" in c ? (
+                    <LinkButton
+                      key={c.id}
+                      href={c.href}
+                      linkComponent={linkComponent}
+                      onClick={(e) => isPlainClick(e) && done(c.id)}
+                    >
+                      {c.label}
+                    </LinkButton>
+                  ) : (
+                    <Button
+                      disabled={busy}
+                      key={c.id}
+                      onClick={() => execute(c)}
+                    >
+                      {c.label}
+                    </Button>
+                  ),
+                )}
               </div>
             ) : null,
           )}

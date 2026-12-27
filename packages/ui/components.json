@@ -93,6 +93,32 @@
       "example": "<Button tone=\"primary\" type=\"submit\">Save view</Button>"
     },
     {
+      "name": "LinkButton",
+      "file": "links",
+      "boundary": "universal",
+      "useWhen": "Go to a page or download a file from a control that looks like a button.",
+      "description": "Renders a native anchor, so copying the address and opening a new tab work. Takes the tones, sizes and icons of Button. Use Button for actions. A link has no disabled state, so leave it out or explain why when it does not apply. Pass linkComponent for a framework link.",
+      "example": "<LinkButton href=\"/invoices/new\" tone=\"primary\">New invoice</LinkButton>",
+      "required": [
+        "href"
+      ],
+      "props": {
+        "href": "string",
+        "tone": [
+          "primary",
+          "secondary",
+          "danger"
+        ],
+        "size": [
+          "small",
+          "medium"
+        ],
+        "icon": "ReactNode",
+        "iconEnd": "ReactNode",
+        "linkComponent": "component that renders href as a native anchor"
+      }
+    },
+    {
       "name": "CopyButton",
       "boundary": "client",
       "useWhen": "Copy a non-sensitive text value to the clipboard in a secure context.",
@@ -372,7 +398,7 @@
       "category": "Console",
       "boundary": "universal",
       "useWhen": "Move between pages that share a header.",
-      "description": "Native links in a named navigation landmark. current is the ID of the tab for this page and sets aria-current. For views without a URL, use Tabs.",
+      "description": "Native links in a named navigation landmark. current is the ID of the tab for this page and sets aria-current. For views without a URL, use Tabs. Pass linkComponent for a framework link.",
       "example": "<NavTabs label=\"Billing\" current=\"invoices\" items={[{id:\"usage\",label:\"Usage\",href:\"/billing/usage\"},{id:\"invoices\",label:\"Invoices\",href:\"/billing/invoices\"}]} />",
       "required": [
         "label",
@@ -381,7 +407,8 @@
       "props": {
         "label": "string",
         "items": "NavTab[]",
-        "current": "string"
+        "current": "string",
+        "linkComponent": "component that renders href as a native anchor"
       }
     },
     {
@@ -463,7 +490,7 @@
       "category": "Console",
       "boundary": "universal",
       "useWhen": "Start a page with its title and main actions.",
-      "description": "Renders the h1, so use it once per page. Pass your own breadcrumb links, and put a status or identifier in meta.",
+      "description": "Renders the h1, so use it once per page. Pass Breadcrumbs for the location, and put a status or identifier in meta.",
       "example": "<PageHeader title=\"Invoices\" description=\"Billed monthly in USD\" actions={<Button tone=\"primary\">Download all</Button>} />",
       "required": [
         "title"
@@ -477,12 +504,29 @@
       }
     },
     {
+      "name": "Breadcrumbs",
+      "file": "links",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Show where a page sits and link to the levels above it.",
+      "description": "An ordered list of native links in a named navigation landmark. The last item is the current page. Omit href for a level without a page. label defaults to \"Breadcrumbs\".",
+      "example": "<Breadcrumbs items={[{id:\"billing\",label:\"Billing\",href:\"/billing\"},{id:\"invoices\",label:\"Invoices\",href:\"/billing/invoices\"}]} />",
+      "required": [
+        "items"
+      ],
+      "props": {
+        "items": "Breadcrumb[]",
+        "label": "string",
+        "linkComponent": "component that renders href as a native anchor"
+      }
+    },
+    {
       "name": "Pagination",
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
       "useWhen": "Move through pages of records.",
-      "description": "Pass getHref for real links with one URL per page, or onPage for paging in place. The current page has aria-current=\"page\" and the summary is announced when it changes. Numbered pages need pageCount and can be turned off with showPages={false}. When the total is unknown, omit pageCount and set hasNext.",
+      "description": "Pass getHref for real links with one URL per page, or onPage for paging in place. With both, unmodified clicks call onPage and other clicks follow the link. The current page has aria-current=\"page\" and the summary is announced when it changes. Numbered pages need pageCount and can be turned off with showPages={false}. When the total is unknown, omit pageCount and set hasNext.",
       "example": "<Pagination page={2} pageCount={8} getHref={page=>\"/invoices?page=\"+page} />",
       "required": [
         "page"
@@ -495,16 +539,17 @@
         "summary": "ReactNode",
         "showPages": "boolean",
         "getHref": "(page: number) → string",
-        "onPage": "(page: number) → void"
+        "onPage": "(page: number) → void",
+        "linkComponent": "component that renders href as a native anchor"
       }
     },
     {
       "name": "DataTable",
       "file": "table",
       "boundary": "client",
-      "useWhen": "Display a sorted collection with stable row keys.",
-      "description": "Pass the full filtered and sorted array. Supply onPage for controlled, one-based paging. Pin one column and resize with the handle or arrow keys. Virtual mode assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus.",
-      "example": "<DataTable label=\"Regions\" rows={[\"East\",\"West\"]} rowKey={x=>x} columns={[{id:\"name\",label:\"Region\",render:x=>x}]} />",
+      "useWhen": "Display a sorted collection, or one page of it from a server, with stable row keys.",
+      "description": "mode defaults to \"client\": pass the full filtered and sorted array and supply onPage for controlled, one-based paging. With \"server\", pass the rows of one page with page, pageSize and either total or hasNext. With \"unpaged\", all supplied rows show without a pager. pageHref makes the pager use links, and rowHref adds an Open link to each row. Columns with field and format are plain data, so a server component can pass them. Columns with render need a client module. locale defaults to \"en-US\" and dates to UTC. columnFeatures defaults to pin and resize in client mode and to none in the other modes. Resize with the handle or arrow keys. Virtual mode needs client mode, assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus. Narrow screens scroll the table sideways.",
+      "example": "<DataTable label=\"Invoices\" mode=\"server\" page={2} pageSize={25} total={61} pageHref={{href:\"/invoices\"}} rows={[{id:\"INV-2048\",amount:1284.6}]} rowKey=\"id\" columns={[{field:\"id\",label:\"Invoice\"},{field:\"amount\",label:\"Amount\",format:{type:\"currency\",currency:\"USD\"}}]} />",
       "required": [
         "rows",
         "columns",
@@ -513,11 +558,19 @@
       ],
       "props": {
         "rows": "readonly T[]",
-        "columns": "Column<T>[]",
+        "columns": "(Column<T> | FieldColumn<T>)[]",
         "label": "string",
-        "rowKey": "(row: T) → string",
+        "rowKey": "field name or (row: T) → string",
+        "mode": [
+          "client",
+          "server",
+          "unpaged"
+        ],
         "page": "number",
         "pageSize": "number",
+        "total": "number",
+        "hasNext": "boolean",
+        "pageHref": "PageLink or (page: number) → string",
         "onPage": "page callback",
         "sort": "column ID",
         "ascending": "boolean",
@@ -526,12 +579,18 @@
         "onSelection": "ID list callback",
         "onPreview": "row callback",
         "onOpen": "row callback",
+        "rowHref": "field name or (row: T) → string",
+        "linkComponent": "component that renders href as a native anchor",
         "actions": "row renderer",
         "activeKey": "string",
         "virtual": "boolean",
+        "columnFeatures": "(\"pin\" | \"resize\")[]",
+        "toolbar": "ReactNode",
         "loading": "boolean",
+        "loadingContent": "ReactNode",
         "error": "string",
-        "empty": "ReactNode"
+        "empty": "ReactNode",
+        "locale": "string"
       }
     },
     {
@@ -618,14 +677,15 @@
       "file": "resources",
       "boundary": "client",
       "useWhen": "Search grouped actions with Ctrl or Command and a shortcut key.",
-      "description": "Return matching commands through the search callback. Search results from stale requests are ignored. Destructive commands require confirmation. Recent commands live for the mounted session.",
+      "description": "Return matching commands through the search callback. Search results from stale requests are ignored. Destructive commands require confirmation. Recent commands live for the mounted session. Return an item with href instead of run for a page. Choosing it closes the palette, returns focus to the control that opened it and follows the link. Clicks with a modifier key keep the palette open.",
       "example": "<CommandPalette shortcut=\"j\" search={async()=>[{id:\"log\",label:\"Show logs\",group:\"Workspace\",run:()=>console.log(\"logs\")}]} />",
       "required": [
         "search"
       ],
       "props": {
         "shortcut": "string",
-        "search": "query and signal → Promise<Command[]>"
+        "search": "query and signal → Promise<(Command | CommandLink)[]>",
+        "linkComponent": "component that renders href as a native anchor"
       }
     },
     {
@@ -711,12 +771,11 @@
       "file": "workspace",
       "boundary": "client",
       "useWhen": "Render nested workspace routes, breadcrumbs, pins and recent resources.",
-      "description": "Provide authorized items only. Set mobile when showing the menu on small screens and handle onDismiss. Storage keys are isolated by workspace. breadcrumbs defaults to true and renders a labelled navigation landmark with an ordered list. The active item is marked as the current page.",
-      "example": "<Navigation workspace=\"demo\" items={[{id:\"home\",label:\"Home\"}]} active=\"home\" onNavigate={console.log} />",
+      "description": "Provide authorized items only. Items with an href are native links, and linkComponent renders them with a framework link. onNavigate replaces the navigation for unmodified clicks, so leave it out when the link should navigate. Items without an href are buttons for onNavigate, or headings without it. badge shows a count and describes the item without changing its name. Set mobile when showing the menu on small screens and handle onDismiss. Storage keys are isolated by workspace. breadcrumbs defaults to true and renders a labelled navigation landmark with an ordered list. The active item is marked as the current page.",
+      "example": "<Navigation workspace=\"demo\" items={[{id:\"home\",label:\"Home\",href:\"/\"},{id:\"alerts\",label:\"Alerts\",href:\"/alerts\",badge:{value:3,label:\"3 open alerts\"}}]} active=\"home\" />",
       "required": [
         "items",
         "active",
-        "onNavigate",
         "workspace"
       ],
       "props": {
@@ -728,7 +787,8 @@
         "collapsed": "boolean",
         "mobile": "boolean",
         "onDismiss": "close callback",
-        "breadcrumbs": "boolean"
+        "breadcrumbs": "boolean",
+        "linkComponent": "component that renders href as a native anchor"
       }
     },
     {
@@ -1410,7 +1470,9 @@
       "normalizeNetwork",
       "reviewNetworks",
       "readAuditFilters",
-      "writeAuditFilters"
+      "writeAuditFilters",
+      "safeHref",
+      "pageHref"
     ]
   },
   "theming": {

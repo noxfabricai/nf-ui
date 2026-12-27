@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { intercept, type LinkComponent } from "./links.js";
 import { Button, type StatusIndicatorProps } from "./primitives.js";
 
 type Box<T extends "div" | "section" | "nav" | "dl"> = Omit<
@@ -139,7 +140,7 @@ export function DescriptionList({
 export type PageHeaderProps = Box<"div"> & {
   title: ReactNode;
   description?: ReactNode;
-  /** Location above the title, such as breadcrumb links. */
+  /** Location above the title, usually Breadcrumbs. */
   breadcrumbs?: ReactNode;
   /** Status or identifiers beside the title. */
   meta?: ReactNode;
@@ -183,16 +184,19 @@ export type NavTabsProps = Box<"nav"> & {
   items: NavTab[];
   /** ID of the tab for the current page. */
   current?: string;
+  linkComponent?: LinkComponent;
 };
 /** Links between pages that share a header. For in-page views, use Tabs. */
 export function NavTabs({
   label,
   items,
   current,
+  linkComponent: Link,
   testId,
   className = "",
   ...rest
 }: NavTabsProps) {
+  const Tag = Link ?? "a";
   return (
     <nav
       data-testid={testId}
@@ -203,13 +207,13 @@ export function NavTabs({
       <ul className="nf-tab-list">
         {items.map((item) => (
           <li key={item.id}>
-            <a
+            <Tag
               className="nf-tab"
               href={item.href}
               aria-current={item.id === current ? "page" : undefined}
             >
               {item.label}
-            </a>
+            </Tag>
           </li>
         ))}
       </ul>
@@ -229,11 +233,14 @@ export type PaginationProps = Box<"nav"> & {
   summary?: ReactNode;
   /** Numbered pages. Needs pageCount. */
   showPages?: boolean;
+  /** Renders the page links. Only used with getHref. */
+  linkComponent?: LinkComponent;
 } & (
     | {
         /** Renders real links, one URL for each page. */
         getHref: (page: number) => string;
-        onPage?: undefined;
+        /** Replaces the navigation for unmodified clicks. */
+        onPage?: (page: number) => void;
       }
     | {
         /** Renders buttons for paging inside the page. */
@@ -260,6 +267,7 @@ export function Pagination({
   hasNext = pageCount !== undefined && page < pageCount,
   summary,
   showPages = true,
+  linkComponent: Link,
   getHref,
   onPage,
   testId,
@@ -285,19 +293,28 @@ export function Pagination({
           {content}
         </Button>
       );
+    const shared = {
+      className: "nf-button",
+      "data-tone": "secondary",
+      "aria-label": name,
+      rel,
+    };
+    if (!enabled)
+      return (
+        <a {...shared} role="link" aria-disabled="true">
+          {content}
+        </a>
+      );
+    const Tag = Link ?? "a";
     return (
-      <a
-        className="nf-button"
-        data-tone="secondary"
-        aria-label={name}
+      <Tag
+        {...shared}
         aria-current={current}
-        rel={rel}
-        {...(enabled
-          ? { href: getHref(target) }
-          : { role: "link", "aria-disabled": true })}
+        href={getHref(target)}
+        onClick={intercept(onPage && (() => onPage(target)))}
       >
         {content}
-      </a>
+      </Tag>
     );
   };
   return (

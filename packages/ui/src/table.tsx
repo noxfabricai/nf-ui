@@ -6,19 +6,72 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
-import { Button } from "./primitives.js";
+import {
+  cellAlign,
+  cellFormatter,
+  type CellFormat,
+  type CellValue,
+  type FieldKey,
+} from "./cells.js";
 import { Pagination } from "./layout.js";
+import { intercept, type LinkComponent } from "./links.js";
+import { pageHref as pageUrl, safeHref, type PageLink } from "./models.js";
+import { Button } from "./primitives.js";
 export type Column<T> = {
   id: string;
   label: string;
   render: (row: T) => ReactNode;
   width?: number;
+  align?: "start" | "end";
+  /** Set it to false to leave one column out of onSort. */
+  sortable?: boolean;
 };
+/** A column described with plain data, for use from server components. */
+export type FieldColumn<T> = {
+  /** Defaults to field. */
+  id?: string;
+  label: string;
+  field: FieldKey<T>;
+  format?: CellFormat;
+  /**
+   * Field with the URL that the value links to. Other schemes than http,
+   * https, mailto and tel show the value without a link.
+   */
+  hrefField?: FieldKey<T>;
+  width?: number;
+  /** Numbers and currency default to "end". */
+  align?: "start" | "end";
+  sortable?: boolean;
+};
+export type ColumnFeature = "pin" | "resize";
 export type DataTableProps<T> = {
   rows: readonly T[];
-  columns: Column<T>[];
-  rowKey: (row: T) => string;
+  columns: readonly (Column<T> | FieldColumn<T>)[];
+  /** A field with a unique value, or a function in a client module. */
+  rowKey: FieldKey<T> | ((row: T) => string);
   label: string;
+  /**
+   * "client" takes every row and pages in the browser. "server" takes the rows
+   * of one page. "unpaged" shows the rows it gets without a pager.
+   */
+  mode?: "client" | "server" | "unpaged";
+  /** All matching records, for server and unpaged. Omit it when unknown. */
+  total?: number;
+  /** Whether more records follow, for server and unpaged without a total. */
+  hasNext?: boolean;
+  /** Makes the pager use links. A function needs a client module. */
+  pageHref?: PageLink | ((page: number) => string);
+  /** Field or function with the URL of a row. Adds an Open link to each row. */
+  rowHref?: FieldKey<T> | ((row: T) => string | undefined);
+  linkComponent?: LinkComponent;
+  /** Header controls. Defaults to both in client mode and none elsewhere. */
+  columnFeatures?: readonly ColumnFeature[];
+  /** Controls above the table, outside the scrolling area. */
+  toolbar?: ReactNode;
+  /** Replaces the loading message, for example with a Skeleton. */
+  loadingContent?: ReactNode;
+  /** Formats values of field columns and record counts. Defaults to en-US. */
+  locale?: string;
   sort?: string;
   ascending?: boolean;
   onSort?: (id: string, ascending: boolean) => void;
@@ -36,11 +89,77 @@ export type DataTableProps<T> = {
   empty?: ReactNode;
   activeKey?: string;
 };
+const read = <T,>(row: T, field: FieldKey<T>) =>
+  (row as Record<string, CellValue>)[field];
+const resolve = <T, R>(
+  row: T,
+  source: FieldKey<T> | ((row: T) => R) | undefined,
+) =>
+  typeof source === "function"
+    ? source(row)
+    : source === undefined
+      ? undefined
+      : read(row, source);
+/** Turns a field column into the same shape as a column with a renderer. */
+function toColumn<T>(
+  column: Column<T> | FieldColumn<T>,
+  locale: string,
+  Link: LinkComponent | "a",
+): Column<T> {
+  if ("render" in column) return column;
+  const { field, format, hrefField, ...rest } = column;
+  const show = cellFormatter(format, locale);
+  return {
+    ...rest,
+    id: column.id ?? field,
+    align: cellAlign(format, column.align),
+    render: (row) => {
+      const content = show(read(row, field));
+      if (content === null)
+        return (
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="nf-visually-hidden">No value</span>
+          </>
+        );
+      const href = hrefField && safeHref(read(row, hrefField));
+      return href ? (
+        <Link className="nf-cell-link" href={href}>
+          {content}
+        </Link>
+      ) : (
+        content
+      );
+    },
+  };
+}
+/** The records in view and how many there are, as far as the host knows. */
+function describeRange(
+  start: number,
+  shown: number,
+  total: number | undefined,
+  hasNext: boolean,
+  format: (n: number) => string,
+) {
+  const range = shown ? `${format(start + 1)}–${format(start + shown)}` : "0";
+  if (total !== undefined) return `${range} of ${format(total)}`;
+  return hasNext ? `${range} of more than ${format(start + shown)}` : range;
+}
 export function DataTable<T>({
   rows,
   columns,
-  rowKey,
+  rowKey: keySource,
   label,
+  mode = "client",
+  total: givenTotal,
+  hasNext: givenNext,
+  pageHref,
+  rowHref,
+  linkComponent,
+  columnFeatures = mode === "client" ? ["pin", "resize"] : [],
+  toolbar,
+  loadingContent,
+  locale = "en-US",
   sort,
   ascending,
   onSort,
@@ -60,36 +179,59 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   const [widths, setWidths] = useState<Record<string, number>>({}),
     [pin, setPin] = useState(""),
-    [windowed, setWindowed] = useState(virtual),
+    [virtualized, setWindowed] = useState(virtual),
     [offset, setOffset] = useState(0);
   const scroll = useRef<HTMLDivElement>(null);
   const [fallbackPage, navigate] = useState(1);
+  const Link = linkComponent ?? "a";
+  const isClient = mode === "client",
+    windowed = isClient && virtual && virtualized,
+    linked = !!(onPage || pageHref);
   const count = rows.length,
     size = Math.max(1, Math.floor(pageSize) || 25),
-    paged = (!!onPage || virtual) && !windowed;
-  const page = Math.max(
+    paged = mode === "server" || (isClient && (linked || virtual) && !windowed);
+  const wantedPage = Math.max(
     1,
-    Math.min(
-      Math.floor(onPage ? requestedPage : fallbackPage) || 1,
-      Math.ceil(count / size),
-    ),
+    Math.floor(linked || !isClient ? requestedPage : fallbackPage) || 1,
   );
+  const page = isClient
+    ? Math.max(1, Math.min(wantedPage, Math.ceil(count / size)))
+    : wantedPage;
   const changePage = onPage ?? navigate;
   const start = windowed
     ? Math.min(Math.max(0, count - 20), offset)
     : paged
       ? (page - 1) * size
       : 0;
-  const visible = rows.slice(
+  const visible = isClient
+    ? rows.slice(start, start + (windowed ? 20 : paged ? size : count))
+    : rows;
+  const end = start + visible.length;
+  // Without a next page, the last record in view is the last one there is.
+  const total = isClient
+    ? count
+    : (givenTotal ?? (givenNext === false && count ? end : undefined));
+  const hasNext =
+    total === undefined ? !!givenNext : (paged ? start + size : end) < total;
+  const formatCount = isClient
+    ? String
+    : (n: number) => new Intl.NumberFormat(locale).format(n);
+  const summary = describeRange(
     start,
-    start + (windowed ? 20 : paged ? size : count),
+    visible.length,
+    total,
+    hasNext,
+    formatCount,
   );
+  const rowKey = (row: T) => String(resolve(row, keySource));
   const selected = new Set(selection),
     ids = visible.map(rowKey),
     all = ids.length > 0 && ids.every((id) => selected.has(id));
-  const cols = [...columns].sort(
-    (a, b) => Number(b.id === pin) - Number(a.id === pin),
-  );
+  const canPin = columnFeatures.includes("pin"),
+    canResize = columnFeatures.includes("resize");
+  const cols = columns
+    .map((c) => toColumn(c, locale, Link))
+    .sort((a, b) => Number(b.id === pin) - Number(a.id === pin));
   const width = (c: Column<T>) =>
     typeof widths[c.id] === "number" ? widths[c.id] : (c.width ?? 160);
   const resize = (c: Column<T>, n: number) =>
@@ -103,7 +245,9 @@ export function DataTable<T>({
           background: "var(--nf-surface)",
         }
       : {};
-  const hasActions = !!(actions || onPreview || onOpen);
+  const hasActions = !!(actions || onPreview || onOpen || rowHref);
+  const actionsWidth =
+    (actions ? 130 : onPreview || !rowHref ? 52 : 0) + (rowHref ? 64 : 0);
   const span = columns.length + Number(!!onSelection) + Number(hasActions);
   const gap = (n: number) =>
     n > 0 && windowed ? (
@@ -117,14 +261,15 @@ export function DataTable<T>({
   }, [page, sort, ascending, windowed]);
   return (
     <div className="nf-box nf-grid" aria-busy={loading}>
-      {virtual && (
+      {toolbar != null && <div className="nf-toolbar">{toolbar}</div>}
+      {isClient && virtual && (
         <Button onClick={() => setWindowed(!windowed)}>
           {windowed ? "Use paged table" : "Use virtual scrolling"}
         </Button>
       )}
       <div role="status">
         {loading
-          ? "Loading records…"
+          ? (loadingContent ?? "Loading records…")
           : error || (!count ? (empty ?? "No records") : null)}
       </div>
       <div
@@ -138,13 +283,13 @@ export function DataTable<T>({
       >
         <table
           aria-label={label}
-          aria-rowcount={count + 1}
+          aria-rowcount={total === undefined ? -1 : total + 1}
           style={{
             tableLayout: "fixed",
             width: "100%",
             minWidth: cols.reduce(
               (n, c) => n + width(c),
-              (onSelection ? 44 : 0) + (hasActions ? (actions ? 130 : 52) : 0),
+              (onSelection ? 44 : 0) + (hasActions ? actionsWidth : 0),
             ),
           }}
         >
@@ -153,7 +298,7 @@ export function DataTable<T>({
             {cols.map((c) => (
               <col key={c.id} style={{ width: width(c) }} />
             ))}
-            {hasActions && <col style={{ width: actions ? 130 : 52 }} />}
+            {hasActions && <col style={{ width: actionsWidth }} />}
           </colgroup>
           <thead>
             <tr>
@@ -190,8 +335,8 @@ export function DataTable<T>({
                       : undefined
                   }
                 >
-                  <div className="nf-head">
-                    {onSort ? (
+                  <div className="nf-head" data-align={c.align}>
+                    {onSort && c.sortable !== false ? (
                       <button
                         type="button"
                         onClick={() =>
@@ -204,38 +349,42 @@ export function DataTable<T>({
                     ) : (
                       c.label
                     )}
-                    <button
-                      type="button"
-                      aria-pressed={pin === c.id}
-                      aria-label={"Pin " + c.label}
-                      title="Pin column"
-                      onClick={() => setPin(pin === c.id ? "" : c.id)}
-                    >
-                      ⌖
-                    </button>
-                    <input
-                      className="nf-width"
-                      type="range"
-                      aria-label={"Resize " + c.label}
-                      min={100}
-                      max={640}
-                      step={1}
-                      value={width(c)}
-                      onChange={(e) => resize(c, +e.target.value)}
-                      onPointerDown={(e) => {
-                        e.preventDefault();
-                        const el = e.currentTarget,
-                          x = e.clientX,
-                          w = width(c);
-                        el.focus();
-                        el.setPointerCapture(e.pointerId);
-                        el.onpointermove = (ev) =>
-                          resize(c, w + ev.clientX - x);
-                        el.onlostpointercapture = () => {
-                          el.onpointermove = null;
-                        };
-                      }}
-                    />
+                    {canPin && (
+                      <button
+                        type="button"
+                        aria-pressed={pin === c.id}
+                        aria-label={"Pin " + c.label}
+                        title="Pin column"
+                        onClick={() => setPin(pin === c.id ? "" : c.id)}
+                      >
+                        ⌖
+                      </button>
+                    )}
+                    {canResize && (
+                      <input
+                        className="nf-width"
+                        type="range"
+                        aria-label={"Resize " + c.label}
+                        min={100}
+                        max={640}
+                        step={1}
+                        value={width(c)}
+                        onChange={(e) => resize(c, +e.target.value)}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          const el = e.currentTarget,
+                            x = e.clientX,
+                            w = width(c);
+                          el.focus();
+                          el.setPointerCapture(e.pointerId);
+                          el.onpointermove = (ev) =>
+                            resize(c, w + ev.clientX - x);
+                          el.onlostpointercapture = () => {
+                            el.onpointermove = null;
+                          };
+                        }}
+                      />
+                    )}
                   </div>
                 </th>
               ))}
@@ -245,7 +394,8 @@ export function DataTable<T>({
           <tbody>
             {gap(start)}
             {visible.map((r, i) => {
-              const k = rowKey(r);
+              const k = rowKey(r),
+                link = safeHref(resolve(r, rowHref));
               return (
                 <tr
                   key={k}
@@ -294,6 +444,7 @@ export function DataTable<T>({
                     <td key={c.id} style={sticky(c.id)}>
                       <div
                         className="nf-cell"
+                        data-align={c.align}
                         style={windowed ? { maxHeight: 46 } : undefined}
                       >
                         {c.render(r)}
@@ -313,7 +464,17 @@ export function DataTable<T>({
                           ›
                         </button>
                       )}
-                      {onOpen && !onPreview && (
+                      {link && (
+                        <Link
+                          className="nf-cell-link"
+                          href={link}
+                          aria-label={"Open " + k}
+                          onClick={intercept(onOpen && (() => onOpen(r)))}
+                        >
+                          Open
+                        </Link>
+                      )}
+                      {onOpen && !onPreview && !link && (
                         <button type="button" onClick={() => onOpen(r)}>
                           Open
                         </button>
@@ -323,20 +484,40 @@ export function DataTable<T>({
                 </tr>
               );
             })}
-            {gap(count - start - visible.length)}
+            {gap(count - end)}
           </tbody>
         </table>
       </div>
-      {paged && (
+      {paged && (linked || isClient) ? (
         <Pagination
           className="nf-foot"
           label={label + " pages"}
-          page={page}
-          hasNext={start + size < count}
-          onPage={changePage}
+          page={
+            total === undefined
+              ? page
+              : Math.min(page, Math.ceil(total / size) + 1)
+          }
+          hasNext={hasNext}
+          linkComponent={linkComponent}
+          {...(pageHref
+            ? {
+                onPage,
+                getHref:
+                  typeof pageHref === "function"
+                    ? pageHref
+                    : (n: number) => pageUrl(pageHref, n),
+              }
+            : { onPage: changePage })}
           showPages={false}
-          summary={`${count ? start + 1 : 0}–${start + visible.length} of ${count}`}
+          summary={summary}
         />
+      ) : (
+        !isClient &&
+        (paged || hasNext) && (
+          <div className="nf-foot" aria-live="polite">
+            {summary}
+          </div>
+        )
       )}
     </div>
   );

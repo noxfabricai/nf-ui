@@ -7,6 +7,7 @@ import {
   CommandPalette,
   Navigation,
   BulkActionBar,
+  LinkButton,
 } from "@noxfabric/ui";
 import {
   parseFilter,
@@ -211,23 +212,38 @@ function Modal({ title, close, children }) {
     </dialog>
   );
 }
+/** Native link that navigates in place, as a router link would. */
+function AppLink({ onClick, ...props }) {
+  return (
+    <a
+      {...props}
+      onClick={(e) => {
+        onClick?.(e);
+        if (e.defaultPrevented || e.button) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        history.pushState({}, "", props.href);
+        dispatchEvent(new PopStateEvent("popstate"));
+      }}
+    />
+  );
+}
 function App() {
   const [, draw] = useState(0),
     update = () => draw((x) => x + 1);
   const p = Object.fromEntries(new URLSearchParams(location.search));
-  function go(obj, replace = false) {
-    let params = new URLSearchParams({
+  function urlFor(obj) {
+    const params = new URLSearchParams({
       ...p,
       v: "1",
       columns: JSON.stringify(cols),
       ...obj,
     });
     for (let k of [...params.keys()]) if (!params.get(k)) params.delete(k);
-    history[replace ? "replaceState" : "pushState"](
-      {},
-      "",
-      location.pathname + "?" + params,
-    );
+    return location.pathname + "?" + params;
+  }
+  function go(obj, replace = false) {
+    history[replace ? "replaceState" : "pushState"]({}, "", urlFor(obj));
     update();
     setMobile(false);
   }
@@ -324,7 +340,19 @@ function App() {
   const m = data.find((x) => x.id === (p.message || p.peek)) || data[2],
     full = !!p.message,
     detail = full || p.peek;
+  const messageUrl = (id) =>
+    urlFor({ message: id, peek: "", tab: "", event: "" });
   const inspect = (id) => go({ message: id, peek: "", tab: "", event: "" });
+  const logsUrl = urlFor({
+    q: "",
+    view: "",
+    hours: 24,
+    page: "",
+    message: "",
+    peek: "",
+    tab: "",
+    event: "",
+  });
   const filter = (q, view = "", hours = p.hours) => {
     setDraft(q);
     S([]);
@@ -517,13 +545,14 @@ function App() {
         </div>
         <div className="grow" />
         <CommandPalette
+          linkComponent={AppLink}
           search={async (text) =>
             [
               {
                 id: "logs",
                 group: "Workspace",
                 label: "Email logs",
-                run: () => filter(""),
+                href: logsUrl,
               },
               {
                 id: "settings",
@@ -542,7 +571,7 @@ function App() {
                   id: x.id,
                   group: "Messages",
                   label: x.to + " · " + x.subject,
-                  run: () => inspect(x.id),
+                  href: messageUrl(x.id),
                 })),
             ].filter(
               (c) =>
@@ -565,16 +594,19 @@ function App() {
         <small>Workspace</small>
         <Navigation
           items={[
-            { id: "logs", label: "Email logs", icon: <Mail /> },
-            { id: "inspect", label: "Message inspector", icon: <ScanLine /> },
+            { id: "logs", label: "Email logs", href: logsUrl, icon: <Mail /> },
+            {
+              id: "inspect",
+              label: "Message inspector",
+              href: messageUrl(m.id),
+              icon: <ScanLine />,
+            },
           ]}
           workspace="acme"
           storage={localStorage}
           breadcrumbs={false}
           active={full ? "inspect" : p.view ? "" : "logs"}
-          onNavigate={(id) =>
-            id === "logs" ? filter("", "", 24) : inspect(m.id)
-          }
+          linkComponent={AppLink}
           collapsed={collapsed && !mobile}
           mobile={mobile}
           onDismiss={() => setMobile(false)}
@@ -784,10 +816,13 @@ function App() {
                         <code>{m.id}</code>
                         {copy(m.id)}
                         <div className="grow" />
-                        <button onClick={() => inspect(m.id)}>
+                        <LinkButton
+                          href={messageUrl(m.id)}
+                          linkComponent={AppLink}
+                          iconEnd={<ExternalLink />}
+                        >
                           Inspect
-                          <ExternalLink />
-                        </button>
+                        </LinkButton>
                       </div>
                       {panel}
                     </section>
@@ -800,6 +835,7 @@ function App() {
                   rowKey={(x) => x.id}
                   page={page}
                   onPage={(n) => go({ page: n, peek: "" })}
+                  pageHref={(n) => urlFor({ page: n, peek: "" })}
                   sort={sort}
                   ascending={asc}
                   onSort={(k, v) =>
@@ -829,7 +865,16 @@ function App() {
                           </span>
                         );
                       if (k === "status") return <Status s={x.status} />;
-                      if (k === "id") return <code title={x.id}>{x.id}</code>;
+                      if (k === "id")
+                        return (
+                          <AppLink
+                            className="nf-cell-link"
+                            href={messageUrl(x.id)}
+                            title={x.id}
+                          >
+                            <code>{x.id}</code>
+                          </AppLink>
+                        );
                       return <span title={x[k]}>{x[k]}</span>;
                     },
                   }))}

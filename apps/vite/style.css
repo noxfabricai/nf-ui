@@ -81,7 +81,7 @@ button:not(.nf-button):disabled {
   cursor: default;
 }
 .plain,
-aside button {
+aside :is(button, a) {
   border: 0;
   background: transparent;
   padding: 0;
@@ -188,7 +188,7 @@ small {
   margin: 6px 6px 5px 12px;
   min-height: 26px;
 }
-aside button {
+aside :is(button, a) {
   justify-content: flex-start;
   padding: 0 12px;
   gap: 11px;
@@ -198,11 +198,11 @@ aside button {
   font-weight: 500;
   overflow: hidden;
 }
-aside button span {
+aside :is(button, a) span {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-aside button:hover:not(:disabled) {
+aside :is(button:hover:not(:disabled), a:hover) {
   background: var(--nf-line);
 }
 aside .current {
@@ -769,7 +769,7 @@ aside small button.plain {
 aside .nf-nav {
   gap: 3px;
 }
-aside .nf-nav button {
+aside .nf-nav :is(button, a) {
   font-size: 14px;
 }
 .nf-detail .preview {

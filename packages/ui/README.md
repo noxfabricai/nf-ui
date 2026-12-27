@@ -156,12 +156,13 @@ The host validates, authorizes and saves. Browser validation is a convenience, s
 | Pagination | DataTable | ResourcePicker |
 | DescriptionList | ResourceWizard | AuditLogExplorer |
 | Skeleton | Metric | DataTable |
+| Breadcrumbs, LinkButton | Next.js examples, CommandPalette | Navigation, Vite console |
 | Tabs, NavTabs | Next.js examples | MessageInspector, Navigation |
 | Toast, Panel, PageHeader | Next.js examples | Vite console, ApprovalPanel |
 
 The last column is the rollout order. Each component moves over in the release that reworks it, and a new variant is added only when two of these consumers need it.
 
-Use NavTabs when every tab has a URL, and Tabs for views inside one page. Pagination takes `getHref` for real links or `onPage` for paging in place. Dialog and ConfirmDialog are open while rendered, so render them only when needed. Illustrations come from your app.
+Use NavTabs when every tab has a URL, and Tabs for views inside one page. Pagination takes `getHref` for real links or `onPage` for paging in place. With both, unmodified clicks call `onPage`. Dialog and ConfirmDialog are open while rendered, so render them only when needed. Illustrations come from your app.
 
 ### Changes from 0.5
 
@@ -171,6 +172,79 @@ Props and callbacks of the existing components are unchanged. These corrections 
 - Dialog titles are level 2 headings, and dialog text is linked as the description. Focus stays in the dialog while an action is pending.
 - Config, wizard, role and API key fields use visible labels as their names and link their errors with `aria-describedby`. Checkboxes sit beside their labels.
 - The DataTable pager is a navigation landmark named after the table, and announces the new range.
+
+## Links and routing
+
+Give Navigation items, Breadcrumbs, NavTabs and LinkButton an `href` and they render native anchors. Copying the address, opening a new tab and navigating without JavaScript all work. Use Button for actions that change something, and LinkButton to go somewhere.
+
+To navigate through your router, pass its link as `linkComponent`. It receives `href` and native anchor props. In the App Router, re-export the link from a client module first, because server components cannot pass the original to a client component:
+
+```tsx
+// AppLink.tsx
+"use client"
+export { default as AppLink } from 'next/link'
+```
+
+```tsx
+<Navigation
+  workspace="acme"
+  active="invoices"
+  linkComponent={AppLink}
+  items={[
+    { id: 'invoices', label: 'Invoices', href: '/invoices' },
+    { id: 'alerts', label: 'Alerts', href: '/alerts', badge: { value: 3, label: '3 open alerts' } },
+  ]}
+/>
+```
+
+The Pages Router can pass `next/link` directly. For a router whose link takes another prop, write a small adapter, such as `({ href, ...props }) => <RouterLink to={href} {...props} />`.
+
+- **Handling clicks yourself.** When `onNavigate`, `onPage` or `onOpen` is set together with a URL, it replaces the navigation for unmodified clicks. Clicks with Ctrl, Command, Shift or Alt still go to the browser. Leave the callback out when the link or `linkComponent` should navigate.
+- **Items without a URL.** A Navigation item without `href` is a button when `onNavigate` is set, and a heading for its children otherwise.
+- **Counts.** `badge.label` is read as the description of the item, so its name stays the same when the count changes.
+- **Commands.** CommandPalette results with `run` are buttons. Results with `href` are links. Choosing one closes the palette and returns focus to the control that opened it, then follows the link.
+- **Safe URLs.** Link props are used as given, so pass only URLs that your application builds. Run URLs from records or users through `safeHref` from `@noxfabric/ui/models`. It accepts relative URLs and http, https, mailto and tel, and returns undefined for the rest. DataTable does this for `hrefField` and `rowHref`. The check does not limit the destination host.
+
+## Server tables
+
+DataTable has three modes:
+
+| Mode | Rows you pass | Footer |
+| --- | --- | --- |
+| `client` (default) | All of them | A pager when `onPage`, `pageHref` or `virtual` is set |
+| `server` | One page, with `page` and `pageSize` | A pager when `pageHref` or `onPage` is set, or the range alone |
+| `unpaged` | The ones to show | The count, when `total` or `hasNext` says there are more |
+
+Pass `total` when you know it. Otherwise pass `hasNext`, and the footer reads "11–20 of more than 20" until the last page.
+
+Everything in this table is plain data, so it can come straight from a server component or `getServerSideProps`:
+
+```tsx
+<DataTable
+  label="Invoices"
+  mode="server"
+  page={page}
+  pageSize={25}
+  total={total}
+  pageHref={{ href: '/invoices?status=open' }}
+  linkComponent={AppLink}
+  rows={invoices}
+  rowKey="number"
+  columns={[
+    { field: 'number', label: 'Invoice', hrefField: 'url' },
+    { field: 'issued', label: 'Issued', format: { type: 'date' } },
+    { field: 'amount', label: 'Amount', format: { type: 'currency', currency: 'USD' } },
+  ]}
+/>
+```
+
+- **Formats.** `code`, `number`, `currency`, `date`, `dateTime`, `boolean` and `status`. Dates show the exact ISO time on hover. The locale defaults to `en-US` and the zone to UTC, so the server and the browser produce the same text. Missing values show a dash that is read as "No value".
+- **Links.** `hrefField` links a cell to the URL in another field. `rowHref` adds an Open link to each row. Rows are never wrapped in links, so buttons and inputs in cells keep working. `pageHref` sets one query parameter, `page` unless you name another, and keeps the rest of the URL.
+- **Custom cells.** Columns with `render` still work. They are functions, so define them in a client module.
+- **Column features.** Pinning and resizing are on in client mode and off in the other modes. Turn them on with `columnFeatures={["pin", "resize"]}`, or off with an empty array. `sortable: false` leaves a column out of `onSort`.
+- **Slots.** `toolbar` holds controls above the table. `loadingContent` replaces the loading message.
+- **Small screens.** The table scrolls sideways. There is no stacked layout, because it would separate values from their headers for screen readers.
+- **Exports.** Put the export link in `toolbar` only when the user may export, and check the permission again in the route that returns the file. `apps/next/app/audit-export` shows both.
 
 ## Collections and workspaces
 

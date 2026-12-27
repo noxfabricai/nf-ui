@@ -48,6 +48,53 @@ const storage = {
   setItem: (key, value) => localStorage.setItem(key, value),
 };
 const fields = { region: "text", count: "number", active: "boolean" };
+const invoices = Array.from({ length: 13 }, (_, i) => ({
+  number: "INV-" + (2048 - i),
+  issued: Date.UTC(2026, 11 - i, 1),
+  status: i === 0 ? "open" : i === 3 ? "overdue" : "paid",
+  amount: 1284.6 + ((i * 377) % 900),
+  url: "?invoice=INV-" + (2048 - i) + "#DataTable",
+}));
+/** Shows one page at a time, the way a server would return it. */
+function ServerInvoices() {
+  const [page, setPage] = useState(1);
+  return (
+    <DataTable
+      label="Invoices"
+      mode="server"
+      page={page}
+      pageSize={5}
+      total={invoices.length}
+      pageHref={{ href: "#DataTable", param: "invoices" }}
+      onPage={setPage}
+      rows={invoices.slice((page - 1) * 5, page * 5)}
+      rowKey="number"
+      toolbar={<strong>Invoices from a server</strong>}
+      columns={[
+        { field: "number", label: "Invoice", hrefField: "url", width: 120 },
+        { field: "issued", label: "Issued", format: { type: "date" } },
+        {
+          field: "status",
+          label: "Status",
+          format: {
+            type: "status",
+            values: {
+              paid: { label: "Paid", status: "success" },
+              open: { label: "Open", status: "info" },
+              overdue: { label: "Overdue", status: "danger" },
+            },
+          },
+        },
+        {
+          field: "amount",
+          label: "Amount",
+          format: { type: "currency", currency: "USD" },
+          width: 120,
+        },
+      ]}
+    />
+  );
+}
 export function CollectionPreview({ name }) {
   const [value, setValue] = useState([]),
     [text, setText] = useState(
@@ -127,6 +174,7 @@ export function CollectionPreview({ name }) {
                 : undefined
             }
           />
+          <ServerInvoices />
         </div>
       );
     case "FilterBuilder":
@@ -207,17 +255,26 @@ export function CollectionPreview({ name }) {
               await new Promise((resolve) =>
                 setTimeout(resolve, q.length === 1 ? 350 : 20),
               );
+              const matches = (label) =>
+                label.toLowerCase().includes(q.toLowerCase());
+              const pages = [
+                {
+                  id: "tables",
+                  label: "Go to tables",
+                  group: "Pages",
+                  href: "#DataTable",
+                },
+              ].filter((c) => matches(c.label));
               return ["Inspect API", "Delete sandbox"]
-                .filter((label) =>
-                  label.toLowerCase().includes(q.toLowerCase()),
-                )
+                .filter(matches)
                 .map((label) => ({
                   id: label,
                   label,
                   group: "Demo",
                   destructive: label.startsWith("Delete"),
                   run: () => setText("Simulated · " + label),
-                }));
+                }))
+                .concat(pages);
             }}
           />
           <code>{text || "Ctrl / ⌘ J"}</code>
@@ -321,9 +378,19 @@ export function CollectionPreview({ name }) {
             {
               id: "mail",
               label: "Email",
+              href: "?nav=mail#Navigation",
               children: [
-                { id: "logs", label: "Logs" },
-                { id: "domains", label: "Domains" },
+                {
+                  id: "logs",
+                  label: "Logs",
+                  href: "?nav=logs#Navigation",
+                  badge: { value: 3, label: "3 failed deliveries" },
+                },
+                {
+                  id: "domains",
+                  label: "Domains",
+                  href: "?nav=domains#Navigation",
+                },
               ],
             },
           ]}

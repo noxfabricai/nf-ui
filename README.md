@@ -75,6 +75,10 @@ The clipboard control owns its client boundary and needs a secure browser contex
 
 Native [form controls](https://noxfabricai.github.io/nf-ui/#Field) work with HTML forms, server actions and form libraries. [Dialogs, notices, tabs, pagination and page structure](https://noxfabricai.github.io/nf-ui/#Dialog) are shared by the workflow components and available on their own. See the [package guide](packages/ui/README.md#forms).
 
+## Links and server tables
+
+Navigation, breadcrumbs, route tabs, pagination and table rows render native links and accept the link component of your router. DataTable can show one page of records from a server component without a client module. See the [package guide](packages/ui/README.md#links-and-routing).
+
 ## Identity and governance
 
 Review privilege changes, inspect host authorization decisions, and manage policy, credentials, approval requests, and audit events. The host authorizes all writes, validates revisions, and supplies sanitized metadata.
@@ -108,7 +112,7 @@ Use stable IDs for events, spans and log entries. Keep authorization and sensiti
 
 ## Collections and workspaces
 
-The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 67 components.
+The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 69 components.
 
 | Workflow | Components |
 | --- | --- |
@@ -141,7 +145,7 @@ Run `npm run dev:next` in another terminal for the Next.js examples. Both comman
 | --- | --- |
 | [UI package](packages/ui) | Inspect the public types and scoped styles |
 | [Vite console](apps/vite) | Filter email logs, preview a row and inspect its timeline |
-| [Next.js](apps/next) | Open `/`, `/theme` and `/forms` for App Router, `/classic`, `/theme-classic` and `/forms-classic` for Pages Router |
+| [Next.js](apps/next) | Open `/`, `/theme`, `/forms` and `/tables/invoices` for App Router, `/classic`, `/theme-classic`, `/forms-classic` and `/tables-classic/invoices` for Pages Router |
 
 The console uses synthetic data. Actions and preferences are stored in the browser. The explorer and inspector are reference screens, outside the package API.
 
