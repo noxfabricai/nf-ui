@@ -1,4 +1,4 @@
-# ![nf-ui — NoxFabric design system](docs/assets/nf-ui.svg)
+# ![nf-ui — NoxFabric design system](docs/assets/nf-ui-motion.svg)
 
 <p>
   <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v0.4.0"><img src="docs/assets/chip-release.svg" alt="Release v0.4.0"></a>

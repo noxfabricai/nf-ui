@@ -3,17 +3,20 @@
   <desc id="desc">The three slashes of the nf-ui mark repeated on a stack of interface layers.</desc>
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      .top { animation: settle 900ms cubic-bezier(.22,1,.36,1) both; }
-      .middle { animation: settle 720ms 80ms cubic-bezier(.22,1,.36,1) both; }
-      .trace { animation: trace 1.3s 200ms ease-out both; }
-      @keyframes settle {
-        from { transform: translateY(16px); }
-        to { transform: translateY(0); }
+      .top { animation: lift 5.6s ease-in-out infinite; }
+      .middle { animation: lift-middle 5.6s ease-in-out infinite; }
+      .trace { animation: signal 5.6s ease-in-out infinite; }
+      @keyframes lift {
+        0%, 100% { transform: translateY(0); }
+        42%, 57% { transform: translateY(-18px); }
       }
-      @keyframes trace {
-        from { stroke-dashoffset: 240; opacity: 0; }
-        32% { opacity: .8; }
-        to { stroke-dashoffset: 0; opacity: .65; }
+      @keyframes lift-middle {
+        0%, 100% { transform: translateY(0); }
+        48%, 57% { transform: translateY(-8px); }
+      }
+      @keyframes signal {
+        0%, 100% { opacity: .28; }
+        42%, 57% { opacity: .92; }
       }
     }
   </style>
