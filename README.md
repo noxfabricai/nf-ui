@@ -1,8 +1,49 @@
-# nf-ui
+# ![nf-ui — NoxFabric design system](docs/assets/nf-ui.svg)
+
+nf-ui is NoxFabric’s React design system for cloud consoles and developer tools. It pairs typed components with scoped CSS variables so a dense log table and a resource detail view can share the same typography, colors and spacing.
 
 [Documentation](https://noxfabricai.github.io/nf-ui/) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Releases](https://github.com/noxfabricai/nf-ui/releases)
 
-React components for cloud consoles and developer tools. The foundation includes five typed exports, scoped CSS tokens, light and dark themes, and two density settings.
+## Compatibility
+
+<p>
+  <a href="https://react.dev/"><img src="docs/assets/react.svg" height="26" alt="React logo"></a>&nbsp; React
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://nextjs.org/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/next-dark.svg"><img src="docs/assets/next-light.svg" height="26" alt="Next.js logo"></picture></a>&nbsp; Next.js
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://vite.dev/"><img src="docs/assets/vite.svg" height="26" alt="Vite logo"></a>&nbsp; Vite
+</p>
+
+The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.1.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
+
+**Planned** · Standalone [Next.js](https://github.com/noxfabricai/nf-ui/issues/44) and [Vite](https://github.com/noxfabricai/nf-ui/issues/46) starter templates are tracked separately from the working examples.
+
+## Install
+
+In an existing React project, install the [v0.1.0 release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.1.0) from GitHub.
+
+```sh
+npm install https://github.com/noxfabricai/nf-ui/releases/download/v0.1.0/noxfabric-ui-0.1.0.tgz
+```
+
+Import the stylesheet once in your Vite entry, App Router root layout or Pages Router custom App. Wrap the components in `Theme` to scope light or dark colors and comfortable or compact density.
+
+```tsx
+import '@noxfabric/ui/styles.css'
+import { Theme, Metric, StatusIndicator, CopyButton } from '@noxfabric/ui'
+
+export default function Delivery() {
+  return (
+    <Theme theme="light" density="comfortable">
+      <StatusIndicator status="success">Delivered</StatusIndicator>
+      <Metric label="Delivered" value="10,511" detail="90.8%" />
+      <CopyButton text="msg_123" label="Copy message ID" />
+    </Theme>
+  )
+}
+```
+
+The clipboard control owns its client boundary and needs a secure browser context. In the App Router, pass event handlers to `Button` from a client component.
 
 ## Run locally
 
@@ -23,31 +64,18 @@ Run `npm run dev:next` in another terminal for the Next.js examples. Both comman
 
 The console uses synthetic data. Actions and preferences are stored in the browser. The explorer and inspector are reference screens, outside the package API.
 
-## Integration
+To test local changes in another project, run `npm run build:ui` and `npm pack -w @noxfabric/ui`, then install the resulting tarball in that project.
 
-The package is available locally through npm workspaces. To try it in a separate React project before publication, run `npm run build:ui` and `npm pack -w @noxfabric/ui`, then install the resulting tarball in that project.
+## Agent reference
 
-```tsx
-import '@noxfabric/ui/styles.css'
-import { Theme, Metric, StatusIndicator, CopyButton } from '@noxfabric/ui'
-
-export default function Delivery() {
-  return (
-    <Theme theme="light" density="comfortable">
-      <StatusIndicator status="success">Delivered</StatusIndicator>
-      <Metric label="Delivered" value="10,511" detail="90.8%" />
-      <CopyButton text="msg_123" label="Copy message ID" />
-    </Theme>
-  )
-}
-```
-
-Import the stylesheet once in your Vite entry, App Router root layout, or Pages Router custom App. The clipboard control owns its client boundary. Pass event handlers to Button from a client component. Use a secure context for browser clipboard access.
+Use the [agent index](https://noxfabricai.github.io/nf-ui/llms.txt) for discovery or the [full reference](https://noxfabricai.github.io/nf-ui/llms-full.txt) for type declarations and examples. The [component catalog](packages/ui/components.json) lists required props and rendering boundaries. [Theme tokens](https://noxfabricai.github.io/nf-ui/tokens.json) provide values for each theme and density.
 
 ## Development
 
-Run `npm run check` for tests and both production builds. See [AGENTS.md](AGENTS.md) and the [machine-readable catalog](packages/ui/components.json) for integration guidance. The repository uses the [MIT license](LICENSE).
+Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds.
 
-## Documentation site
+Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
 
-Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main. The [agent index](https://noxfabricai.github.io/nf-ui/llms.txt) links to generated component metadata, theme values and type declarations.
+## License
+
+[MIT](LICENSE) · [Framework marks and attribution](docs/assets/README.md)
