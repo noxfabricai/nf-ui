@@ -117,6 +117,12 @@ test("desktop outline follows the current group, navigates anchors and hides on 
   ).toBeGreaterThan(66);
   await page.reload();
   await expect(props).toHaveAttribute("aria-current", "location");
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  await expect(
+    outline.getByRole("link", { name: "Agent tools", exact: true }),
+  ).toHaveAttribute("data-visible", "");
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(outline).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(

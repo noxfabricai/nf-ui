@@ -229,21 +229,30 @@ export function Page() {
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll("main > section[id]"));
     const passed = new Set();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top < 120)
-            passed.add(entry.target);
-          else passed.delete(entry.target);
-        }
-        A(
-          [...nodes].reverse().find((node) => passed.has(node))?.id ||
-            "Overview",
-        );
-      },
-      { rootMargin: "-68px 0px -78% 0px" },
-    );
-    nodes.forEach((node) => observer.observe(node));
+    let observer;
+    function observeHeadings() {
+      observer?.disconnect();
+      passed.clear();
+      const start = 68;
+      const end = Math.max(0, window.innerHeight - 120);
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < start)
+              passed.add(entry.target);
+            else passed.delete(entry.target);
+          }
+          A(
+            [...nodes].reverse().find((node) => passed.has(node))?.id ||
+              "Overview",
+          );
+        },
+        { rootMargin: `-${start}px 0px -${end}px 0px` },
+      );
+      nodes.forEach((node) => observer.observe(node));
+    }
+    observeHeadings();
+    window.addEventListener("resize", observeHeadings);
     const key = (e) => {
       if (e.key === "Escape") {
         Q("");
@@ -259,6 +268,7 @@ export function Page() {
     window.addEventListener("keydown", key);
     return () => {
       observer.disconnect();
+      window.removeEventListener("resize", observeHeadings);
       window.removeEventListener("keydown", key);
     };
   }, []);
