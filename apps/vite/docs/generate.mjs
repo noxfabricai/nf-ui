@@ -53,7 +53,7 @@ const links = [
   "- [Instructions](https://github.com/noxfabricai/nf-ui/blob/main/AGENTS.md)",
   "- [Interactive console](" + base + "console/)",
   "",
-  "## Collection models",
+  "## Collection and observability models",
   "",
   catalog.models.import + " — " + catalog.models.exports.join(", "),
   "",
@@ -72,6 +72,12 @@ const types = [
   "filter",
   "resources",
   "workspace",
+  "observability",
+  "time-range",
+  "metrics",
+  "payload",
+  "delivery",
+  "traces",
 ]
   .map((name) =>
     readFileSync("../../packages/ui/dist/" + name + ".d.ts", "utf8"),

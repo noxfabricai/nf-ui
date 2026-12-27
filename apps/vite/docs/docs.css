@@ -46,7 +46,7 @@ button:hover,
 .toc a:hover {
   background: var(--nf-quiet);
 }
-svg:not(.art) {
+svg.lucide {
   width: 17px;
   height: 17px;
   stroke-width: 1.65;

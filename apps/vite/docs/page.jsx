@@ -1,3 +1,4 @@
+import { ObservabilityPreview } from "./observability.jsx";
 import { CollectionPreview } from "./collections.jsx";
 import React, { useEffect, useState, useRef } from "react";
 import {
@@ -45,7 +46,14 @@ const sections = [
       ["Density", PanelTop],
     ],
   ],
-  ["Components", catalog.components.map((c) => [c.name, Box])],
+  [
+    "Components",
+    catalog.components.filter((c) => !c.category).map((c) => [c.name, Box]),
+  ],
+  [
+    "Observability",
+    catalog.components.filter((c) => c.category).map((c) => [c.name, Box]),
+  ],
   [
     "Resources",
     [
@@ -292,7 +300,9 @@ export function Page() {
                       Q("");
                     }}
                   >
-                    {group === "Components" ? null : <Icon />}
+                    {["Components", "Observability"].includes(group) ? null : (
+                      <Icon />
+                    )}
                     {name}
                   </a>
                 ))}
@@ -450,13 +460,18 @@ export function Page() {
           </section>
           {catalog.components.map((c) => (
             <section id={c.name} key={c.name}>
-              <small>COMPONENTS / {c.boundary.toUpperCase()}</small>
+              <small>
+                {(c.category || "Components").toUpperCase()} /{" "}
+                {c.boundary.toUpperCase()}
+              </small>
               <h2>{c.name}</h2>
               <p>
                 {c.useWhen} {c.description || snippets[c.name]}
               </p>
               <div className="preview">
-                {c.file ? (
+                {c.category === "Observability" ? (
+                  <ObservabilityPreview name={c.name} />
+                ) : c.file ? (
                   <CollectionPreview name={c.name} />
                 ) : (
                   <Preview name={c.name} />

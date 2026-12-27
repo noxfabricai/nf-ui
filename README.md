@@ -16,16 +16,16 @@ nf-ui is NoxFabric’s React design system for cloud consoles and developer tool
   <a href="https://vite.dev/"><img src="docs/assets/vite.svg" height="26" alt="Vite logo"></a>&nbsp; Vite
 </p>
 
-The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.2.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
+The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.3.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
 
 **Planned** · Standalone [Next.js](https://github.com/noxfabricai/nf-ui/issues/44) and [Vite](https://github.com/noxfabricai/nf-ui/issues/46) starter templates are tracked separately from the working examples.
 
 ## Install
 
-In an existing React project, install the [v0.2.0 release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.2.0) from GitHub.
+In an existing React project, install the [v0.3.0 release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.3.0) from GitHub.
 
 ```sh
-npm install https://github.com/noxfabricai/nf-ui/releases/download/v0.2.0/noxfabric-ui-0.2.0.tgz
+npm install https://github.com/noxfabricai/nf-ui/releases/download/v0.3.0/noxfabric-ui-0.3.0.tgz
 ```
 
 Import the stylesheet once in your Vite entry, App Router root layout or Pages Router custom App. Wrap the components in `Theme` to scope light or dark colors and comfortable or compact density.
@@ -47,9 +47,30 @@ export default function Delivery() {
 
 The clipboard control owns its client boundary and needs a secure browser context. In the App Router, pass event handlers to `Button` from a client component.
 
+## Observability and debugging
+
+| Workflow | Components |
+| --- | --- |
+| [Compare metric windows](https://noxfabricai.github.io/nf-ui/#TimeRangePicker) | TimeRangePicker, ChartPanel, MetricsExplorer |
+| [Investigate a service](https://noxfabricai.github.io/nf-ui/#ServiceTopology) | ServiceTopology, TraceWaterfall, LiveLogViewer |
+| [Inspect a delivery](https://noxfabricai.github.io/nf-ui/#MessageInspector) | EventTimeline, JSONInspector, MessageInspector |
+| [Evaluate notifications](https://noxfabricai.github.io/nf-ui/#AlertRuleEditor) | AlertRuleEditor |
+
+The same window can drive a chart, a log subscription and a trace query. Use epoch milliseconds with an inclusive start and exclusive end. Persist resolved boundaries so a shared link opens the original window.
+
+```ts
+import { encodeTimeRange, decodeTimeRange } from '@noxfabric/ui/models'
+
+const end = Date.now()
+const search = encodeTimeRange({ start: end - 3_600_000, end, zone: 'UTC' })
+const windowForQuery = decodeTimeRange(search)
+```
+
+Use stable IDs for events, spans and log entries. Keep authorization and sensitive data filtering on the server. Redact JSON before displaying or exporting it, and supply sanitized plaintext logs and headers. Replay callbacks must resolve only after the host confirms an attempt.
+
 ## Collections and workspaces
 
-The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 17 components.
+The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 27 components.
 
 | Workflow | Components |
 | --- | --- |

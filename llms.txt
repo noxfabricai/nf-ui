@@ -14,6 +14,8 @@
 
 - [Next.js App Router](apps/next/app/page.tsx)
 - [Next.js Pages Router](apps/next/pages/classic.tsx)
+- [Observability examples](apps/vite/docs/observability.jsx)
+- [Time windows, aggregation and alerts](packages/ui/src/observability.ts)
 - [Vite email console](apps/vite/src.jsx)
 
 ## Hosted reference
