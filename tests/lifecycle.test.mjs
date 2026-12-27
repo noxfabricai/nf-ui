@@ -104,3 +104,9 @@ test("yaml stays optional and reports the source position", () => {
   assert.doesNotMatch(html(), />YAML</);
   assert.match(html(yamlCodec), />YAML</);
 });
+
+test("field masking covers ordinary fields with sensitive names", async () => {
+  const { isSensitiveField } = await import("@noxfabric/ui/models");
+  assert.equal(isSensitiveField({ key: "apiKey", label: "API key" }), true);
+  assert.equal(isSensitiveField({ key: "name", label: "Name" }), false);
+});

@@ -43,7 +43,7 @@ for (const [file, data] of Object.entries({
 const links = [
   "# nf-ui " + pkg.version,
   "",
-  "> React components for infrastructure software. Install from the GitHub release tarball or a local workspace.",
+  "> React components for infrastructure software. Install @noxfabric/ui from npm. Use @noxfabric/ui-sdk for the offline catalog.",
   "",
   "## Reference",
   "",

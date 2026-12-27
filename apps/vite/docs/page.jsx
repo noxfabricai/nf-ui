@@ -1,4 +1,4 @@
-import { LifecyclePreview } from "./lifecycle.jsx";
+import { LifecyclePreview } from "../../next/lifecycle-demos.jsx";
 import { ObservabilityPreview } from "./observability.jsx";
 import { CollectionPreview } from "./collections.jsx";
 import React, { useEffect, useState, useRef } from "react";
@@ -30,6 +30,12 @@ import {
 } from "lucide-react";
 import data from "./generated.json";
 const { tokens, catalog } = data;
+const systemThemeCss =
+  "@media (prefers-color-scheme: dark) { .site[data-follow-system] { color-scheme: dark; " +
+  Object.entries(tokens.dark)
+    .map(([key, value]) => key + ":" + value + ";")
+    .join("") +
+  " } }";
 const repo = "https://github.com/noxfabricai/nf-ui";
 const sections = [
   [
@@ -197,12 +203,21 @@ export function Health() {
   )
 }`;
 export function Page() {
-  const [dark, D] = useState(false),
+  const [systemDark, setSystemDark] = useState(false),
+    [overrideDark, setOverrideDark] = useState(null),
     [dense, H] = useState(false),
     [q, Q] = useState(""),
     [active, A] = useState("Overview"),
     [open, O] = useState(false);
+  const dark = overrideDark ?? systemDark;
   const search = useRef(null);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => setSystemDark(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   useEffect(() => {
     const scroll = () =>
       A(
@@ -233,9 +248,11 @@ export function Page() {
   return (
     <Theme
       className="site"
+      data-follow-system={overrideDark === null ? "" : undefined}
       theme={dark ? "dark" : "light"}
       density={dense ? "compact" : "comfortable"}
     >
+      <style>{systemThemeCss}</style>
       <header>
         <div className="head">
           <button
@@ -275,7 +292,17 @@ export function Page() {
           <a href={repo} className="github">
             GitHub <ArrowUpRight />
           </a>
-          <button aria-label="Toggle theme" onClick={() => D(!dark)}>
+          <button
+            title={
+              overrideDark === null
+                ? "Override system theme"
+                : "Use system theme"
+            }
+            aria-label="Toggle theme"
+            onClick={() =>
+              setOverrideDark(overrideDark === null ? !dark : null)
+            }
+          >
             {dark ? <Sun /> : <Moon />}
           </button>
         </div>
@@ -387,10 +414,19 @@ export function Page() {
               <code>npm run dev:next</code> for both Next.js routers.
             </p>
             <Code text={setup} />
-            <h3>Install the GitHub release</h3>
-            <Code
-              text={`npm install https://github.com/noxfabricai/nf-ui/releases/download/v${catalog.version}/noxfabric-ui-${catalog.version}.tgz`}
-            />
+            <h3>Install from npm</h3>
+            <Code text="npm install @noxfabric/ui" />
+            <p>
+              Use foreground scripts to display the NF-UI banner during an
+              interactive install.
+            </p>
+            <Code text="npm install @noxfabric/ui --foreground-scripts" />
+            <h3>Inspect components from the terminal</h3>
+            <Code text="npx --package=@noxfabric/cli noxfabric show ResourceWizard --json" />
+            <p>
+              Install <code>@noxfabric/ui-sdk</code> to query the offline
+              catalog from TypeScript or JavaScript.
+            </p>
             <h3>Test a local package</h3>
             <p>
               From the workspace root, build and pack the library. Install the

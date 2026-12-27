@@ -107,3 +107,62 @@ test("dependency graph zooms and rules report matches, in dark compact", async (
   await button(el, "Evaluate sample").click();
   await expect(el.getByRole("alert")).toBeVisible();
 });
+
+for (const route of ["/", "/classic"]) {
+  test("Next.js lifecycle examples hydrate on " + route, async ({ page }) => {
+    await page.goto("http://127.0.0.1:3217" + route, {
+      waitUntil: "networkidle",
+    });
+    const examples = page.getByRole("region", {
+      name: "Resource lifecycle examples",
+    });
+    await expect(examples.getByRole("heading", { level: 3 })).toHaveCount(10);
+    const wizard = examples.getByRole("region", {
+      name: "ResourceWizard",
+      exact: true,
+    });
+    await button(wizard, "Continue").click();
+    await expect(wizard.getByRole("alert")).toHaveText("Required");
+    await wizard.getByLabel("Name").fill("api");
+    await button(wizard, "Continue").click();
+    await expect(wizard).toContainText("$24 / month");
+    await button(wizard, "Create resource").click();
+    await expect(wizard).toContainText("Resource created");
+
+    const config = examples.getByRole("region", {
+      name: "ConfigurationEditor",
+      exact: true,
+    });
+    await button(config, "YAML").click();
+    await expect(config.getByLabel("YAML configuration")).toHaveValue(
+      /team: core/,
+    );
+  });
+}
+
+test("documentation follows system theme even before hydration", async ({
+  browser,
+  page,
+}) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    colorScheme: "dark",
+  });
+  try {
+    const staticPage = await context.newPage();
+    await staticPage.goto("http://127.0.0.1:4217/docs/");
+    await expect(staticPage.locator(".site")).toHaveCSS("color-scheme", "dark");
+  } finally {
+    await context.close();
+  }
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/docs/");
+  const site = page.locator(".site");
+  await expect(site).toHaveAttribute("data-theme", "dark");
+  await button(page, "Toggle theme").click();
+  await expect(site).toHaveCSS("color-scheme", "light");
+  await button(page, "Toggle theme").click();
+  await expect(site).toHaveCSS("color-scheme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(site).toHaveAttribute("data-theme", "light");
+});

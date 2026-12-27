@@ -11,7 +11,8 @@
   },
   "files": [
     "dist",
-    "components.json"
+    "components.json",
+    "banner.cjs"
   ],
   "sideEffects": [
     "**/*.css"
@@ -35,7 +36,8 @@
     }
   },
   "scripts": {
-    "build": "tsc && node assets.mjs"
+    "build": "tsc && node assets.mjs",
+    "postinstall": "node banner.cjs"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",

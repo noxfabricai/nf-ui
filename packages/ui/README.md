@@ -1,5 +1,10 @@
 # @noxfabric/ui
 
+Install in a React project with `npm install @noxfabric/ui`. To see the NF-UI banner during an interactive install, add `--foreground-scripts`.
+
+Use `@noxfabric/ui-sdk` for the offline component catalog or run `npx --package=@noxfabric/cli noxfabric list` to browse from the terminal.
+
+
 Typed React primitives for infrastructure software. Import the CSS once and place components inside Theme. No Tailwind configuration is required.
 
 ```tsx

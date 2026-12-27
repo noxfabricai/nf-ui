@@ -3,6 +3,7 @@ import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Button } from "./primitives.js";
 import {
   draftValues,
+  isSensitiveField,
   validateFields,
   type ResourceField,
   type ResourceValues,
@@ -226,7 +227,7 @@ function Wizard({
                   <div key={f.key}>
                     <dt>{f.label}</dt>
                     <dd>
-                      {f.type === "password"
+                      {isSensitiveField(f)
                         ? "••••••"
                         : String(active[f.key] ?? "—")}
                     </dd>

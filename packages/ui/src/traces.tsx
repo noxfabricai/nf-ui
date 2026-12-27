@@ -167,7 +167,14 @@ export function ServiceTopology({
   if (!active) return <div>No services</div>;
   const nodes = new Map(services.map((s) => [s.id, s]));
   const links = edges.filter((e) => nodes.has(e.from) && nodes.has(e.to));
-  const targets = new Set(links.map((e) => e.to));
+  const targets = new Set<string>();
+  const outgoing = new Map<string, string[]>();
+  for (const { from, to } of links) {
+    targets.add(to);
+    const neighbors = outgoing.get(from);
+    if (neighbors) neighbors.push(to);
+    else outgoing.set(from, [to]);
+  }
   const positions = new Map<string, { x: number; y: number }>();
   const columns: number[] = [];
   function visit(root: string) {
@@ -180,8 +187,9 @@ export function ServiceTopology({
         x: 16 + col * 225,
         y: 24 + (columns[col] - 1) * 136,
       });
-      for (const e of links)
-        if (e.from === key) queue.push({ key: e.to, col: col + 1 });
+      for (const to of outgoing.get(key) ?? []) {
+        queue.push({ key: to, col: col + 1 });
+      }
     }
   }
   for (const n of services) if (!targets.has(n.id)) visit(n.id);
@@ -194,9 +202,9 @@ export function ServiceTopology({
   }
   const summary = (s: ServiceNode) =>
     s.latencyMs + " ms · " + s.requestsPerSecond + " req/s";
-  const dependencies = links
-    .filter((e) => e.from === active.id)
-    .map((e) => nodes.get(e.to)!.label);
+  const dependencies = (outgoing.get(active.id) ?? []).map(
+    (id) => nodes.get(id)!.label,
+  );
   return (
     <div className="nf-box nf-stack nf-observe">
       <div

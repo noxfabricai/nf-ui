@@ -1,3 +1,4 @@
+import { Lifecycle } from "../Lifecycle";
 import { Collection } from "../Collection";
 import { Theme, Button, StatusIndicator } from "@noxfabric/ui";
 import { useState } from "react";
@@ -19,6 +20,7 @@ export default function Classic() {
         </Button>
       </p>
       <Collection />
+      <Lifecycle />
     </Theme>
   );
 }

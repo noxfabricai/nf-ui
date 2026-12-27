@@ -1,0 +1,30 @@
+{
+  "name": "@noxfabric/ui-sdk",
+  "version": "0.4.0",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/noxfabricai/nf-ui.git",
+    "directory": "packages/ui-sdk"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "Offline component catalog SDK for NoxFabric UI",
+  "exports": {
+    "types": "./index.d.ts",
+    "default": "./index.js"
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "components.json",
+    "LICENSE"
+  ]
+}

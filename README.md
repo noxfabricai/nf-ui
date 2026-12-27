@@ -16,17 +16,28 @@ nf-ui is NoxFabric’s React design system for cloud consoles and developer tool
   <a href="https://vite.dev/"><img src="docs/assets/vite.svg" height="26" alt="Vite logo"></a>&nbsp; Vite
 </p>
 
-The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.3.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
+The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.4.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
 
 **Planned** · Standalone [Next.js](https://github.com/noxfabricai/nf-ui/issues/44) and [Vite](https://github.com/noxfabricai/nf-ui/issues/46) starter templates are tracked separately from the working examples.
 
 ## Install
 
-In an existing React project, install the [v0.3.0 release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.3.0) from GitHub.
+In an existing React project, install the UI package from npm.
 
 ```sh
-npm install https://github.com/noxfabricai/nf-ui/releases/download/v0.3.0/noxfabric-ui-0.3.0.tgz
+npm install @noxfabric/ui
 ```
+
+For the NF-UI banner during an interactive install, use `npm install @noxfabric/ui --foreground-scripts`.
+
+Install `@noxfabric/ui-sdk` for offline component metadata and typed examples. Use the CLI to inspect the same catalog from your terminal.
+
+```sh
+npx --package=@noxfabric/cli noxfabric show ResourceWizard --json
+npx --package=@noxfabric/cli noxfabric banner
+```
+
+For YAML editing, install `yaml` and pass `yamlCodec` from `@noxfabric/ui/yaml` to ConfigurationEditor.
 
 Import the stylesheet once in your Vite entry, App Router root layout or Pages Router custom App. Wrap the components in `Theme` to scope light or dark colors and comfortable or compact density.
 

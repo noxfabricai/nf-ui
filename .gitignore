@@ -10,3 +10,8 @@ next-env.d.ts
 /apps/vite/docs/generated.json
 test-results/
 playwright-report/
+
+/packages/ui-sdk/components.json
+/packages/ui-sdk/LICENSE
+/packages/cli/banner.mjs
+/packages/cli/LICENSE

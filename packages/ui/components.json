@@ -9,8 +9,14 @@
       "boundary": "universal",
       "useWhen": "Scope colors and density around nf-ui components.",
       "props": {
-        "theme": ["light", "dark"],
-        "density": ["comfortable", "compact"]
+        "theme": [
+          "light",
+          "dark"
+        ],
+        "density": [
+          "comfortable",
+          "compact"
+        ]
       },
       "required": [],
       "example": "<Theme theme=\"dark\" density=\"compact\">Console</Theme>"
@@ -20,9 +26,18 @@
       "boundary": "universal",
       "useWhen": "Show a state with a visible text label.",
       "props": {
-        "status": ["success", "warning", "danger", "info", "neutral"]
+        "status": [
+          "success",
+          "warning",
+          "danger",
+          "info",
+          "neutral"
+        ]
       },
-      "required": ["status", "children"],
+      "required": [
+        "status",
+        "children"
+      ],
       "example": "<StatusIndicator status=\"success\">Delivered</StatusIndicator>"
     },
     {
@@ -34,7 +49,10 @@
         "value": "ReactNode",
         "detail": "ReactNode"
       },
-      "required": ["label", "value"],
+      "required": [
+        "label",
+        "value"
+      ],
       "example": "<Metric label=\"Delivered\" value=\"10,511\" detail=\"90.8%\" />"
     },
     {
@@ -42,7 +60,11 @@
       "boundary": "universal",
       "useWhen": "Trigger an action. Place event callbacks in a client module.",
       "props": {
-        "tone": ["primary", "secondary", "danger"],
+        "tone": [
+          "primary",
+          "secondary",
+          "danger"
+        ],
         "isLoading": "boolean"
       },
       "required": [],
@@ -56,7 +78,9 @@
         "label": "string",
         "text": "string"
       },
-      "required": ["text"],
+      "required": [
+        "text"
+      ],
       "example": "<CopyButton text=\"msg_123\" label=\"Copy ID\" />"
     },
     {
@@ -66,7 +90,12 @@
       "useWhen": "Display a sorted collection with stable row keys.",
       "description": "Pass the full filtered and sorted array. Supply onPage for controlled, one-based paging. Pin one column and resize with the handle or arrow keys. Virtual mode assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus.",
       "example": "<DataTable label=\"Regions\" rows={[\"East\",\"West\"]} rowKey={x=>x} columns={[{id:\"name\",label:\"Region\",render:x=>x}]} />",
-      "required": ["rows", "columns", "label", "rowKey"],
+      "required": [
+        "rows",
+        "columns",
+        "label",
+        "rowKey"
+      ],
       "props": {
         "rows": "readonly T[]",
         "columns": "Column<T>[]",
@@ -97,7 +126,11 @@
       "useWhen": "Build nested AND/OR conditions visually or as a query.",
       "description": "Use a colon for contains, equals for exact matches and comparison operators for numbers. Quote multiword values. Import parseFilter, formatFilter and matchFilter from @noxfabric/ui/models. Invalid edits stay local until corrected.",
       "example": "<FilterBuilder fields={{region:\"text\",count:\"number\"}} query=\"count>=10\" onApply={(query,tree)=>console.log(query,tree)} />",
-      "required": ["fields", "query", "onApply"],
+      "required": [
+        "fields",
+        "query",
+        "onApply"
+      ],
       "props": {
         "fields": "Fields",
         "query": "string",
@@ -111,7 +144,13 @@
       "useWhen": "Store and restore named collection views.",
       "description": "Supply a synchronous storage adapter scoped to the account. Use encodeView and decodeView from @noxfabric/ui/models with your router to persist query, sorting, columns, range and page. Keep secrets out of URLs.",
       "example": "<SavedViews storage={{getItem:()=>null,setItem:()=>{}}} storageKey=\"regions\" available={[\"name\"]} current={{query:\"\",sort:\"name\",ascending:true,page:1,columns:[\"name\"]}} onApply={console.log} />",
-      "required": ["storage", "storageKey", "available", "current", "onApply"],
+      "required": [
+        "storage",
+        "storageKey",
+        "available",
+        "current",
+        "onApply"
+      ],
       "props": {
         "storage": "StorageAdapter",
         "storageKey": "string",
@@ -127,7 +166,10 @@
       "useWhen": "Inspect a selection without leaving its collection.",
       "description": "Provide detail to open the second pane. Drag the separator or use arrow keys to resize. Set storageKey to persist width. Below 760px the detail stacks above the list.",
       "example": "<SplitPanel detail=\"Region details\" onClose={()=>{}}>Regions</SplitPanel>",
-      "required": ["children", "onClose"],
+      "required": [
+        "children",
+        "onClose"
+      ],
       "props": {
         "children": "ReactNode",
         "detail": "ReactNode",
@@ -142,7 +184,12 @@
       "useWhen": "Browse a lazy hierarchy using globally unique IDs.",
       "description": "Expand with Right, collapse with Left, toggle selection with Space and extend a range with Shift and arrows. Increment revision after a refresh. Honor the loader’s AbortSignal.",
       "example": "<ResourceTree roots={[{id:\"root\",label:\"Project\",branch:true}]} load={async()=>[{id:\"a\",label:\"API\"}]} value={[]} onChange={console.log} />",
-      "required": ["roots", "load", "value", "onChange"],
+      "required": [
+        "roots",
+        "load",
+        "value",
+        "onChange"
+      ],
       "props": {
         "roots": "TreeNode[]",
         "load": "ID and signal → Promise<TreeNode[]>",
@@ -158,7 +205,9 @@
       "useWhen": "Search grouped actions with Ctrl or Command and a shortcut key.",
       "description": "Return matching commands through the search callback. Search results from stale requests are ignored. Destructive commands require confirmation. Recent commands live for the mounted session.",
       "example": "<CommandPalette shortcut=\"j\" search={async()=>[{id:\"log\",label:\"Show logs\",group:\"Workspace\",run:()=>console.log(\"logs\")}]} />",
-      "required": ["search"],
+      "required": [
+        "search"
+      ],
       "props": {
         "shortcut": "string",
         "search": "query and signal → Promise<Command[]>"
@@ -171,7 +220,12 @@
       "useWhen": "Choose a single resource or a set across paged results.",
       "description": "Use a stable scope key including account, project and region. Each resource carries its scope. Changing scope invalidates older selections and restarts search at page one.",
       "example": "<ResourcePicker scope=\"prod\" value={[]} onChange={console.log} search={async scope=>({items:[{id:\"1\",scope,label:\"API\"}],more:false})} />",
-      "required": ["scope", "value", "onChange", "search"],
+      "required": [
+        "scope",
+        "value",
+        "onChange",
+        "search"
+      ],
       "props": {
         "scope": "string",
         "multiple": "boolean",
@@ -187,7 +241,10 @@
       "useWhen": "Compare resources by field rather than row order.",
       "description": "Omit a key for absent values and pass null for unknown values. Numeric zero stays visible. Toggle differences to hide identical rows.",
       "example": "<ComparisonTable fields={{cpu:\"CPU\"}} items={[{id:\"a\",label:\"Small\",values:{cpu:1}},{id:\"b\",label:\"Large\",values:{cpu:4}}]} />",
-      "required": ["fields", "items"],
+      "required": [
+        "fields",
+        "items"
+      ],
       "props": {
         "fields": "Record<string, string>",
         "items": "array of ID, label and values"
@@ -200,7 +257,12 @@
       "useWhen": "Confirm a selection or all matching records and follow per-item outcomes.",
       "description": "Supply all matching IDs and a promise per action. Reject on failure. Confirmed targets are frozen and retries skip successes. The demo fails once on worker-2.",
       "example": "<BulkActionBar selected={[\"a\"]} matching={[\"a\",\"b\"]} actions={[{label:\"Restart\",run:async id=>console.log(id)}]} onClear={()=>{}} />",
-      "required": ["selected", "matching", "actions", "onClear"],
+      "required": [
+        "selected",
+        "matching",
+        "actions",
+        "onClear"
+      ],
       "props": {
         "selected": "string[]",
         "matching": "string[]",
@@ -216,7 +278,11 @@
       "useWhen": "Switch organizations, projects, environments and regions.",
       "description": "Supply valid scope combinations. Mark unavailable regions explicitly. Return false from guard to keep unsaved edits. Descendants remount when scope changes. Key external caches by the same scope.",
       "example": "<ScopeSwitcher options={[{organization:\"Acme\",project:\"Web\",environment:\"Production\",region:\"East\"}]} value={{organization:\"Acme\",project:\"Web\",environment:\"Production\",region:\"East\"}} onChange={console.log} />",
-      "required": ["options", "value", "onChange"],
+      "required": [
+        "options",
+        "value",
+        "onChange"
+      ],
       "props": {
         "options": "Scope[]",
         "value": "Scope",
@@ -232,7 +298,12 @@
       "useWhen": "Render nested workspace routes, breadcrumbs, pins and recent resources.",
       "description": "Provide authorized items only. Set mobile when showing the menu on small screens and handle onDismiss. Storage keys are isolated by workspace.",
       "example": "<Navigation workspace=\"demo\" items={[{id:\"home\",label:\"Home\"}]} active=\"home\" onNavigate={console.log} />",
-      "required": ["items", "active", "onNavigate", "workspace"],
+      "required": [
+        "items",
+        "active",
+        "onNavigate",
+        "workspace"
+      ],
       "props": {
         "items": "NavItem[]",
         "active": "string",
@@ -252,7 +323,10 @@
       "useWhen": "Track host-managed jobs across route changes.",
       "description": "Supply stable job IDs and a subscription that returns cleanup. Emit the latest snapshot on reconnect. Use progress from 0 to 100 and expose cancel or retry only when allowed.",
       "example": "<OperationsCenter ids={[\"export\"]} subscribe={(id,emit)=>{emit({id,label:\"Export\",state:\"completed\"});return ()=>{}}} />",
-      "required": ["ids", "subscribe"],
+      "required": [
+        "ids",
+        "subscribe"
+      ],
       "props": {
         "ids": "string[]",
         "subscribe": "job ID and update callback → unsubscribe",
@@ -268,7 +342,10 @@
       "useWhen": "Share an absolute or relative window across panels.",
       "description": "Use epoch milliseconds and an exclusive end. Apply resolves presets once against the supplied clock. Select an occurrence for repeated local times. Missing local times are rejected. Use encodeTimeRange and decodeTimeRange from @noxfabric/ui/models for shareable links.",
       "example": "<TimeRangePicker value={{start:0,end:3600000,zone:\"UTC\"}} onChange={console.log} />",
-      "required": ["value", "onChange"],
+      "required": [
+        "value",
+        "onChange"
+      ],
       "props": {
         "value": "TimeRange",
         "onChange": "TimeRange callback",
@@ -284,7 +361,11 @@
       "useWhen": "Plot multiple series with keyboard inspection.",
       "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. Move the slider with arrows or open the equivalent table for exact values and annotations.",
       "example": "<ChartPanel title=\"Requests\" range={{start:0,end:3600000,zone:\"UTC\"}} buckets={6} series={[{id:\"api\",label:\"API\",unit:\"req/s\",dimensions:{region:\"East\"},points:[{time:0,value:18},{time:600000,value:0}]}]} />",
-      "required": ["title", "range", "series"],
+      "required": [
+        "title",
+        "range",
+        "series"
+      ],
       "props": {
         "title": "string",
         "range": "TimeRange",
@@ -302,7 +383,11 @@
       "useWhen": "Filter series by dimension and change aggregation.",
       "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. Move the slider with arrows or open the equivalent table for exact values and annotations.",
       "example": "<MetricsExplorer title=\"Requests\" range={{start:0,end:3600000,zone:\"UTC\"}} buckets={6} series={[{id:\"api\",label:\"API\",unit:\"req/s\",dimensions:{region:\"East\"},points:[{time:0,value:18},{time:600000,value:0}]}]} />",
-      "required": ["title", "range", "series"],
+      "required": [
+        "title",
+        "range",
+        "series"
+      ],
       "props": {
         "title": "string",
         "range": "TimeRange",
@@ -320,7 +405,9 @@
       "useWhen": "Follow a bounded log stream and inspect structured entries.",
       "description": "Pass a stable subscribe callback returning cleanup. Emit batches with unique IDs. Scrolling up or opening a row freezes visible records while ingestion continues. Report disconnections and upstream drops through the sink. Sanitize message text before ingestion. Redaction covers structured data only.",
       "example": "<LiveLogViewer capacity={200} subscribe={sink=>{sink.append([{id:\"1\",time:0,level:\"info\",message:\"Connected\"}]);return ()=>{}}} />",
-      "required": ["subscribe"],
+      "required": [
+        "subscribe"
+      ],
       "props": {
         "subscribe": "LogSink → cleanup",
         "capacity": "1 to 10000 records",
@@ -335,7 +422,9 @@
       "useWhen": "Inspect nested and overlapping spans on one time scale.",
       "description": "Use milliseconds for starts and durations. Detached spans have missing or cyclic parents. Select a span for metadata and a host-provided log link. Invalid durations are excluded.",
       "example": "<TraceWaterfall spans={[{id:\"api\",label:\"Gateway\",start:0,durationMs:85,metadata:{region:\"East\"}}]} />",
-      "required": ["spans"],
+      "required": [
+        "spans"
+      ],
       "props": {
         "spans": "TraceSpan[]",
         "onSelect": "span callback",
@@ -350,7 +439,9 @@
       "useWhen": "Navigate a JSON value and copy escaped paths.",
       "description": "Provide a JSON-serializable value or set parseText for raw JSON. A synchronous redactor receives a detached JSON copy before indexing and export. Limit inputs before sending them to the browser. The default limit is 256 KiB with a ceiling of 5000 nodes and 64 levels.",
       "example": "<JSONInspector value={{name:\"worker\",labels:[\"East\"]}} />",
-      "required": ["value"],
+      "required": [
+        "value"
+      ],
       "props": {
         "value": "unknown",
         "parseText": "boolean",
@@ -366,7 +457,9 @@
       "useWhen": "Follow events grouped by correlation ID.",
       "description": "Supply unique event IDs. Within each group, timestamp ties are sorted by ID. Choose either controlled selection with onSelect or a unique urlKey to integrate browser history. Only share non-sensitive identifiers.",
       "example": "<EventTimeline urlKey=\"event\" events={[{id:\"1\",time:0,correlationId:\"job\",label:\"Queued\",payload:{queue:\"mail\"}}]} />",
-      "required": ["events"],
+      "required": [
+        "events"
+      ],
       "props": {
         "events": "TimelineEvent[]",
         "selected": "event ID",
@@ -384,7 +477,11 @@
       "useWhen": "Investigate a message, its payload and webhook history.",
       "description": "Supply safe display headers, recipient context and delivery events. Redaction covers JSON payloads and responses. Replay must resolve to a confirmed attempt with a unique ID and request ID. Persist it in the host for reloads. Use tab, selected and onNavigate together for controlled routing.",
       "example": "<MessageInspector message={{id:\"msg\",subject:\"Welcome\",from:\"hello@example.com\",to:\"user@example.org\",status:\"Delivered\",tone:\"success\",headers:\"Subject: Welcome\"}} events={[]} attempts={[]} />",
-      "required": ["message", "events", "attempts"],
+      "required": [
+        "message",
+        "events",
+        "attempts"
+      ],
       "props": {
         "message": "DeliveryMessage",
         "events": "TimelineEvent[]",
@@ -406,7 +503,12 @@
       "useWhen": "Preview an alert against ordered samples before saving.",
       "description": "The window counts consecutive samples. Missing samples can hold the count, breach or recover. A non-breaching sample resets the count. Use null for gaps. The host saves the rule and validates notification permissions.",
       "example": "<AlertRuleEditor query=\"cpu.avg\" samples={[0,75,null,92]} initial={{direction:\"above\",threshold:70,window:2,missing:\"ignore\",destination:\"ops@example.com\"}} onSave={async rule=>console.log(rule)} />",
-      "required": ["query", "samples", "initial", "onSave"],
+      "required": [
+        "query",
+        "samples",
+        "initial",
+        "onSave"
+      ],
       "props": {
         "query": "string",
         "samples": "array of numbers or null",
@@ -422,7 +524,10 @@
       "useWhen": "Explore directed dependencies and select a service to investigate.",
       "description": "Supply stable service IDs, latency in milliseconds, requests per second and failure percentages. The graph and keyboard-accessible service list share a selection. Use trusted, filtered trace URLs supplied by the host.",
       "example": "<ServiceTopology services={[{id:\"a\",label:\"API\",latencyMs:18,requestsPerSecond:42,failurePercent:0,tracesHref:\"?service=a\"}]} edges={[]} />",
-      "required": ["services", "edges"],
+      "required": [
+        "services",
+        "edges"
+      ],
       "props": {
         "services": "ServiceNode[]",
         "edges": "array of from and to IDs",
@@ -437,7 +542,11 @@
       "useWhen": "Guide conditional resource creation with review and drafts.",
       "description": "Steps can be hidden with when. Only fields marked persist are saved to the versioned draft, and password or secret-like keys are never saved. Submission is locked while onCreate is pending. Validate and authorize again on the server.",
       "example": "<ResourceWizard steps={[{id:\"basics\",title:\"Basics\",fields:[{key:\"name\",label:\"Name\",required:true,persist:true}]}]} estimate={()=>\"$10/month\"} onCreate={async values=>console.log(values)} />",
-      "required": ["steps", "estimate", "onCreate"],
+      "required": [
+        "steps",
+        "estimate",
+        "onCreate"
+      ],
       "props": {
         "steps": "WizardStep[]",
         "initial": "values",
@@ -454,7 +563,11 @@
       "useWhen": "Edit tags, headers and environment variables.",
       "description": "Controlled rows with stable IDs. Masking only hides the value on screen; the host still holds it.",
       "example": "<KeyValueEditor rows={[{id:\"1\",key:\"REGION\",value:\"eu-west\"}]} onChange={rows=>console.log(rows)} newRow={()=>({id:crypto.randomUUID(),key:\"\",value:\"\"})} />",
-      "required": ["rows", "onChange", "newRow"],
+      "required": [
+        "rows",
+        "onChange",
+        "newRow"
+      ],
       "props": {
         "rows": "KeyValueEntry[]",
         "onChange": "rows callback",
@@ -471,7 +584,11 @@
       "useWhen": "Edit settings as a form, JSON or YAML.",
       "description": "Unknown fields survive mode changes. YAML mode appears when a codec is supplied: install yaml and pass yamlCodec from @noxfabric/ui/yaml. initial is read once; change the key to load another resource.",
       "example": "<ConfigurationEditor initial={{name:\"api\"}} fields={[{key:\"name\",label:\"Name\",required:true,persist:true}]} onChange={state=>console.log(state.valid)} />",
-      "required": ["initial", "fields", "onChange"],
+      "required": [
+        "initial",
+        "fields",
+        "onChange"
+      ],
       "props": {
         "initial": "object",
         "fields": "ResourceField[]",
@@ -487,7 +604,10 @@
       "useWhen": "Review configuration changes before deploying.",
       "description": "Keys are sorted and sensitive names are masked on both sides before comparing and copying, so a change to a masked value is not shown. Pass stable object references to avoid recomputing.",
       "example": "<DiffViewer before={{replicas:1}} after={{replicas:2}} />",
-      "required": ["before", "after"],
+      "required": [
+        "before",
+        "after"
+      ],
       "props": {
         "before": "object",
         "after": "object",
@@ -502,7 +622,11 @@
       "useWhen": "Explain the impact of a plan before applying it.",
       "description": "Apply stays disabled until the current plan is reviewed. A new revision discards the plan and aborts the preview. The server must reject stale plan IDs.",
       "example": "<ChangePreview revision=\"r2\" preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} apply={async(planId,revision)=>console.log(planId,revision)} />",
-      "required": ["revision", "preview", "apply"],
+      "required": [
+        "revision",
+        "preview",
+        "apply"
+      ],
       "props": {
         "revision": "string",
         "preview": "revision, signal → Promise<ChangePlan>",
@@ -519,7 +643,13 @@
       "useWhen": "Inspect a rollout and choose a recovery revision.",
       "description": "Compares the current and chosen revision, then requires a reviewed rollback plan. The host supplies stage progress and operation links.",
       "example": "<DeploymentManager current={{id:\"r2\",config:{replicas:2}}} versions={[{id:\"r1\",config:{replicas:1}}]} stages={[]} preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} rollback={async(from,to,planId)=>console.log(from,to,planId)} />",
-      "required": ["current", "versions", "stages", "preview", "rollback"],
+      "required": [
+        "current",
+        "versions",
+        "stages",
+        "preview",
+        "rollback"
+      ],
       "props": {
         "current": "Revision",
         "versions": "Revision[]",
@@ -537,7 +667,12 @@
       "useWhen": "Confirm a destructive action.",
       "description": "Modal that lists dependencies and, at high severity, requires typing the resource name. Render it only while confirming. The host closes it after onDelete resolves and authorizes the deletion.",
       "example": "<DeleteDialog resource=\"api\" dependencies={[\"worker\"]} onDelete={async()=>{}} onCancel={()=>{}} />",
-      "required": ["resource", "dependencies", "onDelete", "onCancel"],
+      "required": [
+        "resource",
+        "dependencies",
+        "onDelete",
+        "onCancel"
+      ],
       "props": {
         "resource": "string",
         "dependencies": "string[]",
@@ -554,7 +689,13 @@
       "useWhen": "Offer save, discard or cancel when leaving edits.",
       "description": "Set pending when the host router intercepts a navigation. Browser unload is warned while dirty; in-app routing must be intercepted by the host.",
       "example": "<UnsavedChangesGuard dirty pending={false} onSave={async()=>{}} onLeave={choice=>console.log(choice)} onCancel={()=>{}} />",
-      "required": ["dirty", "pending", "onSave", "onLeave", "onCancel"],
+      "required": [
+        "dirty",
+        "pending",
+        "onSave",
+        "onLeave",
+        "onCancel"
+      ],
       "props": {
         "dirty": "boolean",
         "pending": "boolean",
@@ -571,7 +712,9 @@
       "useWhen": "Explore upstream and downstream infrastructure.",
       "description": "Handles cycles and disconnected resources. proposed marks changing resources and their transitive dependents. A text view carries the same relationships. Keep resources referentially stable.",
       "example": "<DependencyGraph resources={[{id:\"db\",label:\"Database\",dependsOn:[]},{id:\"api\",label:\"API\",dependsOn:[\"db\"]}]} proposed={[\"db\"]} />",
-      "required": ["resources"],
+      "required": [
+        "resources"
+      ],
       "props": {
         "resources": "ResourceNode[]",
         "selected": "resource ID",
@@ -626,7 +769,8 @@
       "affectedResources",
       "dependencyLevels",
       "ruleConflicts",
-      "summarizePlan"
+      "summarizePlan",
+      "isSensitiveField"
     ]
   }
 }

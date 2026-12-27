@@ -52,13 +52,15 @@ export function draftValues(
     fields.flatMap((f) => {
       const v = values[f.key];
       return f.persist &&
-        f.type !== "password" &&
-        !sensitive(f.key) &&
+        !isSensitiveField(f) &&
         ["number", "boolean", "string"].includes(typeof v)
         ? [[f.key, v]]
         : [];
     }),
   );
+}
+export function isSensitiveField(field: ResourceField): boolean {
+  return field.type === "password" || sensitive(field.key);
 }
 function sensitive(key: string) {
   return /password|passphrase|secret|token|credential|private[-_ ]?key|api[-_ ]?key|authorization/i.test(

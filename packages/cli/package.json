@@ -1,0 +1,30 @@
+{
+  "name": "@noxfabric/cli",
+  "version": "0.4.0",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/noxfabricai/nf-ui.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "Explore the NoxFabric UI component catalog from the command line",
+  "bin": {
+    "noxfabric": "./cli.mjs"
+  },
+  "dependencies": {
+    "@noxfabric/ui-sdk": "0.4.0"
+  },
+  "files": [
+    "cli.mjs",
+    "banner.mjs",
+    "LICENSE"
+  ]
+}

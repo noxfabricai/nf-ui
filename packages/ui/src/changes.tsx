@@ -1,5 +1,12 @@
 "use client";
-import { useState, useRef, useEffect, useId, type ReactNode } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  type ReactNode,
+} from "react";
 import { Button, StatusIndicator } from "./primitives.js";
 import { DiffViewer } from "./configuration.js";
 import { summarizePlan, type ChangePlan } from "./lifecycle-models.js";
@@ -375,6 +382,14 @@ export function UnsavedChangesGuard({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(false);
   const handled = useRef(false);
+  const activeSave = useRef<symbol | null>(null);
+  useLayoutEffect(
+    () => () => {
+      activeSave.current = null;
+    },
+    [pending],
+  );
+
   useEffect(() => {
     if (!dirty) return;
     function warn(e: BeforeUnloadEvent) {
@@ -387,6 +402,7 @@ export function UnsavedChangesGuard({
   useEffect(() => {
     if (!pending) {
       handled.current = false;
+      setBusy(false);
       setError(false);
     } else if (!dirty && !busy && !handled.current) {
       handled.current = true;
@@ -394,18 +410,26 @@ export function UnsavedChangesGuard({
     }
   }, [pending, dirty, busy, onLeave]);
   async function save() {
-    if (busy) return;
+    if (activeSave.current) return;
+    const request = Symbol();
+    activeSave.current = request;
     setBusy(true);
     setError(false);
     try {
       await onSave();
-      handled.current = true;
-      onLeave("saved");
     } catch {
-      setError(true);
-    } finally {
-      setBusy(false);
+      if (activeSave.current === request) {
+        activeSave.current = null;
+        setBusy(false);
+        setError(true);
+      }
+      return;
     }
+    if (activeSave.current !== request) return;
+    activeSave.current = null;
+    setBusy(false);
+    handled.current = true;
+    onLeave("saved");
   }
   if (!pending || (!dirty && !busy)) return null;
   return (
