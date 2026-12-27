@@ -3,11 +3,12 @@ import {
   useState,
   useRef,
   useEffect,
-  useId,
   useLayoutEffect,
   type ReactNode,
 } from "react";
 import { Button, StatusIndicator } from "./primitives.js";
+import { ConfirmDialog, Dialog } from "./dialog.js";
+import { Field, TextInput } from "./forms.js";
 import { DiffViewer } from "./configuration.js";
 import { summarizePlan, type ChangePlan } from "./lifecycle-models.js";
 export type ChangePreviewProps = {
@@ -246,45 +247,6 @@ export function DeploymentManager({
   );
 }
 
-function GuardDialog({
-  title,
-  children,
-  busy,
-  onCancel,
-}: {
-  title: string;
-  children: ReactNode;
-  busy: boolean;
-  onCancel: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null),
-    heading = useId();
-  useEffect(() => {
-    const element = ref.current!,
-      focus = document.activeElement as HTMLElement;
-    element.showModal();
-    return () => {
-      element.close();
-      focus?.focus();
-    };
-  }, []);
-  return (
-    <dialog
-      className="nf-box nf-dialog nf-life"
-      ref={ref}
-      aria-labelledby={heading}
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!busy) onCancel();
-      }}
-    >
-      <div className="nf-stack">
-        <strong id={heading}>{title}</strong>
-        {children}
-      </div>
-    </dialog>
-  );
-}
 export type DeleteDialogProps = {
   resource: string;
   dependencies: string[];
@@ -307,31 +269,24 @@ function DeleteConfirmation({
   onDelete,
   onCancel,
 }: DeleteDialogProps) {
-  const [name, setName] = useState(""),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState(false);
+  const [name, setName] = useState("");
   const matches = severity === "standard" || (!!resource && name === resource);
-  async function confirm() {
-    if (!matches || busy) return;
-    setBusy(true);
-    setError(false);
-    try {
-      await onDelete();
-    } catch {
-      setBusy(false);
-      setError(true);
-    }
-  }
   return (
-    <GuardDialog
+    <ConfirmDialog
       title={"Delete " + resource + "?"}
-      busy={busy}
+      description={
+        <>
+          This action cannot be undone. Affected dependencies ·{" "}
+          {dependencies.length}
+        </>
+      }
+      tone="danger"
+      confirmLabel="Delete resource"
+      confirmDisabled={!matches}
+      errorMessage="Delete failed. Check the resource and try again."
+      onConfirm={onDelete}
       onCancel={onCancel}
     >
-      <div>
-        This action cannot be undone. Affected dependencies ·{" "}
-        {dependencies.length}
-      </div>
       {!!dependencies.length && (
         <ul>
           {dependencies.map((dep, i) => (
@@ -340,34 +295,15 @@ function DeleteConfirmation({
         </ul>
       )}
       {severity === "high" && (
-        <label>
-          Type {resource} to confirm{" "}
-          <input
+        <Field label={<>Type {resource} to confirm</>}>
+          <TextInput
             autoComplete="off"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-        </label>
+        </Field>
       )}
-      {error && (
-        <span role="alert">
-          Delete failed. Check the resource and try again.
-        </span>
-      )}
-      <div className="nf-row">
-        <Button disabled={busy} onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button
-          tone="danger"
-          isLoading={busy}
-          disabled={!matches}
-          onClick={confirm}
-        >
-          Delete resource
-        </Button>
-      </div>
-    </GuardDialog>
+    </ConfirmDialog>
   );
 }
 export type UnsavedChangesGuardProps = {
@@ -438,22 +374,28 @@ export function UnsavedChangesGuard({
   }
   if (!pending || (!dirty && !busy)) return null;
   return (
-    <GuardDialog title="Unsaved changes" busy={busy} onCancel={onCancel}>
-      <div>Save your edits before leaving?</div>
+    <Dialog
+      title="Unsaved changes"
+      description="Save your edits before leaving?"
+      isBusy={busy}
+      onClose={onCancel}
+      footer={
+        <>
+          <Button disabled={busy} onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button disabled={busy} onClick={() => onLeave("discard")}>
+            Discard
+          </Button>
+          <Button isLoading={busy} tone="primary" onClick={save}>
+            Save and leave
+          </Button>
+        </>
+      }
+    >
       {error && (
         <span role="alert">Save failed. Your edits are still here.</span>
       )}
-      <div className="nf-row">
-        <Button disabled={busy} onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button disabled={busy} onClick={() => onLeave("discard")}>
-          Discard
-        </Button>
-        <Button disabled={busy} tone="primary" onClick={save}>
-          Save and leave
-        </Button>
-      </div>
-    </GuardDialog>
+    </Dialog>
   );
 }

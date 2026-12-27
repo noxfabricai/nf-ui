@@ -2,6 +2,8 @@
 
 import { useState, type KeyboardEvent } from "react";
 import { Button, StatusIndicator } from "./primitives.js";
+import { Field, Select } from "./forms.js";
+import { EmptyState, Notice } from "./layout.js";
 
 export type PermissionState =
   "granted" | "inherited" | "denied" | "unavailable" | "unset";
@@ -84,7 +86,7 @@ export function PermissionsMatrix({
   }
 
   if (!resources.length || !actions.length) {
-    return <p role="status">No permissions to display.</p>;
+    return <EmptyState role="status" title="No permissions to display." />;
   }
 
   return (
@@ -121,7 +123,7 @@ export function PermissionsMatrix({
                   return (
                     <td key={action.id}>
                       {onEdit && editable(cell) ? (
-                        <select
+                        <Select
                           aria-label={resource.label + " · " + action.label}
                           data-row={row}
                           data-column={column}
@@ -143,7 +145,7 @@ export function PermissionsMatrix({
                               </option>
                             ),
                           )}
-                        </select>
+                        </Select>
                       ) : (
                         <StatusIndicator status={tone[state]}>
                           {stateLabels[state]}
@@ -280,13 +282,11 @@ function RoleDraft({
         disabled={busy}
         onEdit={(edit) => update([edit])}
       />
-      <fieldset className="nf-row" disabled={busy}>
+      <fieldset className="nf-row nf-form-row" disabled={busy}>
         <legend>Bulk edit across resources</legend>
-        <label>
-          Action{" "}
-          <select
+        <Field label="Action">
+          <Select
             value={bulkAction}
-            aria-label="Action"
             onChange={(event) => setBulkAction(event.target.value)}
           >
             <option value="">Choose an action</option>
@@ -295,13 +295,11 @@ function RoleDraft({
                 {action.label}
               </option>
             ))}
-          </select>
-        </label>
-        <label>
-          Permission{" "}
-          <select
+          </Select>
+        </Field>
+        <Field label="Permission">
+          <Select
             value={bulkState}
-            aria-label="Permission"
             onChange={(event) =>
               setBulkState(event.target.value as EditablePermission)
             }
@@ -311,8 +309,8 @@ function RoleDraft({
                 {stateLabels[state]}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
         <Button
           disabled={!actions.some((action) => action.id === bulkAction)}
           onClick={() =>
@@ -332,7 +330,14 @@ function RoleDraft({
           Stage bulk edit
         </Button>
       </fieldset>
-      {status && <p role={error ? "alert" : "status"}>{status}</p>}
+      {status && (
+        <Notice
+          role={error ? "alert" : "status"}
+          tone={error ? "danger" : "success"}
+        >
+          {status}
+        </Notice>
+      )}
       {reviewed && (
         <section aria-label="Privilege changes">
           <strong>Privilege changes</strong>

@@ -119,6 +119,386 @@
       "example": "<CopyButton text=\"msg_123\" label=\"Copy ID\" />"
     },
     {
+      "name": "Field",
+      "file": "forms",
+      "category": "Forms",
+      "boundary": "client",
+      "useWhen": "Give one form control a label, a hint and an error.",
+      "description": "Wraps one TextInput, TextArea or Select, or a Checkbox or Switch without its own label. The label, hint and error are linked to the control with native IDs. required marks the label and sets the native attribute, optional shows \"Optional\", and an error sets aria-invalid. A prop set on the control wins. For another control, set controlId, use it as the control ID, and reference controlId plus \"-hint\" and \"-error\" in aria-describedby. Server components can render it.",
+      "example": "<Field label=\"Endpoint URL\" hint=\"Must use HTTPS.\" error=\"Enter a URL\" required><TextInput name=\"url\" type=\"url\" /></Field>",
+      "required": [
+        "label",
+        "children"
+      ],
+      "props": {
+        "label": "ReactNode",
+        "hint": "ReactNode",
+        "error": "ReactNode",
+        "controlId": "string",
+        "required": "boolean",
+        "optional": "boolean",
+        "disabled": "boolean"
+      }
+    },
+    {
+      "name": "TextInput",
+      "file": "forms",
+      "category": "Forms",
+      "boundary": "client",
+      "useWhen": "Enter a single line of text, a number, a date or a password.",
+      "description": "A native input that forwards its ref and every input attribute, so form actions, FormData, reset and form libraries work as usual. Defaults to type=\"text\". Use value with onChange, or defaultValue with name. Inside a Field it takes its ID and description from there. Alone, give it an aria-label.",
+      "example": "<TextInput aria-label=\"Project name\" name=\"project\" defaultValue=\"payments-api\" />",
+      "required": [],
+      "props": {
+        "type": "native input type",
+        "value": "string",
+        "defaultValue": "string",
+        "onChange": "native change event"
+      }
+    },
+    {
+      "name": "TextArea",
+      "file": "forms",
+      "category": "Forms",
+      "boundary": "client",
+      "useWhen": "Enter several lines of text, code or addresses.",
+      "description": "A native textarea that forwards its ref and attributes. Defaults to rows={3} and code={false}. Set code for monospace text.",
+      "example": "<TextArea aria-label=\"Allowed ranges\" name=\"ranges\" code rows={4} />",
+      "required": [],
+      "props": {
+        "code": "boolean",
+        "rows": "number",
+        "value": "string",
+        "defaultValue": "string",
+        "onChange": "native change event"
+      }
+    },
+    {
+      "name": "Select",
+      "file": "forms",
+      "category": "Forms",
+      "boundary": "client",
+      "useWhen": "Choose one value from a known list.",
+      "description": "A native select that forwards its ref and attributes. Pass option and optgroup elements as children. The browser draws the open list.",
+      "example": "<Select aria-label=\"Region\" name=\"region\" defaultValue=\"eu-west\"><option value=\"eu-west\">Europe West</option><option value=\"us-east\">US East</option></Select>",
+      "required": [],
+      "props": {
+        "value": "string",
+        "defaultValue": "string",
+        "onChange": "native change event",
+        "children": "option elements"
+      }
+    },
+    {
+      "name": "Checkbox",
+      "file": "forms",
+      "category": "Forms",
+      "boundary": "client",
+      "useWhen": "Turn on an option that takes effect when the form is saved.",
+      "description": "A native checkbox with its label beside it. hint and error belong to that label. Without a label, place it in a Field or give it an aria-label. An unchecked box is left out of FormData, as in any HTML form.",
+      "example": "<Checkbox name=\"alerts\" label=\"Email me about failures\" hint=\"One message per incident.\" defaultChecked />",
+      "required": [],
+      "props": {
+        "label": "ReactNode",
+        "hint": "ReactNode",
+        "error": "ReactNode",
+        "optional": "boolean",
+        "checked": "boolean",
+        "defaultChecked": "boolean",
+        "onChange": "native change event"
+      }
+    },
+    {
+      "name": "RadioGroup",
+      "file": "forms",
+      "category": "Forms",
+      "boundary": "client",
+      "useWhen": "Choose one of a few options that should all stay visible.",
+      "description": "A fieldset of native radios named by its label. name is required and shared by every radio. onChange receives the native event, and event.target.value is the new choice. Arrow keys move between options.",
+      "example": "<RadioGroup label=\"Plan\" name=\"plan\" defaultValue=\"team\" options={[{value:\"team\",label:\"Team\"},{value:\"business\",label:\"Business\",hint:\"Adds audit logs.\"}]} />",
+      "required": [
+        "label",
+        "name",
+        "options"
+      ],
+      "props": {
+        "label": "ReactNode",
+        "name": "string",
+        "options": "RadioOption[]",
+        "value": "string",
+        "defaultValue": "string",
+        "onChange": "native change event",
+        "hint": "ReactNode",
+        "error": "ReactNode",
+        "required": "boolean",
+        "optional": "boolean",
+        "disabled": "boolean"
+      }
+    },
+    {
+      "name": "Switch",
+      "file": "forms",
+      "category": "Forms",
+      "boundary": "client",
+      "useWhen": "Turn a setting on or off, usually with immediate effect.",
+      "description": "A native checkbox with the switch role, so it submits like a checkbox. Keep the label the same in both states, and announce the result of a save separately, for example with Toast.",
+      "example": "<Switch name=\"autoscaling\" label=\"Autoscaling\" defaultChecked />",
+      "required": [],
+      "props": {
+        "label": "ReactNode",
+        "hint": "ReactNode",
+        "error": "ReactNode",
+        "optional": "boolean",
+        "checked": "boolean",
+        "defaultChecked": "boolean",
+        "onChange": "native change event"
+      }
+    },
+    {
+      "name": "Dialog",
+      "file": "dialog",
+      "category": "Console",
+      "boundary": "client",
+      "useWhen": "Interrupt the page for one focused task.",
+      "description": "A native modal that is open while rendered. It traps focus, calls onClose on Escape and returns focus to the element that opened it. Set returnFocusRef when that element will be disabled or removed. isBusy ignores Escape and holds focus until the work finishes. Put actions in footer, safest first.",
+      "example": "<Dialog title=\"Invite member\" description=\"They get access once they accept.\" onClose={()=>{}} footer={<Button tone=\"primary\">Send invite</Button>}><Field label=\"Email\"><TextInput type=\"email\" /></Field></Dialog>",
+      "required": [
+        "title",
+        "onClose"
+      ],
+      "props": {
+        "title": "ReactNode",
+        "description": "ReactNode",
+        "footer": "ReactNode",
+        "isBusy": "boolean",
+        "onClose": "() → void",
+        "returnFocusRef": "RefObject<HTMLElement>"
+      }
+    },
+    {
+      "name": "ConfirmDialog",
+      "file": "dialog",
+      "category": "Console",
+      "boundary": "client",
+      "useWhen": "Confirm an action before it runs.",
+      "description": "Name the action in confirmLabel. Defaults to cancelLabel=\"Cancel\" and tone=\"primary\". It stays open and busy while onConfirm is pending, and shows errorMessage if it rejects. Stop rendering it once onConfirm resolves. To confirm deletion of a named resource, use DeleteDialog.",
+      "example": "<ConfirmDialog title=\"Restart worker-2?\" description=\"Running jobs are retried.\" confirmLabel=\"Restart worker\" onConfirm={async()=>{}} onCancel={()=>{}} />",
+      "required": [
+        "title",
+        "confirmLabel",
+        "onConfirm",
+        "onCancel"
+      ],
+      "props": {
+        "title": "ReactNode",
+        "description": "ReactNode",
+        "confirmLabel": "ReactNode",
+        "cancelLabel": "ReactNode",
+        "tone": [
+          "primary",
+          "danger"
+        ],
+        "confirmDisabled": "boolean",
+        "errorMessage": "ReactNode",
+        "onConfirm": "() → void | Promise<void>",
+        "onCancel": "() → void",
+        "returnFocusRef": "RefObject<HTMLElement>",
+        "children": "ReactNode"
+      }
+    },
+    {
+      "name": "Notice",
+      "file": "layout",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Keep a message visible next to the content it affects.",
+      "description": "Defaults to tone=\"info\". State the outcome in the text, because color alone does not carry it. Add role=\"status\" or role=\"alert\" when it appears after an action. For short confirmations, use Toast.",
+      "example": "<Notice tone=\"warning\" title=\"Payment due\">Update your card before 4 January to avoid interruption.</Notice>",
+      "required": [],
+      "props": {
+        "tone": [
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "neutral"
+        ],
+        "title": "ReactNode",
+        "children": "ReactNode",
+        "actions": "ReactNode"
+      }
+    },
+    {
+      "name": "EmptyState",
+      "file": "layout",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Explain why a list or panel has nothing to show.",
+      "description": "Say what will appear here and offer the next step in actions. illustration comes from your app and is hidden from assistive technology.",
+      "example": "<EmptyState title=\"No invoices yet\" description=\"Your first invoice appears after the trial ends.\" />",
+      "required": [
+        "title"
+      ],
+      "props": {
+        "title": "ReactNode",
+        "description": "ReactNode",
+        "illustration": "ReactNode",
+        "actions": "ReactNode"
+      }
+    },
+    {
+      "name": "Tabs",
+      "file": "tabs",
+      "category": "Console",
+      "boundary": "client",
+      "useWhen": "Switch between views inside one page.",
+      "description": "A tab list with arrow, Home and End keys. Selecting a tab shows its content and unmounts the others, so keep unsaved input in the host. Omit value to let it keep the selection, starting with defaultValue or the first enabled tab. When each view has its own URL, use NavTabs.",
+      "example": "<Tabs label=\"Endpoint details\" items={[{id:\"overview\",label:\"Overview\",content:\"24 deliveries today\"},{id:\"headers\",label:\"Headers\",content:\"3 custom headers\"}]} />",
+      "required": [
+        "label",
+        "items"
+      ],
+      "props": {
+        "label": "string",
+        "items": "TabItem[]",
+        "value": "string",
+        "defaultValue": "string",
+        "onChange": "(id: string) → void"
+      }
+    },
+    {
+      "name": "NavTabs",
+      "file": "layout",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Move between pages that share a header.",
+      "description": "Native links in a named navigation landmark. current is the ID of the tab for this page and sets aria-current. For views without a URL, use Tabs.",
+      "example": "<NavTabs label=\"Billing\" current=\"invoices\" items={[{id:\"usage\",label:\"Usage\",href:\"/billing/usage\"},{id:\"invoices\",label:\"Invoices\",href:\"/billing/invoices\"}]} />",
+      "required": [
+        "label",
+        "items"
+      ],
+      "props": {
+        "label": "string",
+        "items": "NavTab[]",
+        "current": "string"
+      }
+    },
+    {
+      "name": "Skeleton",
+      "file": "primitives",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Hold space for content that is loading.",
+      "description": "A decorative block of 88 by 20px. Size it with className or style to match the content. Set label on one skeleton per region to say that it is loading.",
+      "example": "<Skeleton label=\"Loading invoices\" />",
+      "required": [],
+      "props": {
+        "label": "string"
+      }
+    },
+    {
+      "name": "Toast",
+      "file": "toast",
+      "category": "Console",
+      "boundary": "client",
+      "useWhen": "Confirm that an action finished without moving focus.",
+      "description": "Keep one Toast mounted per page and set message when something happens. It is announced politely, calls onDismiss after duration, which defaults to 6000 milliseconds, and waits while hovered or focused. Use duration={null} to wait for the user. Show errors that need action in a Notice.",
+      "example": "<Toast message=\"Endpoint saved\" tone=\"success\" onDismiss={()=>{}} />",
+      "required": [
+        "onDismiss"
+      ],
+      "props": {
+        "message": "string",
+        "tone": [
+          "neutral",
+          "success",
+          "warning",
+          "danger",
+          "info"
+        ],
+        "action": "ReactNode",
+        "duration": "number | null",
+        "onDismiss": "() → void"
+      }
+    },
+    {
+      "name": "Panel",
+      "file": "layout",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Group related content under a heading.",
+      "description": "A section with a title, muted description, header actions and a right-aligned footer. headingLevel defaults to 2. Avoid nesting panels.",
+      "example": "<Panel title=\"Usage\" description=\"This billing period\">10,511 emails</Panel>",
+      "required": [
+        "title"
+      ],
+      "props": {
+        "title": "ReactNode",
+        "description": "ReactNode",
+        "actions": "ReactNode",
+        "footer": "ReactNode",
+        "headingLevel": "1 to 6",
+        "children": "ReactNode"
+      }
+    },
+    {
+      "name": "DescriptionList",
+      "file": "layout",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Show the attributes of one record.",
+      "description": "A native description list. Format dates, numbers and missing values before passing them.",
+      "example": "<DescriptionList items={[{term:\"Region\",description:\"eu-west\"},{term:\"Replicas\",description:\"4\"}]} />",
+      "required": [
+        "items"
+      ],
+      "props": {
+        "items": "DescriptionItem[]"
+      }
+    },
+    {
+      "name": "PageHeader",
+      "file": "layout",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Start a page with its title and main actions.",
+      "description": "Renders the h1, so use it once per page. Pass your own breadcrumb links, and put a status or identifier in meta.",
+      "example": "<PageHeader title=\"Invoices\" description=\"Billed monthly in USD\" actions={<Button tone=\"primary\">Download all</Button>} />",
+      "required": [
+        "title"
+      ],
+      "props": {
+        "title": "ReactNode",
+        "description": "ReactNode",
+        "breadcrumbs": "ReactNode",
+        "meta": "ReactNode",
+        "actions": "ReactNode"
+      }
+    },
+    {
+      "name": "Pagination",
+      "file": "layout",
+      "category": "Console",
+      "boundary": "universal",
+      "useWhen": "Move through pages of records.",
+      "description": "Pass getHref for real links with one URL per page, or onPage for paging in place. The current page has aria-current=\"page\" and the summary is announced when it changes. Numbered pages need pageCount and can be turned off with showPages={false}. When the total is unknown, omit pageCount and set hasNext.",
+      "example": "<Pagination page={2} pageCount={8} getHref={page=>\"/invoices?page=\"+page} />",
+      "required": [
+        "page"
+      ],
+      "props": {
+        "label": "string",
+        "page": "number",
+        "pageCount": "number",
+        "hasNext": "boolean",
+        "summary": "ReactNode",
+        "showPages": "boolean",
+        "getHref": "(page: number) → string",
+        "onPage": "(page: number) → void"
+      }
+    },
+    {
       "name": "DataTable",
       "file": "table",
       "boundary": "client",

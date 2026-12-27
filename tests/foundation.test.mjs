@@ -113,6 +113,10 @@ test("interactive modules retain client boundaries", () => {
     );
   for (const module of [
     "copy-button",
+    "forms",
+    "dialog",
+    "tabs",
+    "toast",
     "resources",
     "table",
     "filter",
@@ -135,6 +139,9 @@ test("interactive modules retain client boundaries", () => {
     "page-outline",
   ])
     assert.match(js(module), /^["']use client["']/);
-  assert.doesNotMatch(js("index") + js("primitives"), /use client/);
+  assert.doesNotMatch(
+    js("index") + js("primitives") + js("layout"),
+    /use client/,
+  );
   assert.match(render(h(ui.CopyButton, { text: "abc" })), /Copy/);
 });

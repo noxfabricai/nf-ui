@@ -117,6 +117,29 @@ export function Button({
     </button>
   );
 }
+export type SkeletonProps = Omit<Props<"span">, "children"> & {
+  /** Read out in place of the shape. Set it once per loading region. */
+  label?: string;
+};
+/** Size it with className or style to match the content it stands in for. */
+export function Skeleton({
+  label,
+  testId,
+  className = "",
+  ...rest
+}: SkeletonProps) {
+  return (
+    <>
+      <span
+        data-testid={testId}
+        {...rest}
+        aria-hidden="true"
+        className={`nf-skeleton ${className}`}
+      />
+      {label && <span className="nf-visually-hidden">{label}</span>}
+    </>
+  );
+}
 export type MetricProps = Omit<Props<"div">, "children"> & {
   label: ReactNode;
   /** A formatted value. Null, undefined and empty strings show emptyLabel. */
@@ -146,8 +169,7 @@ export function Metric({
       <span className="nf-label">{label}</span>
       {isLoading ? (
         <span className="nf-metric-placeholder">
-          <span aria-hidden="true" className="nf-skeleton" />
-          <span className="nf-visually-hidden">Loading</span>
+          <Skeleton label="Loading" />
         </span>
       ) : isEmpty ? (
         <span className="nf-metric-placeholder">{emptyLabel}</span>

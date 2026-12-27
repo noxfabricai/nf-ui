@@ -119,6 +119,59 @@ The tokens listed under `theming` in `components.json`, and their brand inputs, 
 - Digits have equal widths in apps built with Vite, as they already had elsewhere. The CSS minifier used to drop that setting.
 - Text on primary buttons uses `--nf-on-accent`, which defaults to `--nf-surface` as before.
 
+## Forms
+
+Field, TextInput, TextArea, Select, Checkbox, RadioGroup and Switch render native controls. They forward refs and native attributes, support `value` and `defaultValue`, and submit through FormData.
+
+```tsx
+import { Button, Field, Select, TextInput } from '@noxfabric/ui'
+
+<form action={saveProject}>
+  <Field label="Name" error={errors.name} required>
+    <TextInput name="name" defaultValue={values.name} />
+  </Field>
+  <Field label="Region" hint="You cannot change this later.">
+    <Select name="region" defaultValue="eu-west">
+      <option value="eu-west">Europe West</option>
+    </Select>
+  </Field>
+  <Button type="submit" tone="primary">Create project</Button>
+</form>
+```
+
+- **Labels.** Field links its label, hint and error to the control. Checkbox and Switch take their own `label`, and RadioGroup names its fieldset with one. Keep the label the same when the state changes, and announce results separately.
+- **Server actions.** Render the form from a server component and return errors from the action. With JavaScript off, the form still submits. React resets uncontrolled controls after an action, so return the submitted values and give the fields a new `key`, as in `apps/next/app/forms`.
+- **Form libraries.** Spread the props that a library returns, such as `{...register("name")}`, onto a control. RadioGroup forwards its ref to the fieldset, so connect it with `value` and `onChange`.
+- **Other controls.** Give Field a `controlId`, use it as the ID of your control, and point `aria-describedby` at `{controlId}-hint` and `{controlId}-error`.
+
+The host validates, authorizes and saves. Browser validation is a convenience, so check every value again on the server.
+
+## Console primitives
+
+| Component | Used inside nf-ui by | Next to adopt it |
+| --- | --- | --- |
+| Dialog, ConfirmDialog | DeleteDialog, UnsavedChangesGuard, ApiKeyManager, SecretManager | CommandPalette |
+| Notice | ApiKeyManager, RoleEditor | ApprovalPanel, NetworkAllowlistEditor |
+| EmptyState | OperationsCenter, PermissionsMatrix | DataTable, KeyValueEditor |
+| Pagination | DataTable | ResourcePicker |
+| DescriptionList | ResourceWizard | AuditLogExplorer |
+| Skeleton | Metric | DataTable |
+| Tabs, NavTabs | Next.js examples | MessageInspector, Navigation |
+| Toast, Panel, PageHeader | Next.js examples | Vite console, ApprovalPanel |
+
+The last column is the rollout order. Each component moves over in the release that reworks it, and a new variant is added only when two of these consumers need it.
+
+Use NavTabs when every tab has a URL, and Tabs for views inside one page. Pagination takes `getHref` for real links or `onPage` for paging in place. Dialog and ConfirmDialog are open while rendered, so render them only when needed. Illustrations come from your app.
+
+### Changes from 0.5
+
+Props and callbacks of the existing components are unchanged. These corrections affect markup and keyboard behavior:
+
+- ApiKeyManager confirms rotation and revocation in a modal dialog instead of an inline row. Errors from those two actions appear in the dialog. Focus returns to the button that opened it, or to the table when that button is disabled.
+- Dialog titles are level 2 headings, and dialog text is linked as the description. Focus stays in the dialog while an action is pending.
+- Config, wizard, role and API key fields use visible labels as their names and link their errors with `aria-describedby`. Checkboxes sit beside their labels.
+- The DataTable pager is a navigation landmark named after the table, and announces the new range.
+
 ## Collections and workspaces
 
 Version 0.2 adds DataTable, FilterBuilder, SavedViews, ResourceTree, SplitPanel, CommandPalette, ResourcePicker, ComparisonTable, BulkActionBar, ScopeSwitcher, Navigation and OperationsCenter. Use these in a client module when supplying callbacks. Keep authorization, storage, data fetching and mutations in the host application.

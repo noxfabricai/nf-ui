@@ -64,11 +64,11 @@ test("component rules take colors, type, fonts and radii from tokens", () => {
   const rules = css
     .slice(css.indexOf('.nf-root[data-density="compact"]'))
     .replace(/\/\*[\s\S]*?\*\//g, "");
-  // Circles are geometry, not a corner radius.
+  // Circles and square edges are geometry, not a corner radius.
   assert.deepEqual(
     [...rules.matchAll(/border-radius:\s*([^;]+);/g)]
       .map(([, value]) => value)
-      .filter((value) => value !== "50%" && !/^var\(--nf-radius/.test(value)),
+      .filter((value) => !/^(50%|0)$|^var\(--nf-radius/.test(value)),
     [],
   );
   for (const literal of [

@@ -1,6 +1,8 @@
 "use client";
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useState, useRef, useEffect, useId, type ReactNode } from "react";
 import { Button } from "./primitives.js";
+import { Checkbox, Field, Select, TextInput } from "./forms.js";
+import { DescriptionList } from "./layout.js";
 import {
   draftValues,
   isSensitiveField,
@@ -30,27 +32,26 @@ export function FieldInputs({
           if (f.type === "number" && value === "") delete next[f.key];
           onChange(next);
         };
-        const inputProps = {
-          "aria-label": f.label,
-          "aria-invalid": !!errors[f.key],
-          required: f.required,
-        };
+        if (f.type === "boolean")
+          return (
+            <Checkbox
+              key={f.key}
+              label={f.label}
+              error={errors[f.key]}
+              required={f.required}
+              checked={values[f.key] === true}
+              onChange={(e) => set(e.target.checked)}
+            />
+          );
         return (
-          <label key={f.key}>
-            <span>
-              {f.label}
-              {f.required ? " *" : ""}
-            </span>
-            {f.type === "boolean" ? (
-              <input
-                {...inputProps}
-                type="checkbox"
-                checked={values[f.key] === true}
-                onChange={(e) => set(e.target.checked)}
-              />
-            ) : f.choices ? (
-              <select
-                {...inputProps}
+          <Field
+            key={f.key}
+            label={f.label}
+            error={errors[f.key]}
+            required={f.required}
+          >
+            {f.choices ? (
+              <Select
                 value={String(values[f.key] ?? "")}
                 onChange={(e) => set(e.target.value)}
               >
@@ -58,10 +59,9 @@ export function FieldInputs({
                 {f.choices.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
-              </select>
+              </Select>
             ) : (
-              <input
-                {...inputProps}
+              <TextInput
                 type={f.type || "text"}
                 value={String(values[f.key] ?? "")}
                 onChange={(e) =>
@@ -73,8 +73,7 @@ export function FieldInputs({
                 }
               />
             )}
-            {errors[f.key] && <span role="alert">{errors[f.key]}</span>}
-          </label>
+          </Field>
         );
       })}
     </div>
@@ -222,18 +221,15 @@ function Wizard({
             />
           ) : (
             <>
-              <dl className="nf-review">
-                {fields.map((f) => (
-                  <div key={f.key}>
-                    <dt>{f.label}</dt>
-                    <dd>
-                      {isSensitiveField(f)
-                        ? "••••••"
-                        : String(active[f.key] ?? "—")}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              <DescriptionList
+                items={fields.map((f) => ({
+                  id: f.key,
+                  term: f.label,
+                  description: isSensitiveField(f)
+                    ? "••••••"
+                    : String(active[f.key] ?? "—"),
+                }))}
+              />
               <strong>Estimated cost · {estimate(active)}</strong>
             </>
           )}
@@ -285,7 +281,8 @@ export function KeyValueEditor({
   validate,
 }: KeyValueEditorProps) {
   const root = useRef<HTMLDivElement>(null),
-    focus = useRef<number | null>(null);
+    focus = useRef<number | null>(null),
+    errorId = useId();
   useEffect(() => {
     if (focus.current !== null) {
       const targets =
@@ -320,14 +317,15 @@ export function KeyValueEditor({
         return (
           <div key={r.id}>
             <div className="nf-row">
-              <input
+              <TextInput
                 data-entry-focus
                 aria-label={"Key " + (i + 1)}
                 aria-invalid={!!error}
+                aria-describedby={error ? errorId + "-" + i : undefined}
                 value={r.key}
                 onChange={(e) => update({ key: e.target.value })}
               />
-              <input
+              <TextInput
                 type={r.masked ? "password" : "text"}
                 aria-label={"Value " + (i + 1)}
                 value={r.value}
@@ -365,7 +363,11 @@ export function KeyValueEditor({
                 Remove
               </Button>
             </div>
-            {error && <span role="alert">{error}</span>}
+            {error && (
+              <span role="alert" id={errorId + "-" + i}>
+                {error}
+              </span>
+            )}
           </div>
         );
       })}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { Button } from "./primitives.js";
+import { EmptyState } from "./layout.js";
 import type { StorageAdapter } from "./models.js";
 type Action = { label: string; run: (id: string) => Promise<void> };
 export type BulkActionBarProps = {
@@ -439,9 +440,11 @@ export type OperationsCenterProps = {
 export function OperationsCenter(props: OperationsCenterProps) {
   return (
     <div className="nf-stack">
-      {!props.ids.length
-        ? "No operations"
-        : props.ids.map((id) => <Operation key={id} id={id} {...props} />)}
+      {!props.ids.length ? (
+        <EmptyState title="No operations" />
+      ) : (
+        props.ids.map((id) => <Operation key={id} id={id} {...props} />)
+      )}
     </div>
   );
 }

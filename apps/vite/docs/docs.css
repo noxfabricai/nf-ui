@@ -479,6 +479,12 @@ pre {
   width: 100%;
   min-width: 0;
 }
+.preview .form-sample {
+  width: min(100%, 440px);
+}
+.preview .form-sample.nf-stack {
+  gap: 16px;
+}
 .preview .nf-nav {
   background: var(--nf-surface);
   border: 1px solid var(--nf-line);
