@@ -78,7 +78,7 @@ button[aria-label]:has(> svg:only-child) {
   padding: 0;
   width: var(--nf-control);
 }
-button:disabled {
+button:not(.nf-button):disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -110,7 +110,7 @@ button:active:not(:disabled) {
 }
 :focus-visible,
 .search:focus-within {
-  outline: 2px solid var(--nf-accent);
+  outline: 2px solid var(--nf-focus);
   outline-offset: 1px;
 }
 header {

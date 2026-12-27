@@ -358,8 +358,13 @@ function DeleteConfirmation({
         <Button disabled={busy} onClick={onCancel}>
           Cancel
         </Button>
-        <Button tone="danger" disabled={!matches || busy} onClick={confirm}>
-          {busy ? "Deleting…" : "Delete resource"}
+        <Button
+          tone="danger"
+          isLoading={busy}
+          disabled={!matches}
+          onClick={confirm}
+        >
+          Delete resource
         </Button>
       </div>
     </GuardDialog>

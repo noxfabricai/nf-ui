@@ -24,6 +24,10 @@ import {
   Type,
   Palette,
   PanelTop,
+  Ruler,
+  RefreshCw,
+  Trash2,
+  Pause,
   Terminal,
   Box,
   BookOpen,
@@ -53,6 +57,7 @@ const sections = [
       ["Colors", Palette],
       ["Typography", Type],
       ["Density", PanelTop],
+      ["Spacing and focus", Ruler],
     ],
   ],
   [
@@ -86,18 +91,8 @@ const sections = [
   ],
 ];
 const id = (s) => s.replaceAll(" ", "-");
-const snippets = {
-  Theme:
-    "The wrapper scopes CSS variables and color scheme. Nest it to preview a different theme inside a page.",
-  Button:
-    'Defaults to a native button. Set type="submit" for forms. Loading disables the control. Give icon buttons an accessible name.',
-  CopyButton:
-    "Requires a secure browser context. Success or failure is announced in the button. Supply a descriptive label and non-sensitive text.",
-  Metric:
-    "Format values before rendering. Pass the same formatted string on server and client to avoid a hydration mismatch.",
-  StatusIndicator:
-    "Always include a visible state label so the dot is never the only way to identify a status.",
-};
+const nonColorToken =
+  /^--nf-(radius|control(-small)?|row|space|text|shadow|focus-)/;
 function Code({ text }) {
   const [state, set] = useState("");
   return (
@@ -166,27 +161,108 @@ function Preview({ name }) {
   const [active, set] = useState(false);
   if (name === "Theme")
     return (
-      <Theme
-        theme="dark"
-        density="compact"
-        style={{ padding: 18, borderRadius: 6 }}
-      >
-        Console
-      </Theme>
+      <div className="themes">
+        {["light", "dark"].flatMap((theme) =>
+          ["comfortable", "compact"].map((density) => (
+            <Theme
+              key={theme + density}
+              theme={theme}
+              density={density}
+              className="theme-sample"
+            >
+              <div className="split">
+                <strong>Email API</strong>
+                <StatusIndicator status="success">Operational</StatusIndicator>
+              </div>
+              <Metric label="Delivered today" value="10,511" detail="90.8%" />
+              <div className="actions">
+                <Button tone="primary">View logs</Button>
+                <Button>Edit</Button>
+              </div>
+              <small>
+                {theme} · {density}
+              </small>
+            </Theme>
+          )),
+        )}
+      </div>
     );
   if (name === "Metric")
-    return <Metric label="Delivered" value="10,511" detail="90.8%" />;
+    return (
+      <div className="metrics">
+        <Metric label="Total emails" value="11,572" />
+        <Metric label="Delivered" value="10,511" detail="90.8%" />
+        <Metric label="Median latency" isLoading />
+        <Metric label="Complaints" value={null} />
+      </div>
+    );
   if (name === "CopyButton")
-    return <CopyButton text="msg_123" label="Copy ID" />;
-  if (name === "Button")
     return (
       <>
-        <Button tone="primary" onClick={() => set(!active)}>
-          {active ? "View saved" : "Save view"}
-        </Button>
-        <Button onClick={() => set(false)}>Reset</Button>
-        <Button disabled>Disabled</Button>
+        <code>msg_01JBDUF8ZJ</code>
+        <CopyButton text="msg_01JBDUF8ZJ" label="Copy ID" />
+        <CopyButton text="msg_01JBDUF8ZJ" label="Copy message ID" iconOnly />
+        <CopyButton
+          text="req_7H2KQ9"
+          label="Copy request ID"
+          size="small"
+          icon={<Copy />}
+        />
       </>
+    );
+  if (name === "Button")
+    return (
+      <div className="button-samples">
+        <div>
+          <Button
+            tone="primary"
+            isLoading={active}
+            onClick={() => {
+              set(true);
+              setTimeout(() => set(false), 2000);
+            }}
+          >
+            Save view
+          </Button>
+          <Button icon={<RefreshCw />}>Refresh</Button>
+          <Button tone="danger" icon={<Trash2 />}>
+            Delete domain
+          </Button>
+          <Button icon={<Search />} aria-label="Search domains" />
+        </div>
+        <div>
+          <Button size="small" tone="primary">
+            Add domain
+          </Button>
+          <Button size="small" icon={<Pause />}>
+            Pause
+          </Button>
+          <Button size="small" iconEnd={<ArrowUpRight />}>
+            Open logs
+          </Button>
+          <Button size="small" icon={<X />} aria-label="Dismiss notice" />
+        </div>
+        <div>
+          <Button tone="primary" isLoading>
+            Verify domain
+          </Button>
+          <Button tone="danger" isLoading>
+            Remove key
+          </Button>
+          <Button icon={<RefreshCw />} isLoading>
+            Sync records
+          </Button>
+        </div>
+        <div>
+          <Button tone="primary" disabled>
+            Publish
+          </Button>
+          <Button disabled>Reset</Button>
+          <Button tone="danger" disabled>
+            Revoke key
+          </Button>
+        </div>
+      </div>
     );
   return (
     <>
@@ -195,6 +271,15 @@ function Preview({ name }) {
           {["Delivered", "Bounced", "Failed", "Deferred", "Queued"][i]}
         </StatusIndicator>
       ))}
+      <StatusIndicator status="success" icon={<Check />}>
+        Verified
+      </StatusIndicator>
+      <StatusIndicator status="warning" size="small">
+        Expiring
+      </StatusIndicator>
+      <StatusIndicator status="neutral" size="small" marker="none">
+        Draft
+      </StatusIndicator>
     </>
   );
 }
@@ -361,9 +446,7 @@ export function Page() {
                 " " +
                 group +
                 " " +
-                (snippets[name] ||
-                  catalog.components.find((c) => c.name === name)?.useWhen ||
-                  "")
+                (catalog.components.find((c) => c.name === name)?.useWhen || "")
               )
                 .toLowerCase()
                 .includes(q.toLowerCase()),
@@ -497,10 +580,7 @@ export function Page() {
             </p>
             <div className="colors">
               {Object.entries(tokens[dark ? "dark" : "light"])
-                .filter(
-                  ([k]) =>
-                    !["--nf-radius", "--nf-control", "--nf-row"].includes(k),
-                )
+                .filter(([k]) => !nonColorToken.test(k))
                 .map(([k, v]) => (
                   <div key={k}>
                     <div style={{ background: "var(" + k + ")" }} />
@@ -553,6 +633,32 @@ export function Page() {
               Switch to {dense ? "comfortable" : "compact"}
             </Button>
           </section>
+          <section id="Spacing-and-focus">
+            <small>FOUNDATIONS</small>
+            <h2>Spacing and focus</h2>
+            <p>
+              Use the shared scale for gaps and padding, and the two shadows for
+              raised and overlaid surfaces. The focus ring has its own color, so
+              changing the accent never hides it.
+            </p>
+            {Object.entries(tokens[dark ? "dark" : "light"])
+              .filter(([k]) => /^--nf-(space|text|shadow|focus)/.test(k))
+              .map(([k, v]) => (
+                <div className="spec" key={k}>
+                  <code>{k}</code>
+                  <code>{v}</code>
+                </div>
+              ))}
+            <h3>Contrast</h3>
+            <p>
+              In the default themes, the focus ring and the edges of text inputs
+              and selects reach at least 3:1 against the surface next to them,
+              and button and status text reaches 4.5:1. WCAG exempts disabled
+              controls from these minimums. nf-ui still keeps disabled button
+              text at 4.5:1, while disabled borders stay faint. Check the
+              contrast again when you override colors.
+            </p>
+          </section>
           {catalog.components.map((c) => (
             <section id={c.name} key={c.name}>
               <small>
@@ -561,7 +667,7 @@ export function Page() {
               </small>
               <h2>{c.name}</h2>
               <p>
-                {c.useWhen} {c.description || snippets[c.name]}
+                {c.useWhen} {c.description}
               </p>
               <div id={c.name + "-usage"} className="usage-reference">
                 <div className="preview">

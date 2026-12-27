@@ -29,6 +29,25 @@ The catalog at `@noxfabric/ui/components.json` lists examples and rendering boun
 
 [Repository and examples](https://github.com/noxfabricai/nf-ui) · MIT
 
+## Buttons, status and foundation tokens
+
+Button and CopyButton accept `size="small"` and an `icon` element from any icon set. Icons are decorative, so give an icon-only Button an `aria-label`. CopyButton has an `iconOnly` form that uses `label` as its accessible name. StatusIndicator accepts an `icon`, `marker="none"` and `size="small"`, and always keeps its text label.
+
+Theme defines these tokens for your own layouts:
+
+| Tokens | Use |
+| --- | --- |
+| `--nf-space-xs` to `--nf-space-xl` | 4, 8, 12, 16 and 24px spacing |
+| `--nf-text-xs` to `--nf-text-xl` | 12, 13, 14, 16 and 24px type |
+| `--nf-shadow-raised`, `--nf-shadow-overlay` | Elevation |
+| `--nf-focus`, `--nf-focus-width`, `--nf-focus-offset` | Focus ring, independent of `--nf-accent` |
+| `--nf-control-edge` | Boundary of inputs, selects and resize handles |
+| `--nf-control-small` | Height of small buttons |
+
+### Contrast
+
+In the default themes, the focus ring and input boundaries reach at least 3:1 against adjacent surfaces, and button and status text reaches 4.5:1. WCAG 2.2 exempts inactive controls from both minimums. Disabled buttons use neutral colors and keep their text at 4.5:1, but their borders are intentionally below 3:1. Secondary button borders are also below 3:1, because the text label identifies the control. Check contrast again when you override colors.
+
 ## Collections and workspaces
 
 Version 0.2 adds DataTable, FilterBuilder, SavedViews, ResourceTree, SplitPanel, CommandPalette, ResourcePicker, ComparisonTable, BulkActionBar, ScopeSwitcher, Navigation and OperationsCenter. Use these in a client module when supplying callbacks. Keep authorization, storage, data fetching and mutations in the host application.
