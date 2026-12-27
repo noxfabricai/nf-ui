@@ -60,6 +60,47 @@ test("busy actions disable native buttons and avoid implicit submit", () => {
   ])
     assert.ok(html.includes(value));
 });
+test("icons are decorative and icon-only buttons are marked for square sizing", () => {
+  const icon = h("svg", { id: "glyph" });
+  const labelled = render(h(ui.Button, { icon, size: "small" }, "Refresh"));
+  assert.match(labelled, /aria-hidden="true" class="nf-icon"><svg id="glyph"/);
+  assert.match(labelled, /data-size="small"/);
+  assert.doesNotMatch(labelled, /data-icon-only/);
+  assert.match(
+    render(h(ui.Button, { icon, "aria-label": "Refresh" })),
+    /data-icon-only="true"/,
+  );
+  const copy = render(
+    h(ui.CopyButton, { text: "abc", label: "Copy ID", iconOnly: true }),
+  );
+  assert.match(copy, /data-icon-only="true"/);
+  assert.match(copy, /nf-visually-hidden"><span aria-live="polite">Copy ID</);
+  const busy = render(h(ui.Button, { icon, isLoading: true }, "Refresh"));
+  assert.doesNotMatch(busy, /glyph/);
+  assert.match(busy, /nf-spinner/);
+});
+test("status markers never replace the text label", () => {
+  const status = (props) =>
+    render(h(ui.StatusIndicator, { status: "success", ...props }, "Active"));
+  assert.match(status(), /nf-dot/);
+  assert.doesNotMatch(status({ marker: "none" }), /nf-dot/);
+  assert.match(status({ icon: "+" }), /class="nf-icon">\+</);
+  assert.doesNotMatch(status({ icon: "+" }), /nf-dot/);
+  for (const props of [{}, { marker: "none" }, { icon: "+" }])
+    assert.match(status(props), /Active/);
+});
+test("metrics distinguish loading, empty and zero", () => {
+  const metric = (props) =>
+    render(h(ui.Metric, { label: "Bounced", ...props }));
+  assert.match(metric({ value: 0 }), /<strong>0<\/strong>/);
+  for (const value of [undefined, null, ""])
+    assert.match(metric({ value }), /No data/);
+  assert.match(metric({ emptyLabel: "Not measured" }), /Not measured/);
+  const loading = metric({ value: "12", detail: "4%", isLoading: true });
+  assert.match(loading, /aria-busy="true"/);
+  assert.match(loading, /Loading/);
+  assert.doesNotMatch(loading, /12|4%|No data/);
+});
 test("interactive modules retain client boundaries", () => {
   const js = (name) =>
     readFileSync(

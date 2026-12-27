@@ -18,7 +18,12 @@ export default function Classic() {
       <p>
         <Button tone="primary" onClick={() => setActive(!active)}>
           {active ? "Pause delivery" : "Resume delivery"}
-        </Button>
+        </Button>{" "}
+        <Button
+          size="small"
+          icon={<span>↻</span>}
+          aria-label="Refresh status"
+        />
       </p>
       <Collection />
       <Lifecycle />

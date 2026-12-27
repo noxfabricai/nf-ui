@@ -25,10 +25,18 @@ export function Theme({
 }
 export type StatusIndicatorProps = Omit<Props<"span">, "children"> & {
   status: "success" | "warning" | "danger" | "info" | "neutral";
+  /** Decorative marker before the label. Ignored when an icon is supplied. */
+  marker?: "dot" | "none";
+  /** Decorative icon shown in place of the dot. */
+  icon?: ReactNode;
+  size?: "small" | "medium";
   children: ReactNode;
 };
 export function StatusIndicator({
   status,
+  marker = "dot",
+  icon,
+  size = "medium",
   testId,
   className = "",
   children,
@@ -40,55 +48,109 @@ export function StatusIndicator({
       {...rest}
       className={`nf-status ${className}`}
       data-status={status}
+      data-size={size}
     >
-      <span aria-hidden="true" className="nf-dot" />
+      {icon != null ? (
+        <span aria-hidden="true" className="nf-icon">
+          {icon}
+        </span>
+      ) : (
+        marker === "dot" && <span aria-hidden="true" className="nf-dot" />
+      )}
       {children}
     </span>
   );
 }
 export type ButtonProps = Props<"button"> & {
   tone?: "primary" | "secondary" | "danger";
+  size?: "small" | "medium";
+  /** Decorative icon before the label. Without children, add an aria-label. */
+  icon?: ReactNode;
+  /** Decorative icon after the label. */
+  iconEnd?: ReactNode;
   isLoading?: boolean;
 };
 export function Button({
   tone = "secondary",
+  size = "medium",
+  icon,
+  iconEnd,
   isLoading = false,
   disabled,
   type = "button",
   testId,
   className = "",
+  children,
   ...rest
 }: ButtonProps) {
+  const spinner = <span aria-hidden="true" className="nf-spinner" />;
+  const hasIcon = icon != null;
   return (
     <button
       data-testid={testId}
       aria-busy={isLoading || undefined}
+      data-icon-only={(hasIcon && children == null) || undefined}
       {...rest}
       className={`nf-button ${className}`}
       type={type}
       data-tone={tone}
+      data-size={size}
+      data-loading={isLoading ? (hasIcon ? "icon" : "label") : undefined}
       disabled={disabled || isLoading}
-    />
+    >
+      {hasIcon && (
+        <span aria-hidden="true" className="nf-icon">
+          {isLoading ? spinner : icon}
+        </span>
+      )}
+      {children}
+      {iconEnd != null && (
+        <span aria-hidden="true" className="nf-icon">
+          {iconEnd}
+        </span>
+      )}
+      {isLoading && !hasIcon && spinner}
+    </button>
   );
 }
 export type MetricProps = Omit<Props<"div">, "children"> & {
   label: ReactNode;
-  value: ReactNode;
+  /** A formatted value. Null, undefined and empty strings show emptyLabel. */
+  value?: ReactNode;
   detail?: ReactNode;
+  isLoading?: boolean;
+  emptyLabel?: ReactNode;
 };
 export function Metric({
   label,
   value,
   detail,
+  isLoading = false,
+  emptyLabel = "No data",
   testId,
   className = "",
   ...rest
 }: MetricProps) {
+  const isEmpty = value == null || value === "";
   return (
-    <div data-testid={testId} {...rest} className={`nf-metric ${className}`}>
+    <div
+      data-testid={testId}
+      aria-busy={isLoading || undefined}
+      {...rest}
+      className={`nf-metric ${className}`}
+    >
       <span className="nf-label">{label}</span>
-      <strong>{value}</strong>
-      {detail != null && <em>{detail}</em>}
+      {isLoading ? (
+        <span className="nf-metric-placeholder">
+          <span aria-hidden="true" className="nf-skeleton" />
+          <span className="nf-visually-hidden">Loading</span>
+        </span>
+      ) : isEmpty ? (
+        <span className="nf-metric-placeholder">{emptyLabel}</span>
+      ) : (
+        <strong>{value}</strong>
+      )}
+      {!isLoading && detail != null && <em>{detail}</em>}
     </div>
   );
 }

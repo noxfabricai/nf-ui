@@ -8,6 +8,7 @@
       "name": "Theme",
       "boundary": "universal",
       "useWhen": "Scope colors and density around nf-ui components.",
+      "description": "The wrapper scopes CSS variables and color scheme. Defaults to theme=\"light\" and density=\"comfortable\". Nest it to preview a different theme inside a page. Override --nf-focus to change the focus ring independently of --nf-accent.",
       "props": {
         "theme": [
           "light",
@@ -25,6 +26,7 @@
       "name": "StatusIndicator",
       "boundary": "universal",
       "useWhen": "Show a state with a visible text label.",
+      "description": "Always include a visible state label. Defaults to marker=\"dot\" and size=\"medium\". Pass icon to replace the dot with a decorative icon, or marker=\"none\" for text alone.",
       "props": {
         "status": [
           "success",
@@ -32,6 +34,15 @@
           "danger",
           "info",
           "neutral"
+        ],
+        "marker": [
+          "dot",
+          "none"
+        ],
+        "icon": "ReactNode",
+        "size": [
+          "small",
+          "medium"
         ]
       },
       "required": [
@@ -44,14 +55,16 @@
       "name": "Metric",
       "boundary": "universal",
       "useWhen": "Show a formatted value with a label and optional detail.",
+      "description": "Format values before rendering. Pass the same formatted string on server and client to avoid a hydration mismatch. isLoading defaults to false and shows a placeholder of the same height. A missing or empty value shows emptyLabel, which defaults to \"No data\".",
       "props": {
         "label": "ReactNode",
         "value": "ReactNode",
-        "detail": "ReactNode"
+        "detail": "ReactNode",
+        "isLoading": "boolean",
+        "emptyLabel": "ReactNode"
       },
       "required": [
-        "label",
-        "value"
+        "label"
       ],
       "example": "<Metric label=\"Delivered\" value=\"10,511\" detail=\"90.8%\" />"
     },
@@ -59,12 +72,19 @@
       "name": "Button",
       "boundary": "universal",
       "useWhen": "Trigger an action. Place event callbacks in a client module.",
+      "description": "Defaults to a native button with type=\"button\", tone=\"secondary\" and size=\"medium\". Set type=\"submit\" for forms. isLoading disables the button, sets aria-busy and keeps its width when the label is unchanged. Icons are decorative. Without children, add an aria-label. Small buttons are at least 24px high, or 44px on touch screens.",
       "props": {
         "tone": [
           "primary",
           "secondary",
           "danger"
         ],
+        "size": [
+          "small",
+          "medium"
+        ],
+        "icon": "ReactNode",
+        "iconEnd": "ReactNode",
         "isLoading": "boolean"
       },
       "required": [],
@@ -74,9 +94,22 @@
       "name": "CopyButton",
       "boundary": "client",
       "useWhen": "Copy a non-sensitive text value to the clipboard in a secure context.",
+      "description": "Requires a secure browser context. label defaults to \"Copy\" and iconOnly to false. Success keeps the button width, and success or failure is announced. With iconOnly, the label is the accessible name and tooltip. Pass icon to replace the built-in one. Supply non-sensitive text.",
       "props": {
         "label": "string",
-        "text": "string"
+        "text": "string",
+        "iconOnly": "boolean",
+        "icon": "ReactNode",
+        "tone": [
+          "primary",
+          "secondary",
+          "danger"
+        ],
+        "size": [
+          "small",
+          "medium"
+        ],
+        "isLoading": "boolean"
       },
       "required": [
         "text"
@@ -296,7 +329,7 @@
       "file": "workspace",
       "boundary": "client",
       "useWhen": "Render nested workspace routes, breadcrumbs, pins and recent resources.",
-      "description": "Provide authorized items only. Set mobile when showing the menu on small screens and handle onDismiss. Storage keys are isolated by workspace.",
+      "description": "Provide authorized items only. Set mobile when showing the menu on small screens and handle onDismiss. Storage keys are isolated by workspace. breadcrumbs defaults to true and renders a labelled navigation landmark with an ordered list. The active item is marked as the current page.",
       "example": "<Navigation workspace=\"demo\" items={[{id:\"home\",label:\"Home\"}]} active=\"home\" onNavigate={console.log} />",
       "required": [
         "items",

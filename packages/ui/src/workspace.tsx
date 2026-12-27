@@ -64,7 +64,7 @@ export function BulkActionBar({
               void run(plan.ids, plan.action);
             }}
           >
-            {busy ? "Processing…" : "Confirm"}
+            Confirm
           </Button>
           <Button disabled={busy} onClick={() => setPlan(undefined)}>
             Cancel
@@ -367,10 +367,14 @@ function WorkspaceNav({
       }}
     >
       {mobile && <Button onClick={onDismiss}>Close menu</Button>}
-      {breadcrumbs && !collapsed && (
-        <div className="nf-row" aria-label="Breadcrumbs">
-          {path.map((n) => link(n))}
-        </div>
+      {breadcrumbs && !collapsed && path.length > 0 && (
+        <nav className="nf-breadcrumbs" aria-label="Breadcrumbs">
+          <ol>
+            {path.map((n) => (
+              <li key={n.id}>{link(n)}</li>
+            ))}
+          </ol>
+        </nav>
       )}
       {render(items)}
       <button
