@@ -1,5 +1,7 @@
 # ![nf-ui — NoxFabric design system](docs/assets/nf-ui.svg)
 
+Engineered by [NoxFabric](https://noxfabric.com/?ref=github)
+
 nf-ui is NoxFabric’s React design system for cloud consoles and developer tools. It pairs typed components with scoped CSS variables so a dense log table and a resource detail view can share the same typography, colors and spacing.
 
 [Documentation](https://noxfabricai.github.io/nf-ui/) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Releases](https://github.com/noxfabricai/nf-ui/releases)
@@ -14,16 +16,16 @@ nf-ui is NoxFabric’s React design system for cloud consoles and developer tool
   <a href="https://vite.dev/"><img src="docs/assets/vite.svg" height="26" alt="Vite logo"></a>&nbsp; Vite
 </p>
 
-The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.1.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
+The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The v0.2.0 examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
 
 **Planned** · Standalone [Next.js](https://github.com/noxfabricai/nf-ui/issues/44) and [Vite](https://github.com/noxfabricai/nf-ui/issues/46) starter templates are tracked separately from the working examples.
 
 ## Install
 
-In an existing React project, install the [v0.1.0 release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.1.0) from GitHub.
+In an existing React project, install the [v0.2.0 release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.2.0) from GitHub.
 
 ```sh
-npm install https://github.com/noxfabricai/nf-ui/releases/download/v0.1.0/noxfabric-ui-0.1.0.tgz
+npm install https://github.com/noxfabricai/nf-ui/releases/download/v0.2.0/noxfabric-ui-0.2.0.tgz
 ```
 
 Import the stylesheet once in your Vite entry, App Router root layout or Pages Router custom App. Wrap the components in `Theme` to scope light or dark colors and comfortable or compact density.
@@ -44,6 +46,26 @@ export default function Delivery() {
 ```
 
 The clipboard control owns its client boundary and needs a secure browser context. In the App Router, pass event handlers to `Button` from a client component.
+
+## Collections and workspaces
+
+The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 17 components.
+
+| Workflow | Components |
+| --- | --- |
+| Explore and compare | DataTable, FilterBuilder, SavedViews, ComparisonTable |
+| Navigate resources | ResourceTree, ResourcePicker, SplitPanel, Navigation |
+| Operate a workspace | CommandPalette, ScopeSwitcher, BulkActionBar, OperationsCenter |
+
+The application owns data, permissions, routing and side effects. Use a client module for interactive controls in Next.js. For filtering and shareable view state, import the browser-independent helpers from `@noxfabric/ui/models`.
+
+```ts
+import { parseFilter, matchFilter } from '@noxfabric/ui/models'
+
+const fields = { region: 'text', workers: 'number' } as const
+const query = parseFilter('region:"East" AND workers>=2', fields)
+const matches = matchFilter(query, { region: 'East', workers: 4 }, fields)
+```
 
 ## Run locally
 
@@ -72,7 +94,7 @@ Use the [agent index](https://noxfabricai.github.io/nf-ui/llms.txt) for discover
 
 ## Development
 
-Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds.
+Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds. Then run `npm run docs`, `npx playwright install chromium --only-shell` and `npm run test:browser` to exercise the production console, docs and Next.js examples in Chromium.
 
 Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
 

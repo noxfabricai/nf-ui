@@ -16,7 +16,7 @@ a {
   text-decoration: none;
 }
 button,
-input {
+.head input {
   font: inherit;
   background: none;
   color: inherit;
@@ -26,13 +26,13 @@ button,
 .actions a,
 .logo,
 .github,
-label,
+.head label,
 .split,
 .preview,
 .actions,
 .spec,
 .head,
-nav a {
+.toc a {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -43,7 +43,7 @@ button {
   border-radius: 6px;
 }
 button:hover,
-nav a:hover {
+.toc a:hover {
   background: var(--nf-quiet);
 }
 svg:not(.art) {
@@ -98,7 +98,7 @@ kbd {
   padding: 3px 6px;
   background: var(--nf-paper);
 }
-label {
+.head label {
   margin-left: auto;
   border: 1px solid var(--nf-edge);
   padding: 6px 8px;
@@ -106,7 +106,7 @@ label {
   color: var(--nf-sub);
   font-size: 13px;
 }
-input {
+.head input {
   width: 150px;
   min-width: 0;
 }
@@ -115,7 +115,7 @@ input {
   gap: 4px;
 }
 .mobile,
-nav:has(div) .empty {
+.toc:has(div) .empty {
   display: none;
 }
 .layout {
@@ -123,7 +123,7 @@ nav:has(div) .empty {
   grid-template-columns: 230px minmax(0, 1fr);
   gap: clamp(42px, 6vw, 96px);
 }
-nav {
+.toc {
   border-right: 1px solid var(--nf-line);
   padding: 35px 25px 32px 0;
   position: sticky;
@@ -131,22 +131,22 @@ nav {
   height: calc(100dvh - 67px);
   overflow: auto;
 }
-nav div {
+.toc div {
   margin-bottom: 24px;
 }
-nav b {
+.toc b {
   display: block;
   padding: 0 10px 9px;
   font-weight: 630;
   font-size: 13px;
 }
-nav a {
+.toc a {
   height: 33px;
   border-radius: 6px;
   color: var(--nf-sub);
   padding: 0 10px;
 }
-nav a[aria-current] {
+.toc a[aria-current] {
   background: var(--nf-quiet);
   font-weight: 600;
   color: var(--nf-ink);
@@ -370,7 +370,7 @@ pre {
   .head code {
     display: none;
   }
-  nav {
+  .toc {
     display: none;
     position: fixed;
     left: 0;
@@ -379,13 +379,13 @@ pre {
     z-index: 3;
     padding: 24px;
   }
-  nav.open {
+  .toc.open {
     display: block;
   }
-  label {
+  .head label {
     width: min(38vw, 190px);
   }
-  input {
+  .head input {
     width: 100%;
   }
   section {
@@ -425,5 +425,29 @@ pre {
   .head,
   .layout {
     padding: 0 14px;
+  }
+}
+.preview .wide {
+  width: 100%;
+  min-width: 0;
+}
+.preview .nf-nav {
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+  padding: 14px;
+}
+.preview .nf-head button {
+  display: inline;
+}
+.preview .nf-dialog {
+  margin: auto;
+}
+.preview .nf-stack code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .preview {
+    padding: 18px 8px;
   }
 }

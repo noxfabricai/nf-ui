@@ -1,3 +1,4 @@
+import { CollectionPreview } from "./collections.jsx";
 import React, { useEffect, useState, useRef } from "react";
 import {
   Theme,
@@ -263,10 +264,18 @@ export function Page() {
         </div>
       </header>
       <div className="layout">
-        <nav className={open ? "open" : ""} aria-label="Documentation">
+        <nav className={open ? "toc open" : "toc"} aria-label="Documentation">
           {sections.map(([group, items]) => {
             const results = items.filter(([name]) =>
-              (name + " " + group + " " + (snippets[name] || ""))
+              (
+                name +
+                " " +
+                group +
+                " " +
+                (snippets[name] ||
+                  catalog.components.find((c) => c.name === name)?.useWhen ||
+                  "")
+              )
                 .toLowerCase()
                 .includes(q.toLowerCase()),
             );
@@ -357,7 +366,11 @@ export function Page() {
               <code>npm run dev:next</code> for both Next.js routers.
             </p>
             <Code text={setup} />
-            <h3>Use in another project</h3>
+            <h3>Install the GitHub release</h3>
+            <Code
+              text={`npm install https://github.com/noxfabricai/nf-ui/releases/download/v${catalog.version}/noxfabric-ui-${catalog.version}.tgz`}
+            />
+            <h3>Test a local package</h3>
             <p>
               From the workspace root, build and pack the library. Install the
               resulting tarball in your React project using its local path.
@@ -440,19 +453,42 @@ export function Page() {
               <small>COMPONENTS / {c.boundary.toUpperCase()}</small>
               <h2>{c.name}</h2>
               <p>
-                {c.useWhen} {snippets[c.name]}
+                {c.useWhen} {c.description || snippets[c.name]}
               </p>
               <div className="preview">
-                <Preview name={c.name} />
+                {c.file ? (
+                  <CollectionPreview name={c.name} />
+                ) : (
+                  <Preview name={c.name} />
+                )}
               </div>
               <Code
                 text={
+                  (c.file ? '"use client"\n\n' : "") +
                   "import { " +
                   c.name +
                   ' } from "@noxfabric/ui"\n\n' +
                   c.example
                 }
               />
+              {c.name === "FilterBuilder" && (
+                <>
+                  <h3>Query helpers</h3>
+                  <p>
+                    Use the same parsed tree in a client or server module. URL
+                    helpers accept a CollectionView and encode the query,
+                    visible columns, sort, page and range in a versioned search
+                    string.
+                  </p>
+                  <Code
+                    text={`import { parseFilter, matchFilter } from "@noxfabric/ui/models"
+
+const fields = {region: "text", count: "number"} as const
+const query = parseFilter("region:East AND count>=10", fields)
+const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
+                  />
+                </>
+              )}
               <h3>Props</h3>
               {Object.entries(c.props).map(([k, v]) => (
                 <div key={k} className="spec">
@@ -467,12 +503,16 @@ export function Page() {
                 <p>Required children provide the status label.</p>
               )}
               <p>
-                Supports <code>testId</code> and applicable native attributes.{" "}
+                {!c.file &&
+                  "Supports testId and applicable native attributes. "}
                 <a
                   href={
                     repo +
                     "/blob/main/packages/ui/src/" +
-                    (c.name === "CopyButton" ? "copy-button" : "primitives") +
+                    (c.file ||
+                      (c.name === "CopyButton"
+                        ? "copy-button"
+                        : "primitives")) +
                     ".tsx"
                   }
                 >
@@ -497,8 +537,8 @@ export function Page() {
             <p>
               Use the catalog to discover components and their rendering
               boundaries. Check the declarations in the full reference before
-              generating code. Only the five documented exports are available in
-              this version.
+              generating code. There are {catalog.components.length} components
+              in this version.
             </p>
             {[
               "components.json",

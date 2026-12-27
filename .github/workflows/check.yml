@@ -14,3 +14,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm pack --dry-run --workspace @noxfabric/ui
+      - run: npm run docs
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run test:browser

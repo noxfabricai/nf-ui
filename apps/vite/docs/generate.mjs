@@ -43,7 +43,7 @@ for (const [file, data] of Object.entries({
 const links = [
   "# nf-ui " + pkg.version,
   "",
-  "> React components for infrastructure software. Use the local workspace or a packed tarball.",
+  "> React components for infrastructure software. Install from the GitHub release tarball or a local workspace.",
   "",
   "## Reference",
   "",
@@ -53,6 +53,10 @@ const links = [
   "- [Instructions](https://github.com/noxfabricai/nf-ui/blob/main/AGENTS.md)",
   "- [Interactive console](" + base + "console/)",
   "",
+  "## Collection models",
+  "",
+  catalog.models.import + " — " + catalog.models.exports.join(", "),
+  "",
   "## Components",
   "",
   ...catalogData.components.map(
@@ -60,7 +64,15 @@ const links = [
   ),
 ].join("\n");
 writeFileSync(out + "llms.txt", links + "\n");
-const types = ["primitives", "copy-button"]
+const types = [
+  "primitives",
+  "copy-button",
+  "models",
+  "table",
+  "filter",
+  "resources",
+  "workspace",
+]
   .map((name) =>
     readFileSync("../../packages/ui/dist/" + name + ".d.ts", "utf8"),
   )
