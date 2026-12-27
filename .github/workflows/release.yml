@@ -1,0 +1,137 @@
+name: Milestone release
+
+on:
+  workflow_run:
+    workflows: [Foundation]
+    branches: [main]
+    types: [completed]
+  issues:
+    types: [closed]
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  actions: read
+  contents: read
+  issues: read
+
+jobs:
+  gate:
+    if: >-
+      github.repository == 'noxfabricai/nf-ui' &&
+      ((github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository) ||
+       ((github.event_name == 'workflow_dispatch' || github.event.issue.milestone != null) &&
+         github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.gate.outputs.ready }}
+      sha: ${{ steps.gate.outputs.sha }}
+      version: ${{ steps.gate.outputs.version }}
+      milestone: ${{ steps.gate.outputs.milestone }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: gate
+        run: node .github/scripts/release-gate.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  pack:
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global npm@11.19.1 --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - run: npm run build:ui && npm run build:distribution
+      - name: Pack the release artifacts
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          npm pack --ignore-scripts -w @noxfabric/ui -w @noxfabric/ui-sdk -w @noxfabric/cli \
+            --pack-destination "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          sha256sum *.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: [gate, pack]
+    if: needs.gate.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: npm-release
+    concurrency:
+      group: nf-ui-milestone-release
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: write
+      issues: read
+      id-token: write
+    env:
+      RELEASE_SHA: ${{ needs.gate.outputs.sha }}
+      RELEASE_VERSION: ${{ needs.gate.outputs.version }}
+      RELEASE_MILESTONE: ${{ needs.gate.outputs.milestone }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@11.19.1 --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+          path: ${{ runner.temp }}/release
+      - name: Verify artifacts and recheck release eligibility
+        id: preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_RELEASE_SHA: ${{ needs.gate.outputs.sha }}
+        run: |
+          (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
+          node .github/scripts/release-gate.mjs
+          # A retry can reuse an existing tag only if it points at this commit.
+          tag_sha=$(git ls-remote origin "refs/tags/v$RELEASE_VERSION" "refs/tags/v$RELEASE_VERSION^{}" | tail -1 | cut -f1)
+          if [ -n "$tag_sha" ] && [ "$tag_sha" != "$RELEASE_SHA" ]; then
+            echo "Release tag points at another commit." >&2
+            exit 1
+          fi
+      - name: Publish and verify npm packages
+        if: steps.preflight.outputs.ready == 'true'
+        run: node .github/scripts/publish-packages.mjs "$RUNNER_TEMP/release" "$RELEASE_VERSION"
+      - name: Publish GitHub release
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf 'Completed [milestone #%s](https://github.com/%s/milestone/%s).\n\n' \
+            "$RELEASE_MILESTONE" "$GITHUB_REPOSITORY" "$RELEASE_MILESTONE" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "v$RELEASE_VERSION" --target "$RELEASE_SHA" \
+            --title "nf-ui v$RELEASE_VERSION" --generate-notes --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "$RUNNER_TEMP/release/"*.tgz "$RUNNER_TEMP/release/SHA256SUMS"
