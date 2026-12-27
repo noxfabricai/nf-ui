@@ -655,7 +655,8 @@
   white-space: nowrap;
 }
 .nf-box button:not(.nf-button),
-.nf-nav button:not(.nf-button) {
+.nf-nav button:not(.nf-button),
+.nf-nav a {
   cursor: pointer;
   font: inherit;
   color: inherit;
@@ -668,7 +669,7 @@
   color: var(--nf-sub);
   cursor: default;
 }
-.nf-nav button:not(.nf-button) {
+.nf-nav :is(button:not(.nf-button), a, .nf-nav-heading) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -677,8 +678,35 @@
   padding-inline: 10px;
   text-align: left;
 }
+.nf-nav a {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.nf-nav .nf-nav-heading {
+  box-sizing: border-box;
+  min-height: var(--nf-control);
+  color: var(--nf-sub);
+}
+.nf-nav :is(a, .nf-nav-heading).current {
+  font-weight: inherit;
+}
+.nf-nav .nf-nav-heading.current {
+  background: none;
+}
+.nf-badge {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0 6px;
+  font-size: var(--nf-text-xs);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--nf-ink);
+  background: var(--nf-tint);
+  border-radius: var(--nf-radius-sm);
+}
 .nf-nav button.current:not(.nf-button),
 .nf-nav button:hover,
+.nf-nav a:is(.current, :hover),
 .nf-box button[aria-pressed="true"] {
   background: var(--nf-tint);
 }
@@ -701,18 +729,35 @@
   content: "/" / "";
   color: var(--nf-sub);
 }
-.nf-nav .nf-breadcrumbs button:not(.nf-button) {
+.nf-nav .nf-breadcrumbs :is(button:not(.nf-button), a, .nf-nav-heading) {
   width: auto;
   padding-inline: 6px;
   color: var(--nf-sub);
   font-weight: 400;
 }
-.nf-nav .nf-breadcrumbs button:not(.nf-button, :hover) {
+.nf-nav .nf-breadcrumbs :is(button:not(.nf-button), a):not(:hover) {
   background: none;
 }
-.nf-nav .nf-breadcrumbs button[aria-current]:not(.nf-button) {
+.nf-nav
+  .nf-breadcrumbs
+  :is(button:not(.nf-button), a, .nf-nav-heading)[aria-current] {
   color: var(--nf-ink);
   font-weight: 600;
+}
+.nf-breadcrumbs li > :is(a, span) {
+  padding-inline: 6px;
+  line-height: 24px;
+  color: var(--nf-sub);
+}
+.nf-breadcrumbs li:first-child > :is(a, span) {
+  padding-inline-start: 0;
+}
+.nf-breadcrumbs li > a:hover {
+  color: var(--nf-ink);
+}
+.nf-breadcrumbs li > [aria-current] {
+  color: var(--nf-ink);
+  text-decoration: none;
 }
 .nf-nested {
   margin-inline-start: 12px;
@@ -747,9 +792,35 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.nf-cell[data-align="end"] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.nf-head[data-align="end"] {
+  justify-content: flex-end;
+}
+.nf-root .nf-cell-link {
+  color: var(--nf-accent-ink);
+  /* Leaves room for the underline, because cells clip their overflow. */
+  line-height: 20px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-sm);
+  padding: var(--nf-space-sm) var(--nf-space-md);
+  border-bottom: 1px solid var(--nf-line);
+}
 .nf-foot {
   padding: 8px 12px;
   color: var(--nf-sub);
+}
+div.nf-foot {
+  font-size: var(--nf-text-sm);
+  border-top: 1px solid var(--nf-line);
 }
 .nf-foot span {
   margin-right: auto;
@@ -821,7 +892,7 @@
 }
 @media (pointer: coarse) {
   .nf-box :is(select, input:not([type="checkbox"], [type="radio"]), button),
-  .nf-nav button {
+  .nf-nav :is(button, a, .nf-nav-heading) {
     min-height: 44px;
   }
 }

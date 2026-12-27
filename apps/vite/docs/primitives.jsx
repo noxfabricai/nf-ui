@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  Breadcrumbs,
   Button,
   Checkbox,
   ConfirmDialog,
@@ -7,6 +8,7 @@ import {
   Dialog,
   EmptyState,
   Field,
+  LinkButton,
   NavTabs,
   Notice,
   PageHeader,
@@ -363,9 +365,12 @@ const demos = {
         title="Order events"
         description="Delivers to hooks.example.com"
         breadcrumbs={
-          <a className="nf-supporting" href="#PageHeader">
-            Webhooks
-          </a>
+          <Breadcrumbs
+            items={[
+              { id: "webhooks", label: "Webhooks", href: "#Panel" },
+              { id: "orders", label: "Order events", href: "#PageHeader" },
+            ]}
+          />
         }
         meta={<StatusIndicator status="success">Active</StatusIndicator>}
         actions={
@@ -375,6 +380,30 @@ const demos = {
           </>
         }
       />
+    </div>
+  ),
+  Breadcrumbs: () => (
+    <div className="nf-box wide">
+      <Breadcrumbs
+        items={[
+          { id: "billing", label: "Billing", href: "#Panel" },
+          { id: "2026", label: "2026" },
+          { id: "december", label: "December invoices", href: "#Breadcrumbs" },
+        ]}
+      />
+    </div>
+  ),
+  LinkButton: () => (
+    <div className="nf-row">
+      <LinkButton tone="primary" href="#DataTable">
+        View invoices
+      </LinkButton>
+      <LinkButton href="components.json" download>
+        Download catalog
+      </LinkButton>
+      <LinkButton size="small" href="#Navigation">
+        Open navigation
+      </LinkButton>
     </div>
   ),
   Pagination: PagedRecords,

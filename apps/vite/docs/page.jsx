@@ -836,7 +836,8 @@ export function Page() {
               </p>
               <div id={c.name + "-usage"} className="usage-reference">
                 <div className="preview">
-                  {["Forms", "Console"].includes(c.category) ? (
+                  {["Forms", "Console"].includes(c.category) ||
+                  c.name === "LinkButton" ? (
                     <PrimitivePreview name={c.name} />
                   ) : c.category === "Identity" ? (
                     <IdentityPreview name={c.name} />

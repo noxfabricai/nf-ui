@@ -1,5 +1,13 @@
 "use client";
-import { useEffect, useState, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  useRef,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import { isPlainClick, type LinkComponent } from "./links.js";
 import { Button } from "./primitives.js";
 import { EmptyState } from "./layout.js";
 import type { StorageAdapter } from "./models.js";
@@ -243,13 +251,22 @@ export function ScopeSwitcher({
 export type NavItem = {
   id: string;
   label: string;
+  /** Renders a native link. Without it, the item is a button for onNavigate. */
+  href?: string;
   icon?: ReactNode;
+  /** A short count, with the text that describes it to screen readers. */
+  badge?: { value: string | number; label: string };
   children?: NavItem[];
 };
 export type NavigationProps = {
   items: NavItem[];
   active: string;
-  onNavigate: (id: string) => void;
+  /**
+   * Handles unmodified clicks in place of the link. Leave it out to let href
+   * and linkComponent navigate. Items without href or onNavigate are headings.
+   */
+  onNavigate?: (id: string) => void;
+  linkComponent?: LinkComponent;
   workspace: string;
   storage?: StorageAdapter;
   collapsed?: boolean;
@@ -264,6 +281,7 @@ function WorkspaceNav({
   items,
   active,
   onNavigate,
+  linkComponent,
   workspace,
   storage,
   collapsed = false,
@@ -288,6 +306,7 @@ function WorkspaceNav({
     [error, setError] = useState(false);
   const [shortcuts, setShortcuts] = useState(false);
   const nav = useRef<HTMLElement>(null);
+  const uid = useId();
   const access = JSON.stringify([...flat.keys()]);
   useEffect(() => {
     try {
@@ -327,34 +346,102 @@ function WorkspaceNav({
       return () => last?.focus();
     }
   }, [mobile]);
-  function link(item: NavItem, mini = false) {
-    return (
-      <button
-        key={item.id}
-        type="button"
-        title={item.label}
-        aria-label={item.label}
-        aria-current={item.id === active ? "page" : undefined}
-        className={path.some((n) => n.id === item.id) ? "current" : ""}
-        onClick={() => {
-          onNavigate(item.id);
-          if (mobile) onDismiss?.();
-        }}
-      >
+  function link(item: NavItem, mini = false, withBadge = false) {
+    const badge = withBadge ? item.badge : undefined;
+    const badgeId = uid + "-badge-" + encodeURIComponent(item.id);
+    const isCurrent = path.some((n) => n.id === item.id);
+    const content = (
+      <>
         {item.icon}
         {mini ? (
           !item.icon && item.label.slice(0, 1)
         ) : (
           <span>{item.label}</span>
         )}
-      </button>
+        {badge && (
+          <>
+            <span className="nf-badge" aria-hidden="true">
+              {badge.value}
+            </span>
+            <span id={badgeId} hidden>
+              {badge.label}
+            </span>
+          </>
+        )}
+      </>
+    );
+    // The name stays the label, so a changing count never renames the control.
+    const shared = {
+      title: item.label,
+      "aria-current": item.id === active ? ("page" as const) : undefined,
+      "aria-describedby": badge && badgeId,
+      className: isCurrent ? "current" : "",
+    };
+    if (item.href === undefined && !onNavigate)
+      return (
+        <span
+          {...shared}
+          key={item.id}
+          className={"nf-nav-heading " + shared.className}
+        >
+          {mini ? (
+            <>
+              <span aria-hidden="true">{content}</span>
+              <span className="nf-visually-hidden">{item.label}</span>
+            </>
+          ) : (
+            content
+          )}
+        </span>
+      );
+    if (item.href === undefined)
+      return (
+        <button
+          {...shared}
+          key={item.id}
+          type="button"
+          aria-label={item.label}
+          onClick={() => {
+            onNavigate?.(item.id);
+            if (mobile) onDismiss?.();
+          }}
+        >
+          {content}
+        </button>
+      );
+    const Tag = linkComponent ?? "a";
+    return (
+      <Tag
+        {...shared}
+        key={item.id}
+        href={item.href}
+        aria-label={item.label}
+        onClick={(event: MouseEvent) => {
+          if (!isPlainClick(event)) return;
+          if (onNavigate) {
+            event.preventDefault();
+            onNavigate(item.id);
+          }
+          if (mobile) onDismiss?.();
+        }}
+      >
+        {content}
+      </Tag>
     );
   }
   function render(nodes: NavItem[]): ReactNode {
     return nodes.map((n) => (
       <div key={n.id}>
-        {link(n, collapsed)}
-        {n.children && <div className="nf-nested">{render(n.children)}</div>}
+        {link(n, collapsed, true)}
+        {n.children && (
+          <div
+            className="nf-nested"
+            {...(n.href === undefined &&
+              !onNavigate && { role: "group", "aria-label": n.label })}
+          >
+            {render(n.children)}
+          </div>
+        )}
       </div>
     ));
   }

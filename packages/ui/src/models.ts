@@ -198,6 +198,38 @@ export function decodeView(
     range: p.get("hours") ?? defaults.range,
   };
 }
+/**
+ * Returns the URL when it is relative or uses http, https, mailto or tel, and
+ * undefined otherwise. Use it for URLs that come from records or user input.
+ * It does not restrict the destination host.
+ */
+export function safeHref(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.trim()) return undefined;
+  try {
+    const { protocol } = new URL(value, "https://relative.invalid");
+    return /^(https?|mailto|tel):$/.test(protocol) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+/** A page link as plain data. The page number is set as a query parameter. */
+export type PageLink = {
+  /** URL of the collection, with any filters to keep. */
+  href: string;
+  /** Defaults to "page". */
+  param?: string;
+};
+export function pageHref(
+  { href, param = "page" }: PageLink,
+  page: number,
+): string {
+  const [, path, query = "", hash = ""] = href.match(
+    /^([^?#]*)(?:\?([^#]*))?(#.*)?$/s,
+  )!;
+  const params = new URLSearchParams(query);
+  params.set(param, String(page));
+  return path + "?" + params + hash;
+}
 export type StorageAdapter = Pick<Storage, "getItem" | "setItem">;
 
 export * from "./observability.js";

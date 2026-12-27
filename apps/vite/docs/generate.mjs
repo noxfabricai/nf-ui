@@ -53,6 +53,8 @@ const links = [
 writeFileSync(out + "llms.txt", links + "\n");
 const types = [
   "primitives",
+  "links",
+  "cells",
   "copy-button",
   "forms",
   "layout",

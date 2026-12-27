@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 const button = (p, name) => p.getByRole("button", { name, exact: true });
+const link = (p, name) => p.getByRole("link", { name, exact: true });
 const docs = async (page, id) => {
   await page.goto("/docs/#" + id);
   const el = page.locator("#" + id + " .preview");
@@ -17,10 +18,10 @@ test("console selection across pages, keyboard resize, column pin and preview fo
   await page.goto("/");
   const checks = page.locator("tbody input");
   await checks.first().check();
-  await button(page, "Next page").click();
+  await link(page, "Next page").click();
   await checks.first().check();
   await expect(page.getByLabel("Action scope")).toContainText("2 selected");
-  await button(page, "Previous page").click();
+  await link(page, "Previous page").click();
   await expect(checks.first()).toBeChecked();
   await button(page, "Pin Subject").click();
   await expect(page.locator("th").nth(1)).toContainText("Subject");
@@ -37,7 +38,7 @@ test("console selection across pages, keyboard resize, column pin and preview fo
   await page.reload();
   await preview.click();
   await expect(divider).toHaveAttribute("aria-valuenow", "436");
-  await button(page, "Inspect").click();
+  await link(page, "Inspect").click();
   await expect(page.locator(".inspect")).toBeVisible();
 });
 test("saved views preserve URL state, user columns and history", async ({
@@ -48,7 +49,7 @@ test("saved views preserve URL state, user columns and history", async ({
   await button(page, "Columns").click();
   await page.getByLabel("Subject", { exact: true }).uncheck();
   await page.keyboard.press("Escape");
-  await button(page, "Next page").click();
+  await link(page, "Next page").click();
   await page.getByRole("main").getByText("Save view").click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("View name").fill("Failures");
@@ -57,7 +58,7 @@ test("saved views preserve URL state, user columns and history", async ({
   await dialog.getByLabel("View name").fill("Service failures");
   await button(dialog, "Rename").click();
   await page.keyboard.press("Escape");
-  await button(page, "Email logs").click();
+  await link(page, "Email logs").click();
   await button(page, "Service failures").click();
   await expect(page).toHaveURL(/page=2/);
   await expect(page.locator("th")).toHaveCount(6);
@@ -94,15 +95,18 @@ test("virtualized offsets, fallback, empty and error states", async ({
   page,
 }) => {
   const el = await docs(page, "DataTable");
-  await expect(el.locator("tbody tr[aria-rowindex]")).toHaveCount(20);
-  await el.locator(".nf-overflow").evaluate((node) => (node.scrollTop = 5000));
+  const grid = el.locator(".nf-grid").first();
+  await expect(grid.locator("tbody tr[aria-rowindex]")).toHaveCount(20);
+  await grid
+    .locator(".nf-overflow")
+    .evaluate((node) => (node.scrollTop = 5000));
   await expect(el.getByText("worker-100", { exact: true })).toBeVisible();
   await button(el, "Use paged table").click();
-  await expect(el.locator("tbody tr")).toHaveCount(5);
+  await expect(grid.locator("tbody tr")).toHaveCount(5);
   await button(el, "Error").click();
-  await expect(el.getByRole("status")).toContainText("failed");
+  await expect(grid.getByRole("status")).toContainText("failed");
   await button(el, "Empty").click();
-  await expect(el.getByRole("status")).toHaveText("No records");
+  await expect(grid.getByRole("status")).toHaveText("No records");
 });
 test("tree keyboard range, picker scoping and comparison", async ({ page }) => {
   const tree = await docs(page, "ResourceTree");

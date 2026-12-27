@@ -273,7 +273,8 @@ for (const [device, width] of [
       const current = crumbs.locator('[aria-current="page"]');
       await expect(current).toHaveCount(1);
       await expect(current).toHaveAccessibleName("Logs");
-      const parent = crumbs.getByRole("button", { name: "Email" });
+      const parent = crumbs.getByRole("link", { name: "Email" });
+      await expect(parent).toHaveAttribute("href", "?nav=mail#Navigation");
       await current.focus();
       await page.keyboard.press("Shift+Tab");
       await expect(parent).toBeFocused();
