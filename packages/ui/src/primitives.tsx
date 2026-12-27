@@ -3,7 +3,11 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 type Props<T extends "div" | "span" | "button"> =
   ComponentPropsWithoutRef<T> & { testId?: string };
 export type ThemeProps = Props<"div"> & {
-  theme?: "light" | "dark";
+  /**
+   * "system" follows the device. "inherit" follows the nearest ancestor with a
+   * data-theme of light, dark or system, and is light without one.
+   */
+  theme?: "light" | "dark" | "system" | "inherit";
   density?: "comfortable" | "compact";
 };
 export function Theme({

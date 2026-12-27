@@ -1,26 +1,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import catalog from "@noxfabric/ui/components.json" with { type: "json" };
+import { tokens as defaults } from "../../../packages/theme-tokens.mjs";
 const pkg = JSON.parse(readFileSync("../../packages/ui/package.json"));
-const css = readFileSync(
-  new URL(import.meta.resolve("@noxfabric/ui/styles.css")),
-  "utf8",
-);
-const [light, dark, compact] = css
-  .split("}")
-  .map((part) =>
-    Object.fromEntries(
-      [...part.matchAll(/(--nf-[\w-]+):\s*([^;]+);/g)].map(([, key, v]) => [
-        key,
-        v,
-      ]),
-    ),
-  );
 const typography = {
   ui: "Instrument Sans Variable",
   code: "Commit Mono",
   sizes: { heading: 32, metric: 24, body: 14, button: 13, status: 12 },
 };
-const tokens = { light, dark: { ...light, ...dark }, compact, typography };
+const tokens = { ...defaults, typography };
 const base = "https://noxfabricai.github.io/nf-ui/";
 const catalogData = {
   ...catalog,

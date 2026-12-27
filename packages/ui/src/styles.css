@@ -1,23 +1,180 @@
+/*
+ * Theme mode. One of these two switches is empty, which drops its value, and
+ * the other is unset, which selects the fallback. They inherit, so a Theme with
+ * theme="inherit" follows the nearest ancestor with a data-theme mode.
+ */
+:where(:root, [data-theme="light"], [data-theme="system"]) {
+  --nf-when-light: initial;
+  --nf-when-dark: ;
+}
+:where([data-theme="dark"]) {
+  --nf-when-light: ;
+  --nf-when-dark: initial;
+}
+@media (prefers-color-scheme: dark) {
+  :where([data-theme="system"]) {
+    --nf-when-light: ;
+    --nf-when-dark: initial;
+  }
+}
+/*
+ * --nf-brand-* inputs are read here and never set, so they inherit from any
+ * ancestor. Each derived color is invalid until the brand sets ink and surface,
+ * which leaves the default in place.
+ */
 .nf-root {
-  --nf-paper: #fafafa;
-  --nf-ink: #171717;
-  --nf-sub: #4d4d4d;
-  --nf-line: #ebebeb;
-  --nf-edge: #c9c9c9;
-  --nf-surface: #fff;
-  --nf-quiet: #f2f2f2;
-  --nf-tint: #e6e6e6;
-  --nf-accent: var(--nf-ink);
-  --nf-success: hsl(131 41% 46%);
-  --nf-warning: hsl(39 100% 57%);
-  --nf-info: hsl(212 100% 48%);
-  --nf-danger: hsl(358 75% 59%);
-  --nf-radius: 6px;
+  --nf-derived-light-sub: color-mix(
+    in srgb,
+    var(--nf-brand-light-ink) 77%,
+    var(--nf-brand-light-surface)
+  );
+  --nf-derived-light-line: color-mix(
+    in srgb,
+    var(--nf-brand-light-ink) 9%,
+    var(--nf-brand-light-surface)
+  );
+  --nf-derived-light-edge: color-mix(
+    in srgb,
+    var(--nf-brand-light-ink) 23%,
+    var(--nf-brand-light-surface)
+  );
+  --nf-derived-light-quiet: color-mix(
+    in srgb,
+    var(--nf-brand-light-ink) 6%,
+    var(--nf-brand-light-surface)
+  );
+  --nf-derived-light-tint: color-mix(
+    in srgb,
+    var(--nf-brand-light-ink) 11%,
+    var(--nf-brand-light-surface)
+  );
+  --nf-derived-dark-sub: color-mix(
+    in srgb,
+    var(--nf-brand-dark-ink) 67%,
+    var(--nf-brand-dark-surface)
+  );
+  --nf-derived-dark-line: color-mix(
+    in srgb,
+    var(--nf-brand-dark-ink) 16%,
+    var(--nf-brand-dark-surface)
+  );
+  --nf-derived-dark-edge: color-mix(
+    in srgb,
+    var(--nf-brand-dark-ink) 26%,
+    var(--nf-brand-dark-surface)
+  );
+  --nf-derived-dark-quiet: color-mix(
+    in srgb,
+    var(--nf-brand-dark-ink) 7%,
+    var(--nf-brand-dark-surface)
+  );
+  --nf-derived-dark-tint: color-mix(
+    in srgb,
+    var(--nf-brand-dark-ink) 14%,
+    var(--nf-brand-dark-surface)
+  );
+  --nf-paper: var(--nf-brand-light-paper, #fafafa);
+  --nf-surface: var(--nf-brand-light-surface, #fff);
+  --nf-ink: var(--nf-brand-light-ink, #171717);
+  --nf-sub: var(--nf-brand-light-sub, var(--nf-derived-light-sub, #4d4d4d));
+  --nf-line: var(--nf-brand-light-line, var(--nf-derived-light-line, #ebebeb));
+  --nf-edge: var(--nf-brand-light-edge, var(--nf-derived-light-edge, #c9c9c9));
+  --nf-quiet: var(
+    --nf-brand-light-quiet,
+    var(--nf-derived-light-quiet, #f2f2f2)
+  );
+  --nf-tint: var(--nf-brand-light-tint, var(--nf-derived-light-tint, #e6e6e6));
+  --nf-shadow-raised: var(--nf-brand-light-shadow-raised, 0 1px 3px #0000001f);
+  --nf-shadow-overlay: var(
+    --nf-brand-light-shadow-overlay,
+    0 12px 32px #0000003d
+  );
+  --nf-accent: var(--nf-when-light, var(--nf-brand-light-accent, var(--nf-ink)))
+    var(--nf-when-dark, var(--nf-brand-dark-accent, var(--nf-ink)));
+  --nf-on-accent: var(
+      --nf-when-light,
+      var(--nf-brand-light-on-accent, var(--nf-surface))
+    )
+    var(--nf-when-dark, var(--nf-brand-dark-on-accent, var(--nf-surface)));
+  --nf-accent-ink: var(
+      --nf-when-light,
+      var(--nf-brand-light-accent-ink, var(--nf-accent))
+    )
+    var(--nf-when-dark, var(--nf-brand-dark-accent-ink, var(--nf-accent)));
+  --nf-success: var(
+      --nf-when-light,
+      var(--nf-brand-light-success, hsl(131 41% 46%))
+    )
+    var(--nf-when-dark, var(--nf-brand-dark-success, hsl(131 41% 46%)));
+  --nf-warning: var(
+      --nf-when-light,
+      var(--nf-brand-light-warning, hsl(39 100% 57%))
+    )
+    var(--nf-when-dark, var(--nf-brand-dark-warning, hsl(39 100% 57%)));
+  --nf-info: var(--nf-when-light, var(--nf-brand-light-info, hsl(212 100% 48%)))
+    var(--nf-when-dark, var(--nf-brand-dark-info, hsl(212 100% 48%)));
+  --nf-danger: var(
+      --nf-when-light,
+      var(--nf-brand-light-danger, hsl(358 75% 59%))
+    )
+    var(--nf-when-dark, var(--nf-brand-dark-danger, hsl(358 75% 59%)));
+  /* The fill is darkened so white text keeps a 4.5:1 ratio. */
+  --nf-danger-fill: var(
+      --nf-when-light,
+      var(
+        --nf-brand-light-danger-fill,
+        color-mix(in srgb, var(--nf-danger) 80%, black)
+      )
+    )
+    var(
+      --nf-when-dark,
+      var(
+        --nf-brand-dark-danger-fill,
+        color-mix(in srgb, var(--nf-danger) 80%, black)
+      )
+    );
+  --nf-on-danger: var(--nf-when-light, var(--nf-brand-light-on-danger, white))
+    var(--nf-when-dark, var(--nf-brand-dark-on-danger, white));
+  --nf-control-edge: var(
+      --nf-when-light,
+      var(
+        --nf-brand-light-control-edge,
+        color-mix(in srgb, var(--nf-ink) 55%, var(--nf-surface))
+      )
+    )
+    var(
+      --nf-when-dark,
+      var(
+        --nf-brand-dark-control-edge,
+        color-mix(in srgb, var(--nf-ink) 55%, var(--nf-surface))
+      )
+    );
+  --nf-focus: var(--nf-when-light, var(--nf-brand-light-focus, var(--nf-ink)))
+    var(--nf-when-dark, var(--nf-brand-dark-focus, var(--nf-ink)));
+  --nf-hover: var(--nf-when-light, var(--nf-brand-light-hover, #8882))
+    var(--nf-when-dark, var(--nf-brand-dark-hover, #8882));
+  --nf-pressed: var(--nf-when-light, var(--nf-brand-light-pressed, #8884))
+    var(--nf-when-dark, var(--nf-brand-dark-pressed, #8884));
+  --nf-backdrop: var(--nf-when-light, var(--nf-brand-light-backdrop, #0006))
+    var(--nf-when-dark, var(--nf-brand-dark-backdrop, #0006));
+  --nf-chart-1: var(--nf-when-light, var(--nf-brand-light-chart-1, #218e73))
+    var(--nf-when-dark, var(--nf-brand-dark-chart-1, #218e73));
+  --nf-chart-2: var(--nf-when-light, var(--nf-brand-light-chart-2, #c97b1d))
+    var(--nf-when-dark, var(--nf-brand-dark-chart-2, #d68623));
+  --nf-chart-3: var(--nf-when-light, var(--nf-brand-light-chart-3, #5286d9))
+    var(--nf-when-dark, var(--nf-brand-dark-chart-3, #5286d9));
+  --nf-chart-4: var(--nf-when-light, var(--nf-brand-light-chart-4, #cc596b))
+    var(--nf-when-dark, var(--nf-brand-dark-chart-4, #cc596b));
+  --nf-chart-5: var(--nf-when-light, var(--nf-brand-light-chart-5, #9764cb))
+    var(--nf-when-dark, var(--nf-brand-dark-chart-5, #9764cb));
+  --nf-chart-6: var(--nf-when-light, var(--nf-brand-light-chart-6, #5b99a3))
+    var(--nf-when-dark, var(--nf-brand-dark-chart-6, #5b99a3));
+  --nf-radius: var(--nf-brand-radius, 6px);
+  --nf-radius-xs: var(--nf-brand-radius-xs, 3px);
+  --nf-radius-sm: var(--nf-brand-radius-sm, 4px);
   --nf-control: 32px;
   --nf-row: 40px;
   --nf-control-small: 26px;
-  --nf-control-edge: color-mix(in srgb, var(--nf-ink) 55%, var(--nf-surface));
-  --nf-focus: var(--nf-ink);
   --nf-focus-width: 2px;
   --nf-focus-offset: 2px;
   --nf-space-xs: 4px;
@@ -25,34 +182,83 @@
   --nf-space-md: 12px;
   --nf-space-lg: 16px;
   --nf-space-xl: 24px;
-  --nf-text-xs: 12px;
-  --nf-text-sm: 13px;
-  --nf-text-md: 14px;
-  --nf-text-lg: 16px;
-  --nf-text-xl: 24px;
-  --nf-shadow-raised: 0 1px 3px #0000001f;
-  --nf-shadow-overlay: 0 12px 32px #0000003d;
+  --nf-text-xs: var(--nf-brand-text-xs, 12px);
+  --nf-text-sm: var(--nf-brand-text-sm, 13px);
+  --nf-text-md: var(--nf-brand-text-md, 14px);
+  --nf-text-lg: var(--nf-brand-text-lg, 16px);
+  --nf-text-figure: var(--nf-brand-text-figure, 20px);
+  --nf-text-xl: var(--nf-brand-text-xl, 24px);
+  --nf-font-ui:
+    var(--nf-brand-font-ui, "Instrument Sans Variable"), system-ui, sans-serif;
+  --nf-font-mono:
+    var(--nf-brand-font-mono, "Commit Mono"), ui-monospace, monospace;
+  /* Unset by default, so titles inherit the surrounding font. */
+  --nf-font-heading: var(--nf-brand-font-heading), var(--nf-font-ui);
   color-scheme: light;
   color: var(--nf-ink);
   background: var(--nf-paper);
-  font:
-    14px "Instrument Sans Variable",
-    system-ui,
-    sans-serif;
+  font: var(--nf-text-md) var(--nf-font-ui);
   font-variant-numeric: tabular-nums;
 }
-.nf-root[data-theme="dark"] {
-  color-scheme: dark;
-  --nf-paper: #000;
-  --nf-surface: #0a0a0a;
-  --nf-ink: #ededed;
-  --nf-sub: #a1a1a1;
-  --nf-quiet: #1a1a1a;
-  --nf-line: #2e2e2e;
-  --nf-edge: #454545;
-  --nf-tint: #292929;
-  --nf-shadow-raised: 0 1px 3px #0009;
-  --nf-shadow-overlay: 0 12px 32px #000c;
+/* Keeps its own specificity, so class overrides written for light stay there. */
+.nf-root:not([data-theme="light"]) {
+  color-scheme: var(--nf-when-light, light) var(--nf-when-dark, dark);
+  --nf-paper: var(--nf-when-light, var(--nf-brand-light-paper, #fafafa))
+    var(--nf-when-dark, var(--nf-brand-dark-paper, #000));
+  --nf-surface: var(--nf-when-light, var(--nf-brand-light-surface, #fff))
+    var(--nf-when-dark, var(--nf-brand-dark-surface, #0a0a0a));
+  --nf-ink: var(--nf-when-light, var(--nf-brand-light-ink, #171717))
+    var(--nf-when-dark, var(--nf-brand-dark-ink, #ededed));
+  --nf-shadow-raised: var(
+      --nf-when-light,
+      var(--nf-brand-light-shadow-raised, 0 1px 3px #0000001f)
+    )
+    var(--nf-when-dark, var(--nf-brand-dark-shadow-raised, 0 1px 3px #0009));
+  --nf-shadow-overlay: var(
+      --nf-when-light,
+      var(--nf-brand-light-shadow-overlay, 0 12px 32px #0000003d)
+    )
+    var(--nf-when-dark, var(--nf-brand-dark-shadow-overlay, 0 12px 32px #000c));
+  --nf-sub: var(
+      --nf-when-light,
+      var(--nf-brand-light-sub, var(--nf-derived-light-sub, #4d4d4d))
+    )
+    var(
+      --nf-when-dark,
+      var(--nf-brand-dark-sub, var(--nf-derived-dark-sub, #a1a1a1))
+    );
+  --nf-line: var(
+      --nf-when-light,
+      var(--nf-brand-light-line, var(--nf-derived-light-line, #ebebeb))
+    )
+    var(
+      --nf-when-dark,
+      var(--nf-brand-dark-line, var(--nf-derived-dark-line, #2e2e2e))
+    );
+  --nf-edge: var(
+      --nf-when-light,
+      var(--nf-brand-light-edge, var(--nf-derived-light-edge, #c9c9c9))
+    )
+    var(
+      --nf-when-dark,
+      var(--nf-brand-dark-edge, var(--nf-derived-dark-edge, #454545))
+    );
+  --nf-quiet: var(
+      --nf-when-light,
+      var(--nf-brand-light-quiet, var(--nf-derived-light-quiet, #f2f2f2))
+    )
+    var(
+      --nf-when-dark,
+      var(--nf-brand-dark-quiet, var(--nf-derived-dark-quiet, #1a1a1a))
+    );
+  --nf-tint: var(
+      --nf-when-light,
+      var(--nf-brand-light-tint, var(--nf-derived-light-tint, #e6e6e6))
+    )
+    var(
+      --nf-when-dark,
+      var(--nf-brand-dark-tint, var(--nf-derived-dark-tint, #292929))
+    );
 }
 .nf-root[data-density="compact"] {
   --nf-row: 32px;
@@ -150,21 +356,20 @@
   min-width: var(--nf-control-small);
 }
 .nf-button[data-tone="primary"] {
-  --nf-button-ink: var(--nf-surface);
+  --nf-button-ink: var(--nf-on-accent);
   background: var(--nf-accent);
   border-color: transparent;
 }
-/* The token is darkened so white text keeps a 4.5:1 ratio. */
 .nf-button[data-tone="danger"] {
-  --nf-button-ink: white;
-  background: color-mix(in srgb, var(--nf-danger) 80%, black);
+  --nf-button-ink: var(--nf-on-danger);
+  background: var(--nf-danger-fill);
   border-color: transparent;
 }
 .nf-button:hover:enabled:not([aria-disabled="true"]) {
-  box-shadow: inset 0 0 0 100px #8882;
+  box-shadow: inset 0 0 0 100px var(--nf-hover);
 }
 .nf-button:active:enabled:not([aria-disabled="true"]) {
-  box-shadow: inset 0 0 0 100px #8884;
+  box-shadow: inset 0 0 0 100px var(--nf-pressed);
 }
 .nf-button:focus-visible {
   outline: var(--nf-focus-width) solid var(--nf-focus);
@@ -264,7 +469,7 @@
   width: 88px;
   height: 20px;
   vertical-align: middle;
-  border-radius: 4px;
+  border-radius: var(--nf-radius-sm);
   background: var(--nf-tint);
   animation: nf-pulse 1.6s ease-in-out infinite;
 }
@@ -319,7 +524,7 @@
   border: 1px solid var(--nf-line);
   border-radius: var(--nf-radius);
   color: var(--nf-ink);
-  font-size: 14px;
+  font-size: var(--nf-text-md);
   overflow-wrap: anywhere;
 }
 .nf-stack,
@@ -360,7 +565,7 @@
   opacity: 1;
 }
 .nf-box :is(input[type="checkbox"], input[type="radio"]) {
-  accent-color: var(--nf-accent);
+  accent-color: var(--nf-accent-ink);
 }
 .nf-box fieldset {
   min-inline-size: 0;
@@ -413,7 +618,7 @@
   border-spacing: 0;
   border-collapse: separate;
   width: 100%;
-  font-size: 13px;
+  font-size: var(--nf-text-sm);
   text-align: left;
 }
 .nf-overflow :is(th, td) {
@@ -427,7 +632,7 @@
   background: var(--nf-quiet);
   position: sticky;
   top: 0;
-  font-size: 12px;
+  font-size: var(--nf-text-xs);
   font-weight: 600;
 }
 .nf-overflow th[scope="row"] {
@@ -603,7 +808,7 @@
   box-shadow: var(--nf-shadow-overlay);
 }
 .nf-dialog::backdrop {
-  background: #0006;
+  background: var(--nf-backdrop);
 }
 .nf-results {
   margin: calc(-1 * var(--nf-space-xs));
@@ -626,7 +831,7 @@
   font-variant-numeric: tabular-nums;
 }
 .nf-observe :is(label, summary) {
-  font-size: 13px;
+  font-size: var(--nf-text-sm);
   min-width: 0;
 }
 .nf-observe label {
@@ -645,10 +850,7 @@
 .nf-json,
 .nf-log,
 .nf-events time {
-  font:
-    12px/1.65 "Commit Mono",
-    ui-monospace,
-    monospace;
+  font: var(--nf-text-xs)/1.65 var(--nf-font-mono);
 }
 .nf-observe pre {
   margin: 0;
@@ -677,10 +879,10 @@
 .nf-events time,
 .nf-log time {
   color: var(--nf-sub);
-  font-size: 12px;
+  font-size: var(--nf-text-xs);
 }
 .nf-key {
-  font-size: 12px;
+  font-size: var(--nf-text-xs);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -726,7 +928,7 @@
   padding: 0;
   margin: 0;
   height: 14px;
-  accent-color: var(--nf-accent);
+  accent-color: var(--nf-accent-ink);
   width: 100%;
   cursor: pointer;
 }
@@ -735,12 +937,12 @@
   background: var(--nf-paper);
   border: 1px solid var(--nf-line);
   padding: 10px;
-  font-size: 13px;
+  font-size: var(--nf-text-sm);
   border-radius: var(--nf-radius);
 }
 .nf-chip {
   padding: 6px 8px;
-  font-size: 12px;
+  font-size: var(--nf-text-xs);
   background: var(--nf-quiet);
   border-radius: var(--nf-radius);
   border-left: 3px solid var(--nf-edge);
@@ -777,7 +979,7 @@
   width: 100%;
   padding: 5px 8px;
   box-sizing: border-box;
-  border-radius: 4px;
+  border-radius: var(--nf-radius-sm);
 }
 .nf-box .nf-json button:not(.nf-button) {
   width: max-content;
@@ -849,7 +1051,7 @@
 }
 .nf-track {
   height: 14px;
-  border-radius: 3px;
+  border-radius: var(--nf-radius-xs);
   position: relative;
   background: repeating-linear-gradient(
     to right,
@@ -861,7 +1063,7 @@
   position: absolute;
   min-width: 2px;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--nf-radius-xs);
 }
 .nf-map {
   background: radial-gradient(var(--nf-edge) 0.8px, transparent 1px) 0 0/14px
@@ -879,7 +1081,7 @@
   text-align: left;
   justify-content: start;
   padding: 12px;
-  font-size: 12px;
+  font-size: var(--nf-text-xs);
   height: 98px;
   width: 171px;
   border-radius: var(--nf-radius);
@@ -887,14 +1089,14 @@
   background: var(--nf-surface);
 }
 .nf-map strong {
-  font-size: 14px;
+  font-size: var(--nf-text-md);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .nf-box .nf-map button[aria-pressed="true"] {
-  border-color: var(--nf-accent);
-  box-shadow: 0 0 0 1px var(--nf-accent);
+  border-color: var(--nf-accent-ink);
+  box-shadow: 0 0 0 1px var(--nf-accent-ink);
 }
 .nf-observe .nf-button[aria-pressed="true"] {
   background: var(--nf-tint);
@@ -934,10 +1136,7 @@
   border: 1px solid var(--nf-control-edge);
   color: var(--nf-ink);
   background: var(--nf-surface);
-  font:
-    12px "Commit Mono",
-    ui-monospace,
-    monospace;
+  font: var(--nf-text-xs) var(--nf-font-mono);
   resize: vertical;
 }
 .nf-life :is(textarea, progress, a):focus-visible {
@@ -954,7 +1153,7 @@
   gap: 8px;
 }
 .nf-life progress {
-  accent-color: var(--nf-accent);
+  accent-color: var(--nf-accent-ink);
   height: 6px;
 }
 .nf-fields {
@@ -965,7 +1164,7 @@
   display: grid;
   gap: 4px;
   justify-items: start;
-  font-size: 13px;
+  font-size: var(--nf-text-sm);
 }
 .nf-fields label > :is(input:not([type="checkbox"]), select) {
   width: min(100%, 320px);
@@ -974,7 +1173,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 13px;
+  font-size: var(--nf-text-sm);
   color: var(--nf-sub);
 }
 .nf-steps [aria-current="step"] {
@@ -1010,11 +1209,11 @@
   padding: 8px 10px;
   border: 1px solid var(--nf-line);
   border-radius: var(--nf-radius);
-  font-size: 12px;
+  font-size: var(--nf-text-xs);
   color: var(--nf-sub);
 }
 .nf-counts strong {
-  font-size: 20px;
+  font-size: var(--nf-text-figure);
   color: var(--nf-ink);
 }
 .nf-patch {
@@ -1026,10 +1225,7 @@
 }
 .nf-patch code {
   white-space: pre;
-  font:
-    12px "Commit Mono",
-    ui-monospace,
-    monospace;
+  font: var(--nf-text-xs) var(--nf-font-mono);
 }
 .nf-patch [data-kind="add"] {
   background: color-mix(in srgb, var(--nf-success) 14%, var(--nf-surface));
@@ -1038,7 +1234,7 @@
   background: color-mix(in srgb, var(--nf-danger) 14%, var(--nf-surface));
 }
 .nf-patch [aria-current="true"] {
-  box-shadow: inset 3px 0 var(--nf-accent);
+  box-shadow: inset 3px 0 var(--nf-accent-ink);
 }
 .nf-rules {
   list-style: none;
@@ -1075,7 +1271,7 @@
 .nf-page-outline > strong {
   display: block;
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--nf-text-sm);
 }
 .nf-outline-list {
   position: relative;
@@ -1098,7 +1294,7 @@
 .nf-outline-list a {
   display: block;
   color: var(--nf-sub);
-  font-size: 14px;
+  font-size: var(--nf-text-md);
   line-height: 20px;
   padding-block: 4px;
   overflow-wrap: anywhere;
@@ -1109,7 +1305,7 @@
 }
 .nf-outline-list a:hover,
 .nf-outline-list a[data-visible] {
-  color: var(--nf-accent);
+  color: var(--nf-accent-ink);
 }
 .nf-outline-list a[aria-current] {
   font-weight: 650;
@@ -1136,4 +1332,10 @@
   display: block;
   overflow-wrap: anywhere;
   user-select: all;
+}
+.nf-box > strong:first-child,
+.nf-box .nf-row > strong:first-child,
+.nf-box legend,
+.nf-page-outline > strong {
+  font-family: var(--nf-font-heading, inherit);
 }

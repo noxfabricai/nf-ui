@@ -25,6 +25,8 @@ import {
   Palette,
   PanelTop,
   Ruler,
+  SunMoon,
+  SwatchBook,
   RefreshCw,
   Trash2,
   Pause,
@@ -36,12 +38,6 @@ import {
 } from "lucide-react";
 import data from "./generated.json";
 const { tokens, catalog } = data;
-const systemThemeCss =
-  "@media (prefers-color-scheme: dark) { .site[data-follow-system] { color-scheme: dark; " +
-  Object.entries(tokens.dark)
-    .map(([key, value]) => key + ":" + value + ";")
-    .join("") +
-  " } }";
 const repo = "https://github.com/noxfabricai/nf-ui";
 const sections = [
   [
@@ -55,6 +51,8 @@ const sections = [
     "Foundations",
     [
       ["Colors", Palette],
+      ["Theme modes", SunMoon],
+      ["Brand", SwatchBook],
       ["Typography", Type],
       ["Density", PanelTop],
       ["Spacing and focus", Ruler],
@@ -92,7 +90,7 @@ const sections = [
 ];
 const id = (s) => s.replaceAll(" ", "-");
 const nonColorToken =
-  /^--nf-(radius|control(-small)?|row|space|text|shadow|focus-)/;
+  /^--nf-(radius|control(-small)?|row|space|text|font|shadow|focus-)/;
 function Code({ text }) {
   const [state, set] = useState("");
   return (
@@ -157,6 +155,80 @@ function Mark() {
     </svg>
   );
 }
+const brandSamples = [
+  {
+    name: "Harbor",
+    light: ["#f5f8ff", "#ffffff", "#0f1b3d", "#2563eb", "#ffffff"],
+    dark: ["#050a1a", "#0b1430", "#e6ecff", "#7aa2ff", "#0b1430"],
+  },
+  {
+    name: "Signal",
+    light: ["#fffdf5", "#ffffff", "#2a2100", "#facc15", "#2a2100"],
+    dark: ["#0f0c00", "#1a1500", "#fff7d6", "#facc15", "#1a1500"],
+    lightAccentInk: "#854d0e",
+  },
+];
+const brandStyle = (brand) =>
+  Object.fromEntries([
+    ...["light", "dark"].flatMap((mode) =>
+      ["paper", "surface", "ink", "accent", "on-accent"].map((input, i) => [
+        "--nf-brand-" + mode + "-" + input,
+        brand[mode][i],
+      ]),
+    ),
+    ...(brand.lightAccentInk
+      ? [["--nf-brand-light-accent-ink", brand.lightAccentInk]]
+      : []),
+  ]);
+function BrandSamples() {
+  return brandSamples.map((brand) => (
+    <div className="themes" key={brand.name} style={brandStyle(brand)}>
+      {["light", "dark"].map((theme) => (
+        <Theme key={theme} theme={theme} className="theme-sample">
+          <div className="split">
+            <strong>{brand.name} billing</strong>
+            <StatusIndicator status="warning">Payment due</StatusIndicator>
+          </div>
+          <Metric label="Usage this month" value="$1,284.60" detail="64%" />
+          <div className="actions">
+            <Button tone="primary">Pay invoice</Button>
+            <Button>View usage</Button>
+          </div>
+          <small>
+            {brand.name} · {theme}
+          </small>
+        </Theme>
+      ))}
+    </div>
+  ));
+}
+const brandExample = `:root {
+  --nf-brand-light-paper: #f5f8ff;
+  --nf-brand-light-surface: #ffffff;
+  --nf-brand-light-ink: #0f1b3d;
+  --nf-brand-light-accent: #2563eb;
+  --nf-brand-light-on-accent: #ffffff;
+
+  --nf-brand-dark-paper: #050a1a;
+  --nf-brand-dark-surface: #0b1430;
+  --nf-brand-dark-ink: #e6ecff;
+  --nf-brand-dark-accent: #7aa2ff;
+  --nf-brand-dark-on-accent: #0b1430;
+}`;
+const bootstrapExample = `<html data-theme="system">
+  <head>
+    <script nonce="{your request nonce}">
+      const saved = localStorage.getItem("theme")
+      if (saved === "light" || saved === "dark")
+        document.documentElement.dataset.theme = saved
+    </script>
+  </head>
+</html>`;
+const fontExample = `import { Geist } from "next/font/google"
+
+const ui = Geist({ subsets: ["latin"], variable: "--nf-brand-font-ui" })
+
+<html className={ui.variable}>`;
 function Preview({ name }) {
   const [active, set] = useState(false);
   if (name === "Theme")
@@ -378,11 +450,9 @@ export function Page() {
   return (
     <Theme
       className="site"
-      data-follow-system={overrideDark === null ? "" : undefined}
-      theme={dark ? "dark" : "light"}
+      theme={overrideDark === null ? "system" : dark ? "dark" : "light"}
       density={dense ? "compact" : "comfortable"}
     >
-      <style>{systemThemeCss}</style>
       <header>
         <div className="head">
           <button
@@ -590,6 +660,76 @@ export function Page() {
                 ))}
             </div>
           </section>
+          <section id="Theme-modes">
+            <small>FOUNDATIONS</small>
+            <h2>Theme modes</h2>
+            <p>
+              Theme is light by default. Use <code>theme="system"</code> to
+              follow the device, or <code>theme="inherit"</code> to follow the
+              nearest ancestor whose <code>data-theme</code> is light, dark or
+              system. That can be another Theme or your html element. Both modes
+              are plain CSS, so the first paint is right before any script runs.
+            </p>
+            <Code
+              text={`<html data-theme="dark">
+
+<Theme theme="inherit">
+  Dark, from html
+  <Theme theme="light">
+    Light
+    <Theme theme="inherit">Light, from the nearest Theme</Theme>
+  </Theme>
+</Theme>`}
+            />
+            <h3>Apply a saved preference before paint</h3>
+            <p>
+              Theme never injects a script. If your app stores a preference, set{" "}
+              <code>data-theme</code> on html from the inline script you already
+              allow in your content security policy, and use{" "}
+              <code>theme="inherit"</code> below it. In Next.js, add{" "}
+              <code>suppressHydrationWarning</code> to html, because the script
+              changes the attribute before React starts.
+            </p>
+            <Code text={bootstrapExample} />
+          </section>
+          <section id="Brand">
+            <small>FOUNDATIONS</small>
+            <h2>Brand</h2>
+            <p>
+              Set brand inputs on any ancestor and every Theme below picks them
+              up. Without them, the default palette stays as it is. Every color
+              and shadow token has a light and a dark input, named{" "}
+              <code>--nf-brand-light-*</code> and <code>--nf-brand-dark-*</code>
+              .
+            </p>
+            <div className="preview brand-samples">
+              <BrandSamples />
+            </div>
+            <Code text={brandExample} />
+            <h3>Precedence</h3>
+            <p>
+              A token set on a Theme wins, then the brand input, then a derived
+              color, then the default. When a brand sets both ink and surface,
+              nf-ui derives sub, line, edge, quiet and tint from them. A token
+              set on a Theme applies to that Theme only, while brand inputs also
+              reach nested Themes.
+            </p>
+            <h3>Contrast overrides</h3>
+            <p>
+              Links, selection marks and native controls use{" "}
+              <code>accent-ink</code>, which follows the accent. Give a pale
+              accent, such as yellow on white, a darker{" "}
+              <code>--nf-brand-light-accent-ink</code>. You can also set sub,
+              control-edge, focus, danger-fill and on-danger directly. nf-ui
+              tests its defaults and the two brands above. Other palettes need
+              their own checks.
+            </p>
+            <p>
+              The CLI turns a JSON file of colors into this CSS and reports the
+              contrast of common token pairs.
+            </p>
+            <Code text="npx --package=@noxfabric/cli noxfabric theme brand.json > brand.css" />
+          </section>
           <section id="Typography">
             <small>FOUNDATIONS</small>
             <h2>Typography</h2>
@@ -598,6 +738,14 @@ export function Page() {
               identifiers. These docs self-host both fonts. The package uses
               system fallbacks unless you load your own fonts.
             </p>
+            <p>
+              Set <code>--nf-brand-font-ui</code>,{" "}
+              <code>--nf-brand-font-heading</code> or{" "}
+              <code>--nf-brand-font-mono</code> on an ancestor to use another
+              font. Generated names work too, and system fallbacks are added for
+              you.
+            </p>
+            <Code text={fontExample} />
             {Object.entries(tokens.typography.sizes).map(([k, v], i) => (
               <div className="spec" key={k}>
                 <code>
@@ -642,7 +790,9 @@ export function Page() {
               changing the accent never hides it.
             </p>
             {Object.entries(tokens[dark ? "dark" : "light"])
-              .filter(([k]) => /^--nf-(space|text|shadow|focus)/.test(k))
+              .filter(([k]) =>
+                /^--nf-(space|text|radius|font|shadow|focus)/.test(k),
+              )
               .map(([k, v]) => (
                 <div className="spec" key={k}>
                   <code>{k}</code>

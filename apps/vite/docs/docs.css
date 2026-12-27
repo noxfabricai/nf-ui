@@ -59,9 +59,7 @@ code,
 kbd,
 small,
 pre {
-  font:
-    13px "Commit Mono",
-    monospace;
+  font: 13px var(--nf-font-mono);
 }
 header {
   position: sticky;
@@ -435,6 +433,11 @@ pre {
 }
 .themes {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+.brand-samples {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .theme-sample {

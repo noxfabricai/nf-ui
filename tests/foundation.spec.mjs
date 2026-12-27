@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { installContrast, setTheme } from "./contrast.mjs";
 
 const preview = async (page, name) => {
   await page.goto("/docs/#" + name);
@@ -6,56 +7,6 @@ const preview = async (page, name) => {
   await el.scrollIntoViewIfNeeded();
   return el;
 };
-
-// Resolves any CSS color, including color-mix(), and composites backgrounds.
-async function installContrast(page) {
-  await page.evaluate(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 1;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-    const paint = (colors) => {
-      context.clearRect(0, 0, 1, 1);
-      for (const color of colors) {
-        context.fillStyle = color;
-        context.fillRect(0, 0, 1, 1);
-      }
-      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
-    };
-    const luminance = (rgb) => {
-      const [r, g, b] = rgb.map((v) => {
-        const c = v / 255;
-        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const layers = (node) => {
-      const found = ["white"];
-      const chain = [];
-      for (let el = node; el; el = el.parentElement) chain.unshift(el);
-      for (const el of chain) found.push(getComputedStyle(el).backgroundColor);
-      return found;
-    };
-    window.contrast = (color, node) => {
-      const under = layers(node);
-      const [a, b] = [
-        luminance(paint([...under, color])),
-        luminance(paint(under)),
-      ];
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    };
-  });
-}
-const setTheme = (page, theme, accent) =>
-  page.evaluate(
-    ([theme, accent]) => {
-      const site = document.querySelector(".site");
-      site.removeAttribute("data-follow-system");
-      site.dataset.theme = theme;
-      if (accent) site.style.setProperty("--nf-accent", accent);
-      else site.style.removeProperty("--nf-accent");
-    },
-    [theme, accent],
-  );
 
 test.beforeEach(({ page }) => {
   page.on("pageerror", (e) => {
@@ -111,7 +62,7 @@ for (const theme of ["light", "dark"]) {
     }) => {
       await preview(page, "Button");
       await installContrast(page);
-      await setTheme(page, theme, accent);
+      await setTheme(page, theme, accent && { "--nf-accent": accent });
       await page.keyboard.press("Tab");
       const rings = await page.evaluate(() =>
         [
@@ -213,21 +164,29 @@ test("copy feedback keeps the width, including the icon-only form", async ({
   });
   const el = await preview(page, "CopyButton");
   const buttons = el.getByRole("button");
-  for (const [index, name] of [
-    [0, "Copy ID"],
-    [1, "Copy message ID"],
+  const status = el.getByRole("status");
+  await expect(status).toHaveText("");
+  for (const [index, name, after] of [
+    [0, "Copy ID", "Copied"],
+    [1, "Copy message ID", "Copy message ID"],
   ]) {
     const button = buttons.nth(index);
     await expect(button).toHaveAccessibleName(name);
     const { width } = await button.boundingBox();
     await button.focus();
     await page.keyboard.press("Enter");
-    await expect(button).toHaveAccessibleName("Copied");
+    await expect(button.locator('path[d^="m3 8.5"]')).toHaveCount(index);
+    await expect(button).toHaveAccessibleName(after);
     expect((await button.boundingBox()).width).toBeCloseTo(width, 1);
   }
+  await expect(status).toHaveText("Copied");
+  await expect(buttons.nth(1)).toHaveAttribute("title", "Copy message ID");
   await page.evaluate(() => (window.failCopy = true));
   await buttons.nth(1).click();
-  await expect(buttons.nth(1)).toHaveAccessibleName("Copy failed");
+  await expect(status).toHaveText("Copy failed");
+  await expect(buttons.nth(1)).toHaveAccessibleName("Copy message ID");
+  await buttons.nth(1).blur();
+  await expect(status).toHaveText("");
   expect(await page.evaluate(() => window.copies)).toEqual([
     "msg_01JBDUF8ZJ",
     "msg_01JBDUF8ZJ",

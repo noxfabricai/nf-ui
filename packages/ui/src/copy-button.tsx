@@ -45,17 +45,17 @@ export function CopyButton({
       setResult("failed");
     }
   }
-  const message =
+  const feedback =
     result === "copied"
       ? "Copied"
       : result === "failed"
         ? "Copy failed"
-        : label;
+        : undefined;
   const idleIcon = icon ?? (iconOnly ? <Glyph name="copy" /> : undefined);
-  return (
+  const button = (
     <Button
       data-icon-only={iconOnly || undefined}
-      title={iconOnly ? message : undefined}
+      title={iconOnly ? label : undefined}
       {...rest}
       type="button"
       icon={idleIcon != null && result ? <Glyph name={result} /> : idleIcon}
@@ -65,16 +65,28 @@ export function CopyButton({
         rest.onBlur?.(e);
       }}
     >
-      <span className={iconOnly ? "nf-visually-hidden" : "nf-copy-label"}>
-        <span aria-live="polite">{message}</span>
-        {!iconOnly && (
+      {iconOnly ? (
+        <span className="nf-visually-hidden">{label}</span>
+      ) : (
+        <span className="nf-copy-label">
+          <span aria-live="polite">{feedback ?? label}</span>
           <span
             aria-hidden="true"
             className="nf-copy-space"
             data-label={label}
           />
-        )}
-      </span>
+        </span>
+      )}
     </Button>
+  );
+  if (!iconOnly) return button;
+  // The result sits beside the button so its accessible name never changes.
+  return (
+    <>
+      {button}
+      <span className="nf-visually-hidden" role="status">
+        {feedback}
+      </span>
+    </>
   );
 }
