@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 196" width="960" height="196" role="img" aria-labelledby="title desc">
+  <title id="title">nf-ui · NoxFabric</title>
+  <desc id="desc">The three slashes of the nf-ui mark repeated on a stack of interface layers.</desc>
+  <defs>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r=".85" fill="#666"/>
+    </pattern>
+    <linearGradient id="fade"><stop stop-color="#171717"/><stop offset="1" stop-color="#171717" stop-opacity="0"/></linearGradient>
+    <path id="mark" d="M10 2h6L6 26H0ZM20 2h6L16 26h-6ZM30 2h6L26 26h-6Z"/>
+    <g id="plate" stroke-linejoin="round">
+      <path d="M-117 0 0 52 117 0v7L0 59-117 7Z" fill="#171717" stroke="#999"/>
+      <path d="M-117 0 0-52 117 0 0 52Z" fill="#282828" stroke="#ddd"/>
+      <path d="M0 52v7" stroke="#999"/>
+    </g>
+  </defs>
+  <rect width="960" height="196" rx="10" fill="#171717"/>
+  <rect x="352" width="600" height="192" fill="url(#grid)"/>
+  <rect x="352" width="270" height="196" fill="url(#fade)"/>
+  <use href="#mark" transform="translate(56 46) scale(2.35)" fill="#fafafa"/>
+  <text x="161" y="106" fill="#fafafa" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="78" letter-spacing="-4">nf-ui</text>
+  <text x="57" y="147" fill="#c9c9c9" font-family="monospace" font-size="16" letter-spacing="2">NOXFABRIC / DESIGN SYSTEM</text>
+  <path class="trace" d="M548 147h56l38-19m241-64h23l24-12" fill="none"
+    stroke="#a5a5a5" stroke-width="1.25" stroke-dasharray="240" opacity=".65"/>
+  <g transform="translate(753 68)">
+    <use href="#plate" y="54"/>
+    <g class="middle"><use href="#plate" y="27"/></g>
+    <g class="top">
+      <use href="#plate"/>
+      <path d="M-117 0 0-52 117 0 0 52Z" fill="#fafafa"/>
+      <use href="#mark" transform="matrix(1.7 .76 -1.7 .76 -6.8 -24.32)" fill="#171717"/>
+    </g>
+  </g>
+</svg>

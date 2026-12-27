@@ -1,6 +1,6 @@
 # README artwork
 
-The [nf-ui header](nf-ui-motion.svg) uses the three-slash symbol and stacked layers from the [documentation site](../../apps/vite/docs/page.jsx). The resting composition is the default. Motion repeats gently when the viewer allows it.
+The [nf-ui header](nf-ui-motion.svg) uses the three-slash symbol and stacked layers from the [documentation site](../../apps/vite/docs/page.jsx). The resting composition is the default. Motion repeats gently when the viewer allows it. The README uses the [static header](nf-ui-static.svg) for reduced motion.
 
 ## Third-party marks
 

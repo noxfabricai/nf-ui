@@ -1,4 +1,9 @@
-# ![nf-ui — NoxFabric design system](docs/assets/nf-ui-motion.svg)
+<h1>
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset="docs/assets/nf-ui-motion.svg">
+    <img src="docs/assets/nf-ui-static.svg" alt="nf-ui — NoxFabric design system">
+  </picture>
+</h1>
 
 <p>
   <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v0.4.0"><img src="docs/assets/chip-release.svg" alt="Release v0.4.0"></a>
