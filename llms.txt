@@ -1,0 +1,17 @@
+# nf-ui
+
+> React UI foundation for cloud consoles. Use the workspace package @noxfabric/ui.
+
+## Integration
+
+- [Quick start](README.md)
+- [Component catalog](packages/ui/components.json)
+- [Public entry](packages/ui/src/index.ts)
+- [Theme tokens](packages/ui/src/styles.css)
+- [Contributor instructions](AGENTS.md)
+
+## Examples
+
+- [Next.js App Router](apps/next/app/page.tsx)
+- [Next.js Pages Router](apps/next/pages/classic.tsx)
+- [Vite email console](apps/vite/src.jsx)
