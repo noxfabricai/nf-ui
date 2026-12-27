@@ -1,0 +1,35 @@
+{
+  "name": "@noxfabric/ui",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Typed React components and design tokens for cloud consoles and developer tools.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/noxfabricai/nf-ui.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "dist",
+    "components.json"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./components.json": "./components.json"
+  },
+  "scripts": {
+    "build": "tsc && node assets.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  }
+}

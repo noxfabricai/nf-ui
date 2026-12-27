@@ -1,0 +1,20 @@
+{
+  "name": "demo-vite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@noxfabric/ui": "0.1.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "lucide-react": "^1.96.0"
+  },
+  "devDependencies": {
+    "vite": "^8"
+  }
+}

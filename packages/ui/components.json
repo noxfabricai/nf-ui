@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "import": "@noxfabric/ui",
+  "stylesheet": "@noxfabric/ui/styles.css",
+  "provider": "Theme",
+  "components": [
+    {
+      "name": "Theme",
+      "boundary": "universal",
+      "useWhen": "Scope colors and density around nf-ui components.",
+      "props": {
+        "theme": ["light", "dark"],
+        "density": ["comfortable", "compact"]
+      },
+      "required": [],
+      "example": "<Theme theme=\"dark\" density=\"compact\">Console</Theme>"
+    },
+    {
+      "name": "StatusIndicator",
+      "boundary": "universal",
+      "useWhen": "Show a state with a visible text label.",
+      "props": {
+        "status": ["success", "warning", "danger", "info", "neutral"]
+      },
+      "required": ["status", "children"],
+      "example": "<StatusIndicator status=\"success\">Delivered</StatusIndicator>"
+    },
+    {
+      "name": "Metric",
+      "boundary": "universal",
+      "useWhen": "Show a formatted value with a label and optional detail.",
+      "props": {
+        "label": "ReactNode",
+        "value": "ReactNode",
+        "detail": "ReactNode"
+      },
+      "required": ["label", "value"],
+      "example": "<Metric label=\"Delivered\" value=\"10,511\" detail=\"90.8%\" />"
+    },
+    {
+      "name": "Button",
+      "boundary": "universal",
+      "useWhen": "Trigger an action. Place event callbacks in a client module.",
+      "props": {
+        "tone": ["primary", "secondary", "danger"],
+        "isLoading": "boolean"
+      },
+      "required": [],
+      "example": "<Button tone=\"primary\" type=\"submit\">Save view</Button>"
+    },
+    {
+      "name": "CopyButton",
+      "boundary": "client",
+      "useWhen": "Copy a non-sensitive text value to the clipboard in a secure context.",
+      "props": { "label": "string", "text": "string" },
+      "required": ["text"],
+      "example": "<CopyButton text=\"msg_123\" label=\"Copy ID\" />"
+    }
+  ]
+}

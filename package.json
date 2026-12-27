@@ -1,0 +1,24 @@
+{
+  "name": "nf-ui-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:ui": "npm run build -w @noxfabric/ui",
+    "build": "npm run build:ui && npm run build -w demo-vite && npm run build -w demo-next",
+    "dev:vite": "npm run build:ui && npm run dev -w demo-vite",
+    "dev:next": "npm run build:ui && npm run dev -w demo-next",
+    "test": "npm run build:ui && node --test tests/*.test.mjs",
+    "check": "npm test && npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/node": "^22",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}
