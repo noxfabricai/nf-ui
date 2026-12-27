@@ -60,13 +60,20 @@ test("busy actions disable native buttons and avoid implicit submit", () => {
   ])
     assert.ok(html.includes(value));
 });
-test("only clipboard component needs client boundary", () => {
+test("interactive modules retain client boundaries", () => {
   const js = (name) =>
     readFileSync(
       new URL("../packages/ui/dist/" + name + ".js", import.meta.url),
       "utf8",
     );
-  assert.match(js("copy-button"), /^"use client"/);
+  for (const module of [
+    "copy-button",
+    "resources",
+    "table",
+    "filter",
+    "workspace",
+  ])
+    assert.match(js(module), /^["']use client["']/);
   assert.doesNotMatch(js("index") + js("primitives"), /use client/);
   assert.match(render(h(ui.CopyButton, { text: "abc" })), /Copy/);
 });

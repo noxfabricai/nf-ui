@@ -137,3 +137,258 @@
     min-height: 44px;
   }
 }
+.nf-box,
+.nf-detail,
+.nf-workspace,
+.nf-stack,
+.nf-panes > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.nf-box {
+  padding: 14px;
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+  color: var(--nf-ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.nf-stack,
+.nf-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.nf-row,
+.nf-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.nf-box
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: var(--nf-control);
+  border-radius: var(--nf-radius);
+  color: var(--nf-ink);
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-edge);
+  padding: 4px 8px;
+  font: inherit;
+}
+.nf-box :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--nf-accent);
+}
+.nf-box fieldset {
+  min-inline-size: 0;
+  flex: 1;
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+  margin: 0;
+  padding: 10px;
+}
+.nf-box [aria-pressed="true"],
+.nf-nav .current,
+.nf-box [aria-selected="true"],
+.nf-grid [data-current="true"] {
+  background: var(--nf-tint);
+  font-weight: 600;
+}
+.nf-root :is(.nf-box, .nf-nav, .nf-workspace) :focus-visible {
+  outline: 2px solid var(--nf-accent);
+  outline-offset: -2px;
+}
+.nf-box [role="alert"] {
+  color: var(--nf-ink);
+  border-inline-start: 3px solid var(--nf-danger);
+  padding: 6px 10px;
+}
+.nf-grid {
+  padding: 0;
+  overflow: hidden;
+}
+.nf-grid > [role="status"]:not(:empty) {
+  padding: 14px;
+}
+.nf-overflow {
+  overflow: auto;
+  max-height: 70vh;
+  overscroll-behavior: contain;
+}
+.nf-overflow table {
+  border-spacing: 0;
+  border-collapse: separate;
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+}
+.nf-overflow :is(th, td) {
+  height: var(--nf-row);
+  box-sizing: border-box;
+  padding: 0 10px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--nf-line);
+}
+.nf-overflow th {
+  background: var(--nf-quiet);
+  position: sticky;
+  top: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.nf-overflow th[scope="row"] {
+  left: 0;
+  top: auto;
+}
+.nf-overflow tr:hover {
+  background: var(--nf-quiet);
+}
+.nf-head {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.nf-head button:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nf-box button:not(.nf-button),
+.nf-nav button:not(.nf-button) {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  min-height: var(--nf-control);
+  padding: 0 4px;
+}
+.nf-nav button:not(.nf-button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border-radius: var(--nf-radius);
+  padding-inline: 10px;
+  text-align: left;
+}
+.nf-nav button.current:not(.nf-button),
+.nf-nav button:hover,
+.nf-box button[aria-pressed="true"] {
+  background: var(--nf-tint);
+}
+.nf-nav .nf-row button:not(.nf-button) {
+  width: auto;
+}
+.nf-nested {
+  margin-inline-start: 12px;
+}
+.nf-head button[aria-pressed] {
+  margin-left: auto;
+  color: var(--nf-sub);
+}
+.nf-head button[aria-pressed="false"]:not(:hover, :focus-visible) {
+  opacity: 0.55;
+}
+.nf-box .nf-width[type="range"] {
+  width: 8px;
+  height: 22px;
+  touch-action: none;
+  appearance: none;
+  cursor: col-resize;
+  background: linear-gradient(var(--nf-edge), var(--nf-edge)) center/1px 16px
+    no-repeat;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.nf-width::-webkit-slider-thumb {
+  appearance: none;
+  width: 0;
+}
+.nf-width::-moz-range-thumb {
+  opacity: 0;
+}
+.nf-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nf-foot {
+  padding: 8px 12px;
+  color: var(--nf-sub);
+}
+.nf-foot span {
+  margin-right: auto;
+}
+.nf-workspace {
+  container-type: inline-size;
+}
+.nf-panes {
+  display: grid;
+  align-items: start;
+}
+.nf-panes > [role="separator"] {
+  align-self: stretch;
+  cursor: col-resize;
+  touch-action: none;
+  background: linear-gradient(var(--nf-edge), var(--nf-edge)) center/2px 36px
+    no-repeat;
+}
+.nf-panes > [role="separator"]:hover {
+  background-color: var(--nf-quiet);
+}
+.nf-detail {
+  position: sticky;
+  top: 8px;
+  max-height: 85vh;
+  overflow: auto;
+}
+.nf-detail > button:first-child {
+  float: right;
+  margin-left: 4px;
+}
+@container (max-width:759px) {
+  .nf-panes {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+  .nf-panes > * {
+    width: 100%;
+  }
+  .nf-panes > [role="separator"] {
+    display: none;
+  }
+  .nf-detail {
+    position: static;
+    max-height: none;
+  }
+}
+.nf-tree [role="treeitem"] {
+  line-height: var(--nf-row);
+  cursor: pointer;
+}
+.nf-tree [role="treeitem"]:hover {
+  background: var(--nf-quiet);
+}
+.nf-dialog {
+  width: min(94vw, 480px);
+  max-height: 80vh;
+}
+.nf-dialog::backdrop {
+  background: #0006;
+}
+.nf-results {
+  max-height: 200px;
+  overflow: auto;
+}
+@media (pointer: coarse) {
+  .nf-box :is(select, input:not([type="checkbox"], [type="radio"]), button),
+  .nf-nav button {
+    min-height: 44px;
+  }
+}

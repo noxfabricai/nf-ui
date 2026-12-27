@@ -100,7 +100,7 @@ button:active:not(:disabled) {
 }
 .primary,
 .primary:hover:not(:disabled),
-[role="status"]:not(:empty) {
+.app > [role="status"]:not(:empty) {
   background: var(--nf-accent);
   color: var(--nf-surface);
   border-color: transparent;
@@ -558,7 +558,7 @@ form {
   display: grid;
   gap: 12px;
 }
-[role="status"]:not(:empty) {
+.app > [role="status"]:not(:empty) {
   position: fixed;
   bottom: 22px;
   left: 50%;
@@ -768,5 +768,50 @@ aside small button.plain {
   }
   .details > .line h2 {
     min-width: 140px;
+  }
+}
+aside .nf-nav {
+  gap: 3px;
+}
+aside .nf-nav button {
+  font-size: 14px;
+}
+.nf-detail .preview {
+  border: 0;
+  position: static;
+  padding: 0;
+}
+.app .nf-grid td:first-child,
+.app .nf-grid th:first-child {
+  padding: 0 12px;
+}
+.app .nf-head button {
+  width: auto;
+}
+.app .nf-head button:first-child {
+  justify-content: start;
+}
+.app .nf-grid [data-preview] {
+  width: 30px;
+  font-size: 20px;
+}
+.app .nf-grid tbody tr {
+  cursor: pointer;
+}
+.app .nf-grid td .nf-status {
+  font-size: 12px;
+}
+.app .nf-grid .nf-foot span {
+  font-size: 13px;
+}
+.app .nf-dialog {
+  padding: 16px;
+}
+.app .nf-box.nf-stack {
+  margin-bottom: 10px;
+}
+@media (max-width: 800px) {
+  .app header > .nf-button {
+    display: none;
   }
 }

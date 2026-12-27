@@ -1,0 +1,521 @@
+"use client";
+import { useEffect, useState, useRef, type ReactNode } from "react";
+import { Button } from "./primitives.js";
+import type { StorageAdapter } from "./models.js";
+type Action = { label: string; run: (id: string) => Promise<void> };
+export type BulkActionBarProps = {
+  selected: string[];
+  matching: string[];
+  actions: Action[];
+  onComplete?: (label: string, ids: string[]) => void;
+  onClear: () => void;
+};
+export function BulkActionBar({
+  selected,
+  matching,
+  actions,
+  onClear,
+  onComplete,
+}: BulkActionBarProps) {
+  const [all, setAll] = useState(false),
+    [plan, setPlan] = useState<{ ids: string[]; action: Action }>(),
+    [busy, setBusy] = useState(false),
+    [results, setResults] = useState<Map<string, string>>(new Map());
+  async function run(ids: string[], action: Action) {
+    setBusy(true);
+    const next = new Map(results);
+    let index = 0;
+    async function worker() {
+      while (index < ids.length) {
+        const id = ids[index++];
+        try {
+          await action.run(id);
+          next.set(id, "Succeeded");
+        } catch {
+          next.set(id, "Failed");
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(ids.length, 6) }, worker));
+    setResults(next);
+    setBusy(false);
+    setPlan(undefined);
+    onComplete?.(
+      action.label,
+      ids.filter((id) => next.get(id) === "Succeeded"),
+    );
+  }
+  const ids = Array.from(new Set(all ? matching : selected));
+  const failed = [...results].filter(([, v]) => v === "Failed").map(([k]) => k);
+  const last = useRef<Action | null>(null);
+  const [limit, setLimit] = useState(25);
+  return (
+    <div className="nf-box nf-stack">
+      {plan ? (
+        <div className="nf-row">
+          <strong>
+            {plan.action.label} · {plan.ids.length}{" "}
+            {plan.ids.length === 1 ? "record" : "records"}?
+          </strong>
+          <Button
+            isLoading={busy}
+            onClick={() => {
+              last.current = plan.action;
+              void run(plan.ids, plan.action);
+            }}
+          >
+            {busy ? "Processing…" : "Confirm"}
+          </Button>
+          <Button disabled={busy} onClick={() => setPlan(undefined)}>
+            Cancel
+          </Button>
+        </div>
+      ) : results.size ? (
+        <>
+          <div className="nf-row" role="status">
+            {results.size - failed.length} succeeded · {failed.length} failed
+            {!!failed.length && (
+              <Button
+                onClick={() => setPlan({ ids: failed, action: last.current! })}
+              >
+                Retry failed
+              </Button>
+            )}
+            <Button
+              onClick={() => {
+                setResults(new Map());
+                setAll(false);
+                setLimit(25);
+                onClear();
+              }}
+            >
+              Done
+            </Button>
+          </div>
+          <div className="nf-results">
+            {[...results]
+              .sort((a, b) => a[1].localeCompare(b[1]))
+              .slice(0, limit)
+              .map(([id, status]) => (
+                <div key={id}>
+                  {id} · {status}
+                </div>
+              ))}
+            {limit < results.size && (
+              <Button onClick={() => setLimit(limit + 25)}>Show more</Button>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="nf-row">
+          <select
+            aria-label="Action scope"
+            value={all ? "all" : "selected"}
+            onChange={(e) => setAll(e.target.value === "all")}
+          >
+            <option value="selected">{selected.length} selected</option>
+            <option value="all">All {matching.length} matching</option>
+          </select>
+          {actions.map((a) => (
+            <Button
+              key={a.label}
+              disabled={!ids.length}
+              onClick={() => setPlan({ ids, action: a })}
+            >
+              {a.label}
+            </Button>
+          ))}
+          <Button
+            onClick={() => {
+              setAll(false);
+              onClear();
+            }}
+          >
+            Clear selection
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export type Scope = {
+  organization: string;
+  project: string;
+  environment: string;
+  region: string;
+  unavailable?: boolean;
+};
+export type ScopeSwitcherProps = {
+  options: Scope[];
+  value: Scope;
+  onChange: (scope: Scope) => void;
+  guard?: (next: Scope) => boolean | Promise<boolean>;
+  children?: ReactNode;
+};
+const keys = ["organization", "project", "environment", "region"] as const;
+export function ScopeSwitcher({
+  options,
+  value,
+  onChange,
+  guard,
+  children,
+}: ScopeSwitcherProps) {
+  const [waiting, setWaiting] = useState(false),
+    [error, setError] = useState("");
+  const current = JSON.stringify(keys.map((k) => value[k]));
+  const revision = useRef(0);
+  useEffect(() => {
+    revision.current++;
+    setWaiting(false);
+    setError("");
+    return () => {
+      revision.current++;
+    };
+  }, [current]);
+  async function choose(next?: Scope) {
+    if (!next) return;
+    const token = revision.current;
+    setWaiting(true);
+    setError("");
+    try {
+      const allowed = !guard || (await guard(next));
+      if (token === revision.current && allowed) onChange(next);
+    } catch {
+      if (token === revision.current)
+        setError("Unable to switch workspace. Try again.");
+    } finally {
+      if (token === revision.current) setWaiting(false);
+    }
+  }
+  const available = options.some(
+    (s) => keys.every((k) => s[k] === value[k]) && !s.unavailable,
+  );
+  return (
+    <div className="nf-stack">
+      <div className="nf-box nf-row">
+        {keys.map((key, i) => {
+          const list = options.filter((o) =>
+            keys.slice(0, i).every((k) => o[k] === value[k]),
+          );
+          const unique = Array.from(new Set(list.map((o) => o[key])));
+          return (
+            <label key={key}>
+              {key}{" "}
+              <select
+                disabled={waiting}
+                value={value[key]}
+                onChange={(e) =>
+                  choose(
+                    list.find(
+                      (o) => o[key] === e.target.value && !o.unavailable,
+                    ),
+                  )
+                }
+              >
+                {!unique.includes(value[key]) && (
+                  <option disabled>{value[key]}</option>
+                )}
+                {unique.map((v) => (
+                  <option
+                    key={v}
+                    disabled={!list.some((o) => o[key] === v && !o.unavailable)}
+                  >
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+          );
+        })}
+        {error && <span role="alert">{error}</span>}
+      </div>
+      {available ? (
+        <div key={current}>{children}</div>
+      ) : (
+        <span role="alert">Scope unavailable</span>
+      )}
+    </div>
+  );
+}
+
+export type NavItem = {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  children?: NavItem[];
+};
+export type NavigationProps = {
+  items: NavItem[];
+  active: string;
+  onNavigate: (id: string) => void;
+  workspace: string;
+  storage?: StorageAdapter;
+  collapsed?: boolean;
+  mobile?: boolean;
+  onDismiss?: () => void;
+  breadcrumbs?: boolean;
+};
+export function Navigation(props: NavigationProps) {
+  return <WorkspaceNav key={props.workspace} {...props} />;
+}
+function WorkspaceNav({
+  items,
+  active,
+  onNavigate,
+  workspace,
+  storage,
+  collapsed = false,
+  mobile = false,
+  onDismiss,
+  breadcrumbs = true,
+}: NavigationProps) {
+  const flat = new Map<string, NavItem[]>();
+  function collect(nodes: NavItem[], path: NavItem[]) {
+    for (const node of nodes) {
+      const chain = [...path, node];
+      flat.set(node.id, chain);
+      if (node.children) collect(node.children, chain);
+    }
+  }
+  collect(items, []);
+  const path = flat.get(active) || [];
+  const key = "nf-nav:" + workspace;
+  const [pins, setPins] = useState<string[]>([]),
+    [recent, setRecent] = useState<string[]>([]),
+    [ready, setReady] = useState(false),
+    [error, setError] = useState(false);
+  const [shortcuts, setShortcuts] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  const access = JSON.stringify([...flat.keys()]);
+  useEffect(() => {
+    try {
+      const data = JSON.parse(storage?.getItem(key) || "{}");
+      if (Array.isArray(data.pins)) setPins(data.pins);
+      if (Array.isArray(data.recent)) setRecent(data.recent);
+    } catch {
+      setError(true);
+    }
+    setReady(true);
+  }, [storage, key]);
+  useEffect(() => {
+    if (!ready) return;
+    setPins((old) => old.filter((id) => flat.has(id)));
+    setRecent((old) =>
+      [...new Set([active, ...old])].filter((id) => flat.has(id)).slice(0, 5),
+    );
+  }, [active, access, ready]);
+  useEffect(() => {
+    if (ready)
+      try {
+        storage?.setItem(
+          key,
+          JSON.stringify({
+            pins: pins.filter((id) => flat.has(id)),
+            recent: recent.filter((id) => flat.has(id)),
+          }),
+        );
+      } catch {
+        setError(true);
+      }
+  }, [ready, storage, key, pins, recent]);
+  useEffect(() => {
+    if (mobile) {
+      const last = document.activeElement as HTMLElement;
+      nav.current?.querySelector("button")?.focus();
+      return () => last?.focus();
+    }
+  }, [mobile]);
+  function link(item: NavItem, mini = false) {
+    return (
+      <button
+        key={item.id}
+        type="button"
+        title={item.label}
+        aria-label={item.label}
+        aria-current={item.id === active ? "page" : undefined}
+        className={path.some((n) => n.id === item.id) ? "current" : ""}
+        onClick={() => {
+          onNavigate(item.id);
+          if (mobile) onDismiss?.();
+        }}
+      >
+        {item.icon}
+        {mini ? (
+          !item.icon && item.label.slice(0, 1)
+        ) : (
+          <span>{item.label}</span>
+        )}
+      </button>
+    );
+  }
+  function render(nodes: NavItem[]): ReactNode {
+    return nodes.map((n) => (
+      <div key={n.id}>
+        {link(n, collapsed)}
+        {n.children && <div className="nf-nested">{render(n.children)}</div>}
+      </div>
+    ));
+  }
+  return (
+    <nav
+      className="nf-nav"
+      aria-label="Workspace"
+      ref={nav}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && mobile) onDismiss?.();
+      }}
+    >
+      {mobile && <Button onClick={onDismiss}>Close menu</Button>}
+      {breadcrumbs && !collapsed && (
+        <div className="nf-row" aria-label="Breadcrumbs">
+          {path.map((n) => link(n))}
+        </div>
+      )}
+      {render(items)}
+      <button
+        type="button"
+        title="Pinned and recent"
+        aria-label="Pinned and recent"
+        aria-expanded={shortcuts}
+        onClick={() => setShortcuts(!shortcuts)}
+      >
+        ☆{!collapsed && <span>Pinned and recent</span>}
+      </button>
+      {shortcuts && (
+        <div>
+          {path.length > 0 && (
+            <Button
+              onClick={() =>
+                setPins(
+                  pins.includes(active)
+                    ? pins.filter((id) => id !== active)
+                    : [...pins, active],
+                )
+              }
+            >
+              {pins.includes(active) ? "Unpin" : "Pin"} current
+            </Button>
+          )}
+          {(
+            [
+              ["Pinned", pins],
+              ["Recent", recent],
+            ] as const
+          ).map(([label, ids]) => (
+            <div key={label}>
+              <b>{label}</b>
+              {ids.map((id) =>
+                flat.has(id)
+                  ? link(flat.get(id)!.slice(-1)[0], collapsed)
+                  : null,
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {error && <span role="alert">Navigation preferences unavailable</span>}
+    </nav>
+  );
+}
+export type Job = {
+  id: string;
+  label: string;
+  state: "queued" | "running" | "canceled" | "completed" | "failed";
+  progress?: number;
+  canCancel?: boolean;
+  canRetry?: boolean;
+};
+export type OperationsCenterProps = {
+  ids: string[];
+  subscribe: (id: string, update: (job: Job) => void) => () => void;
+  cancel?: (id: string) => void | Promise<void>;
+  retry?: (id: string) => void | Promise<void>;
+};
+export function OperationsCenter(props: OperationsCenterProps) {
+  return (
+    <div className="nf-stack">
+      {!props.ids.length
+        ? "No operations"
+        : props.ids.map((id) => <Operation key={id} id={id} {...props} />)}
+    </div>
+  );
+}
+function Operation({
+  id,
+  subscribe,
+  cancel,
+  retry,
+}: OperationsCenterProps & { id: string }) {
+  const [job, setJob] = useState<Job>(),
+    [error, setError] = useState(""),
+    [busy, setBusy] = useState(false),
+    [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    try {
+      const stop = subscribe(id, (next) => {
+        if (live && next.id === id) setJob(next);
+      });
+      return () => {
+        live = false;
+        stop();
+      };
+    } catch {
+      setError("Unable to connect");
+    }
+  }, [id, subscribe, attempt]);
+  async function run(action: (id: string) => void | Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await action(id);
+    } catch {
+      setError("Action failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const state = job?.state;
+  return (
+    <div className="nf-box nf-row">
+      <b>{job?.label || id}</b>
+      <span role="status">
+        {state ?? "Connecting"}{" "}
+        {state === "running" && job?.progress != null
+          ? Math.floor(job.progress / 10) * 10 + "%"
+          : ""}
+      </span>
+      {state === "running" && (
+        <progress aria-label={job?.label} value={job?.progress} max={100} />
+      )}
+      {cancel &&
+        job?.canCancel &&
+        (state === "queued" || state === "running") && (
+          <Button disabled={busy} onClick={() => run(cancel)}>
+            Cancel
+          </Button>
+        )}
+      {retry &&
+        job?.canRetry &&
+        (state === "failed" || state === "canceled") && (
+          <Button disabled={busy} onClick={() => run(retry)}>
+            Retry
+          </Button>
+        )}
+      {error && (
+        <span role="alert">
+          {error}{" "}
+          <Button
+            onClick={() => {
+              setError("");
+              setAttempt(attempt + 1);
+            }}
+          >
+            Reconnect
+          </Button>
+        </span>
+      )}
+    </div>
+  );
+}

@@ -1,3 +1,18 @@
+import {
+  DataTable,
+  SplitPanel,
+  FilterBuilder,
+  SavedViews,
+  CommandPalette,
+  Navigation,
+  BulkActionBar,
+} from "@noxfabric/ui";
+import {
+  parseFilter,
+  matchFilter,
+  encodeView,
+  decodeView,
+} from "@noxfabric/ui/models";
 import { Theme, Metric, StatusIndicator, Button } from "@noxfabric/ui";
 import "@noxfabric/ui/styles.css";
 import React, { useState, useEffect, useRef } from "react";
@@ -18,14 +33,10 @@ import {
   Download,
   RefreshCw,
   ChevronDown,
-  ChevronRight,
-  ChevronLeft,
   Search,
   ListFilter,
   Columns3,
   CalendarDays,
-  ArrowDown,
-  ArrowUp,
   Copy,
   X,
   ArrowLeft,
@@ -127,40 +138,25 @@ const defaults = {
   "Failed deliveries": "status:Failed",
   "Deferred emails": "status:Deferred",
 };
-function matches(m, q) {
-  const parts = q.match(/\(|\)|[^()\s]+/g) || [];
-  let i = 0;
-  function expr(level = 0) {
-    let val;
-    while (i < parts.length && parts[i] !== ")") {
-      let op = parts[i].toUpperCase();
-      if (op === "OR" && level) break;
-      if (["AND", "OR"].includes(op)) i++;
-      let t = parts[i++] || "",
-        v;
-      if (t === "(") {
-        v = expr();
-        i++;
-      } else if (op === "OR") {
-        i--;
-        v = expr(1);
-      } else {
-        let [f, s] = t.toLowerCase().split(":");
-        v = String(
-          s === undefined
-            ? Object.values(m).join(" ")
-            : f === "domain"
-              ? m.to.split("@")[1]
-              : m[f] || "",
-        )
-          .toLowerCase()
-          .includes(s ?? f);
-      }
-      val = val === undefined ? v : op === "OR" ? val || v : val && v;
-    }
-    return val ?? true;
+const schema = {
+  to: "text",
+  subject: "text",
+  status: "text",
+  id: "text",
+  time: "number",
+  domain: "text",
+};
+const allColumns = Object.keys(fields);
+const messages = new Map(data.map((m) => [m.id, m]));
+const savedKey = "nf-ui:email-views";
+function restoreViews() {
+  try {
+    return Object.entries(
+      JSON.parse(localStorage.getItem(savedKey) || "{}"),
+    ).filter(([, v]) => typeof v === "string");
+  } catch {
+    return [];
   }
-  return expr();
 }
 function persist(k, d) {
   const [v, set] = useState(
@@ -220,7 +216,12 @@ function App() {
     update = () => draw((x) => x + 1);
   const p = Object.fromEntries(new URLSearchParams(location.search));
   function go(obj, replace = false) {
-    let params = new URLSearchParams({ ...p, ...obj });
+    let params = new URLSearchParams({
+      ...p,
+      v: "1",
+      columns: JSON.stringify(cols),
+      ...obj,
+    });
     for (let k of [...params.keys()]) if (!params.get(k)) params.delete(k);
     history[replace ? "replaceState" : "pushState"](
       {},
@@ -233,17 +234,13 @@ function App() {
   const [dark, D] = persist("dark", false),
     [dense, H] = persist("compact", false),
     [collapsed, C] = persist("rail", false),
-    [cols, K] = persist("columns", Object.keys(fields)),
-    [views, V] = persist("views", defaults),
+    [preferred, K] = persist("columns", Object.keys(fields)),
     [audit, A] = persist("audit", []);
   const [mobile, setMobile] = useState(false),
     [modal, M] = useState(""),
     [sel, S] = useState([]),
     [toast, T] = useState(""),
     [target, B] = useState([]),
-    [rule, R] = useState("status"),
-    [value, L] = useState("Delivered"),
-    [op, O] = useState("AND"),
     [find, F] = useState("");
   const timer = useRef();
   function notify(s) {
@@ -252,8 +249,12 @@ function App() {
     timer.current = setTimeout(() => T(""), 2400);
   }
   useEffect(() => {
-    window.onpopstate = update;
+    window.onpopstate = () => {
+      S([]);
+      update();
+    };
     window.onkeydown = (e) => {
+      if (document.querySelector(".nf-dialog[open]")) return;
       if (e.key === "Escape") {
         setMobile(false);
         if (!modal && p.peek) go({ peek: "" });
@@ -264,24 +265,69 @@ function App() {
       }
     };
   }, [location.search, modal]);
-  const q = p.q || "",
-    hours = Number(p.hours) || 24,
-    sort = p.sort || "time",
-    asc = !!p.asc;
+  const legacy =
+    JSON.parse(localStorage.getItem("views") || "null") || defaults;
+  const initial = {
+    query: "",
+    sort: "time",
+    ascending: false,
+    page: 1,
+    columns: preferred.filter((c) => allColumns.includes(c)),
+    range: "24",
+  };
+  if (!initial.columns.length) initial.columns = allColumns;
+  const view = decodeView(location.search, initial, allColumns);
+  const { query: q, sort, ascending: asc, columns: cols } = view;
+  const hours = [1, 6, 12, 24].includes(Number(view.range))
+    ? Number(view.range)
+    : 24;
+  const [draft, setDraft] = useState(q);
+  useEffect(() => setDraft(q), [q]);
+  let expr,
+    problem = "";
+  try {
+    expr = parseFilter(q, schema);
+  } catch (e) {
+    problem = e.message;
+  }
+  let draftError = "";
+  try {
+    parseFilter(draft, schema);
+  } catch (e) {
+    draftError = e.message;
+  }
   const rows = data
-    .filter((m) => base - m.time <= (hours * day) / 24 && (!q || matches(m, q)))
+    .filter(
+      (m) =>
+        base - m.time <= (hours * day) / 24 &&
+        (!q ||
+          (expr &&
+            matchFilter(expr, { ...m, domain: m.to.split("@")[1] }, schema))),
+    )
     .sort(
       (a, b) =>
         (a[sort] > b[sort] ? 1 : a[sort] < b[sort] ? -1 : 0) * (asc ? 1 : -1),
     );
-  const page = Math.min(+p.page || 1, Math.ceil(rows.length / 25) || 1),
-    start = (page - 1) * 25,
-    list = rows.slice(start, start + 25);
+  const page = Math.min(view.page, Math.ceil(rows.length / 25) || 1);
+  const current = { ...view, page, range: String(hours) };
+  function applyView(v, name) {
+    S([]);
+    go({
+      ...Object.fromEntries(new URLSearchParams(encodeView(v))),
+      view: name,
+      message: "",
+      peek: "",
+      event: "",
+      tab: "",
+    });
+    M("");
+  }
   const m = data.find((x) => x.id === (p.message || p.peek)) || data[2],
     full = !!p.message,
     detail = full || p.peek;
   const inspect = (id) => go({ message: id, peek: "", tab: "", event: "" });
   const filter = (q, view = "", hours = p.hours) => {
+    setDraft(q);
     S([]);
     go(
       { q, view, hours, page: "", message: "", peek: "", tab: "", event: "" },
@@ -577,6 +623,41 @@ function App() {
           Production
         </div>
         <div className="grow" />
+        <CommandPalette
+          search={async (text) =>
+            [
+              {
+                id: "logs",
+                group: "Workspace",
+                label: "Email logs",
+                run: () => filter(""),
+              },
+              {
+                id: "settings",
+                group: "Workspace",
+                label: "Preferences",
+                run: () => M("Preferences"),
+              },
+              ...data
+                .filter((x) =>
+                  (x.id + " " + x.to + " " + x.subject)
+                    .toLowerCase()
+                    .includes(text.toLowerCase()),
+                )
+                .slice(0, 5)
+                .map((x) => ({
+                  id: x.id,
+                  group: "Messages",
+                  label: x.to + " · " + x.subject,
+                  run: () => inspect(x.id),
+                })),
+            ].filter(
+              (c) =>
+                c.label.toLowerCase().includes(text.toLowerCase()) ||
+                c.id.toLowerCase().includes(text.toLowerCase()),
+            )
+          }
+        />
         <span className="health">
           <i />
           Operational
@@ -589,16 +670,38 @@ function App() {
       </header>
       <aside>
         <small>Workspace</small>
-        {nav("Email logs", Mail, () => filter("", "", 24), !full && !p.view)}
-        {nav("Message inspector", ScanLine, () => inspect(m.id), full)}
+        <Navigation
+          items={[
+            { id: "logs", label: "Email logs", icon: <Mail /> },
+            { id: "inspect", label: "Message inspector", icon: <ScanLine /> },
+          ]}
+          workspace="acme"
+          storage={localStorage}
+          breadcrumbs={false}
+          active={full ? "inspect" : p.view ? "" : "logs"}
+          onNavigate={(id) =>
+            id === "logs" ? filter("", "", 24) : inspect(m.id)
+          }
+          collapsed={collapsed && !mobile}
+          mobile={mobile}
+          onDismiss={() => setMobile(false)}
+        />
         <small>
           Saved views {btn("Save view", Plus, () => M("Save view"), "plain")}
         </small>
-        {Object.entries(views).map(([name, v]) =>
+        {Object.entries(legacy).map(([name, v]) =>
           nav(
             name,
             Bookmark,
             () => filter(v.q ?? v, name, v.hours || 24),
+            !full && p.view === name,
+          ),
+        )}
+        {restoreViews().map(([name, str]) =>
+          nav(
+            name,
+            Bookmark,
+            () => applyView(decodeView(str, initial, allColumns), name),
             !full && p.view === name,
           ),
         )}
@@ -753,8 +856,16 @@ function App() {
                     type="search"
                     aria-label="Search emails"
                     placeholder="Search by recipient, subject, or message ID"
-                    value={q}
-                    onChange={(e) => filter(e.target.value)}
+                    value={draft}
+                    aria-invalid={!!draftError}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setDraft(next);
+                      try {
+                        parseFilter(next, schema);
+                        filter(next);
+                      } catch {}
+                    }}
                   />
                   <kbd>/</kbd>
                 </label>
@@ -771,190 +882,121 @@ function App() {
                   Save view
                 </button>
               </div>
-              {sel.length > 0 && (
-                <div className="line bulk">
-                  <b>{sel.length} selected</b>
-                  <button onClick={() => action("Add suppression", sel)}>
-                    Suppress
-                  </button>
-                  <button onClick={() => exportRows(sel)}>Export</button>
-                  <button onClick={() => action("Retry delivery", sel)}>
-                    Retry
-                  </button>
-                  {btn("Clear selection", X, () => S([]))}
-                </div>
+              {(draftError || problem) && (
+                <p role="alert">{draftError || problem}</p>
               )}
-              <div className={"split " + (detail ? "open" : "")}>
-                <section className="table">
-                  <div className="scroll">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>
-                            <input
-                              type="checkbox"
-                              aria-label="Select page"
-                              checked={
-                                !!list.length &&
-                                list.every((x) => sel.includes(x))
-                              }
-                              onChange={(e) =>
-                                S(
-                                  e.target.checked
-                                    ? [...new Set([...sel, ...list])]
-                                    : sel.filter((x) => !list.includes(x)),
-                                )
-                              }
-                            />
-                          </th>
-                          {Object.keys(fields)
-                            .filter((k) => cols.includes(k))
-                            .map((k) => (
-                              <th
-                                key={k}
-                                aria-sort={
-                                  sort !== k
-                                    ? "none"
-                                    : asc
-                                      ? "ascending"
-                                      : "descending"
-                                }
-                              >
-                                <button
-                                  className="plain"
-                                  onClick={() =>
-                                    go({
-                                      sort: k,
-                                      asc: sort === k && !asc ? "1" : "",
-                                      page: "",
-                                    })
-                                  }
-                                >
-                                  {fields[k]}
-                                  {sort === k &&
-                                    (asc ? <ArrowUp /> : <ArrowDown />)}
-                                </button>
-                              </th>
-                            ))}
-                          <th />
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {list.map((x) => {
-                          const peek = () =>
-                            go({
-                              peek: p.peek === x.id ? "" : x.id,
-                              tab: "",
-                              event: "",
-                            });
-                          let seconds = Math.round((base - x.time) / 1000);
-                          return (
-                            <tr
-                              key={x.id}
-                              aria-selected={sel.includes(x)}
-                              className={p.peek === x.id ? "chosen" : ""}
-                              onClick={peek}
-                              onDoubleClick={() => inspect(x.id)}
-                            >
-                              <td onClick={(e) => e.stopPropagation()}>
-                                <input
-                                  type="checkbox"
-                                  aria-label={"Select " + x.id}
-                                  checked={sel.includes(x)}
-                                  onChange={(e) =>
-                                    S(
-                                      e.target.checked
-                                        ? [...sel, x]
-                                        : sel.filter((y) => y !== x),
-                                    )
-                                  }
-                                />
-                              </td>
-                              {Object.keys(fields)
-                                .filter((k) => cols.includes(k))
-                                .map((k) => (
-                                  <td
-                                    key={k}
-                                    title={k === "time" ? iso(x) : x[k]}
-                                  >
-                                    {k === "status" ? (
-                                      <Status s={x.status} />
-                                    ) : k === "id" ? (
-                                      <code>{x.id}</code>
-                                    ) : k === "time" ? (
-                                      <span>
-                                        {seconds < 60
-                                          ? seconds + "s"
-                                          : seconds < 3600
-                                            ? Math.floor(seconds / 60) + "m"
-                                            : Math.floor(seconds / 3600) +
-                                              "h"}{" "}
-                                        ago
-                                      </span>
-                                    ) : (
-                                      x[k]
-                                    )}
-                                  </td>
-                                ))}
-                              <td>
-                                {btn(
-                                  "Preview " + x.id,
-                                  ChevronRight,
-                                  () => {},
-                                  "plain",
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                  {!rows.length && (
-                    <center>
-                      <p>No emails match these filters.</p>
-                      <button onClick={() => filter("", "", 24)}>
-                        Clear filters
-                      </button>
-                    </center>
-                  )}
-                  <footer className="line">
-                    <span>
-                      {rows.length ? start + 1 : 0}–{start + list.length} of{" "}
-                      {fmt(rows.length)} emails
-                    </span>
-                    <button
-                      aria-label="Previous page"
-                      disabled={page <= 1}
-                      onClick={() => go({ page: page - 1 })}
-                    >
-                      <ChevronLeft />
-                    </button>
-                    <button
-                      aria-label="Next page"
-                      disabled={start + 25 >= rows.length}
-                      onClick={() => go({ page: page + 1 })}
-                    >
-                      <ChevronRight />
-                    </button>
-                  </footer>
-                </section>
-                {detail && (
-                  <section className="preview">
-                    <div className="line">
-                      <code>{m.id}</code>
-                      {copy(m.id)}
-                      <div className="grow" />
-                      <button onClick={() => inspect(m.id)}>
-                        Inspect
-                        <ExternalLink />
-                      </button>
-                      {btn("Close preview", X, () => go({ peek: "" }), "plain")}
-                    </div>
-                    {panel}
-                  </section>
-                )}
-              </div>
+              {sel.length > 0 && (
+                <>
+                  <BulkActionBar
+                    selected={sel}
+                    matching={rows.map((x) => x.id)}
+                    onClear={() => S([])}
+                    actions={["Add suppression", "Retry delivery"].map(
+                      (label) => ({
+                        label,
+                        run: async (id) => {
+                          if (!messages.has(id)) throw Error();
+                        },
+                      }),
+                    )}
+                    onComplete={(label, ids) =>
+                      A([
+                        {
+                          time: Date.now(),
+                          ids,
+                          emails: ids.map((id) => messages.get(id).to),
+                          action: label,
+                        },
+                        ...audit,
+                      ])
+                    }
+                  />
+                  <Button
+                    onClick={() =>
+                      exportRows(sel.map((id) => messages.get(id)))
+                    }
+                  >
+                    Export selected
+                  </Button>
+                </>
+              )}
+              <SplitPanel
+                storageKey="nf-ui:preview"
+                onClose={() => go({ peek: "" })}
+                detail={
+                  detail && (
+                    <section className="preview">
+                      <div className="line">
+                        <code>{m.id}</code>
+                        {copy(m.id)}
+                        <div className="grow" />
+                        <button onClick={() => inspect(m.id)}>
+                          Inspect
+                          <ExternalLink />
+                        </button>
+                      </div>
+                      {panel}
+                    </section>
+                  )
+                }
+              >
+                <DataTable
+                  rows={rows}
+                  label="Email logs"
+                  rowKey={(x) => x.id}
+                  page={page}
+                  onPage={(n) => go({ page: n, peek: "" })}
+                  sort={sort}
+                  ascending={asc}
+                  onSort={(k, v) =>
+                    go({ sort: k, asc: v ? "1" : "", page: "" })
+                  }
+                  columns={cols.map((k) => ({
+                    id: k,
+                    label: fields[k],
+                    width: {
+                      to: 210,
+                      subject: 220,
+                      status: 142,
+                      id: 172,
+                      time: 108,
+                    }[k],
+                    render: (x) => {
+                      const seconds = Math.round((base - x.time) / 1000);
+                      if (k === "time")
+                        return (
+                          <span title={iso(x)}>
+                            {seconds < 60
+                              ? seconds + "s"
+                              : seconds < 3600
+                                ? Math.floor(seconds / 60) + "m"
+                                : Math.floor(seconds / 3600) + "h"}{" "}
+                            ago
+                          </span>
+                        );
+                      if (k === "status") return <Status s={x.status} />;
+                      if (k === "id") return <code title={x.id}>{x.id}</code>;
+                      return <span title={x[k]}>{x[k]}</span>;
+                    },
+                  }))}
+                  activeKey={p.peek}
+                  selection={sel}
+                  onSelection={S}
+                  onPreview={(x) =>
+                    go({
+                      peek: p.peek === x.id ? "" : x.id,
+                      tab: "",
+                      event: "",
+                    })
+                  }
+                  onOpen={(x) => inspect(x.id)}
+                  empty={
+                    <Button onClick={() => filter("", "", 24)}>
+                      Clear filters
+                    </Button>
+                  }
+                />
+              </SplitPanel>
             </>
           )}
         </div>
@@ -1001,114 +1043,34 @@ function App() {
                   type="checkbox"
                   checked={cols.includes(k)}
                   disabled={cols.length === 1 && cols.includes(k)}
-                  onChange={(e) =>
-                    K(
-                      e.target.checked
-                        ? [...cols, k]
-                        : cols.filter((v) => v !== k),
-                    )
-                  }
+                  onChange={(e) => {
+                    const next = e.target.checked
+                      ? [...cols, k]
+                      : cols.filter((v) => v !== k);
+                    K(next);
+                    go({ columns: JSON.stringify(next) });
+                  }}
                 />
                 {f}
               </label>
             ))
           ) : modal === "Save view" ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const name = e.target.elements.view.value.trim();
-                if (!name || views[name]) {
-                  e.target.elements.view.setCustomValidity(
-                    "Choose a unique name",
-                  );
-                  e.target.reportValidity();
-                  return;
-                }
-                V({ ...views, [name]: { q, hours } });
-                filter(q, name, hours);
-                M("");
-              }}
-            >
-              <p>
-                {q || "All emails"} · Last {hours}h
-              </p>
-              <input
-                name="view"
-                onInput={(e) => e.target.setCustomValidity("")}
-                required
-                maxLength="25"
-                placeholder="View name"
-                aria-label="View name"
-              />
-              <button className="primary">Save view</button>
-            </form>
+            <SavedViews
+              storage={localStorage}
+              storageKey={savedKey}
+              current={current}
+              available={allColumns}
+              onApply={applyView}
+            />
           ) : modal === "Filters" ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                filter(
-                  (q ? "(" + q + ") " + op + " " : "") + rule + ":" + value,
-                );
+            <FilterBuilder
+              fields={schema}
+              query={draft}
+              onApply={(next) => {
+                filter(next);
                 M("");
               }}
-            >
-              {q && (
-                <>
-                  <pre>{q}</pre>
-                  <select
-                    aria-label="Operator"
-                    onChange={(e) => O(e.target.value)}
-                    value={op}
-                  >
-                    <option>AND</option>
-                    <option>OR</option>
-                  </select>
-                </>
-              )}
-              <select
-                aria-label="Field"
-                value={rule}
-                onChange={(e) => {
-                  R(e.target.value);
-                  L(e.target.value === "status" ? "Delivered" : "");
-                }}
-              >
-                {["status", "domain", "to", "subject", "id"].map((k) => (
-                  <option key={k} value={k}>
-                    {fields[k] || "Domain"}
-                  </option>
-                ))}
-              </select>
-              {rule === "status" ? (
-                <select
-                  aria-label="Status"
-                  value={value}
-                  onChange={(e) => L(e.target.value)}
-                >
-                  {states.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  required
-                  aria-label="Value"
-                  placeholder="Contains"
-                  value={value}
-                  onChange={(e) => L(e.target.value)}
-                />
-              )}
-              <button className="primary">Apply filter</button>
-              <button
-                type="button"
-                onClick={() => {
-                  filter("");
-                  M("");
-                }}
-              >
-                Clear filters
-              </button>
-            </form>
+            />
           ) : modal === "Activity log" ? (
             audit.length ? (
               audit.map((x, i) => (

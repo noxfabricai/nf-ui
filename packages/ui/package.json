@@ -1,6 +1,6 @@
 {
   "name": "@noxfabric/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "type": "module",
   "description": "Typed React components and design tokens for cloud consoles and developer tools.",
@@ -24,7 +24,11 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./components.json": "./components.json"
+    "./components.json": "./components.json",
+    "./models": {
+      "types": "./dist/models.d.ts",
+      "default": "./dist/models.js"
+    }
   },
   "scripts": {
     "build": "tsc && node assets.mjs"

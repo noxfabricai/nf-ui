@@ -1,0 +1,201 @@
+export type Fields = Record<string, "text" | "number" | "boolean">;
+export type Condition = {
+  field: string;
+  operator: ":" | "=" | "!=" | "<" | ">" | "<=" | ">=";
+  value: string;
+};
+export type Group = { join: "AND" | "OR"; children: Filter[] };
+export type Filter = Condition | Group;
+
+export function parseFilter(source: string, fields: Fields): Filter {
+  const tokens = Array.from(
+    source.matchAll(
+      /"(?:\\.|[^"\\])*"|!=|<=|>=|[():=<>]|[^\s"():=<>!]+|[^\s]/gu,
+    ),
+  );
+  let i = 0;
+  const peek = () => tokens[i]?.[0] || "";
+  function fail(reason: string): never {
+    throw new SyntaxError(
+      reason + " at character " + ((tokens[i]?.index ?? source.length) + 1),
+    );
+  }
+  const read = () => {
+    const t = peek();
+    if (!t || /^[():=<>!]/.test(t)) fail("Expected a value");
+    let value = t;
+    if (t.startsWith('"')) {
+      try {
+        value = JSON.parse(t);
+      } catch {
+        fail("Check closing quotes and escapes");
+      }
+    }
+    i++;
+    return value;
+  };
+  function term(depth: number): Filter {
+    if (depth > 32) fail("Too many groups");
+    if (peek() === "(") {
+      i++;
+      const inner = expression(depth + 1);
+      if (peek() !== ")") fail("Expected )");
+      i++;
+      return inner;
+    }
+    if (/^(AND|OR)$/i.test(peek())) fail("Expected a condition");
+    const first = read();
+    if (!/^(?:!=|[<>]=?|:|=)$/.test(peek()))
+      return { field: "", operator: ":", value: first };
+    if (!Object.prototype.hasOwnProperty.call(fields, first)) {
+      i--;
+      fail("Unknown field " + first);
+    }
+    const operator = peek() as Condition["operator"],
+      type = fields[first];
+    i++;
+    if (
+      type !== "number" &&
+      operator !== ":" &&
+      operator !== "=" &&
+      operator !== "!="
+    ) {
+      i--;
+      fail("Comparison requires a number field");
+    }
+    const value = read();
+    if (
+      type === "number" &&
+      (!value.trim() || !Number.isFinite(Number(value)))
+    ) {
+      i--;
+      fail("Expected a number");
+    }
+    if (type === "boolean" && !/^(true|false)$/i.test(value)) {
+      i--;
+      fail("Expected true or false");
+    }
+    return { field: first, operator, value };
+  }
+  function expression(depth: number): Filter {
+    const groups: Filter[] = [];
+    do {
+      if (groups.length) i++;
+      const children = [term(depth)];
+      while (peek() && peek() !== ")" && peek().toUpperCase() !== "OR") {
+        if (peek().toUpperCase() === "AND") i++;
+        children.push(term(depth));
+      }
+      groups.push(
+        children.length === 1 ? children[0] : { join: "AND", children },
+      );
+    } while (peek().toUpperCase() === "OR");
+    return groups.length === 1 ? groups[0] : { join: "OR", children: groups };
+  }
+  if (!tokens.length) return { join: "AND", children: [] };
+  const tree = expression(0);
+  if (peek()) fail("Unexpected token");
+  return tree;
+}
+export function formatFilter(node: Filter): string {
+  if ("children" in node)
+    return node.children
+      .map((c) =>
+        "children" in c ? "(" + formatFilter(c) + ")" : formatFilter(c),
+      )
+      .join(" " + node.join + " ");
+  return (
+    (node.field
+      ? (/^[a-z_][\w.-]*$/i.test(node.field) && !/^(AND|OR)$/i.test(node.field)
+          ? node.field
+          : JSON.stringify(node.field)) + node.operator
+      : "") + JSON.stringify(node.value)
+  );
+}
+export function matchFilter(
+  node: Filter,
+  row: Record<string, unknown>,
+  fields: Fields,
+): boolean {
+  if ("children" in node) {
+    const test = (c: Filter) => matchFilter(c, row, fields);
+    return node.join === "AND"
+      ? node.children.every(test)
+      : node.children.some(test);
+  }
+  const { field, operator, value } = node;
+  const lower = value.toLowerCase();
+  if (!field)
+    return Object.keys(fields).some((k) =>
+      String(row[k] ?? "")
+        .toLowerCase()
+        .includes(lower),
+    );
+  if (row[field] == null) return false;
+  const num = fields[field] === "number";
+  const a = num ? Number(row[field]) : String(row[field]).toLowerCase(),
+    b = num ? Number(value) : lower;
+  switch (operator) {
+    case ":":
+      return fields[field] === "text" ? String(a).includes(lower) : a === b;
+    case "=":
+      return a === b;
+    case "!=":
+      return a !== b;
+    case "<":
+      return a < b;
+    case ">":
+      return a > b;
+    case "<=":
+      return a <= b;
+    case ">=":
+      return a >= b;
+  }
+}
+export type CollectionView = {
+  query: string;
+  sort: string;
+  ascending: boolean;
+  page: number;
+  columns: string[];
+  range?: string;
+};
+export function encodeView(view: CollectionView): string {
+  return new URLSearchParams({
+    v: "1",
+    q: view.query,
+    sort: view.sort,
+    asc: view.ascending ? "1" : "",
+    page: String(view.page),
+    columns: JSON.stringify(view.columns),
+    hours: view.range || "",
+  }).toString();
+}
+export function decodeView(
+  search: string,
+  defaults: CollectionView,
+  available = defaults.columns,
+): CollectionView {
+  const p = new URLSearchParams(search);
+  if (p.has("v") && p.get("v") !== "1") return defaults;
+  let cols: unknown;
+  try {
+    cols = JSON.parse(p.get("columns") || "null");
+  } catch {
+    cols = null;
+  }
+  const valid = Array.isArray(cols)
+    ? Array.from(new Set<string>(cols.filter((c) => available.includes(c))))
+    : [];
+  const page = Number(p.get("page")),
+    sort = p.get("sort") || "";
+  return {
+    query: p.get("q") ?? defaults.query,
+    sort: available.includes(sort) ? sort : defaults.sort,
+    ascending: p.has("asc") ? p.get("asc") === "1" : defaults.ascending,
+    page: Number.isSafeInteger(page) && page > 0 ? page : defaults.page,
+    columns: valid.length ? valid : defaults.columns,
+    range: p.get("hours") ?? defaults.range,
+  };
+}
+export type StorageAdapter = Pick<Storage, "getItem" | "setItem">;

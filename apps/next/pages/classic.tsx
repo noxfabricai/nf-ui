@@ -1,3 +1,4 @@
+import { Collection } from "../Collection";
 import { Theme, Button, StatusIndicator } from "@noxfabric/ui";
 import { useState } from "react";
 export default function Classic() {
@@ -17,6 +18,7 @@ export default function Classic() {
           {active ? "Pause delivery" : "Resume delivery"}
         </Button>
       </p>
+      <Collection />
     </Theme>
   );
 }

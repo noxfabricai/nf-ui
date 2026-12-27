@@ -10,7 +10,7 @@
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6",
     "@fontsource/commit-mono": "^6",
-    "@noxfabric/ui": "0.1.0",
+    "@noxfabric/ui": "0.2.0",
     "lucide-react": "^1.96.0",
     "react": "^19",
     "react-dom": "^19"

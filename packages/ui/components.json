@@ -9,8 +9,14 @@
       "boundary": "universal",
       "useWhen": "Scope colors and density around nf-ui components.",
       "props": {
-        "theme": ["light", "dark"],
-        "density": ["comfortable", "compact"]
+        "theme": [
+          "light",
+          "dark"
+        ],
+        "density": [
+          "comfortable",
+          "compact"
+        ]
       },
       "required": [],
       "example": "<Theme theme=\"dark\" density=\"compact\">Console</Theme>"
@@ -20,9 +26,18 @@
       "boundary": "universal",
       "useWhen": "Show a state with a visible text label.",
       "props": {
-        "status": ["success", "warning", "danger", "info", "neutral"]
+        "status": [
+          "success",
+          "warning",
+          "danger",
+          "info",
+          "neutral"
+        ]
       },
-      "required": ["status", "children"],
+      "required": [
+        "status",
+        "children"
+      ],
       "example": "<StatusIndicator status=\"success\">Delivered</StatusIndicator>"
     },
     {
@@ -34,7 +49,10 @@
         "value": "ReactNode",
         "detail": "ReactNode"
       },
-      "required": ["label", "value"],
+      "required": [
+        "label",
+        "value"
+      ],
       "example": "<Metric label=\"Delivered\" value=\"10,511\" detail=\"90.8%\" />"
     },
     {
@@ -42,7 +60,11 @@
       "boundary": "universal",
       "useWhen": "Trigger an action. Place event callbacks in a client module.",
       "props": {
-        "tone": ["primary", "secondary", "danger"],
+        "tone": [
+          "primary",
+          "secondary",
+          "danger"
+        ],
         "isLoading": "boolean"
       },
       "required": [],
@@ -52,9 +74,275 @@
       "name": "CopyButton",
       "boundary": "client",
       "useWhen": "Copy a non-sensitive text value to the clipboard in a secure context.",
-      "props": { "label": "string", "text": "string" },
-      "required": ["text"],
+      "props": {
+        "label": "string",
+        "text": "string"
+      },
+      "required": [
+        "text"
+      ],
       "example": "<CopyButton text=\"msg_123\" label=\"Copy ID\" />"
+    },
+    {
+      "name": "DataTable",
+      "file": "table",
+      "boundary": "client",
+      "useWhen": "Display a sorted collection with stable row keys.",
+      "description": "Pass the full filtered and sorted array. Supply onPage for controlled, one-based paging. Pin one column and resize with the handle or arrow keys. Virtual mode assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus.",
+      "example": "<DataTable label=\"Regions\" rows={[\"East\",\"West\"]} rowKey={x=>x} columns={[{id:\"name\",label:\"Region\",render:x=>x}]} />",
+      "required": [
+        "rows",
+        "columns",
+        "label",
+        "rowKey"
+      ],
+      "props": {
+        "rows": "readonly T[]",
+        "columns": "Column<T>[]",
+        "label": "string",
+        "rowKey": "(row: T) → string",
+        "page": "number",
+        "pageSize": "number",
+        "onPage": "page callback",
+        "sort": "column ID",
+        "ascending": "boolean",
+        "onSort": "ID and direction callback",
+        "selection": "string[]",
+        "onSelection": "ID list callback",
+        "onPreview": "row callback",
+        "onOpen": "row callback",
+        "actions": "row renderer",
+        "activeKey": "string",
+        "virtual": "boolean",
+        "loading": "boolean",
+        "error": "string",
+        "empty": "ReactNode"
+      }
+    },
+    {
+      "name": "FilterBuilder",
+      "file": "filter",
+      "boundary": "client",
+      "useWhen": "Build nested AND/OR conditions visually or as a query.",
+      "description": "Use a colon for contains, equals for exact matches and comparison operators for numbers. Quote multiword values. Import parseFilter, formatFilter and matchFilter from @noxfabric/ui/models. Invalid edits stay local until corrected.",
+      "example": "<FilterBuilder fields={{region:\"text\",count:\"number\"}} query=\"count>=10\" onApply={(query,tree)=>console.log(query,tree)} />",
+      "required": [
+        "fields",
+        "query",
+        "onApply"
+      ],
+      "props": {
+        "fields": "Fields",
+        "query": "string",
+        "onApply": "query and parsed filter callback"
+      }
+    },
+    {
+      "name": "SavedViews",
+      "file": "filter",
+      "boundary": "client",
+      "useWhen": "Store and restore named collection views.",
+      "description": "Supply a synchronous storage adapter scoped to the account. Use encodeView and decodeView from @noxfabric/ui/models with your router to persist query, sorting, columns, range and page. Keep secrets out of URLs.",
+      "example": "<SavedViews storage={{getItem:()=>null,setItem:()=>{}}} storageKey=\"regions\" available={[\"name\"]} current={{query:\"\",sort:\"name\",ascending:true,page:1,columns:[\"name\"]}} onApply={console.log} />",
+      "required": [
+        "storage",
+        "storageKey",
+        "available",
+        "current",
+        "onApply"
+      ],
+      "props": {
+        "storage": "StorageAdapter",
+        "storageKey": "string",
+        "available": "string[]",
+        "current": "CollectionView",
+        "onApply": "view and name callback"
+      }
+    },
+    {
+      "name": "SplitPanel",
+      "file": "table",
+      "boundary": "client",
+      "useWhen": "Inspect a selection without leaving its collection.",
+      "description": "Provide detail to open the second pane. Drag the separator or use arrow keys to resize. Set storageKey to persist width. Below 760px the detail stacks above the list.",
+      "example": "<SplitPanel detail=\"Region details\" onClose={()=>{}}>Regions</SplitPanel>",
+      "required": [
+        "children",
+        "onClose"
+      ],
+      "props": {
+        "children": "ReactNode",
+        "detail": "ReactNode",
+        "storageKey": "string",
+        "onClose": "close callback"
+      }
+    },
+    {
+      "name": "ResourceTree",
+      "file": "resources",
+      "boundary": "client",
+      "useWhen": "Browse a lazy hierarchy using globally unique IDs.",
+      "description": "Expand with Right, collapse with Left, toggle selection with Space and extend a range with Shift and arrows. Increment revision after a refresh. Honor the loader’s AbortSignal.",
+      "example": "<ResourceTree roots={[{id:\"root\",label:\"Project\",branch:true}]} load={async()=>[{id:\"a\",label:\"API\"}]} value={[]} onChange={console.log} />",
+      "required": [
+        "roots",
+        "load",
+        "value",
+        "onChange"
+      ],
+      "props": {
+        "roots": "TreeNode[]",
+        "load": "ID and signal → Promise<TreeNode[]>",
+        "value": "string[]",
+        "onChange": "ID list callback",
+        "revision": "string or number"
+      }
+    },
+    {
+      "name": "CommandPalette",
+      "file": "resources",
+      "boundary": "client",
+      "useWhen": "Search grouped actions with Ctrl or Command and a shortcut key.",
+      "description": "Return matching commands through the search callback. Search results from stale requests are ignored. Destructive commands require confirmation. Recent commands live for the mounted session.",
+      "example": "<CommandPalette shortcut=\"j\" search={async()=>[{id:\"log\",label:\"Show logs\",group:\"Workspace\",run:()=>console.log(\"logs\")}]} />",
+      "required": [
+        "search"
+      ],
+      "props": {
+        "shortcut": "string",
+        "search": "query and signal → Promise<Command[]>"
+      }
+    },
+    {
+      "name": "ResourcePicker",
+      "file": "resources",
+      "boundary": "client",
+      "useWhen": "Choose a single resource or a set across paged results.",
+      "description": "Use a stable scope key including account, project and region. Each resource carries its scope. Changing scope invalidates older selections and restarts search at page one.",
+      "example": "<ResourcePicker scope=\"prod\" value={[]} onChange={console.log} search={async scope=>({items:[{id:\"1\",scope,label:\"API\"}],more:false})} />",
+      "required": [
+        "scope",
+        "value",
+        "onChange",
+        "search"
+      ],
+      "props": {
+        "scope": "string",
+        "multiple": "boolean",
+        "value": "Resource[]",
+        "onChange": "resource list callback",
+        "search": "scope, query, page and signal → Promise<Page>"
+      }
+    },
+    {
+      "name": "ComparisonTable",
+      "file": "table",
+      "boundary": "client",
+      "useWhen": "Compare resources by field rather than row order.",
+      "description": "Omit a key for absent values and pass null for unknown values. Numeric zero stays visible. Toggle differences to hide identical rows.",
+      "example": "<ComparisonTable fields={{cpu:\"CPU\"}} items={[{id:\"a\",label:\"Small\",values:{cpu:1}},{id:\"b\",label:\"Large\",values:{cpu:4}}]} />",
+      "required": [
+        "fields",
+        "items"
+      ],
+      "props": {
+        "fields": "Record<string, string>",
+        "items": "array of ID, label and values"
+      }
+    },
+    {
+      "name": "BulkActionBar",
+      "file": "workspace",
+      "boundary": "client",
+      "useWhen": "Confirm a selection or all matching records and follow per-item outcomes.",
+      "description": "Supply all matching IDs and a promise per action. Reject on failure. Confirmed targets are frozen and retries skip successes. The demo fails once on worker-2.",
+      "example": "<BulkActionBar selected={[\"a\"]} matching={[\"a\",\"b\"]} actions={[{label:\"Restart\",run:async id=>console.log(id)}]} onClear={()=>{}} />",
+      "required": [
+        "selected",
+        "matching",
+        "actions",
+        "onClear"
+      ],
+      "props": {
+        "selected": "string[]",
+        "matching": "string[]",
+        "actions": "Action[]",
+        "onClear": "clear callback",
+        "onComplete": "label and successful IDs callback"
+      }
+    },
+    {
+      "name": "ScopeSwitcher",
+      "file": "workspace",
+      "boundary": "client",
+      "useWhen": "Switch organizations, projects, environments and regions.",
+      "description": "Supply valid scope combinations. Mark unavailable regions explicitly. Return false from guard to keep unsaved edits. Descendants remount when scope changes. Key external caches by the same scope.",
+      "example": "<ScopeSwitcher options={[{organization:\"Acme\",project:\"Web\",environment:\"Production\",region:\"East\"}]} value={{organization:\"Acme\",project:\"Web\",environment:\"Production\",region:\"East\"}} onChange={console.log} />",
+      "required": [
+        "options",
+        "value",
+        "onChange"
+      ],
+      "props": {
+        "options": "Scope[]",
+        "value": "Scope",
+        "onChange": "scope callback",
+        "guard": "scope → boolean or Promise<boolean>",
+        "children": "ReactNode"
+      }
+    },
+    {
+      "name": "Navigation",
+      "file": "workspace",
+      "boundary": "client",
+      "useWhen": "Render nested workspace routes, breadcrumbs, pins and recent resources.",
+      "description": "Provide authorized items only. Set mobile when showing the menu on small screens and handle onDismiss. Storage keys are isolated by workspace.",
+      "example": "<Navigation workspace=\"demo\" items={[{id:\"home\",label:\"Home\"}]} active=\"home\" onNavigate={console.log} />",
+      "required": [
+        "items",
+        "active",
+        "onNavigate",
+        "workspace"
+      ],
+      "props": {
+        "items": "NavItem[]",
+        "active": "string",
+        "onNavigate": "ID callback",
+        "workspace": "string",
+        "storage": "StorageAdapter",
+        "collapsed": "boolean",
+        "mobile": "boolean",
+        "onDismiss": "close callback",
+        "breadcrumbs": "boolean"
+      }
+    },
+    {
+      "name": "OperationsCenter",
+      "file": "workspace",
+      "boundary": "client",
+      "useWhen": "Track host-managed jobs across route changes.",
+      "description": "Supply stable job IDs and a subscription that returns cleanup. Emit the latest snapshot on reconnect. Use progress from 0 to 100 and expose cancel or retry only when allowed.",
+      "example": "<OperationsCenter ids={[\"export\"]} subscribe={(id,emit)=>{emit({id,label:\"Export\",state:\"completed\"});return ()=>{}}} />",
+      "required": [
+        "ids",
+        "subscribe"
+      ],
+      "props": {
+        "ids": "string[]",
+        "subscribe": "job ID and update callback → unsubscribe",
+        "cancel": "job ID callback",
+        "retry": "job ID callback"
+      }
     }
-  ]
+  ],
+  "models": {
+    "import": "@noxfabric/ui/models",
+    "exports": [
+      "parseFilter",
+      "formatFilter",
+      "matchFilter",
+      "encodeView",
+      "decodeView"
+    ]
+  }
 }

@@ -12,9 +12,11 @@
     "dev:next": "npm run build:ui && npm run dev -w demo-next",
     "test": "npm run build:ui && node --test tests/*.test.mjs",
     "check": "npm test && npm run build",
-    "docs": "npm run build:ui && npm run docs -w demo-vite"
+    "docs": "npm run build:ui && npm run docs -w demo-vite",
+    "test:browser": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",

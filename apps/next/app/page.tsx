@@ -1,3 +1,4 @@
+import { Collection } from "../Collection";
 import { Theme, Metric, StatusIndicator, CopyButton } from "@noxfabric/ui";
 export default function Page() {
   return (
@@ -10,6 +11,7 @@ export default function Page() {
         <CopyButton text="msg_01JBDUF8ZJ" label="Copy message ID" />
       </p>
       <a href="/classic">View Pages Router example</a>
+      <Collection />
     </Theme>
   );
 }
