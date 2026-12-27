@@ -26,3 +26,4 @@ export * from "./configuration.js";
 export * from "./changes.js";
 export * from "./graph.js";
 export * from "./rules.js";
+export * from "./identity.js";

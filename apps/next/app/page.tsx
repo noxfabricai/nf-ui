@@ -1,3 +1,4 @@
+import { Identity } from "../Identity";
 import { Lifecycle } from "../Lifecycle";
 import { Collection } from "../Collection";
 import { Theme, Metric, StatusIndicator, CopyButton } from "@noxfabric/ui";
@@ -14,6 +15,7 @@ export default function Page() {
       <a href="/classic">View Pages Router example</a>
       <Collection />
       <Lifecycle />
+      <Identity />
     </Theme>
   );
 }

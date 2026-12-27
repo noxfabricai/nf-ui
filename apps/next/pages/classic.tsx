@@ -1,3 +1,4 @@
+import { Identity } from "../Identity";
 import { Lifecycle } from "../Lifecycle";
 import { Collection } from "../Collection";
 import { Theme, Button, StatusIndicator } from "@noxfabric/ui";
@@ -21,6 +22,7 @@ export default function Classic() {
       </p>
       <Collection />
       <Lifecycle />
+      <Identity />
     </Theme>
   );
 }

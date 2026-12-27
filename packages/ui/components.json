@@ -746,6 +746,75 @@
         "newRule": "() → Rule",
         "evaluate": "sample, rules → matched IDs and action"
       }
+    },
+    {
+      "name": "PermissionsMatrix",
+      "useWhen": "Compare explicit grants, inherited grants and denies across resource actions.",
+      "description": "Supply effective display states from the host. Inherited and unavailable cells are read-only. Alt and arrow keys move between editable cells.",
+      "example": "<PermissionsMatrix resources={[{id:\"logs\",label:\"Delivery logs\",permissions:{read:{state:\"inherited\",source:\"Operators\"}}}]} actions={[{id:\"read\",label:\"Read\"}]} />",
+      "props": {
+        "resources": "PermissionResource[]",
+        "actions": "PermissionAction[]",
+        "onEdit": "Edit callback",
+        "disabled": "boolean"
+      },
+      "required": [
+        "resources",
+        "actions"
+      ],
+      "category": "Identity",
+      "boundary": "client",
+      "file": "identity"
+    },
+    {
+      "name": "RoleEditor",
+      "useWhen": "Review and save explicit permission changes for one role revision.",
+      "description": "Stage single-cell or bulk edits and review the privilege diff before saving. The host must check the revision and permissions when committing changes, then provide a new snapshot.",
+      "example": "<RoleEditor roleName=\"Operator\" revision=\"r1\" resources={[{id:\"hooks\",label:\"Webhooks\",permissions:{}}]} actions={[{id:\"write\",label:\"Write\"}]} onSave={async (edits,revision)=>console.log(edits,revision)} />",
+      "props": {
+        "roleName": "string",
+        "revision": "string",
+        "resources": "PermissionResource[]",
+        "actions": "PermissionAction[]",
+        "onSave": "Edit list and revision → Promise<void>"
+      },
+      "required": [
+        "roleName",
+        "revision",
+        "resources",
+        "actions",
+        "onSave"
+      ],
+      "category": "Identity",
+      "boundary": "client",
+      "file": "identity"
+    },
+    {
+      "name": "EffectiveAccessInspector",
+      "useWhen": "Explain a host-supplied authorization decision and its sources.",
+      "description": "Show allowed, denied or unknown decisions exactly as provided. Include resource scope, inheritance paths and trusted source links for responsible assignments.",
+      "example": "<EffectiveAccessInspector principal=\"Operator\" resource=\"Production\" action=\"Write\" decision=\"denied\" assignments={[{id:\"freeze\",name:\"Change freeze\",scope:\"Production\",effect:\"deny\"}]} />",
+      "props": {
+        "principal": "string",
+        "resource": "string",
+        "action": "string",
+        "decision": [
+          "allowed",
+          "denied",
+          "unknown"
+        ],
+        "assignments": "AccessAssignment[]"
+      },
+      "required": [
+        "principal",
+        "resource",
+        "action",
+        "decision",
+        "assignments"
+      ],
+      "category": "Identity",
+      "boundary": "client",
+      "file": "identity"
     }
   ],
   "models": {

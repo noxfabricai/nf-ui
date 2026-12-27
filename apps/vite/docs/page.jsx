@@ -1,3 +1,4 @@
+import { IdentityPreview } from "../../next/identity-demos.jsx";
 import { LifecyclePreview } from "../../next/lifecycle-demos.jsx";
 import { ObservabilityPreview } from "./observability.jsx";
 import { CollectionPreview } from "./collections.jsx";
@@ -61,6 +62,12 @@ const sections = [
     "Observability",
     catalog.components
       .filter((c) => c.category === "Observability")
+      .map((c) => [c.name, Box]),
+  ],
+  [
+    "Identity and governance",
+    catalog.components
+      .filter((c) => c.category === "Identity")
       .map((c) => [c.name, Box]),
   ],
   [
@@ -336,9 +343,12 @@ export function Page() {
                       Q("");
                     }}
                   >
-                    {["Components", "Observability", "Lifecycle"].includes(
-                      group,
-                    ) ? null : (
+                    {[
+                      "Components",
+                      "Observability",
+                      "Lifecycle",
+                      "Identity and governance",
+                    ].includes(group) ? null : (
                       <Icon />
                     )}
                     {name}
@@ -516,7 +526,9 @@ export function Page() {
                 {c.useWhen} {c.description || snippets[c.name]}
               </p>
               <div className="preview">
-                {c.category === "Lifecycle" ? (
+                {c.category === "Identity" ? (
+                  <IdentityPreview name={c.name} />
+                ) : c.category === "Lifecycle" ? (
                   <LifecyclePreview name={c.name} />
                 ) : c.category === "Observability" ? (
                   <ObservabilityPreview name={c.name} />

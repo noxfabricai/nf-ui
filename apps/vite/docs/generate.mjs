@@ -79,6 +79,7 @@ const types = [
   "delivery",
   "traces",
   "lifecycle-models",
+  "identity",
   "provisioning",
   "configuration",
   "changes",

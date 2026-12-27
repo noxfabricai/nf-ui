@@ -24,3 +24,7 @@
 - [Docs](https://noxfabricai.github.io/nf-ui/)
 - [Full reference](https://noxfabricai.github.io/nf-ui/llms-full.txt)
 - [Tokens](https://noxfabricai.github.io/nf-ui/tokens.json)
+
+## Identity and governance development
+
+- [Permission review and role editing examples](apps/next/identity-demos.jsx)
