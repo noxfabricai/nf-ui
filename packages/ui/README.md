@@ -31,7 +31,7 @@ The catalog at `@noxfabric/ui/components.json` lists examples and rendering boun
 
 ## Buttons, status and foundation tokens
 
-Button and CopyButton accept `size="small"` and an `icon` element from any icon set. Icons are decorative, so give an icon-only Button an `aria-label`. CopyButton has an `iconOnly` form that uses `label` as its accessible name. StatusIndicator accepts an `icon`, `marker="none"` and `size="small"`, and always keeps its text label.
+Button and CopyButton accept `size="small"` and an `icon` element from any icon set. Icons are decorative, so give an icon-only Button an `aria-label`. CopyButton has an `iconOnly` form that keeps `label` as its accessible name and announces the result in a separate live region. StatusIndicator accepts an `icon`, `marker="none"` and `size="small"`, and always keeps its text label.
 
 Theme defines these tokens for your own layouts:
 

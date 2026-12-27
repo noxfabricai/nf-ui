@@ -164,21 +164,29 @@ test("copy feedback keeps the width, including the icon-only form", async ({
   });
   const el = await preview(page, "CopyButton");
   const buttons = el.getByRole("button");
-  for (const [index, name] of [
-    [0, "Copy ID"],
-    [1, "Copy message ID"],
+  const status = el.getByRole("status");
+  await expect(status).toHaveText("");
+  for (const [index, name, after] of [
+    [0, "Copy ID", "Copied"],
+    [1, "Copy message ID", "Copy message ID"],
   ]) {
     const button = buttons.nth(index);
     await expect(button).toHaveAccessibleName(name);
     const { width } = await button.boundingBox();
     await button.focus();
     await page.keyboard.press("Enter");
-    await expect(button).toHaveAccessibleName("Copied");
+    await expect(button.locator('path[d^="m3 8.5"]')).toHaveCount(index);
+    await expect(button).toHaveAccessibleName(after);
     expect((await button.boundingBox()).width).toBeCloseTo(width, 1);
   }
+  await expect(status).toHaveText("Copied");
+  await expect(buttons.nth(1)).toHaveAttribute("title", "Copy message ID");
   await page.evaluate(() => (window.failCopy = true));
   await buttons.nth(1).click();
-  await expect(buttons.nth(1)).toHaveAccessibleName("Copy failed");
+  await expect(status).toHaveText("Copy failed");
+  await expect(buttons.nth(1)).toHaveAccessibleName("Copy message ID");
+  await buttons.nth(1).blur();
+  await expect(status).toHaveText("");
   expect(await page.evaluate(() => window.copies)).toEqual([
     "msg_01JBDUF8ZJ",
     "msg_01JBDUF8ZJ",

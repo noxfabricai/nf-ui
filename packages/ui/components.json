@@ -96,7 +96,7 @@
       "name": "CopyButton",
       "boundary": "client",
       "useWhen": "Copy a non-sensitive text value to the clipboard in a secure context.",
-      "description": "Requires a secure browser context. label defaults to \"Copy\" and iconOnly to false. Success keeps the button width, and success or failure is announced. With iconOnly, the label is the accessible name and tooltip. Pass icon to replace the built-in one. Supply non-sensitive text.",
+      "description": "Requires a secure browser context. label defaults to \"Copy\" and iconOnly to false. Success keeps the button width, and success or failure is announced. With iconOnly, the label stays the accessible name and tooltip, and a separate live region announces the result. Pass icon to replace the built-in one. Supply non-sensitive text.",
       "props": {
         "label": "string",
         "text": "string",

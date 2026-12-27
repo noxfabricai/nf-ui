@@ -74,7 +74,11 @@ test("icons are decorative and icon-only buttons are marked for square sizing", 
     h(ui.CopyButton, { text: "abc", label: "Copy ID", iconOnly: true }),
   );
   assert.match(copy, /data-icon-only="true"/);
-  assert.match(copy, /nf-visually-hidden"><span aria-live="polite">Copy ID</);
+  assert.match(copy, /nf-visually-hidden">Copy ID</);
+  assert.match(
+    copy,
+    /<\/button><span class="nf-visually-hidden" role="status"><\/span>$/,
+  );
   const busy = render(h(ui.Button, { icon, isLoading: true }, "Refresh"));
   assert.doesNotMatch(busy, /glyph/);
   assert.match(busy, /nf-spinner/);
