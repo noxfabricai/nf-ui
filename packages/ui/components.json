@@ -1027,6 +1027,52 @@
       }
     },
     {
+      "name": "ShortcutKeys",
+      "file": "shortcuts",
+      "boundary": "client",
+      "useWhen": "Run the keyboard shortcuts of your console, with the changes that each person made.",
+      "description": "Renders nothing. Mount it once, near the root of your app, with the same shortcuts, scopes and preferences as ShortcutManager. onShortcut gets the ID, and your app runs the action. Shortcuts work in every scope that is not exclusive and in the activeScope. They never run while a modal is open, while people type (unless allowInText is set and the keys include mod), when another handler has used the key, or when the person turned them off. Fixed shortcuts are left to the code that handles them. mod is Command on Apple devices and Ctrl elsewhere.",
+      "example": "<ShortcutKeys activeScope=\"logs\" onShortcut={(id)=>console.log(id)} scopes={[{id:\"all\",label:\"Everywhere\"},{id:\"logs\",label:\"Logs\",exclusive:true}]} shortcuts={[{id:\"deploy\",label:\"Create a deployment\",scope:\"all\",keys:\"c\"},{id:\"clear\",label:\"Clear the logs\",scope:\"logs\",keys:\"mod+shift+l\"}]} />",
+      "required": [
+        "shortcuts",
+        "scopes",
+        "onShortcut"
+      ],
+      "props": {
+        "shortcuts": "readonly Shortcut[]",
+        "scopes": "readonly ShortcutScope[]",
+        "activeScope": "string or null",
+        "preferences": "ShortcutPreferences or null",
+        "onShortcut": "(id: string) → void"
+      }
+    },
+    {
+      "name": "ShortcutManager",
+      "file": "shortcuts",
+      "boundary": "client",
+      "useWhen": "Show the keyboard shortcuts of your console by scope, and let people change them.",
+      "description": "People press new keys, turn shortcuts off one by one or all at once, and go back to the defaults. Keys that another shortcut uses at the same time are found first: people move them on purpose or press others, and fixed shortcuts keep theirs. Two exclusive scopes, such as two pages, can use the same keys. Without onSave the list is read-only. Each change calls onSave with plain JSON for your storage, and a rejected save keeps the old keys and shows an error. Set error when the saved preferences cannot be loaded, so they are not replaced. Mount ShortcutKeys to run the shortcuts. resolveShortcuts gives you the keys in use for menus and tooltips.",
+      "example": "<ShortcutManager onSave={async()=>{}} scopes={[{id:\"all\",label:\"Everywhere\"},{id:\"logs\",label:\"Logs\",exclusive:true}]} shortcuts={[{id:\"deploy\",label:\"Create a deployment\",scope:\"all\",keys:\"c\"},{id:\"clear\",label:\"Clear the logs\",scope:\"logs\",keys:\"mod+shift+l\"}]} />",
+      "required": [
+        "shortcuts",
+        "scopes"
+      ],
+      "props": {
+        "shortcuts": "readonly Shortcut[]",
+        "scopes": "readonly ShortcutScope[]",
+        "preferences": "ShortcutPreferences or null",
+        "onSave": "(preferences: ShortcutPreferences) → void or Promise<void>",
+        "isLoading": "boolean",
+        "error": "ReactNode",
+        "onRetry": "retry callback",
+        "platform": "apple or other",
+        "title": "string",
+        "description": "ReactNode",
+        "headingLevel": "1 to 5",
+        "messages": "MessageOverrides<\"ShortcutManager\">"
+      }
+    },
+    {
       "name": "TimeRangePicker",
       "file": "time-range",
       "category": "Observability",
@@ -1984,7 +2030,8 @@
       "sessionPhase",
       "readDashboardLayout",
       "mergeNotifications",
-      "findHelpTopic"
+      "findHelpTopic",
+      "resolveShortcuts"
     ]
   },
   "localization": {
@@ -2070,6 +2117,7 @@
       "ServiceAnnouncements",
       "ServiceTopology",
       "SessionGuard",
+      "ShortcutManager",
       "SplitPanel",
       "TimeRangePicker",
       "Toast",

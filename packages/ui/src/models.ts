@@ -280,3 +280,10 @@ export {
   type HelpTarget,
   type HelpTopic,
 } from "./help-models.js";
+export {
+  resolveShortcuts,
+  type ResolvedShortcut,
+  type Shortcut,
+  type ShortcutPreferences,
+  type ShortcutScope,
+} from "./shortcut-models.js";

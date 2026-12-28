@@ -6,7 +6,7 @@ const copyAttributes =
   /^(aria-(label|description|valuetext|roledescription|placeholder)|title|placeholder|alt|label|description|hint|term|choose|summary|\w+(Label|Message|Title|Text))$/;
 /** Values with a fixed spelling: key names, tab IDs and format names. */
 const fixedValues = new Set([
-  ...["Enter", "Escape", "Home", "End"],
+  ...["Enter", "Escape", "Tab", "Home", "End"],
   ...["Overview", "Payload", "Headers", "Webhooks", "Form"],
   ...["JSON", "YAML", "UTC"],
   ...Object.keys(messages),

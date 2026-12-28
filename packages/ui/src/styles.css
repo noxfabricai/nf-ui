@@ -1900,6 +1900,116 @@ div.nf-foot {
   }
 }
 
+/* Keyboard shortcuts */
+.nf-shortcuts:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+}
+.nf-shortcut-group {
+  container: nf-shortcuts / inline-size;
+  min-width: 0;
+}
+.nf-shortcut-group > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-shortcut-group-head {
+  padding-bottom: var(--nf-space-sm);
+}
+.nf-shortcut-group-head > :is(h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: var(--nf-text-md);
+  font-weight: 600;
+  line-height: 20px;
+}
+.nf-shortcut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-sm) var(--nf-space-lg);
+  padding-block: var(--nf-space-sm);
+  border-top: 1px solid var(--nf-line);
+}
+[data-density="compact"] .nf-shortcut {
+  padding-block: var(--nf-space-xs);
+}
+.nf-shortcut-body {
+  align-self: center;
+  min-width: 0;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.nf-shortcut-label {
+  font-size: var(--nf-text-md);
+}
+.nf-shortcut[data-off] :is(.nf-shortcut-label, .nf-key) {
+  color: var(--nf-sub);
+}
+.nf-shortcut-conflict {
+  font-size: var(--nf-text-sm);
+  color: color-mix(in srgb, var(--nf-warning) 45%, var(--nf-ink));
+}
+.nf-shortcut-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-sm);
+  min-height: 24px;
+}
+/* In a narrow list, the keys take the space that the controls leave. */
+.nf-shortcut-controls > :first-child {
+  flex: 1 1 64px;
+}
+.nf-shortcut-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-sm);
+  min-width: 0;
+}
+@container nf-shortcuts (min-width: 560px) {
+  .nf-shortcut {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .nf-shortcut:has(> .nf-shortcut-editor) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+  }
+  /* Beside the field, not beside the middle of its messages. */
+  .nf-shortcut:has(> .nf-shortcut-editor) > .nf-shortcut-body {
+    align-self: start;
+    padding-top: calc((var(--nf-control) - 20px) / 2);
+  }
+  .nf-shortcut-controls > :first-child {
+    flex: none;
+    margin-inline-end: var(--nf-space-sm);
+  }
+}
+.nf-keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-xs);
+}
+.nf-root .nf-key {
+  box-sizing: border-box;
+  min-width: 24px;
+  margin: 0;
+  padding: 1px 6px;
+  font: var(--nf-text-xs) / 20px var(--nf-font-mono);
+  text-align: center;
+  color: var(--nf-ink);
+  background: var(--nf-quiet);
+  border: 1px solid var(--nf-edge);
+  border-radius: var(--nf-radius-sm);
+  box-shadow: none;
+}
+.nf-shortcut-loading {
+  display: grid;
+  gap: var(--nf-space-sm);
+}
+.nf-shortcut-loading > .nf-skeleton {
+  width: 100%;
+  height: 40px;
+}
+
 /* Form controls */
 .nf-field {
   display: grid;

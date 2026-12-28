@@ -504,6 +504,53 @@ HelpPanel shows documentation for the current page without leaving it. Wrap the 
 
 The Next.js examples are at `/help` and `/help-classic`. `/help?topic=connect&section=timeouts` is a deep link.
 
+## Keyboard shortcuts
+
+Describe the shortcuts of your console once. ShortcutKeys runs them, and ShortcutManager lets each person see and change them:
+
+```tsx
+const scopes = [
+  { id: 'console', label: 'Everywhere' },
+  { id: 'logs', label: 'Logs', exclusive: true },
+];
+const shortcuts = [
+  { id: 'create', label: 'Create a deployment', scope: 'console', keys: 'c' },
+  { id: 'save', label: 'Save changes', scope: 'console', keys: 'mod+s', allowInText: true },
+  { id: 'clear', label: 'Clear the view', scope: 'logs', keys: 'mod+shift+l' },
+];
+
+// Once, near the root of your app.
+<ShortcutKeys
+  shortcuts={shortcuts}
+  scopes={scopes}
+  activeScope={page}
+  preferences={preferences}
+  onShortcut={(id) => actions[id]()}
+/>
+
+// On a settings page, or in a dialog.
+<ShortcutManager
+  shortcuts={shortcuts}
+  scopes={scopes}
+  preferences={preferences}
+  onSave={async (next) => {
+    await saveShortcuts(next);
+    setPreferences(next);
+  }}
+/>
+```
+
+- **Keys.** `mod` is Command on Apple devices and Ctrl elsewhere. Add `alt` and `shift`, then one key: `mod+shift+k`, `alt+arrowup`, `f2`. Write the character that Shift gives, so `?` and not `shift+/`, and `plus` for the plus sign. Enter, Space, the arrows and similar keys need `mod` or `alt`, and Tab and Escape cannot be used, so the keyboard keeps working. Keys that are not valid count as no keys.
+- **Scopes.** Shortcuts work everywhere unless their scope is `exclusive`. An exclusive scope works only while it is the `activeScope`, so two pages can use the same keys.
+- **Conflicts.** When people press keys that another shortcut uses at the same time, they choose to move them or press others. Conflicts that come from a new version of your app are shown in the list. Until they are solved, a fixed shortcut goes first, then one whose keys the person chose, then the order of `shortcuts`.
+- **Typing.** Nothing runs while the focus is in a text field, a select or editable content, unless a shortcut has `allowInText` and its keys include `mod`. Nothing runs during text composition, while a modal is open, or when another handler has called `preventDefault`.
+- **Fixed shortcuts.** Set `fixed` for keys that other code handles, such as those of CommandPalette. They are listed and protected from conflicts. ShortcutKeys does not run them, and they cannot be turned off here.
+- **Preferences.** `onSave` gets plain JSON with only the changes, so a new default reaches everyone who kept the old one. Reject to keep the old keys and show an error. When the saved preferences cannot be loaded, set `error`, and nothing can be changed or overwritten.
+- **Browser keys.** People cannot choose keys that browsers keep, such as Ctrl+T, or that copying, undoing and zooming need. Your own defaults are not checked for this.
+- **Showing keys elsewhere.** `resolveShortcuts(shortcuts, preferences)` from `@noxfabric/ui/models` gives the keys in use, for menus and tooltips.
+
+Keys are written for the device of the reader once the page has started. Set `platform` to choose it yourself. The Next.js examples are at `/shortcuts` and `/shortcuts-classic`.
+
 ## Resource lifecycle
 
 Version 0.4 adds ResourceWizard, KeyValueEditor, ConfigurationEditor, DiffViewer, ChangePreview, DeploymentManager, DeleteDialog, UnsavedChangesGuard, DependencyGraph and RulesEditor. Data, evaluation and every mutation stay in your host.
