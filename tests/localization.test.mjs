@@ -349,6 +349,13 @@ const fixtures = {
       })),
     },
   ],
+  PricingCalculator: [
+    { configurations: [], onQuote: async },
+    {
+      configurations: [{ id: "base", label: host("configuration") }],
+      onQuote: async,
+    },
+  ],
   CostExplorer: [
     {
       entries: [

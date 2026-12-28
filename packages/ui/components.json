@@ -1194,6 +1194,25 @@
       }
     },
     {
+      "name": "PricingCalculator",
+      "file": "pricing",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Estimate recurring and one-time charges while choosing a configuration.",
+      "description": "The host owns price lookup and supplies configurations, unit rates, quote freshness and unsupported states. Results from canceled requests are discarded. Callback identity should remain stable unless the price source changes.",
+      "props": {
+        "configurations": "readonly PricingConfiguration[]",
+        "onQuote": "(id: string, signal: AbortSignal) => Promise<PricingQuote>",
+        "defaultConfiguration": "string",
+        "messages": "MessageOverrides<\"PricingCalculator\">"
+      },
+      "required": [
+        "configurations",
+        "onQuote"
+      ],
+      "example": "<PricingCalculator configurations={[{id:\"small\",label:\"Small\"}]} onQuote={async () => ({status:\"estimated\",currency:\"USD\",recurring:18,oneTime:5,interval:\"Monthly\",pricedAt:1735689600000,rates:[{id:\"compute\",label:\"Compute\",unit:\"instance hour\",amount:0.025}]})} />"
+    },
+    {
       "name": "CostExplorer",
       "file": "costs",
       "category": "Billing",
@@ -1796,6 +1815,7 @@
       "Pagination",
       "PermissionsMatrix",
       "PolicyEditor",
+      "PricingCalculator",
       "QuotaAlerts",
       "ResourcePicker",
       "ResourceTree",

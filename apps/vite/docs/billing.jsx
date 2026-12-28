@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Button, Panel, UsageMeter } from "@noxfabric/ui";
+import { PricingDemo } from "../../next/PricingDemo";
 import { Alerts, Costs } from "../../next/Costs.tsx";
 import { costsFor, quotas } from "../../next/billing-data.ts";
 
@@ -39,6 +40,7 @@ function Meters() {
   );
 }
 export function BillingPreview({ name }) {
+  if (name === "PricingCalculator") return <PricingDemo />;
   if (name === "UsageMeter") return <Meters />;
   return (
     <div className="wide">
