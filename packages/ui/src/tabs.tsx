@@ -70,7 +70,12 @@ export function Tabs({
     select(next);
   }
   return (
-    <div data-testid={testId} {...rest} className={`nf-tabs ${className}`}>
+    <div
+      data-testid={testId}
+      {...rest}
+      data-nf-part="tabs"
+      className={`nf-tabs ${className}`}
+    >
       <div className="nf-tab-list" role="tablist" aria-label={label} ref={list}>
         {items.map((item) => (
           <button

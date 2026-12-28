@@ -5,10 +5,11 @@ import { isPlainClick, LinkButton, type LinkComponent } from "./links.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import { search as searchCopy } from "./shared-messages.js";
 export type Resource = { id: string; label: string; scope: string };
 type Page = { items: Resource[]; more: boolean };
-export type ResourcePickerProps = {
+export type ResourcePickerProps = RootProps & {
   scope: string;
   multiple?: boolean;
   value: Resource[];
@@ -76,6 +77,7 @@ function ScopedPicker({
   search,
   multiple,
   messages,
+  ...host
 }: ResourcePickerProps) {
   const { t, number } = useCopy(
     "ResourcePicker",
@@ -92,7 +94,7 @@ function ScopedPicker({
   );
   const invalid = value.filter((v) => v.scope !== scope);
   return (
-    <div className="nf-box nf-stack">
+    <div {...rootAttributes(host, "resource-picker", "nf-box nf-stack")}>
       <input
         type="search"
         aria-label={t("find")}
@@ -152,7 +154,7 @@ function ScopedPicker({
 }
 
 export type TreeNode = { id: string; label: string; branch?: boolean };
-export type ResourceTreeProps = {
+export type ResourceTreeProps = RootProps & {
   roots: TreeNode[];
   load: (id: string, signal: AbortSignal) => Promise<TreeNode[]>;
   value: string[];
@@ -167,6 +169,7 @@ export function ResourceTree({
   onChange,
   revision,
   messages,
+  ...host
 }: ResourceTreeProps) {
   const { t } = useCopy("ResourceTree", english.ResourceTree, messages);
   const [expanded, setExpanded] = useState<string[]>([]),
@@ -296,10 +299,10 @@ export function ResourceTree({
   }
   return (
     <div
-      className="nf-box nf-tree"
+      aria-label={t("label")}
+      {...rootAttributes(host, "resource-tree", "nf-box nf-tree")}
       ref={root}
       role="tree"
-      aria-label={t("label")}
       aria-multiselectable
     >
       {rows.map((r, i) => {
@@ -360,7 +363,7 @@ export type CommandLink = {
   group: string;
   href: string;
 };
-export type CommandPaletteProps = {
+export type CommandPaletteProps = RootProps & {
   shortcut?: string;
   search: (
     query: string,
@@ -374,6 +377,7 @@ export function CommandPalette({
   search,
   linkComponent,
   messages,
+  ...host
 }: CommandPaletteProps) {
   const { t } = useCopy("CommandPalette", english.CommandPalette, messages);
   const dialog = useRef<HTMLDialogElement>(null),
@@ -403,12 +407,14 @@ export function CommandPalette({
   return (
     <>
       <Button
+        {...rootAttributes(host, "button")}
         onClick={show}
         aria-keyshortcuts={"Control+" + shortcut + " Meta+" + shortcut}
       >
         {t("commands")}
       </Button>
       <dialog
+        data-nf-part="command-palette"
         className="nf-box nf-dialog"
         ref={dialog}
         aria-label={t("commands")}

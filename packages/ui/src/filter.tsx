@@ -14,6 +14,7 @@ import {
   type Filter,
   type StorageAdapter,
 } from "./models.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import { conditions } from "./shared-messages.js";
 
 export function PredicateEditor({
@@ -134,7 +135,7 @@ export function PredicateEditor({
     </>
   );
 }
-export type FilterBuilderProps = {
+export type FilterBuilderProps = RootProps & {
   fields: Fields;
   query: string;
   onApply: (query: string, tree: Filter) => void;
@@ -145,6 +146,7 @@ export function FilterBuilder({
   query,
   onApply,
   messages,
+  ...host
 }: FilterBuilderProps) {
   const { t, describe } = useCopy(
     "FilterBuilder",
@@ -176,7 +178,7 @@ export function FilterBuilder({
   }
   const prefix = draft.match(/[\w.-]*$/)?.[0] || "";
   return (
-    <div className="nf-box nf-stack">
+    <div {...rootAttributes(host, "filter-builder", "nf-box nf-stack")}>
       <div className="nf-row">
         <Button
           aria-pressed={!tree}
@@ -244,7 +246,7 @@ export function FilterBuilder({
     </div>
   );
 }
-export type SavedViewsProps = {
+export type SavedViewsProps = RootProps & {
   storage: StorageAdapter;
   storageKey: string;
   current: CollectionView;
@@ -259,6 +261,7 @@ export function SavedViews({
   available,
   onApply,
   messages,
+  ...host
 }: SavedViewsProps) {
   const { t } = useCopy("SavedViews", english.SavedViews, messages);
   const [views, save] = useState<Record<string, string>>({}),
@@ -308,7 +311,7 @@ export function SavedViews({
     }
   }
   return (
-    <div className="nf-box nf-stack">
+    <div {...rootAttributes(host, "saved-views", "nf-box nf-stack")}>
       <select
         aria-label={t("label")}
         value={selected}

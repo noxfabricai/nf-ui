@@ -62,6 +62,7 @@ export function LinkButton({
       data-testid={testId}
       data-icon-only={(hasIcon && children == null) || undefined}
       {...rest}
+      data-nf-part="link-button"
       className={`nf-button ${className}`}
       data-tone={tone}
       data-size={size}
@@ -109,7 +110,11 @@ export function Breadcrumbs({
   ...rest
 }: BreadcrumbsProps) {
   const Tag = Link ?? "a";
-  const shared = { ...rest, className: `nf-breadcrumbs ${className}` };
+  const shared = {
+    ...rest,
+    "data-nf-part": "breadcrumbs",
+    className: `nf-breadcrumbs ${className}`,
+  };
   const list = (
     <ol>
       {items.map((item, index) => {

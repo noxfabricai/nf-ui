@@ -7,6 +7,7 @@ import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { Field, Select } from "./forms.js";
 import { EmptyState, Notice } from "./layout.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
 export type PermissionState =
   "granted" | "inherited" | "denied" | "unavailable" | "unset";
@@ -40,7 +41,7 @@ function editKey(resourceId: string, actionId: string): string {
   return JSON.stringify([resourceId, actionId]);
 }
 
-export type PermissionsMatrixProps = {
+export type PermissionsMatrixProps = RootProps & {
   resources: PermissionResource[];
   actions: PermissionAction[];
   onEdit?: (edit: PermissionEdit) => void;
@@ -54,6 +55,7 @@ export function PermissionsMatrix({
   onEdit,
   disabled,
   messages,
+  ...host
 }: PermissionsMatrixProps) {
   const { t } = useCopy(
     "PermissionsMatrix",
@@ -88,11 +90,17 @@ export function PermissionsMatrix({
   }
 
   if (!resources.length || !actions.length) {
-    return <EmptyState role="status" title={t("empty")} />;
+    return (
+      <div {...rootAttributes(host, "permissions-matrix")}>
+        <EmptyState role="status" title={t("empty")} />
+      </div>
+    );
   }
 
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div
+      {...rootAttributes(host, "permissions-matrix", "nf-box nf-stack nf-life")}
+    >
       {onEdit && <small>{t("keyboardHint")}</small>}
       <div
         className="nf-overflow"
@@ -164,7 +172,7 @@ export function PermissionsMatrix({
   );
 }
 
-export type RoleEditorProps = {
+export type RoleEditorProps = RootProps & {
   roleName: string;
   revision: string;
   resources: PermissionResource[];
@@ -189,6 +197,7 @@ function RoleDraft({
   actions,
   onSave,
   messages,
+  ...host
 }: RoleEditorProps) {
   const { t } = useCopy("RoleEditor", english.RoleEditor, messages);
   const [draft, setDraft] = useState<Record<string, EditablePermission>>({});
@@ -266,7 +275,7 @@ function RoleDraft({
   }
 
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div {...rootAttributes(host, "role-editor", "nf-box nf-stack nf-life")}>
       <div className="nf-row">
         <strong>{roleName}</strong>
         <code>{revision}</code>
@@ -382,7 +391,7 @@ export type AccessAssignment = {
   inheritedVia?: string[];
   href?: string;
 };
-export type EffectiveAccessInspectorProps = {
+export type EffectiveAccessInspectorProps = RootProps & {
   principal: string;
   resource: string;
   action: string;
@@ -398,6 +407,7 @@ export function EffectiveAccessInspector({
   decision,
   assignments,
   messages,
+  ...host
 }: EffectiveAccessInspectorProps) {
   const { t } = useCopy(
     "EffectiveAccessInspector",
@@ -410,7 +420,14 @@ export function EffectiveAccessInspector({
     unknown: "neutral",
   } as const;
   return (
-    <section className="nf-box nf-stack nf-life" aria-label={t("label")}>
+    <section
+      aria-label={t("label")}
+      {...rootAttributes(
+        host,
+        "effective-access-inspector",
+        "nf-box nf-stack nf-life",
+      )}
+    >
       <div className="nf-row">
         <strong>
           {action} · {resource}

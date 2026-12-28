@@ -14,6 +14,7 @@ import {
   type ResourceValues,
 } from "./lifecycle-models.js";
 import { configErrors, modelError } from "./model-messages.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
 type Config = Record<string, unknown>;
 type Mode = "Form" | "JSON" | "YAML";
@@ -28,7 +29,7 @@ export type ConfigState = {
   valid: boolean;
   errors: Record<string, string>;
 };
-export type ConfigurationEditorProps = {
+export type ConfigurationEditorProps = RootProps & {
   initial: Config;
   fields: ResourceField[];
   yaml?: ConfigCodec;
@@ -67,6 +68,7 @@ export function ConfigurationEditor({
   yaml,
   onChange,
   messages,
+  ...host
 }: ConfigurationEditorProps) {
   const { t, describe } = useCopy(
     "ConfigurationEditor",
@@ -117,7 +119,13 @@ export function ConfigurationEditor({
     setMode(next);
   }
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div
+      {...rootAttributes(
+        host,
+        "configuration-editor",
+        "nf-box nf-stack nf-life",
+      )}
+    >
       <div className="nf-row">
         {(yaml
           ? (["Form", "JSON", "YAML"] as const)
@@ -176,13 +184,13 @@ export function ConfigurationEditor({
   );
 }
 
-export type DiffViewerProps = {
+export type DiffViewerProps = RootProps & {
   before: Config;
   after: Config;
   mask?: string[];
   messages?: MessageOverrides<"DiffViewer">;
 };
-export function DiffViewer({ before, after, mask, messages }: DiffViewerProps) {
+export function DiffViewer({ before, after, mask, messages, ...host }: DiffViewerProps) {
   const { t } = useCopy("DiffViewer", english.DiffViewer, messages);
   const [split, setSplit] = useState(true),
     [index, setIndex] = useState(0),
@@ -204,7 +212,12 @@ export function DiffViewer({ before, after, mask, messages }: DiffViewerProps) {
       return null;
     }
   }, [before, after, mask]);
-  if (!diff) return <p role="alert">{t("unavailable")}</p>;
+  if (!diff)
+    return (
+      <p {...rootAttributes(host, "diff-viewer")} role="alert">
+        {t("unavailable")}
+      </p>
+    );
   const { rows, hits, patch } = diff;
   const selected = index % hits.length;
   function jump(delta: number) {
@@ -215,7 +228,7 @@ export function DiffViewer({ before, after, mask, messages }: DiffViewerProps) {
       [hits[next]]?.scrollIntoView({ block: "nearest" });
   }
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div {...rootAttributes(host, "diff-viewer", "nf-box nf-stack nf-life")}>
       <div className="nf-row">
         <Button onClick={() => setSplit(!split)}>
           {t(split ? "inline" : "sideBySide")}

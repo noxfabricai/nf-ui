@@ -4,9 +4,10 @@ import { useEffect, useRef } from "react";
 import * as english from "./catalog.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
 export type PageOutlineItem = { id: string; label: string; depth: number };
-export type PageOutlineProps = {
+export type PageOutlineProps = RootProps & {
   items: PageOutlineItem[];
   label?: string;
   headerOffset?: number;
@@ -18,6 +19,7 @@ export function PageOutline({
   label: givenLabel,
   headerOffset = 72,
   messages,
+  ...host
 }: PageOutlineProps) {
   const { t } = useCopy("PageOutline", english.PageOutline, messages);
   const label = givenLabel ?? t("label");
@@ -163,11 +165,12 @@ export function PageOutline({
   return (
     <nav
       ref={nav}
-      className="nf-page-outline"
       aria-label={label}
+      {...rootAttributes(host, "page-outline", "nf-page-outline")}
       style={{
         top: headerOffset,
         maxHeight: "calc(100dvh - " + headerOffset + "px - 16px)",
+        ...host.style,
       }}
     >
       <strong>{label}</strong>

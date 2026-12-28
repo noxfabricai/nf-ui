@@ -23,3 +23,33 @@ test("host utilities override nf-ui in the documented layer order", async ({ pag
   await expect(panel).toHaveCSS("border-radius", "12px");
   await expect(panel).toHaveCSS("border-top-style", "solid");
 });
+
+for (const url of [
+  "http://127.0.0.1:3217/budgets",
+  "http://127.0.0.1:3217/budgets-classic",
+  "/docs/#BudgetManager",
+])
+  test(`host attributes reach the root of a component on ${url}`, async ({ page }) => {
+    const problems = [];
+    page.on("console", (message) => {
+      // React reports a difference between the server and the client here.
+      if (/react|hydrat/i.test(message.text())) problems.push(message.text());
+    });
+    await page.goto(url);
+    const budget = page.getByTestId("dark-budget");
+    await expect(budget).toHaveAttribute("data-nf-part", "panel");
+    await expect(budget).toHaveAttribute("data-team", "platform");
+    await expect(budget).toHaveClass(/nf-panel .*budget-card/);
+    await expect(budget).toHaveCSS("border-radius", "12px");
+    await expect(budget).toHaveAccessibleDescription(
+      "Budgets cover the whole team.",
+    );
+    // Its own behavior still works.
+    await budget.getByLabel("Alert threshold").fill("110");
+    await budget.getByLabel("Alert threshold").press("Enter");
+    await expect(budget.getByLabel("Alert threshold")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(problems).toEqual([]);
+  });

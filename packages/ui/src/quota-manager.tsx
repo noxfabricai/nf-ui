@@ -7,6 +7,7 @@ import { EmptyState, Notice, Panel } from "./layout.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import { UsageMeter } from "./usage.js";
 import { formatValue } from "./value-format.js";
 
@@ -28,7 +29,7 @@ export type QuotaIncrease = {
   note?: string;
 };
 
-export type QuotaManagerProps = {
+export type QuotaManagerProps = RootProps & {
   scopes: readonly QuotaScope[];
   requests: readonly QuotaIncrease[];
   /** The host authorizes and submits the increase, then refreshes requests. */
@@ -38,14 +39,14 @@ export type QuotaManagerProps = {
 
 const tones = { pending: "info", approved: "success", rejected: "danger" } as const;
 
-export function QuotaManager({ scopes, requests, onRequest, messages }: QuotaManagerProps) {
+export function QuotaManager({ scopes, requests, onRequest, messages, ...host }: QuotaManagerProps) {
   const { t, locale } = useCopy("QuotaManager", english.QuotaManager, messages);
   const [selected, setSelected] = useState("");
   const scope = scopes.find(({ id }) => id === selected) ?? scopes[0];
   const scoped = requests.filter(({ scopeId }) => scopeId === scope?.id);
 
   return (
-    <Panel title={t("title")}>
+    <Panel {...rootAttributes(host, "panel")} title={t("title")}>
       {scope ? (
         <div className="nf-stack">
           <Field label={t("scope")}>

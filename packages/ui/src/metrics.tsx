@@ -27,12 +27,13 @@ import {
   type MetricSeries,
   type Aggregation,
 } from "./observability.js";
+import { rootAttributes, splitRoot, type RootProps } from "./root.js";
 import { formatAxis, formatMeasure, formatValue } from "./value-format.js";
 export type { ChartMode } from "./chart-marks.js";
 /** How bucket times are written. Exact times stay on hover. */
 export type TimeFormat = "time" | "dateTime" | "date" | "month";
 export type ChartSpan = { start: number; end: number; label: string };
-export type ChartPanelProps = {
+export type ChartPanelProps = RootProps & {
   title: string;
   range: TimeRange;
   series: MetricSeries[];
@@ -485,11 +486,12 @@ function Chart({
     </div>
   );
 }
-export function ChartPanel(props: ChartPanelProps) {
+export function ChartPanel(allProps: ChartPanelProps) {
+  const [host, props] = splitRoot(allProps);
   const { t } = useCopy("ChartPanel", english.ChartPanel, props.messages);
   const units = Array.from(new Set(props.series.map((s) => s.unit)));
   return (
-    <div className="nf-box nf-stack nf-observe">
+    <div {...rootAttributes(host, "chart-panel", "nf-box nf-stack nf-observe")}>
       {!units.length
         ? t("noSeries")
         : units.map((unit) => (
@@ -506,7 +508,11 @@ export type MetricsExplorerProps = Omit<ChartPanelProps, "messages"> & {
   /** Text of the filters. The chart uses the text of ChartPanel. */
   messages?: MessageOverrides<"MetricsExplorer">;
 };
-export function MetricsExplorer({ messages, ...props }: MetricsExplorerProps) {
+export function MetricsExplorer({
+  messages,
+  ...allProps
+}: MetricsExplorerProps) {
+  const [host, props] = splitRoot(allProps);
   const { t } = useCopy("MetricsExplorer", english.MetricsExplorer, messages);
   const [filters, setFilters] = useState<Record<string, string>>({}),
     [aggregate, setAggregate] = useState<Aggregation>(
@@ -527,7 +533,7 @@ export function MetricsExplorer({ messages, ...props }: MetricsExplorerProps) {
       dimensions.every((k) => !filters[k] || s.dimensions?.[k] === filters[k]),
     );
   return (
-    <div className="nf-stack">
+    <div {...rootAttributes(host, "metrics-explorer", "nf-stack")}>
       <div className="nf-box nf-row nf-observe">
         <label>
           {t("aggregation")}{" "}
@@ -562,7 +568,7 @@ export function MetricsExplorer({ messages, ...props }: MetricsExplorerProps) {
   );
 }
 
-export type AlertRuleEditorProps = {
+export type AlertRuleEditorProps = RootProps & {
   query: string;
   samples: (number | null)[];
   initial: AlertRule;
@@ -595,6 +601,7 @@ export function AlertRuleEditor({
   initial,
   onSave,
   messages,
+  ...host
 }: AlertRuleEditorProps) {
   const { t, number } = useCopy(
     "AlertRuleEditor",
@@ -629,7 +636,13 @@ export function AlertRuleEditor({
     }
   }
   return (
-    <div className="nf-box nf-stack nf-observe">
+    <div
+      {...rootAttributes(
+        host,
+        "alert-rule-editor",
+        "nf-box nf-stack nf-observe",
+      )}
+    >
       <code>{query}</code>
       <fieldset disabled={busy} className="nf-row">
         <legend>{t("evaluation")}</legend>

@@ -15,8 +15,9 @@ import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { EmptyState } from "./layout.js";
 import type { StorageAdapter } from "./models.js";
+import { rootAttributes, type RootProps } from "./root.js";
 type Action = { label: string; run: (id: string) => Promise<void> };
-export type BulkActionBarProps = {
+export type BulkActionBarProps = RootProps & {
   selected: string[];
   matching: string[];
   actions: Action[];
@@ -31,6 +32,7 @@ export function BulkActionBar({
   onClear,
   onComplete,
   messages,
+  ...host
 }: BulkActionBarProps) {
   const { t } = useCopy("BulkActionBar", english.BulkActionBar, messages);
   const [all, setAll] = useState(false),
@@ -68,7 +70,7 @@ export function BulkActionBar({
   const last = useRef<Action | null>(null);
   const [limit, setLimit] = useState(25);
   return (
-    <div className="nf-box nf-stack">
+    <div {...rootAttributes(host, "bulk-action-bar", "nf-box nf-stack")}>
       {plan ? (
         <div className="nf-row">
           <strong>
@@ -173,7 +175,7 @@ export type Scope = {
   region: string;
   unavailable?: boolean;
 };
-export type ScopeSwitcherProps = {
+export type ScopeSwitcherProps = RootProps & {
   options: Scope[];
   value: Scope;
   onChange: (scope: Scope) => void;
@@ -189,6 +191,7 @@ export function ScopeSwitcher({
   guard,
   children,
   messages,
+  ...host
 }: ScopeSwitcherProps) {
   const { t } = useCopy("ScopeSwitcher", english.ScopeSwitcher, messages);
   const [waiting, setWaiting] = useState(false),
@@ -221,7 +224,7 @@ export function ScopeSwitcher({
     (s) => keys.every((k) => s[k] === value[k]) && !s.unavailable,
   );
   return (
-    <div className="nf-stack">
+    <div {...rootAttributes(host, "scope-switcher", "nf-stack")}>
       <div className="nf-box nf-row">
         {keys.map((key, i) => {
           const list = options.filter((o) =>
@@ -278,7 +281,7 @@ export type NavItem = {
   badge?: { value: string | number; label: string };
   children?: NavItem[];
 };
-export type NavigationProps = {
+export type NavigationProps = RootProps & {
   items: NavItem[];
   active: string;
   /**
@@ -312,6 +315,7 @@ function WorkspaceNav({
   breadcrumbs = true,
   preferences,
   messages,
+  ...host
 }: NavigationProps) {
   const { t } = useCopy("Navigation", english.Navigation, messages);
   const flat = new Map<string, NavItem[]>();
@@ -472,8 +476,8 @@ function WorkspaceNav({
   }
   return (
     <nav
-      className="nf-nav"
       aria-label={t("label")}
+      {...rootAttributes(host, "navigation", "nf-nav")}
       ref={nav}
       onKeyDown={(e) => {
         if (e.key === "Escape" && mobile) onDismiss?.();
@@ -545,25 +549,33 @@ export type Job = {
   canCancel?: boolean;
   canRetry?: boolean;
 };
-export type OperationsCenterProps = {
+export type OperationsCenterProps = RootProps & {
   ids: string[];
   subscribe: (id: string, update: (job: Job) => void) => () => void;
   cancel?: (id: string) => void | Promise<void>;
   retry?: (id: string) => void | Promise<void>;
   messages?: MessageOverrides<"OperationsCenter">;
 };
-export function OperationsCenter(props: OperationsCenterProps) {
+export function OperationsCenter({
+  ids,
+  subscribe,
+  cancel,
+  retry,
+  messages,
+  ...host
+}: OperationsCenterProps) {
   const { t } = useCopy(
     "OperationsCenter",
     english.OperationsCenter,
-    props.messages,
+    messages,
   );
+  const shared = { subscribe, cancel, retry, messages };
   return (
-    <div className="nf-stack">
-      {!props.ids.length ? (
+    <div {...rootAttributes(host, "operations-center", "nf-stack")}>
+      {!ids.length ? (
         <EmptyState title={t("empty")} />
       ) : (
-        props.ids.map((id) => <Operation key={id} id={id} {...props} />)
+        ids.map((id) => <Operation key={id} id={id} {...shared} />)
       )}
     </div>
   );
@@ -574,7 +586,7 @@ function Operation({
   cancel,
   retry,
   messages,
-}: OperationsCenterProps & { id: string }) {
+}: Omit<OperationsCenterProps, "ids"> & { id: string }) {
   const { t, locale } = useCopy(
     "OperationsCenter",
     english.OperationsCenter,

@@ -9,10 +9,11 @@ import { ConfirmDialog, Dialog } from "./dialog.js";
 import { Checkbox, Field, Select, TextArea, TextInput } from "./forms.js";
 import { Notice } from "./layout.js";
 import { reviewNetworks } from "./governance-models.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import { secretDialog } from "./shared-messages.js";
 
 type Choice = { id: string; label: string };
-export type ScopePickerProps = {
+export type ScopePickerProps = RootProps & {
   scopes: Choice[];
   selected: string[];
   onChange: (scopes: string[]) => void;
@@ -25,10 +26,14 @@ export function ScopePicker({
   onChange,
   disabled,
   messages,
+  ...host
 }: ScopePickerProps) {
   const { t } = useCopy("ScopePicker", english.ScopePicker, messages);
   return (
-    <fieldset disabled={disabled} className="nf-row">
+    <fieldset
+      disabled={disabled}
+      {...rootAttributes(host, "scope-picker", "nf-row")}
+    >
       <legend>{t("label")}</legend>
       {scopes.map((scope) => (
         <Checkbox
@@ -93,7 +98,7 @@ export type ApiKeyDraft = {
   expiresAt: string;
   allowlist: string[];
 };
-export type ApiKeyManagerProps = {
+export type ApiKeyManagerProps = RootProps & {
   keys: ApiKeyRecord[];
   scopes: Choice[];
   environments: Choice[];
@@ -126,6 +131,7 @@ export function ApiKeyManager({
   onRotate,
   onRevoke,
   messages,
+  ...host
 }: ApiKeyManagerProps) {
   const { t } = useCopy("ApiKeyManager", english.ApiKeyManager, messages);
   const [form, setForm] = useState({
@@ -243,7 +249,7 @@ export function ApiKeyManager({
     }
   }
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div {...rootAttributes(host, "api-key-manager", "nf-box nf-stack nf-life")}>
       <div className="nf-overflow" ref={table} tabIndex={-1}>
         <table aria-label={t("label")}>
           <thead>
@@ -416,7 +422,7 @@ export type SecretVersion = {
   active: boolean;
   rotationHealth: "healthy" | "due" | "expired";
 };
-export type SecretManagerProps = {
+export type SecretManagerProps = RootProps & {
   name: string;
   versions: SecretVersion[];
   onReveal?: (versionId: string) => Promise<string>;
@@ -438,6 +444,7 @@ function SecretHistory({
   versions,
   onReveal,
   messages,
+  ...host
 }: SecretManagerProps) {
   const { t } = useCopy("SecretManager", english.SecretManager, messages);
   const [shown, setShown] = useState<{ version: string; value: string }>();
@@ -466,7 +473,7 @@ function SecretHistory({
     }
   }
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div {...rootAttributes(host, "secret-manager", "nf-box nf-stack nf-life")}>
       <strong>{name}</strong>
       <div className="nf-overflow">
         <table aria-label={t("label")}>

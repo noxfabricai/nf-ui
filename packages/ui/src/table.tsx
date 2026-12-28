@@ -23,6 +23,7 @@ import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { pageHref as pageUrl, safeHref, type PageLink } from "./models.js";
 import { Button } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 export type Column<T> = {
   id: string;
   label: string;
@@ -545,7 +546,7 @@ export function DataTable<T>({
     </div>
   );
 }
-export type SplitPanelProps = {
+export type SplitPanelProps = RootProps & {
   children: ReactNode;
   detail?: ReactNode;
   storageKey?: string;
@@ -558,6 +559,7 @@ export function SplitPanel({
   storageKey,
   onClose,
   messages,
+  ...host
 }: SplitPanelProps) {
   const { t } = useCopy("SplitPanel", english.SplitPanel, messages);
   const [width, setWidth] = useState(420);
@@ -594,7 +596,7 @@ export function SplitPanel({
     } catch {}
   }
   return (
-    <div className="nf-workspace" ref={root}>
+    <div {...rootAttributes(host, "split-panel", "nf-workspace")} ref={root}>
       <div
         className="nf-panes"
         style={{
@@ -655,7 +657,7 @@ export function SplitPanel({
     </div>
   );
 }
-export type ComparisonTableProps = {
+export type ComparisonTableProps = RootProps & {
   fields: Record<string, string>;
   items: {
     id: string;
@@ -668,6 +670,7 @@ export function ComparisonTable({
   fields,
   items,
   messages,
+  ...host
 }: ComparisonTableProps) {
   const { t } = useCopy("ComparisonTable", english.ComparisonTable, messages);
   const [diff, setDiff] = useState(false);
@@ -676,7 +679,7 @@ export function ComparisonTable({
       ? (r.values[k] ?? null)
       : undefined;
   return (
-    <div className="nf-box nf-stack">
+    <div {...rootAttributes(host, "comparison-table", "nf-box nf-stack")}>
       <label>
         <input
           type="checkbox"
