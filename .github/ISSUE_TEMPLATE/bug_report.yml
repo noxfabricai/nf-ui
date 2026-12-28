@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible nf-ui defect
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Search existing issues first. Do not include credentials, tokens or
+        customer data. A minimal reproduction helps us investigate.
+  - type: input
+    id: version
+    attributes:
+      label: nf-ui version
+      description: The installed package version, such as 0.7.0
+      placeholder: 0.7.0
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options:
+        - Vite
+        - Next.js App Router
+        - Next.js Pages Router
+        - Other React setup
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, Node.js and React versions when relevant
+      placeholder: Chrome 130; Node 24; React 19
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Link a minimal repo or give exact steps and sample data
+      placeholder: "1. Render ...\n2. Select ...\n3. Observe ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include an error message or screenshot if useful
+    validations:
+      required: true

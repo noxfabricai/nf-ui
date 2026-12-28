@@ -1,0 +1,18 @@
+name: Question
+description: Ask about using nf-ui
+title: "question: "
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Check the README, component catalog and existing issues first.
+        Maintainers answer as time permits; there is no guaranteed response time.
+        Do not post credentials or customer data.
+  - type: textarea
+    id: question
+    attributes:
+      label: What are you trying to do?
+      description: Include the nf-ui version, framework and a small example
+    validations:
+      required: true
