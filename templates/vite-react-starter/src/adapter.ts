@@ -47,15 +47,19 @@ export type ResourceAdapter = {
 };
 
 /**
+ * The synthetic dataset lives outside the adapter, so a resource you create
+ * stays in the list after the view switches back to synthetic data.
+ */
+const syntheticStore: Resource[] = generateResources();
+let createdCount = 0;
+
+/**
  * A host-owned adapter over synthetic data. It is the default in `main.tsx`
  * and is safe to keep for demos and tests.
  */
 export function createInMemoryAdapter(
   scenario: Scenario = "synthetic",
 ): ResourceAdapter {
-  let rows = scenario === "synthetic" ? generateResources() : [];
-  let created = 0;
-
   // Give the demo the latency of a real request so loading states are visible.
   const settle = (signal?: AbortSignal) =>
     new Promise<void>((resolve, reject) => {
@@ -76,7 +80,7 @@ export function createInMemoryAdapter(
       if (scenario === "error") throw new Error(errorFixtureMessage);
       if (scenario === "empty") return { rows: [...emptyFixture], total: 0 };
       const query = search.trim().toLowerCase();
-      const matches = rows.filter(
+      const matches = syntheticStore.filter(
         (row) =>
           (!region || row.region === region) &&
           (!query ||
@@ -92,10 +96,10 @@ export function createInMemoryAdapter(
     },
     async createResource({ name, kind }) {
       await settle();
-      created += 1;
+      createdCount += 1;
       const now = new Date().toISOString();
       const row: Resource = {
-        id: `${kind.slice(0, 2)}-${9000 + created}`,
+        id: `${kind.slice(0, 2)}-${9000 + createdCount}`,
         name: name.trim(),
         kind,
         region: "us-east-1",
@@ -106,7 +110,7 @@ export function createInMemoryAdapter(
         createdAt: now,
         updatedAt: now,
       };
-      rows = [row, ...rows];
+      syntheticStore.unshift(row);
       return row;
     },
   };

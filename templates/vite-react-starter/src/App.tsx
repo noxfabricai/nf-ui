@@ -93,7 +93,7 @@ export type AppProps = {
 };
 
 export function App({ createAdapter = createInMemoryAdapter }: AppProps) {
-  const [theme, setTheme] = useState<"light" | "dark" | "system">("light");
+  const [theme, setTheme] = useState<"light" | "dark" | "system">("system");
   const [density, setDensity] = useState<"comfortable" | "compact">(
     "comfortable",
   );

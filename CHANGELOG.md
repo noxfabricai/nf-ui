@@ -19,6 +19,7 @@ Planned as 0.7.0. Props and callbacks from 0.6.0 keep working.
 ### Fixed
 
 - **AuditLogExplorer** keeps filter text that people type while the page is still starting.
+- **Templates.** The Vite React starter opens in system theme, and a resource created while the empty or error fixture is showing stays in the list once the view returns to synthetic data. [#46](https://github.com/noxfabricai/nf-ui/issues/46)
 
 ## 0.6.0
 
