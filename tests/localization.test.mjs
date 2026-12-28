@@ -428,6 +428,26 @@ const fixtures = {
       ],
     },
   ],
+  NotificationCenter: [
+    { notifications: [] },
+    { notifications: [], isLoading: true },
+    ...["severity", "source", "time"].map((defaultGroupBy) => ({
+      defaultGroupBy,
+      onReadChange: async,
+      error: host("e"),
+      onRetry: noop,
+      notifications: ["critical", "warning", "info"].map((severity, i) => ({
+        id: severity,
+        title: host("t"),
+        message: host("m"),
+        severity,
+        source: host("s"),
+        occurredAt: i ? time : "",
+        read: i === 1,
+        resources: [{ id: "1", label: host("r"), href: "/r" }],
+      })),
+    })),
+  ],
   CostExplorer: [
     {
       entries: [

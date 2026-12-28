@@ -80,6 +80,8 @@ const types = [
   "usage-models",
   "announcement-models",
   "announcements",
+  "notification-models",
+  "notifications",
   "session-models",
   "session",
   "dashboard-models",
