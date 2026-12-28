@@ -17,6 +17,7 @@ import {
 import { AnnouncementsDemo } from "../../next/AnnouncementsDemo.tsx";
 import { SessionDemo } from "../../next/SessionDemo.tsx";
 import { DashboardDemo } from "../../next/DashboardDemo.tsx";
+import { NotificationsDemo } from "../../next/NotificationsDemo.tsx";
 
 const workers = Array.from({ length: 100 }, (_, i) => "worker-" + (i + 1));
 const scopes = [
@@ -417,6 +418,12 @@ export function CollectionPreview({ name }) {
       return (
         <div className="wide">
           <DashboardDemo />
+        </div>
+      );
+    case "NotificationCenter":
+      return (
+        <div className="wide">
+          <NotificationsDemo />
         </div>
       );
     case "OperationsCenter":

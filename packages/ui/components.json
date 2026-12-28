@@ -953,6 +953,31 @@
       }
     },
     {
+      "name": "NotificationCenter",
+      "file": "notifications",
+      "boundary": "client",
+      "useWhen": "Review important updates from several services and keep track of what was read.",
+      "description": "Pass the notifications of every feed. Copies with the same ID show once: copies with the same time are one delivery, and a later one means that the event happened again. People group them by severity, source or date, with unread counts, and can show only unread ones. Days and times are in UTC, or in the time zone of LocaleProvider. Resources link to their pages, and unsafe URLs show as text. onReadChange adds a Read checkbox to each notification and a button that marks all as read. Following a resource link also marks its notification as read. Save the state in the host and pass it back in read before the promise resolves. A rejected promise keeps the old state and shows an error. Notifications that are there at first are read in place, and later ones are announced politely. Keep it mounted while there is nothing to show. The component loads and stores nothing.",
+      "example": "<NotificationCenter notifications={[{id:\"evt_9120\",title:\"Replication is behind\",severity:\"critical\",source:\"Managed PostgreSQL\",occurredAt:\"2026-12-28T10:42:00Z\",resources:[{id:\"db_1\",label:\"orders-primary\",href:\"/databases/db_1\"}]}]} onReadChange={async(changed,read)=>{console.log(changed.length,read)}} />",
+      "required": [
+        "notifications"
+      ],
+      "props": {
+        "notifications": "readonly NotificationItem[]",
+        "onReadChange": "(notifications: readonly NotificationItem[], read: boolean) → void or Promise",
+        "defaultGroupBy": "\"severity\", \"source\" or \"time\"",
+        "onGroupByChange": "(groupBy: NotificationGrouping) → void",
+        "isLoading": "boolean",
+        "error": "ReactNode",
+        "onRetry": "retry callback",
+        "footer": "ReactNode",
+        "linkComponent": "component that renders href as a native anchor",
+        "title": "string",
+        "headingLevel": "1 to 5",
+        "messages": "MessageOverrides<\"NotificationCenter\">"
+      }
+    },
+    {
       "name": "TimeRangePicker",
       "file": "time-range",
       "category": "Observability",
@@ -1908,7 +1933,8 @@
       "mergeAnnouncements",
       "applyDismissals",
       "sessionPhase",
-      "readDashboardLayout"
+      "readDashboardLayout",
+      "mergeNotifications"
     ]
   },
   "localization": {
@@ -1972,6 +1998,7 @@
       "MetricsExplorer",
       "Navigation",
       "NetworkAllowlistEditor",
+      "NotificationCenter",
       "OperationsCenter",
       "PageOutline",
       "Pagination",

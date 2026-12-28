@@ -140,6 +140,7 @@ test("interactive modules retain client boundaries", () => {
     "announcements",
     "session",
     "dashboard",
+    "notifications",
     "locale",
   ])
     assert.match(js(module), /^["']use client["']/);

@@ -1634,6 +1634,99 @@ div.nf-foot {
   box-sizing: border-box;
 }
 
+/* Notification center */
+.nf-notifications:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+}
+.nf-notification-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+}
+.nf-notification-tools > label {
+  font-size: var(--nf-text-sm);
+  color: var(--nf-sub);
+}
+.nf-notification-tools > .nf-choice {
+  margin-inline-start: var(--nf-space-sm);
+}
+.nf-notification-group > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-notification-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+  padding-bottom: var(--nf-space-sm);
+}
+.nf-notification-group-head > :is(h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: var(--nf-text-md);
+  font-weight: 600;
+  line-height: 20px;
+}
+.nf-notification-group-head > .nf-badge {
+  margin-inline-start: 0;
+}
+.nf-notification {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nf-space-md);
+  padding: var(--nf-space-md);
+  border-top: 1px solid var(--nf-line);
+}
+.nf-notification[data-unread] {
+  background: var(--nf-quiet);
+}
+[data-density="compact"] .nf-notification {
+  padding-block: var(--nf-space-sm);
+}
+.nf-notification > .nf-choice {
+  flex: none;
+}
+.nf-notification-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-xs);
+  min-width: 0;
+  line-height: 20px;
+}
+.nf-notification-head,
+.nf-notification-resources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+}
+.nf-notification[data-unread] .nf-notification-title {
+  font-weight: 600;
+}
+.nf-notification time {
+  display: inline-block;
+}
+.nf-notification a {
+  color: var(--nf-accent-ink);
+  text-decoration: underline;
+}
+.nf-notification a:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+}
+.nf-notification-loading {
+  display: grid;
+  gap: var(--nf-space-sm);
+}
+.nf-notification-loading > .nf-skeleton {
+  width: 100%;
+  height: 56px;
+}
+
 /* Form controls */
 .nf-field {
   display: grid;
