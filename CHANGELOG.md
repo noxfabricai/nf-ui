@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+### Added
+
+- **Benchmarks.** The docs show how long the data components take to render and to respond at documented data sizes. `npm run bench` repeats the measurements. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
+
+### Changed
+
+- **ResourceTree** renders 5,000 rows about twice as fast, and moves the focus between them several times faster. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
+- **LiveLogViewer** renders only the new records when a batch arrives. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
+
 ## 0.8.0
 
 2026-12-28 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.8.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/7)

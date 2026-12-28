@@ -169,6 +169,8 @@ Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests a
 
 Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
 
+Run `npm run bench` to measure the data components at documented sizes. It saves the medians for the [performance page](https://noxfabricai.github.io/nf-ui/#Performance), so commit the result only when you mean to publish it.
+
 ## Upgrades
 
 The [changelog](CHANGELOG.md) covers every release. The [versioning policy](docs/versioning.md) says which parts are public API, what a release can change and how deprecations work.

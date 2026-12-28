@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState, useRef, useEffect } from "react";
+import { memo, useCallback, useMemo, useState, useRef, useEffect } from "react";
 import * as english from "./catalog.js";
 import { Clock, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -253,6 +253,39 @@ function highlight(text: string, query: string) {
     </>
   );
 }
+/** Memoized, so that a batch renders the new records and not the whole log. */
+const LogRow = memo(function LogRow({
+  row,
+  query,
+  open,
+  onToggle,
+  redact,
+}: {
+  row: LogEntry;
+  query: string;
+  open: boolean;
+  onToggle: (id: string) => void;
+  redact?: Redactor;
+}) {
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => onToggle(row.id)}
+      >
+        <Clock time={row.time} milliseconds />{" "}
+        <b>{highlight(row.level, query)}</b> {highlight(row.message, query)}
+      </button>
+      {open && (
+        <JSONInspector
+          value={row.data ?? { message: row.message }}
+          redact={redact}
+        />
+      )}
+    </div>
+  );
+});
 export function LiveLogViewer({
   subscribe,
   capacity = 500,
@@ -337,6 +370,11 @@ export function LiveLogViewer({
       setRows(buffer.current.slice());
     }
   }
+  const toggle = useCallback((id: string) => {
+    stopped.current = true;
+    setPaused(true);
+    expand((open) => (open === id ? "" : id));
+  }, []);
   const filtered = rows.filter((r) =>
     (r.level + " " + r.message).toLowerCase().includes(query.toLowerCase()),
   );
@@ -384,25 +422,14 @@ export function LiveLogViewer({
       >
         {!filtered.length && t(rows.length ? "noMatches" : "waiting")}
         {filtered.map((r) => (
-          <div key={r.id}>
-            <button
-              type="button"
-              aria-expanded={expanded === r.id}
-              onClick={() => {
-                pause(true);
-                expand(expanded === r.id ? "" : r.id);
-              }}
-            >
-              <Clock time={r.time} milliseconds />{" "}
-              <b>{highlight(r.level, query)}</b> {highlight(r.message, query)}
-            </button>
-            {expanded === r.id && (
-              <JSONInspector
-                value={r.data ?? { message: r.message }}
-                redact={redact}
-              />
-            )}
-          </div>
+          <LogRow
+            key={r.id}
+            row={r}
+            query={query}
+            open={expanded === r.id}
+            onToggle={toggle}
+            redact={redact}
+          />
         ))}
       </div>
     </div>
