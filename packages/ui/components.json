@@ -1213,6 +1213,25 @@
       "example": "<PricingCalculator configurations={[{id:\"small\",label:\"Small\"}]} onQuote={async () => ({status:\"estimated\",currency:\"USD\",recurring:18,oneTime:5,interval:\"Monthly\",pricedAt:1735689600000,rates:[{id:\"compute\",label:\"Compute\",unit:\"instance hour\",amount:0.025}]})} />"
     },
     {
+      "name": "InvoiceExplorer",
+      "file": "invoices",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Reconcile invoice totals and request authorized statements.",
+      "description": "The host supplies billed totals, signed charges, credits and taxes, document availability and a download callback. The explorer filters by a supplied billing period, formats each invoice in its currency and handles download failure.",
+      "props": {
+        "invoices": "readonly Invoice[]",
+        "periods": "readonly { id: string; label: string }[]",
+        "onDownload": "(invoiceId: string) => Promise<void>",
+        "messages": "MessageOverrides<\"InvoiceExplorer\">"
+      },
+      "required": [
+        "invoices",
+        "periods"
+      ],
+      "example": "<InvoiceExplorer periods={[{id:\"jan\",label:\"January\"}]} invoices={[{id:\"INV-1\",period:\"jan\",currency:\"USD\",total:6,lines:[{id:\"compute\",label:\"Compute\",amount:6,kind:\"charge\"}]}]} />"
+    },
+    {
       "name": "QuotaManager",
       "file": "quota-manager",
       "category": "Billing",
@@ -1821,6 +1840,7 @@
       "EventTimeline",
       "Field",
       "FilterBuilder",
+      "InvoiceExplorer",
       "JSONInspector",
       "KeyValueEditor",
       "LiveLogViewer",

@@ -356,6 +356,13 @@ const fixtures = {
       onQuote: async,
     },
   ],
+  InvoiceExplorer: [
+    { invoices: [], periods: [] },
+    {
+      invoices: [{ id: "1", period: "jan", currency: "USD", total: 6, lines: [] }],
+      periods: [{ id: "jan", label: host("period") }],
+    },
+  ],
   QuotaManager: [{ scopes: [], requests: [] }, { scopes: [{ id: "a", label: host("scope"), used: 7, limit: 10, unit: host("unit"), adjustable: true }], requests: [], onRequest: async }],
   CostExplorer: [
     {
