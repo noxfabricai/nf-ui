@@ -397,6 +397,18 @@ const fixtures = {
       })),
     },
   ],
+  SessionGuard: [
+    { session: { status: "expired" }, onSignIn: async, dirty: true },
+    {
+      session: { status: "signed-out" },
+      signInHref: "/login",
+      account: host("a"),
+    },
+    ...[undefined, host("r")].map((reason) => ({
+      session: { status: "reauthentication", reason },
+      onSignIn: async,
+    })),
+  ],
   CostExplorer: [
     {
       entries: [

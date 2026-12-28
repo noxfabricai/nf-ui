@@ -896,6 +896,31 @@
       }
     },
     {
+      "name": "SessionGuard",
+      "file": "session",
+      "boundary": "client",
+      "useWhen": "Warn before a session expires and let people sign in again without losing their work.",
+      "description": "Your app owns the session. Pass its state in session: active with expiresAt, reauthentication for an action that needs a recent sign-in, expired, or signed-out. During the last warnBefore milliseconds, 5 minutes by default, a banner offers onRenew and onSignOut. It is a dialog when another modal is already open, because a banner below it could not be reached. The other states open a dialog over the page, which stays mounted, so forms keep their values. Not now closes it and leaves a banner. Pass onSignIn to sign in without leaving the page, or signInHref to open your sign-in page in a new tab. A rejected promise shows an error and allows a retry. onExpire is called when expiresAt passes, so you can check the session on the server. The warning is announced once, and the countdown is never announced. The component stores nothing. Pass dirty to say that unsaved changes are still on the page. Check that the same account signed in before you make the session active again. Mount it once inside Theme, above the content, and keep it mounted.",
+      "example": "<SessionGuard session={{status:\"active\",expiresAt:\"2026-12-28T14:30:00Z\"}} onRenew={async()=>{}} onSignIn={async()=>{}} onSignOut={async()=>{}} />",
+      "required": [
+        "session"
+      ],
+      "props": {
+        "session": "SessionState",
+        "warnBefore": "number of milliseconds",
+        "onRenew": "() → void or Promise",
+        "onSignIn": "() → void or Promise. Required without signInHref",
+        "signInHref": "string. Required without onSignIn",
+        "onSignOut": "() → void or Promise",
+        "onExpire": "callback",
+        "onCancelReauthentication": "callback",
+        "dirty": "boolean",
+        "account": "string",
+        "label": "string",
+        "messages": "MessageOverrides<\"SessionGuard\">"
+      }
+    },
+    {
       "name": "TimeRangePicker",
       "file": "time-range",
       "category": "Observability",
@@ -1849,7 +1874,8 @@
       "costCsv",
       "announcementStates",
       "mergeAnnouncements",
-      "applyDismissals"
+      "applyDismissals",
+      "sessionPhase"
     ]
   },
   "localization": {
@@ -1931,6 +1957,7 @@
       "SecretManager",
       "ServiceAnnouncements",
       "ServiceTopology",
+      "SessionGuard",
       "SplitPanel",
       "TimeRangePicker",
       "Toast",
