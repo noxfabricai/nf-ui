@@ -94,10 +94,7 @@ export function EventTimeline({
                 onSelect?.(e);
               }}
             >
-              <i
-                aria-hidden
-                style={{ background: "var(--nf-" + (e.status || "sub") + ")" }}
-              />
+              <i aria-hidden data-event-status={e.status} />
               <span>{e.label}</span>
               <Clock time={e.time} />
             </button>

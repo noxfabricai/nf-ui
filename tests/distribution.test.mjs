@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -21,4 +22,19 @@ test("CLI keeps JSON machine-readable and supports an explicit banner", () => {
     getComponent("DiffViewer"),
   );
   assert.match(run("banner"), /NoxFabric UI/);
+});
+
+test("the layered stylesheet contains the full default stylesheet and is exported", () => {
+  const plain = readFileSync(
+    new URL(import.meta.resolve("@noxfabric/ui/styles.css")),
+    "utf8",
+  );
+  const layered = readFileSync(
+    new URL(import.meta.resolve("@noxfabric/ui/styles.layer.css")),
+    "utf8",
+  );
+  assert.equal(layered, "@layer nf-ui {\n" + plain + "\n}\n");
+  assert.deepEqual(getComponent("Panel").styling.parts, [
+    "panel", "panel-header", "panel-footer",
+  ]);
 });

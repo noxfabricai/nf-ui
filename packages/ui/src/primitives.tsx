@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import * as english from "./catalog.js";
 import { CopyText } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -13,23 +13,28 @@ export type ThemeProps = Props<"div"> & {
   theme?: "light" | "dark" | "system" | "inherit";
   density?: "comfortable" | "compact";
 };
-export function Theme({
-  theme = "light",
-  density = "comfortable",
-  testId,
-  className = "",
-  ...rest
-}: ThemeProps) {
+export const Theme = forwardRef<HTMLDivElement, ThemeProps>(function Theme(
+  {
+    theme = "light",
+    density = "comfortable",
+    testId,
+    className = "",
+    ...rest
+  },
+  ref,
+) {
   return (
     <div
       data-testid={testId}
       {...rest}
+      ref={ref}
+      data-nf-part="theme"
       className={`nf-root ${className}`}
       data-theme={theme}
       data-density={density}
     />
   );
-}
+});
 export type StatusIndicatorProps = Omit<Props<"span">, "children"> & {
   status: "success" | "warning" | "danger" | "info" | "neutral";
   /** Decorative marker before the label. Ignored when an icon is supplied. */
@@ -77,27 +82,33 @@ export type ButtonProps = Props<"button"> & {
   iconEnd?: ReactNode;
   isLoading?: boolean;
 };
-export function Button({
-  tone = "secondary",
-  size = "medium",
-  icon,
-  iconEnd,
-  isLoading = false,
-  disabled,
-  type = "button",
-  testId,
-  className = "",
-  children,
-  ...rest
-}: ButtonProps) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  {
+    tone = "secondary",
+    size = "medium",
+    icon,
+    iconEnd,
+    isLoading = false,
+    disabled,
+    type = "button",
+    testId,
+    className = "",
+    children,
+    "aria-busy": ariaBusy,
+    ...rest
+  },
+  ref,
+) {
   const spinner = <span aria-hidden="true" className="nf-spinner" />;
   const hasIcon = icon != null;
   return (
     <button
       data-testid={testId}
-      aria-busy={isLoading || undefined}
       data-icon-only={(hasIcon && children == null) || undefined}
       {...rest}
+      aria-busy={isLoading || ariaBusy}
+      ref={ref}
+      data-nf-part="button"
       className={`nf-button ${className}`}
       type={type}
       data-tone={tone}
@@ -119,7 +130,7 @@ export function Button({
       {isLoading && !hasIcon && spinner}
     </button>
   );
-}
+});
 export type SkeletonProps = Omit<Props<"span">, "children"> & {
   /** Read out in place of the shape. Set it once per loading region. */
   label?: string;
