@@ -853,3 +853,37 @@ export const ServiceAnnouncements = {
   news: "{title}. {severity}. {state}.",
   retry: "Retry",
 } as const;
+
+export const SessionGuard = {
+  label: "Session",
+  expiringTitle: "Your session is about to expire",
+  expiring: "Extend it to keep working.",
+  expiringFinal: "It cannot be extended. Sign in again to keep working.",
+  endsAt: "Ends at {time}",
+  minutesLeft: { one: "{count} minute left", other: "{count} minutes left" },
+  secondsLeft: { one: "{count} second left", other: "{count} seconds left" },
+  warning: "{title}. {left}. Find the options in the region {region}.",
+  expiredTitle: "Your session has expired",
+  expired: "Sign in again to continue where you left off.",
+  signedOutTitle: "You are signed out",
+  signedOut:
+    "This session was ended, for example from another tab. Sign in to continue.",
+  reauthenticationTitle: "Confirm that it is you",
+  reauthentication: "This action needs a recent sign-in.",
+  account: "Account: {account}",
+  dirty:
+    "You have unsaved changes. They are only on this page, so keep it open.",
+  newTab: "(opens in a new tab)",
+  newTabHint: "Sign-in opens in a new tab. Return to this page afterwards.",
+  renew: "Stay signed in",
+  signIn: "Sign in again",
+  verify: "Verify identity",
+  signOut: "Sign out",
+  notNow: "Not now",
+  cancel: "Cancel",
+  renewed: "Your session was extended.",
+  restored: "You are signed in again.",
+  renewFailed: "The session could not be extended. Try again.",
+  signInFailed: "The sign-in was not completed. Try again.",
+  signOutFailed: "You could not be signed out. Try again.",
+} as const;

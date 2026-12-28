@@ -353,6 +353,41 @@ ServiceAnnouncements shows incidents and planned maintenance above the content o
 
 `mergeAnnouncements` and `applyDismissals` from `@noxfabric/ui/models` apply the same rules without the banners, for example on a server or for a count.
 
+## Session expiry and sign-in
+
+SessionGuard warns before a session ends and asks people to sign in again, while the page and its forms stay as they are. Your app owns the session, the requests and the sign-in:
+
+```tsx
+<Theme>
+  <SessionGuard
+    session={session} // { status: 'active', expiresAt: '2026-12-28T14:30:00Z' }
+    account={user.email}
+    dirty={form.isDirty}
+    onRenew={async () => setSession(await extendSession())}
+    onSignIn={async () => setSession(await signInWithPopup())}
+    onSignOut={signOut}
+    onExpire={async () => setSession(await loadSession())}
+  />
+  <Console />
+</Theme>
+```
+
+| `status`           | When to set it                                                                 | What people see                                                 |
+| ------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `active`           | The session works. Add `expiresAt` when you know it                            | A banner during the last `warnBefore` milliseconds, 5 minutes by default |
+| `reauthentication` | An action needs a recent sign-in. Add a `reason`                               | A dialog. `onCancelReauthentication` drops the action           |
+| `expired`          | The server rejects the session. It also applies on its own after `expiresAt`   | A dialog, then a banner after Not now                           |
+| `signed-out`       | The session was ended, for example from another tab                            | The same                                                        |
+
+- **Work is kept.** The prompts lie over the page and never unmount it. Keep the console mounted while the session is expired, and hold back requests until it is active. Not now closes the dialog, so people can still copy what they wrote.
+- **Nothing is stored.** SessionGuard writes nothing to the browser and receives no form values or tokens. `dirty` only adds a sentence. Do not save sensitive drafts yourself to survive a sign-in. Use UnsavedChangesGuard to warn before the page is left.
+- **Sign-in.** `onSignIn` runs your own flow, such as a popup or a passkey. Reject when it fails or the person closes it. With `signInHref`, a link opens your sign-in page in a new tab. Check the session again when the window gets the focus back.
+- **The same person.** Before you set `active` again, check that the same account signed in. Otherwise reload, so that nobody continues with the data of someone else.
+- **Renewal.** Set the new `expiresAt` before `onRenew` resolves. Without `onRenew`, the warning offers the sign-in instead. Choose a `warnBefore` that is shorter than the session. `expiresAt` is compared with the clock of the device, so if that can be wrong, add the remaining lifetime from the server to `Date.now()`.
+- **Screen readers.** The warning is announced once for each expiry, and its countdown never. The warning is a dialog when another modal is open, because a banner below it could not be reached.
+
+`sessionPhase(session, Date.now())` from `@noxfabric/ui/models` applies the same rules, for example to pause polling. The Next.js examples are at `/session` and `/session-classic`.
+
 ## Resource lifecycle
 
 Version 0.4 adds ResourceWizard, KeyValueEditor, ConfigurationEditor, DiffViewer, ChangePreview, DeploymentManager, DeleteDialog, UnsavedChangesGuard, DependencyGraph and RulesEditor. Data, evaluation and every mutation stay in your host.

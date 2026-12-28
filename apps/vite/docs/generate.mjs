@@ -80,6 +80,8 @@ const types = [
   "usage-models",
   "announcement-models",
   "announcements",
+  "session-models",
+  "session",
   "cost-models",
   "time-range",
   "chart-marks",

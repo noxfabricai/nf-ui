@@ -1606,6 +1606,34 @@ div.nf-foot {
   margin: 0;
 }
 
+/* Session prompts */
+.nf-session {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  min-width: 0;
+}
+.nf-session:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+}
+.nf-session-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-xs);
+  min-width: 0;
+}
+.nf-session-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-xs) var(--nf-space-md);
+  min-width: 0;
+}
+/* The link and the buttons beside it have the same height. */
+.nf-session .nf-button {
+  box-sizing: border-box;
+}
+
 /* Form controls */
 .nf-field {
   display: grid;
