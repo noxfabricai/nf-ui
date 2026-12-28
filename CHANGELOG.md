@@ -10,6 +10,7 @@ Planned as 0.7.0. Props and callbacks from 0.6.0 keep working.
 
 - **Service announcements.** ServiceAnnouncements shows incidents and planned maintenance with their impact, progress, affected services and regions, window, time zone, last update and status link. Copies from several feeds become one banner, and a dismissal expires when the severity changes. `mergeAnnouncements`, `applyDismissals` and `announcementStates` are new in `@noxfabric/ui/models`. [#55](https://github.com/noxfabricai/nf-ui/issues/55)
 - **Session prompts.** SessionGuard warns before a session expires and lets people extend it, sign in again or sign out while their work stays on the page. It also asks for a recent sign-in before sensitive actions. The countdown is never announced, and nothing is stored. `sessionPhase` is new in `@noxfabric/ui/models`. [#57](https://github.com/noxfabricai/nf-ui/issues/57)
+- **Dashboards.** DashboardBuilder arranges your widgets in a grid that people can change and save. They move, resize, hide and reset widgets with the keyboard or a pointer, with separate layouts for large, medium and small widths. Shared filters reach every widget, and a widget that fails leaves the others working. `readDashboardLayout` is new in `@noxfabric/ui/models`. [#47](https://github.com/noxfabricai/nf-ui/issues/47)
 
 ## 0.6.0
 

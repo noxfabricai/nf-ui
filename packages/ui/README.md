@@ -388,6 +388,52 @@ SessionGuard warns before a session ends and asks people to sign in again, while
 
 `sessionPhase(session, Date.now())` from `@noxfabric/ui/models` applies the same rules, for example to pause polling. The Next.js examples are at `/session` and `/session-classic`.
 
+## Dashboards
+
+DashboardBuilder arranges widgets in a grid, and lets people change and save the layout. Your app owns the data, the filters and the place where layouts are stored:
+
+```tsx
+<DashboardBuilder
+  title="Production overview"
+  filters={filters} // { region: 'eu-west', period: 'day' }
+  filterControls={<DashboardFilters value={filters} onChange={setFilters} />}
+  widgets={[
+    {
+      id: 'traffic',
+      title: 'Traffic',
+      sizes: { wide: { width: 6, height: 3 } },
+      render: (filters) => <TrafficChart filters={filters} />,
+    },
+    {
+      id: 'errors',
+      title: 'Failed requests',
+      isLoading: errors.isLoading,
+      error: errors.failed && 'The error rate could not be loaded.',
+      onRetry: errors.reload,
+      render: () => <Metric label="Last 24 hours" value={errors.rate} />,
+    },
+  ]}
+  layout={layout}
+  onSave={async (next) => setLayout(await saveLayout(next))}
+/>
+```
+
+| Width of the dashboard | Columns | Widget width | Without a size in `sizes`                      |
+| ---------------------- | ------- | ------------ | ---------------------------------------------- |
+| `wide`, from 800px     | 12      | 3 to 12      | 4 columns and 2 rows                           |
+| `medium`, from 480px   | 6       | 2 to 6       | Half of the wide columns                       |
+| `narrow`               | 2       | 1 or 2       | 1 column for 3 wide columns, and 2 for more    |
+
+- **Layouts.** Each width has its own order and sizes. Hidden widgets are hidden at every width. The order is also the reading and focus order, so there are no free coordinates. Heights go from 1 to 6 rows and are a minimum, so long content makes a row taller.
+- **Editing.** Without `onSave`, the dashboard is read-only. Buttons and lists do everything that dragging does. "Layout for" edits the layout of smaller screens from a large one. Escape cancels a drag.
+- **Saving.** Store the value of `onSave` as JSON and set `layout` before the promise resolves. Reject to keep the changes and show an error. `onDirtyChange` tells you about unsaved changes, for example for UnsavedChangesGuard.
+- **Versions.** `version` is the format of the data. `revision` goes up by one with each save. Accept a save on your server only when `revision` is one more than the stored one, so that two tabs do not overwrite each other. When `layout` changes during editing, people are told that saving replaces it. Keep older revisions to offer them again.
+- **Changed widgets.** Widgets that no longer exist are dropped from a saved layout, and new ones go to the end. Broken data or a newer `version` gives the default layout. `readDashboardLayout(saved, widgets)` from `@noxfabric/ui/models` does the same, for example to check a layout on your server.
+- **Failures.** An error that a widget throws stays inside it and goes to `onWidgetError`. The widget is tried again when the filters change or with Retry. A widget that suspends shows a placeholder. For a failed request, set `error` and `onRetry`.
+- **Filters.** Every widget gets the same `filters` object. Keep `widgets` and `filters` stable between renders, for example with `useMemo`, so that widgets do not draw again while people drag.
+
+The Next.js examples are at `/dashboard` and `/dashboard-classic`.
+
 ## Resource lifecycle
 
 Version 0.4 adds ResourceWizard, KeyValueEditor, ConfigurationEditor, DiffViewer, ChangePreview, DeploymentManager, DeleteDialog, UnsavedChangesGuard, DependencyGraph and RulesEditor. Data, evaluation and every mutation stay in your host.
@@ -431,6 +477,7 @@ public refs.
 | Button | `button` |
 | Panel | `panel`, `panel-header`, `panel-footer` |
 | DataTable | `data-table`, `data-table-scroll` |
+| DashboardBuilder | `dashboard`, `dashboard-grid` |
 
 Use the part selectors for CSS overrides. The catalog and SDK expose the same
 names in each component's `styling` entry.

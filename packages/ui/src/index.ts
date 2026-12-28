@@ -56,3 +56,4 @@ export * from "./quota-manager.js";
 export * from "./budgets.js";
 export * from "./announcements.js";
 export * from "./session.js";
+export * from "./dashboard.js";

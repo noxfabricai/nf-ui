@@ -258,3 +258,11 @@ export {
   type SessionPhase,
   type SessionState,
 } from "./session-models.js";
+export {
+  readDashboardLayout,
+  type DashboardBreakpoint,
+  type DashboardItem,
+  type DashboardLayout,
+  type DashboardSize,
+  type DashboardWidgetLayout,
+} from "./dashboard-models.js";

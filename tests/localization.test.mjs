@@ -409,6 +409,25 @@ const fixtures = {
       onSignIn: async,
     })),
   ],
+  DashboardBuilder: [
+    { title: host("t"), widgets: [], filters: {}, onSave: async },
+    {
+      title: host("t"),
+      filters: {},
+      widgets: [
+        { id: "1", title: host("a"), isLoading: true, render: noop },
+        { id: "2", title: host("b"), error: true, onRetry: noop, render: noop },
+        { id: "3", title: host("c"), render: () => host("d") },
+      ],
+    },
+    {
+      title: host("t"),
+      filters: {},
+      widgets: [
+        { id: "1", title: host("a"), hiddenByDefault: true, render: noop },
+      ],
+    },
+  ],
   CostExplorer: [
     {
       entries: [

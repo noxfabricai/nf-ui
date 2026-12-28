@@ -16,6 +16,7 @@ import {
 } from "@noxfabric/ui";
 import { AnnouncementsDemo } from "../../next/AnnouncementsDemo.tsx";
 import { SessionDemo } from "../../next/SessionDemo.tsx";
+import { DashboardDemo } from "../../next/DashboardDemo.tsx";
 
 const workers = Array.from({ length: 100 }, (_, i) => "worker-" + (i + 1));
 const scopes = [
@@ -410,6 +411,12 @@ export function CollectionPreview({ name }) {
       return (
         <div className="wide">
           <SessionDemo />
+        </div>
+      );
+    case "DashboardBuilder":
+      return (
+        <div className="wide">
+          <DashboardDemo />
         </div>
       );
     case "OperationsCenter":

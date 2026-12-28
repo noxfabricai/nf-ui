@@ -28,6 +28,9 @@ under the production response header.
 | TraceWaterfall, TraceMap and ServiceTopology | Time spans, zoom, canvas dimensions, or node coordinates | Use a table with span start, duration and parent fields until the route can support the geometry. |
 | UsageMeter, SplitPanel and PageOutline | Meter scale positions, split sizing, or outline positioning | Use the accompanying text, default layout, and ordinary anchor links where appropriate. |
 
+DashboardBuilder takes the size of each widget from the stylesheet, so its grid
+works under a strict policy. The widgets inside it follow the table above.
+
 The production docs include inline preview swatches and brand examples.
 Those decorations may differ under a strict attribute policy.
 
