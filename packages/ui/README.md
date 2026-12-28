@@ -434,6 +434,76 @@ DashboardBuilder arranges widgets in a grid, and lets people change and save the
 
 The Next.js examples are at `/dashboard` and `/dashboard-classic`.
 
+## Notifications
+
+NotificationCenter lists important updates from your services. Your app loads them and saves what each user has read:
+
+```tsx
+<NotificationCenter
+  notifications={notifications}
+  onReadChange={async (changed, read) => {
+    await saveReadState(changed, read)
+    const ids = new Set(changed.map(({ id }) => id))
+    setNotifications((saved) =>
+      saved.map((item) => (ids.has(item.id) ? { ...item, read } : item)),
+    )
+  }}
+  error={refreshFailed && 'Notifications could not be refreshed.'}
+  onRetry={refresh}
+  footer={<Button onClick={loadOlder}>Load older</Button>}
+/>
+```
+
+- **Groups.** People group by severity, source or date, and can show only unread ones. `defaultGroupBy` sets the first choice, and `onGroupByChange` lets you store it. Days follow the `timeZone` of [LocaleProvider](#localization), and UTC without one.
+- **Read state.** `onReadChange` gets the changed notifications and their new state. Update `read` before the promise resolves. Reject to keep the old state and show an error. Without `onReadChange`, the list has no read controls.
+- **Links.** Following a link to an affected resource also marks its notification as read, and does not wait for it. If the link loads a new page, send that request with `keepalive`. Unsafe URLs show as text.
+- **Duplicates.** Notifications with the same `id` show once. Copies with the same `occurredAt` are one delivery that arrived twice: it is read when any copy is, and their resources are added up. A copy with a later `occurredAt` means that the event happened again, so it replaces the earlier one and brings its own `read`. Store `occurredAt` with the read state to tell the two apart.
+- **Announcements to screen readers.** Notifications that are there at first are read in place. Later unread ones are announced politely, and several at once as a count. Keep the component mounted while there is nothing to show.
+
+For a badge in your navigation, count with the same rules: `mergeNotifications(notifications).filter((item) => !item.read).length` from `@noxfabric/ui/models`. The Next.js examples are at `/notifications` and `/notifications-classic`.
+
+## Help beside the page
+
+HelpPanel shows documentation for the current page without leaving it. Wrap the page in it, and keep it mounted while the help is closed:
+
+```tsx
+<HelpPanel
+  open={open}
+  onClose={() => setOpen(false)}
+  route={pathname}
+  topics={[
+    {
+      id: 'connect',
+      title: 'Connect to a database',
+      routes: ['/databases/*'],
+      content: <p>Use the pooled address for web apps.</p>,
+      sections: [
+        {
+          id: 'timeouts',
+          title: 'Set a statement timeout',
+          examples: [{ id: 'role', label: 'Set it for one role', code: "ALTER ROLE app SET statement_timeout = '30s';" }],
+          href: 'https://docs.example.com/connect#timeouts',
+        },
+      ],
+      href: 'https://docs.example.com/connect',
+    },
+  ]}
+  fallbackHref="https://docs.example.com"
+>
+  <DatabasePage />
+</HelpPanel>
+```
+
+- **Routes.** The topic whose `routes` match `route` most closely is shown. `*` stands for one segment, and `**` at the end for any number of them. When the route changes, the help follows, is announced politely, and leaves the focus where it is. `findHelpTopic(topics, route)` from `@noxfabric/ui/models` tells you whether a page has help.
+- **Deep links.** `target={{ topic: 'connect', section: 'timeouts' }}` opens one section. Read it from your URL to make help shareable, and update it in `onTargetChange`. Without `target`, the panel keeps track of related topics itself, until the route changes.
+- **Page state.** The page is never remounted. The help sits beside it from 760px of width, and below it in less space. Links to the documentation open in a new tab.
+- **Focus.** Opening moves the focus to the topic or section. Escape or Close returns it to the control that opened the help, or to `returnFocusRef`. If that control is gone, the page gets the focus.
+- **Unavailable help.** A missing topic or section, a failed request (`error`, `onRetry`) and content that throws are each explained, with a link to the topic's `href` or to `fallbackHref`. Content that suspends shows a placeholder inside the panel.
+- **Content.** `content` is rendered as given, so pass only content you trust. `href` values go through `safeHref`.
+- **Position.** Set `headerOffset` to the height of a sticky header in your app. Mount fixed elements, such as Toast, outside the panel.
+
+The Next.js examples are at `/help` and `/help-classic`. `/help?topic=connect&section=timeouts` is a deep link.
+
 ## Resource lifecycle
 
 Version 0.4 adds ResourceWizard, KeyValueEditor, ConfigurationEditor, DiffViewer, ChangePreview, DeploymentManager, DeleteDialog, UnsavedChangesGuard, DependencyGraph and RulesEditor. Data, evaluation and every mutation stay in your host.

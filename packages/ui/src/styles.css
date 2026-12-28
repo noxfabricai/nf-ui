@@ -1634,6 +1634,272 @@ div.nf-foot {
   box-sizing: border-box;
 }
 
+/* Notification center */
+.nf-notifications:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+}
+.nf-notification-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+}
+.nf-notification-tools > label {
+  font-size: var(--nf-text-sm);
+  color: var(--nf-sub);
+}
+.nf-notification-tools > .nf-choice {
+  margin-inline-start: var(--nf-space-sm);
+}
+.nf-notification-group > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-notification-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+  padding-bottom: var(--nf-space-sm);
+}
+.nf-notification-group-head > :is(h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: var(--nf-text-md);
+  font-weight: 600;
+  line-height: 20px;
+}
+.nf-notification-group-head > .nf-badge {
+  margin-inline-start: 0;
+}
+.nf-notification {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nf-space-md);
+  padding: var(--nf-space-md);
+  border-top: 1px solid var(--nf-line);
+}
+.nf-notification[data-unread] {
+  background: var(--nf-quiet);
+}
+[data-density="compact"] .nf-notification {
+  padding-block: var(--nf-space-sm);
+}
+.nf-notification > .nf-choice {
+  flex: none;
+}
+.nf-notification-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-xs);
+  min-width: 0;
+  line-height: 20px;
+}
+.nf-notification-head,
+.nf-notification-resources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+}
+.nf-notification[data-unread] .nf-notification-title {
+  font-weight: 600;
+}
+.nf-notification time {
+  display: inline-block;
+}
+.nf-notification a {
+  color: var(--nf-accent-ink);
+  text-decoration: underline;
+}
+.nf-notification a:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+}
+.nf-notification-loading {
+  display: grid;
+  gap: var(--nf-space-sm);
+}
+.nf-notification-loading > .nf-skeleton {
+  width: 100%;
+  height: 56px;
+}
+
+/* Help panel */
+.nf-help,
+.nf-help-page {
+  min-width: 0;
+}
+/* The panel sets it to the height of a sticky header in the app. */
+.nf-help-panel {
+  --nf-help-top: 0px;
+}
+/* Closed help leaves the page as if it was not wrapped. */
+.nf-help[data-open] {
+  container: nf-help / inline-size;
+}
+.nf-help[data-open] > .nf-help-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-lg);
+}
+.nf-help-page:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: calc(-1 * var(--nf-focus-width));
+}
+.nf-help-panel {
+  align-self: start;
+  scroll-margin-top: var(--nf-help-top);
+}
+.nf-help-panel :is(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: var(--nf-help-top);
+}
+@container nf-help (min-width: 760px) {
+  .nf-help[data-open] > .nf-help-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 34%, 400px);
+  }
+  .nf-help-panel {
+    position: sticky;
+    top: calc(var(--nf-help-top) + var(--nf-space-sm));
+    max-height: calc(100dvh - var(--nf-help-top) - 2 * var(--nf-space-sm));
+    overflow: auto;
+    overscroll-behavior: contain;
+    /* Keeps focused content clear of the header. */
+    scroll-padding-top: 64px;
+  }
+  .nf-help-panel :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 0;
+  }
+  /* The offset covers the padding of the panel, which stays in view. */
+  .nf-help-panel > .nf-panel-head {
+    position: sticky;
+    top: calc(-1 * var(--nf-space-lg));
+    z-index: 1;
+    margin: calc(-1 * var(--nf-space-lg)) calc(-1 * var(--nf-space-lg)) 0;
+    padding: var(--nf-space-md) var(--nf-space-lg);
+    background: var(--nf-surface);
+    border-bottom: 1px solid var(--nf-line);
+  }
+}
+/* The link and the button beside it have the same height. */
+.nf-help-panel .nf-button {
+  box-sizing: border-box;
+}
+.nf-help-topic,
+.nf-help-section,
+.nf-help-loading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-sm);
+  min-width: 0;
+  font-size: var(--nf-text-sm);
+  line-height: 20px;
+}
+.nf-help-topic {
+  gap: var(--nf-space-md);
+}
+.nf-help-section {
+  padding-top: var(--nf-space-md);
+  border-top: 1px solid var(--nf-line);
+}
+.nf-root .nf-help-topic > :is(h2, h3, h4, h5),
+.nf-root .nf-help-section > :is(h3, h4, h5, h6) {
+  margin: 0;
+  font-family: var(--nf-font-heading, inherit);
+  font-weight: 600;
+  letter-spacing: normal;
+  color: var(--nf-ink);
+}
+.nf-root .nf-help-topic > :is(h2, h3, h4, h5) {
+  font-size: var(--nf-text-lg);
+  line-height: 24px;
+}
+.nf-root .nf-help-section > :is(h3, h4, h5, h6) {
+  font-size: var(--nf-text-md);
+  line-height: 20px;
+}
+.nf-help-topic ul,
+.nf-help-topic ol {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+.nf-help-section > ul {
+  display: grid;
+  gap: var(--nf-space-xs);
+  padding: 0;
+  list-style: none;
+}
+.nf-help-content > * {
+  margin: 0;
+}
+.nf-help-content > * + * {
+  margin-top: var(--nf-space-sm);
+}
+.nf-root .nf-help-content p {
+  max-width: none;
+  font: inherit;
+  color: inherit;
+}
+.nf-root .nf-help-topic :is(a, .nf-help-link) {
+  justify-self: start;
+  color: var(--nf-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nf-root .nf-help-topic .nf-help-link {
+  min-height: 0;
+  padding: 0;
+  text-align: start;
+  background: none;
+}
+.nf-root .nf-help-panel :is(a, h2, h3, h4, h5, h6):focus-visible {
+  outline-offset: var(--nf-focus-offset);
+}
+.nf-help-example {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+}
+.nf-help-example > figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nf-space-sm);
+  padding: var(--nf-space-xs) var(--nf-space-xs) var(--nf-space-xs)
+    var(--nf-space-md);
+  font-size: var(--nf-text-xs);
+  color: var(--nf-sub);
+  border-bottom: 1px solid var(--nf-line);
+}
+/* Long lines wrap, so nothing is cut off in a narrow panel. */
+.nf-root .nf-help-example > pre {
+  margin: 0;
+  padding: var(--nf-space-md);
+  white-space: pre-wrap;
+  background: var(--nf-quiet);
+  border: 0;
+  border-radius: 0;
+}
+.nf-root .nf-help-topic code {
+  font-family: var(--nf-font-mono);
+  font-size: var(--nf-text-xs);
+}
+.nf-help-loading > .nf-skeleton {
+  width: 100%;
+  height: 32px;
+}
+@media (pointer: coarse) {
+  .nf-root .nf-help-section > ul > li > :is(a, .nf-help-link) {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 /* Form controls */
 .nf-field {
   display: grid;

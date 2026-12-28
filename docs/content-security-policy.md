@@ -31,6 +31,10 @@ under the production response header.
 DashboardBuilder takes the size of each widget from the stylesheet, so its grid
 works under a strict policy. The widgets inside it follow the table above.
 
+HelpPanel uses the stylesheet too, except for `headerOffset`. A strict policy
+blocks that value in server-rendered markup, so help that is already open in the
+first response can sit under a sticky header until it is closed and opened again.
+
 The production docs include inline preview swatches and brand examples.
 Those decorations may differ under a strict attribute policy.
 

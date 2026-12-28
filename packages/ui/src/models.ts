@@ -266,3 +266,17 @@ export {
   type DashboardSize,
   type DashboardWidgetLayout,
 } from "./dashboard-models.js";
+export {
+  mergeNotifications,
+  type NotificationGrouping,
+  type NotificationItem,
+  type NotificationResource,
+  type NotificationSeverity,
+} from "./notification-models.js";
+export {
+  findHelpTopic,
+  type HelpExample,
+  type HelpSection,
+  type HelpTarget,
+  type HelpTopic,
+} from "./help-models.js";

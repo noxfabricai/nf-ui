@@ -428,6 +428,53 @@ const fixtures = {
       ],
     },
   ],
+  NotificationCenter: [
+    { notifications: [] },
+    { notifications: [], isLoading: true },
+    ...["severity", "source", "time"].map((defaultGroupBy) => ({
+      defaultGroupBy,
+      onReadChange: async,
+      error: host("e"),
+      onRetry: noop,
+      notifications: ["critical", "warning", "info"].map((severity, i) => ({
+        id: severity,
+        title: host("t"),
+        message: host("m"),
+        severity,
+        source: host("s"),
+        occurredAt: i ? time : "",
+        read: i === 1,
+        resources: [{ id: "1", label: host("r"), href: "/r" }],
+      })),
+    })),
+  ],
+  HelpPanel: [
+    {},
+    { isLoading: true },
+    { error: host("e"), onRetry: noop },
+    { target: { topic: "x" }, route: "/a" },
+    { target: { topic: "2", section: "x" }, route: "/a" },
+    { route: "/a" },
+  ].map((state) => ({
+    open: true,
+    onClose: noop,
+    route: "/",
+    fallbackHref: "/docs",
+    children: host("p"),
+    topics: [
+      {
+        id: "1",
+        title: host("t"),
+        routes: ["/a"],
+        content: host("c"),
+        examples: [{ id: "1", label: host("l"), code: host("x") }],
+        sections: [{ id: "1", title: host("s"), href: "/docs/s" }],
+        related: ["2"],
+      },
+      { id: "2", title: host("o") },
+    ],
+    ...state,
+  })),
   CostExplorer: [
     {
       entries: [

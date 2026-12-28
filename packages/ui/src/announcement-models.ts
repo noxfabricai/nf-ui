@@ -59,8 +59,9 @@ export function readTime(value: number | string | null | undefined) {
     ? null
     : value;
 }
-const updateTime = ({ updatedAt }: ServiceAnnouncement) => {
-  const time = readTime(updatedAt);
+/** Epoch milliseconds. Unknown times are earlier than every known one. */
+export const timeOf = (value: number | string | null | undefined) => {
+  const time = readTime(value);
   return time === null ? -Infinity : new Date(time).getTime();
 };
 const union = (a: readonly string[] = [], b: readonly string[] = []) => [
@@ -79,7 +80,7 @@ export function mergeAnnouncements(
   const byId = new Map<string, ServiceAnnouncement>();
   for (const next of announcements) {
     const known = byId.get(next.id);
-    const age = known ? updateTime(next) - updateTime(known) : 1;
+    const age = known ? timeOf(next.updatedAt) - timeOf(known.updatedAt) : 1;
     // Two unknown times give NaN, and count as the same update.
     if (!known || age > 0) byId.set(next.id, next);
     else if (!(age < 0)) {
