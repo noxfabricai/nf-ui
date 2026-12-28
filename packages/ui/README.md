@@ -219,7 +219,7 @@ Everything in this table is plain data, so it can come straight from a server co
 />
 ```
 
-- **Formats.** `code`, `number`, `currency`, `date`, `dateTime`, `boolean` and `status`. Dates show the exact ISO time on hover. The locale and zone come from [LocaleProvider](#localization), or are `en-US` and UTC, so the server and the browser produce the same text. Missing values show a dash that is read as "No value".
+- **Formats.** `code`, `number`, `currency`, `percent`, `date`, `dateTime`, `boolean` and `status`. Dates show the exact ISO time on hover. The locale and zone come from [LocaleProvider](#localization), or are `en-US` and UTC, so the server and the browser produce the same text. Missing values show a dash that is read as "No value".
 - **Links.** `hrefField` links a cell to the URL in another field. `rowHref` adds an Open link to each row. Rows are never wrapped in links, so buttons and inputs in cells keep working. `pageHref` sets one query parameter, `page` unless you name another, and keeps the rest of the URL.
 - **Custom cells.** Columns with `render` still work. They are functions, so define them in a client module.
 - **Column features.** Pinning and resizing are on in client mode and off in the other modes. Turn them on with `columnFeatures={["pin", "resize"]}`, or off with an empty array. `sortable: false` leaves a column out of `onSort`.
@@ -281,6 +281,52 @@ Version 0.3 includes TimeRangePicker, ChartPanel, MetricsExplorer, LiveLogViewer
 - For replay, return a confirmed attempt with a unique ID, request ID, response, payload, HTTP code, timestamp and duration. Reject failures and persist confirmed results in your host.
 
 [Observability examples](https://noxfabricai.github.io/nf-ui/#TimeRangePicker) · [Trace investigation](https://noxfabricai.github.io/nf-ui/#ServiceTopology)
+
+## Charts
+
+ChartPanel and MetricsExplorer draw bars, lines or areas. All of these props are optional, and the defaults are the ones of 0.5.0:
+
+| Prop | Default | Use |
+| --- | --- | --- |
+| `mode` | `"bar"` | `"line"` shows a trend and leaves gaps for missing values. `"area"` fills it down to zero |
+| `stacked` | `false` | Bars of one period on top of each other. Negative values go below zero |
+| `buckets` | `24` | Equal parts of the range |
+| `granularity` | None | `"minute"`, `"hour"`, `"day"`, `"week"` or `"month"` in the zone of the range. It replaces `buckets` |
+| `timeFormat` | From `granularity` | `"time"`, `"dateTime"`, `"date"` or `"month"`. Equal buckets show the exact time |
+| `completeThrough` | None | Marks buckets that end later as partial |
+| `spans` | None | Labels periods, such as estimated values |
+| `differentiate` | `true` | A pattern, or a dash and marker, for every series after the first |
+| `legend` | `"top"` | `"bottom"` or `"none"` |
+| `height` | `150` | Height of the plot in pixels |
+
+- **Granularity.** A local day has 23 or 25 hours when the clocks change, and weeks start on Monday. Buckets that the range cuts off are marked as partial. When the comparison period is longer or shorter, the missing days read "Outside this period". `timeBuckets` in the models returns the same windows for your queries.
+- **Value formats.** Set `format` on a series: `{ type: "currency", currency: "USD" }`, `{ type: "number", unit: "megabyte" }` or `{ type: "percent", scale: "ratio" }`. DataTable columns take the same formats.
+- **Percent.** `scale` is required, because 0.42 and 42 can both mean 42%. Use `"ratio"` for shares of one and `"points"` for shares of a hundred.
+- **Exact values.** The slider, the text under the plot and the table have every value. The unformatted number is in the title of each table cell. Hiding the legend does not hide them.
+- **Stable series.** Colors follow the position of a series. Set `slot` to keep one when you filter the list yourself.
+
+## Cost and usage
+
+```tsx
+<UsageMeter
+  label="API requests"
+  used={8420}
+  limit={10000}
+  unit="requests"
+  thresholds={[{ at: 0.8 }, { at: 0.95, status: 'danger' }]}
+  resetPeriod="month"
+  resetsAt="2027-01-01T00:00:00Z"
+/>
+```
+
+- **Limits.** `limit` is a number, `"unlimited"`, or null when it is not known. `used` can be null too. These states have text and no bar. Thresholds are shares of the limit.
+- **Alerts.** QuotaAlerts takes the same quotas and shows the ones past a threshold. It does not send notifications or store dismissals.
+- **Costs.** CostExplorer takes `entries` for the period and its comparison, in one currency. Credits are negative, and `estimated` marks amounts that can still change. `completeThrough` marks the days whose costs have not all arrived.
+- **Periods.** Pass `periods` for a menu, and load the entries and the `range` in `onPeriodChange`. The host decides where a billing period starts. For free ranges, put TimeRangePicker next to it.
+- **Exports.** `onExport` receives plain rows with charges, credits, estimates and partial buckets. `costCsv` from `@noxfabric/ui/models` turns them into CSV with unformatted amounts and UTC times. Check the permission again where you create the file.
+- **Models.** `summarizeUsage` and `summarizeCosts` return the same numbers without rendering, for server code and your own views.
+
+The Next.js examples are at `/costs` and `/costs-classic`.
 
 ## Resource lifecycle
 

@@ -11,6 +11,8 @@ import {
   EventTimeline,
   MessageInspector,
   Button,
+  Field,
+  Select,
 } from "@noxfabric/ui";
 import { encodeTimeRange, decodeTimeRange } from "@noxfabric/ui/models";
 const minute = 60000;
@@ -105,6 +107,55 @@ const first = {
   response: { error: "Service unavailable" },
   payload: { type: "message.bounced", attempt: 1 },
 };
+const day = 24 * 60 * minute;
+const month = { start: Date.UTC(2026, 1, 23), end: Date.UTC(2026, 2, 9) };
+const hitRate = ["Frankfurt", "Virginia", "Tokyo"].map((label, i) => ({
+  id: label,
+  label,
+  unit: "%",
+  format: { type: "percent", scale: "ratio", maximumFractionDigits: 1 },
+  points: Array.from({ length: 14 }, (_, n) => ({
+    time: month.start + n * day,
+    value:
+      i === 1 && n === 6
+        ? null
+        : 0.86 - i * 0.17 + 0.07 * Math.sin(n * 0.8 + i * 1.7),
+  })),
+}));
+function DailyDemo() {
+  const [mode, setMode] = useState("line"),
+    [legend, setLegend] = useState("top");
+  return (
+    <>
+      <div className="nf-row">
+        <Field label="Chart type">
+          <Select value={mode} onChange={(e) => setMode(e.target.value)}>
+            <option value="bar">Bars</option>
+            <option value="line">Lines</option>
+            <option value="area">Areas</option>
+          </Select>
+        </Field>
+        <Field label="Legend">
+          <Select value={legend} onChange={(e) => setLegend(e.target.value)}>
+            <option value="top">Top</option>
+            <option value="bottom">Bottom</option>
+            <option value="none">None</option>
+          </Select>
+        </Field>
+      </div>
+      <ChartPanel
+        title="Cache hit rate"
+        range={{ ...month, zone: "UTC" }}
+        granularity="day"
+        mode={mode}
+        legend={legend}
+        height={200}
+        completeThrough={month.end - day / 2}
+        series={hitRate}
+      />
+    </>
+  );
+}
 function SeriesDemo({ name }) {
   const [range, setRange] = useState(initial);
   const [error, setError] = useState("");
@@ -173,6 +224,7 @@ function SeriesDemo({ name }) {
         annotations={[{ time: start + 60 * minute, label: "Deployment" }]}
         series={series}
       />
+      {name === "ChartPanel" && <DailyDemo />}
     </div>
   );
 }

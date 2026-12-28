@@ -49,3 +49,10 @@ export const secretDialog = {
   valueDescription: "Store this value securely before dismissing it.",
   dismissValue: "Dismiss value",
 } as const;
+
+/** Amounts and reset times in UsageMeter and QuotaAlerts. */
+export const usageAmounts = {
+  overBy: "{amount} over the limit",
+  remaining: "{amount} remaining",
+  resets: "Resets {date}",
+} as const;

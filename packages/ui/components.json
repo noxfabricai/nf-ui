@@ -870,9 +870,9 @@
       "file": "metrics",
       "category": "Observability",
       "boundary": "client",
-      "useWhen": "Plot multiple series with keyboard inspection.",
-      "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. Move the slider with arrows or open the equivalent table for exact values and annotations.",
-      "example": "<ChartPanel title=\"Requests\" range={{start:0,end:3600000,zone:\"UTC\"}} buckets={6} series={[{id:\"api\",label:\"API\",unit:\"req/s\",dimensions:{region:\"East\"},points:[{time:0,value:18},{time:600000,value:0}]}]} />",
+      "useWhen": "Plot multiple series as bars, lines or areas with keyboard inspection.",
+      "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. mode defaults to \"bar\". buckets splits the range into equal parts and defaults to 24. granularity uses calendar units in the zone of the range instead, so a local day can have 23 or 25 hours. timeFormat defaults to the granularity, or to the exact time for equal buckets. Give a series a format for currency, Intl units or percent. Percent needs a scale: \"ratio\" shows 0.42 as 42%, and \"points\" shows 42 as 42%. differentiate defaults to true and adds a pattern, or a dash and marker, to every series after the first. legend defaults to \"top\" and height to 150. Move the slider with arrows or open the equivalent table for exact values and annotations. The table stays available without a legend.",
+      "example": "<ChartPanel title=\"Cache hit rate\" mode=\"line\" granularity=\"day\" range={{start:0,end:259200000,zone:\"UTC\"}} series={[{id:\"eu\",label:\"Europe\",unit:\"%\",format:{type:\"percent\",scale:\"ratio\"},points:[{time:0,value:0.912},{time:86400000,value:0.934}]},{id:\"us\",label:\"US\",unit:\"%\",format:{type:\"percent\",scale:\"ratio\"},points:[{time:0,value:0.874},{time:86400000,value:0.881}]}]} />",
       "required": [
         "title",
         "range",
@@ -882,9 +882,37 @@
         "title": "string",
         "range": "TimeRange",
         "series": "MetricSeries[]",
+        "mode": [
+          "bar",
+          "line",
+          "area"
+        ],
+        "stacked": "boolean",
         "buckets": "integer from 1 to 10000",
+        "granularity": [
+          "minute",
+          "hour",
+          "day",
+          "week",
+          "month"
+        ],
         "aggregation": "sum, average, min or max",
+        "timeFormat": [
+          "time",
+          "dateTime",
+          "date",
+          "month"
+        ],
+        "completeThrough": "epoch milliseconds",
         "annotations": "time and label pairs",
+        "spans": "ChartSpan[]",
+        "differentiate": "boolean",
+        "legend": [
+          "top",
+          "bottom",
+          "none"
+        ],
+        "height": "number",
         "messages": "MessageOverrides<\"ChartPanel\">"
       }
     },
@@ -894,7 +922,7 @@
       "category": "Observability",
       "boundary": "client",
       "useWhen": "Filter series by dimension and change aggregation.",
-      "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. Move the slider with arrows or open the equivalent table for exact values and annotations.",
+      "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. mode defaults to \"bar\". buckets splits the range into equal parts and defaults to 24. granularity uses calendar units in the zone of the range instead, so a local day can have 23 or 25 hours. timeFormat defaults to the granularity, or to the exact time for equal buckets. Give a series a format for currency, Intl units or percent. Percent needs a scale: \"ratio\" shows 0.42 as 42%, and \"points\" shows 42 as 42%. differentiate defaults to true and adds a pattern, or a dash and marker, to every series after the first. legend defaults to \"top\" and height to 150. Filtered series keep their color and pattern. Move the slider with arrows or open the equivalent table for exact values and annotations. The table stays available without a legend.",
       "example": "<MetricsExplorer title=\"Requests\" range={{start:0,end:3600000,zone:\"UTC\"}} buckets={6} series={[{id:\"api\",label:\"API\",unit:\"req/s\",dimensions:{region:\"East\"},points:[{time:0,value:18},{time:600000,value:0}]}]} />",
       "required": [
         "title",
@@ -905,9 +933,37 @@
         "title": "string",
         "range": "TimeRange",
         "series": "MetricSeries[]",
+        "mode": [
+          "bar",
+          "line",
+          "area"
+        ],
+        "stacked": "boolean",
         "buckets": "integer from 1 to 10000",
+        "granularity": [
+          "minute",
+          "hour",
+          "day",
+          "week",
+          "month"
+        ],
         "aggregation": "sum, average, min or max",
+        "timeFormat": [
+          "time",
+          "dateTime",
+          "date",
+          "month"
+        ],
+        "completeThrough": "epoch milliseconds",
         "annotations": "time and label pairs",
+        "spans": "ChartSpan[]",
+        "differentiate": "boolean",
+        "legend": [
+          "top",
+          "bottom",
+          "none"
+        ],
+        "height": "number",
         "messages": "MessageOverrides<\"MetricsExplorer\">"
       }
     },
@@ -1053,6 +1109,107 @@
         "edges": "array of from and to IDs",
         "onSelect": "service callback",
         "messages": "MessageOverrides<\"ServiceTopology\">"
+      }
+    },
+    {
+      "name": "UsageMeter",
+      "file": "usage",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Show how much of an allowance is used, what is left and when it resets.",
+      "description": "All values are plain data, so a server component can render it. Text states the consumption, the share, what remains or the overage, the reset and the alert thresholds, and the bar repeats it as a meter. Unlimited and unknown allowances have text and no bar. An overage extends the scale and marks the limit. thresholds are shares of the limit and default to a warning at 0.8. resetsAt uses the zone of LocaleProvider, or UTC. Missing, negative and non-finite values count as unknown. A failed refresh shows error with the last known values. summarizeUsage in the models returns the same state.",
+      "example": "<UsageMeter label=\"API requests\" used={8420} limit={10000} unit=\"requests\" resetPeriod=\"month\" resetsAt=\"2027-01-01\" />",
+      "required": [
+        "label",
+        "used",
+        "limit"
+      ],
+      "props": {
+        "label": "string",
+        "used": "number or null when unknown",
+        "limit": "number, \"unlimited\" or null when unknown",
+        "unit": "string",
+        "format": "ValueFormat",
+        "thresholds": "UsageThreshold[]",
+        "resetsAt": "epoch milliseconds, ISO time or date",
+        "resetPeriod": [
+          "hour",
+          "day",
+          "week",
+          "month",
+          "year",
+          "never"
+        ],
+        "note": "ReactNode",
+        "actions": "ReactNode",
+        "isLoading": "boolean",
+        "error": "ReactNode",
+        "onRetry": "() → void",
+        "messages": "MessageOverrides<\"UsageMeter\">"
+      }
+    },
+    {
+      "name": "QuotaAlerts",
+      "file": "usage",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "List the quotas that reached a threshold or their limit.",
+      "description": "Pass every quota. The ones past a threshold are shown, the most severe first. Alerts that are there at first are read in place, and later changes are announced politely. onDismiss adds a dismiss button. Save the dismissal in the host and leave the quota out afterwards. A rejected promise keeps the alert and shows an error.",
+      "example": "<QuotaAlerts quotas={[{id:\"requests\",label:\"API requests\",used:9600,limit:10000,unit:\"requests\"}]} />",
+      "required": [
+        "quotas"
+      ],
+      "props": {
+        "quotas": "QuotaAlert[]",
+        "onDismiss": "(id: string) → void or Promise",
+        "label": "string",
+        "messages": "MessageOverrides<\"QuotaAlerts\">"
+      }
+    },
+    {
+      "name": "CostExplorer",
+      "file": "costs",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Investigate changes in spend by service, region or project.",
+      "description": "Pass authorized entries for the period and its comparison in one currency. Credits are negative amounts and have their own column. Estimated entries and incomplete periods are marked in the chart, the table and the export. The chart shows the five largest groups and adds up the rest, and the table lists all of them. fractionDigits sets the decimals of every amount. granularity defaults to \"day\" in the zone of the range. view controls grouping, filters and comparison, and defaultView sets where they start. onExport receives plain rows, and costCsv in the models turns them into CSV with unformatted amounts and UTC times.",
+      "example": "<CostExplorer currency=\"USD\" range={{start:0,end:172800000,zone:\"UTC\"}} entries={[{time:0,amount:42.5,dimensions:{service:\"Compute\",region:\"eu-west\",project:\"checkout\"}},{time:86400000,amount:-5,credit:true,dimensions:{service:\"Compute\",region:\"eu-west\",project:\"checkout\"}}]} />",
+      "required": [
+        "entries",
+        "range",
+        "currency"
+      ],
+      "props": {
+        "entries": "CostEntry[]",
+        "range": "TimeRange",
+        "currency": "ISO 4217 code",
+        "title": "ReactNode",
+        "fractionDigits": "number",
+        "dimensions": "id and label pairs",
+        "granularity": [
+          "minute",
+          "hour",
+          "day",
+          "week",
+          "month"
+        ],
+        "completeThrough": "epoch milliseconds",
+        "mode": [
+          "bar",
+          "line",
+          "area"
+        ],
+        "periods": "id and label pairs",
+        "period": "string",
+        "onPeriodChange": "(id: string) → void",
+        "view": "CostView",
+        "defaultView": "Partial<CostView>",
+        "onViewChange": "(view: CostView) → void",
+        "onExport": "(request: CostExport) → void or Promise",
+        "isLoading": "boolean",
+        "error": "ReactNode",
+        "onRetry": "() → void",
+        "messages": "MessageOverrides<\"CostExplorer\">"
       }
     },
     {
@@ -1523,6 +1680,7 @@
       "resolveTime",
       "encodeTimeRange",
       "decodeTimeRange",
+      "timeBuckets",
       "aggregateSamples",
       "evaluateAlert",
       "validateFields",
@@ -1539,7 +1697,13 @@
       "readAuditFilters",
       "writeAuditFilters",
       "safeHref",
-      "pageHref"
+      "pageHref",
+      "defaultThresholds",
+      "summarizeUsage",
+      "costValue",
+      "matchCost",
+      "summarizeCosts",
+      "costCsv"
     ]
   },
   "localization": {
@@ -1582,6 +1746,7 @@
       "ConfigurationEditor",
       "ConfirmDialog",
       "CopyButton",
+      "CostExplorer",
       "DataTable",
       "DeleteDialog",
       "DependencyGraph",
@@ -1604,6 +1769,7 @@
       "Pagination",
       "PermissionsMatrix",
       "PolicyEditor",
+      "QuotaAlerts",
       "ResourcePicker",
       "ResourceTree",
       "ResourceWizard",
@@ -1618,7 +1784,8 @@
       "TimeRangePicker",
       "Toast",
       "TraceWaterfall",
-      "UnsavedChangesGuard"
+      "UnsavedChangesGuard",
+      "UsageMeter"
     ]
   },
   "theming": {

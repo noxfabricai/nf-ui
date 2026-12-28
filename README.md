@@ -83,6 +83,10 @@ Navigation, breadcrumbs, route tabs, pagination and table rows render native lin
 
 Translate library text, including accessible names, and show numbers and timestamps for a locale and time zone. Text stays English and times stay in UTC until you set them. See the [package guide](packages/ui/README.md#localization).
 
+## Cost and usage
+
+Explain consumption with [UsageMeter and QuotaAlerts](https://noxfabricai.github.io/nf-ui/#UsageMeter), and investigate spend by service, region and project with [CostExplorer](https://noxfabricai.github.io/nf-ui/#CostExplorer). The host supplies the entries, enforces the limits and creates the exports. See the [package guide](packages/ui/README.md#cost-and-usage).
+
 ## Identity and governance
 
 Review privilege changes, inspect host authorization decisions, and manage policy, credentials, approval requests, and audit events. The host authorizes all writes, validates revisions, and supplies sanitized metadata.
@@ -116,7 +120,7 @@ Use stable IDs for events, spans and log entries. Keep authorization and sensiti
 
 ## Collections and workspaces
 
-The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 70 components.
+The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 73 components.
 
 | Workflow | Components |
 | --- | --- |

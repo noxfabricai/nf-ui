@@ -304,7 +304,76 @@ const fixtures = {
   ChartPanel: [
     { title: host("t"), range, series, buckets: 2 },
     { title: host("t"), range, series: [] },
+    {
+      title: host("t"),
+      range: { ...range, comparison: { start: 0, end: 1800000 } },
+      series,
+      granularity: "minute",
+      completeThrough: 60000,
+      spans: [{ start: 0, end: 1, label: host("s") }],
+    },
     { title: host("t"), range, series: [{ ...series[0], points: [] }] },
+  ],
+  UsageMeter: [
+    ...[
+      [5, 10],
+      [9, 10],
+      [10, 10],
+      [12, 10],
+      [null, 10],
+      [5, null],
+      [null, null],
+      [5, "unlimited"],
+    ].map(([used, limit]) => ({
+      label: host("l"),
+      used,
+      limit,
+      unit: host("u"),
+      resetPeriod: "month",
+      resetsAt: "2026-01-31",
+      error: host("e"),
+      onRetry: noop,
+    })),
+    { label: host("l"), used: 1, limit: 2, isLoading: true },
+  ],
+  QuotaAlerts: [
+    {
+      onDismiss: noop,
+      quotas: [9, 10, 12].map((used) => ({
+        id: String(used),
+        label: host("l"),
+        used,
+        limit: 10,
+        unit: host("u"),
+        resetsAt: "2026-01-31",
+      })),
+    },
+  ],
+  CostExplorer: [
+    {
+      entries: [
+        {
+          time: 0,
+          amount: 2,
+          estimated: true,
+          dimensions: { service: host("a") },
+        },
+        { time: 0, amount: 1, dimensions: {} },
+      ],
+      range: { ...range, end: 3 * 86400000 },
+      completeThrough: 86400000,
+      currency: "USD",
+      onExport: noop,
+      error: host("e"),
+      onRetry: noop,
+    },
+    {
+      entries: [],
+      range,
+      currency: "USD",
+      defaultView: { filters: { region: host("r") } },
+    },
+    { entries: [], range, currency: "USD", isLoading: true },
   ],
   MetricsExplorer: [{ title: host("t"), range, series, buckets: 2 }],
   AlertRuleEditor: ["ignore", "breach", "recover"].map((missing, i) => ({
@@ -600,7 +669,7 @@ const fixtures = {
     },
   ],
 };
-const formatNames = /\b(JSON|YAML|UTC|HTTP|Asia\/Tokyo)\b/g;
+const formatNames = /\b(JSON|YAML|UTC|HTTP|USD|Asia\/Tokyo)\b/g;
 /** Visible text and accessible attributes that no catalog or host supplied. */
 function untranslated(html) {
   const texts = [
@@ -620,6 +689,8 @@ function untranslated(html) {
     // Exact ISO times are machine-readable values.
     rest = rest
       .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?/g, "")
+      // Formatted dates follow the locale, not the messages.
+      .replace(/\b[A-Z][a-z]{2} \d{1,2}(?=, \d)/g, "")
       .replace(formatNames, "");
     return /\p{L}{2,}/u.test(rest);
   });

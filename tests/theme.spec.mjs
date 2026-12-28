@@ -134,8 +134,11 @@ for (const [name, inputs] of Object.entries(palettes))
         .evaluateAll((nodes) =>
           nodes.map((node) => [
             node.style.background,
+            // The comparison period has a pale fill in a full outline.
             window.contrast(
-              getComputedStyle(node).backgroundColor,
+              node.style.outline
+                ? getComputedStyle(node).outlineColor
+                : getComputedStyle(node).backgroundColor,
               node.closest(".nf-box"),
             ),
           ]),

@@ -8,6 +8,8 @@ Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
 
 ### Added
 
+- **Charts.** ChartPanel and MetricsExplorer draw lines, areas and stacked bars. New props are `mode`, `stacked`, `granularity`, `timeFormat`, `completeThrough`, `spans`, `differentiate`, `legend` and `height`. A series takes a `format` and a `slot`. DataTable columns take a `percent` format, and `fractionDigits` for currency. `timeBuckets` is new in `@noxfabric/ui/models`. [#88](https://github.com/noxfabricai/nf-ui/issues/88)
+- **Cost and usage.** CostExplorer groups, filters, compares and exports costs. UsageMeter and QuotaAlerts explain allowances, thresholds and overages. `summarizeCosts`, `costCsv` and `summarizeUsage` are new in the models. [#39](https://github.com/noxfabricai/nf-ui/issues/39), [#40](https://github.com/noxfabricai/nf-ui/issues/40)
 - **Localization.** LocaleProvider translates the text and accessible names of the library, and formats numbers, dates and times for a locale and time zone. `@noxfabric/ui/messages` exports the English text of every component. Components with text also take a `messages` prop. [#81](https://github.com/noxfabricai/nf-ui/issues/81)
 - **Links.** Navigation, Breadcrumbs, NavTabs, Pagination, CommandPalette and DataTable render native links and accept the link of your router as `linkComponent`. LinkButton is a link that looks like a button. Navigation items take a `badge`, and `onNavigate` is now optional. `safeHref` and `pageHref` are new in `@noxfabric/ui/models`. [#84](https://github.com/noxfabricai/nf-ui/issues/84)
 - **Server tables.** DataTable has `server` and `unpaged` modes, columns described as plain data, formats, linked cells and rows, `toolbar`, `loadingContent` and `columnFeatures`. [#87](https://github.com/noxfabricai/nf-ui/issues/87)
@@ -19,6 +21,8 @@ Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
 
 ### Changed
 
+- Series in MetricsExplorer keep their color when a filter hides others.
+- Chart legends use square samples in place of dots. With more than three series, one sample explains the comparison.
 - A Metric without a value shows "No data" instead of a blank.
 - Loading buttons show a spinner and keep their width and name. Disabled buttons look the same in every tone.
 - ApiKeyManager confirms rotation and revocation in a modal dialog instead of an inline row. Errors from those two actions appear in the dialog. Focus returns to the button that opened it, or to the table when that button is disabled.
@@ -28,6 +32,8 @@ Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
 
 ### Accessibility corrections
 
+- Chart series after the first have a pattern as well as a color, and bars of the comparison period have an outline. Use `differentiate={false}` for plain bars.
+- The table button of a chart keeps the name "Show table" and reports whether it is pressed. The `hideTable` message is deprecated and no longer shown.
 - The focus ring has its own color and a gap, so it stays visible on filled controls.
 - Borders of inputs, selects and text areas reach 3:1 against the surface next to them.
 - The second chart color is `#c97b1d` in the light theme, because `#d68623` reached only 2.9:1 on white. The dark theme keeps the old value.
