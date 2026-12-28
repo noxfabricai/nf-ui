@@ -1,0 +1,63 @@
+{
+  "name": "@noxfabric/template-identity-access-console",
+  "framework": "Vite 8 and React 19",
+  "summary": "A standalone identity and access console with role management, effective permissions, scoped API keys and audit history, built on the published @noxfabric/ui.",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "preview": "npm run preview",
+    "typecheck": "npm run typecheck"
+  },
+  "entryPoints": {
+    "html": "index.html",
+    "client": "src/main.tsx",
+    "app": "src/App.tsx",
+    "screen": "src/Identity.tsx",
+    "roles": "src/RoleList.tsx",
+    "role": "src/RolePage.tsx",
+    "access": "src/Access.tsx",
+    "apiKeys": "src/ApiKeys.tsx",
+    "audit": "src/Audit.tsx",
+    "adapter": "src/adapter.ts",
+    "fixtures": "src/fixtures.ts",
+    "types": "src/types.ts",
+    "shell": "src/shell/Frame.tsx",
+    "url": "src/shell/url.tsx",
+    "viteConfig": "vite.config.ts"
+  },
+  "adapter": {
+    "module": "src/adapter.ts",
+    "type": "IdentityAdapter",
+    "methods": [
+      "listRoles(options): Promise<RoleSummary[]>",
+      "getRole(id, options): Promise<RoleDetail | null>",
+      "saveRole({ id, revision, edits }): Promise<void>",
+      "getDirectory(options): Promise<Directory>",
+      "checkAccess({ principal, resource, action }, options): Promise<AccessAnswer>",
+      "listApiKeys(options): Promise<{ keys, options }>",
+      "createApiKey(draft): Promise<{ secret }>",
+      "rotateApiKey(id): Promise<{ secret }>",
+      "revokeApiKey(id): Promise<void>",
+      "listAuditEvents({ filters, page, pageSize }, options): Promise<{ rows, total, page }>",
+      "exportAuditEvents(filters): Promise<Blob>"
+    ],
+    "note": "The host supplies the adapter through the createAdapter prop of App, or the adapter prop of Identity. Forward options.signal to fetch, and throw an Error to show its message with a way to try again."
+  },
+  "customization": [
+    "Return your own adapter from createAdapter in src/main.tsx. Decide access and record audit events on the server.",
+    "Return your own resources, actions and scopes from the adapter. The editor, the questions and the key form follow them.",
+    "Change the longest lifetime of a key in src/ApiKeys.tsx, and enforce it on the server.",
+    "Delete src/fixtures.ts, src/shell/sample.ts and the sample data links in src/shell/Frame.tsx once the adapter calls a real service.",
+    "Brand the console with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
+  ],
+  "preview": "https://noxfabricai.github.io/nf-ui/templates/identity-access-console/",
+  "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/identity-access-console"
+}

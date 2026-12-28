@@ -100,6 +100,42 @@
       "source": "templates/topology-explorer",
       "preview": "https://noxfabricai.github.io/nf-ui/templates/topology-explorer/",
       "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><ResourceTree roots={[{id:\"group:data\",label:\"Data\",branch:true}]} load={async () => [{id:\"orders-db\",label:\"Orders database\"}]} value={[\"orders-db\"]} onChange={() => {}} /><DependencyGraph resources={[{id:\"orders-db\",label:\"Orders database\",dependsOn:[]},{id:\"payments-api\",label:\"Payments API\",dependsOn:[\"orders-db\"]}]} selected=\"orders-db\" onSelect={() => {}} proposed={[\"orders-db\"]} /><DescriptionList items={[{term:\"Type\",description:\"PostgreSQL database\"}]} /></LocaleProvider></Theme>"
+    },
+    {
+      "name": "provisioning-wizard",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Guide people through creating a resource with a price to review and a creation that takes time.",
+      "description": "ResourceWizard with conditional steps and a draft, an estimate that loads for the reviewed values, and OperationsCenter for the stages of the creation. App.tsx takes createAdapter and reads only the typed ProvisioningAdapter: listResources, getOptions, estimateCost, createResource, getResource, subscribeToStage and retryStage. The creation sends the ID of the estimate on the screen and a request ID that stays the same for a retry. Passwords are masked in the review and never saved in the draft. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/provisioning-wizard/template.json",
+      "source": "templates/provisioning-wizard",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/provisioning-wizard/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><ResourceWizard steps={[{id:\"basics\",title:\"Basics\",fields:[{key:\"kind\",label:\"Type\",required:true,persist:true,choices:[\"Web service\",\"Database\"]}]},{id:\"storage\",title:\"Storage\",when:(values) => values.kind === \"Database\",fields:[{key:\"storage\",label:\"Storage (GB)\",type:\"number\",required:true}]}]} estimate={() => \"$38.00 per month\"} onCreate={async () => {}} /><OperationsCenter ids={[\"res_4100:0\"]} subscribe={(id, update) => {update({id,label:\"Start instances\",state:\"running\",progress:40});return () => {};}} /></LocaleProvider></Theme>"
+    },
+    {
+      "name": "identity-access-console",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Manage roles and API keys, and explain and audit who can do what.",
+      "description": "RoleEditor, EffectiveAccessInspector, ApiKeyManager and AuditLogExplorer behind links in NavTabs. App.tsx takes createAdapter and reads only the typed IdentityAdapter: listRoles, getRole, saveRole, getDirectory, checkAccess, listApiKeys, createApiKey, rotateApiKey, revokeApiKey, listAuditEvents and exportAuditEvents. Decisions, revisions and audit events come from the host. A rejected save keeps the edits and shows the reason, and the value of a key is shown once. The role, the question and the audit filters are in the URL. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/identity-access-console/template.json",
+      "source": "templates/identity-access-console",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/identity-access-console/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><RoleEditor roleName=\"Operator\" revision=\"r12\" resources={[{id:\"secrets\",label:\"Secrets\",permissions:{read:{state:\"granted\"}}}]} actions={[{id:\"read\",label:\"Read\"},{id:\"write\",label:\"Write\"}]} onSave={async () => {}} /><EffectiveAccessInspector principal=\"James Okafor\" action=\"Write\" resource=\"Billing\" decision=\"denied\" assignments={[{id:\"operator\",name:\"Operator\",scope:\"Billing\",effect:\"deny\",inheritedVia:[\"Platform team\"],href:\"?role=operator\"}]} /><ApiKeyManager keys={[]} environments={[{id:\"production\",label:\"Production\"}]} scopes={[{id:\"billing:read\",label:\"Read billing\"}]} onCreate={async () => ({secret:\"sample\"})} onRotate={async () => ({secret:\"sample\"})} onRevoke={async () => {}} /><AuditLogExplorer records={[]} /></LocaleProvider></Theme>"
+    },
+    {
+      "name": "billing-usage-portal",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Show costs, usage, budgets and invoices for accounts in several currencies.",
+      "description": "CostExplorer, UsageMeter, QuotaAlerts, QuotaManager, BudgetManager and InvoiceExplorer for one billing account at a time. App.tsx takes createAdapter and accounts, and reads only the typed BillingAdapter: getCosts, getUsage, requestIncrease, listBudgets, saveBudgetRule, listInvoices and downloadInvoice. Each account and each invoice has its own currency, and amounts in two currencies are never added up. The account, the month, the cost filters and the open budget are in the URL. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/billing-usage-portal/template.json",
+      "source": "templates/billing-usage-portal",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/billing-usage-portal/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><CostExplorer currency=\"JPY\" range={{start:Date.UTC(2026,10,1),end:Date.UTC(2026,11,1),zone:\"UTC\"}} entries={[{time:Date.UTC(2026,10,1),amount:9600,dimensions:{service:\"Compute\",region:\"ap-northeast-1\",project:\"Storefront\"}}]} /><UsageMeter label=\"API requests\" used={46500000} limit={50000000} unit=\"requests\" resetPeriod=\"month\" /><BudgetManager currency=\"EUR\" limit={1400} actual={1120} projected={1290} period={{start:Date.UTC(2026,10,1),end:Date.UTC(2026,11,1)}} onSave={async () => {}} /><InvoiceExplorer periods={[{id:\"2026-11\",label:\"November 2026\"}]} invoices={[{id:\"INV-2026-11-DE\",period:\"2026-11\",currency:\"EUR\",total:1190,lines:[{id:\"compute\",label:\"Compute\",amount:1000,kind:\"charge\"},{id:\"tax\",label:\"VAT (19%)\",amount:190,kind:\"tax\"}]}]} /></LocaleProvider></Theme>"
     }
   ],
   "components": [

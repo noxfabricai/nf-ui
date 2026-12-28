@@ -7,6 +7,9 @@ const names = [
   "observability-workspace",
   "deployment-console",
   "topology-explorer",
+  "provisioning-wizard",
+  "identity-access-console",
+  "billing-usage-portal",
 ];
 /** The production build, which npm run docs puts in the docs site. */
 const vite = (name) => "/docs/templates/" + name + "/";

@@ -1,0 +1,58 @@
+{
+  "name": "@noxfabric/template-billing-usage-portal",
+  "framework": "Vite 8 and React 19",
+  "summary": "A standalone billing and usage portal with a cost breakdown, quotas, budgets and invoices in several currencies, built on the published @noxfabric/ui.",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "preview": "npm run preview",
+    "typecheck": "npm run typecheck"
+  },
+  "entryPoints": {
+    "html": "index.html",
+    "client": "src/main.tsx",
+    "app": "src/App.tsx",
+    "screen": "src/Billing.tsx",
+    "costs": "src/Costs.tsx",
+    "usage": "src/Usage.tsx",
+    "budgets": "src/Budgets.tsx",
+    "invoices": "src/Invoices.tsx",
+    "adapter": "src/adapter.ts",
+    "fixtures": "src/fixtures.ts",
+    "types": "src/types.ts",
+    "shell": "src/shell/Frame.tsx",
+    "url": "src/shell/url.tsx",
+    "viteConfig": "vite.config.ts"
+  },
+  "adapter": {
+    "module": "src/adapter.ts",
+    "type": "BillingAdapter",
+    "methods": [
+      "getCosts({ account, period }, options): Promise<Costs | null>",
+      "getUsage({ account }, options): Promise<Usage>",
+      "requestIncrease({ account, scopeId, desiredLimit }): Promise<void>",
+      "listBudgets({ account }, options): Promise<Budget[]>",
+      "saveBudgetRule({ account, budgetId, rule }): Promise<void>",
+      "listInvoices({ account }, options): Promise<Invoices>",
+      "downloadInvoice(id): Promise<{ name, content }>"
+    ],
+    "note": "The host supplies the adapter through the createAdapter prop of App, or the adapter prop of Billing. Forward options.signal to fetch, and throw an Error to show its message with a way to try again."
+  },
+  "customization": [
+    "Return your own adapter from createAdapter, and pass the accounts of the session to App in src/main.tsx.",
+    "Change the dimensions in src/Costs.tsx to the ones of your cost data, such as team or environment.",
+    "Return your own quotas and limits from getUsage. The meters, the alerts and the request form follow them.",
+    "Delete src/fixtures.ts, src/shell/sample.ts and the sample data links in src/shell/Frame.tsx once the adapter calls a real service.",
+    "Brand the portal with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
+  ],
+  "preview": "https://noxfabricai.github.io/nf-ui/templates/billing-usage-portal/",
+  "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/billing-usage-portal"
+}

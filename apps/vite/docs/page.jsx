@@ -1055,9 +1055,19 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               , the{" "}
               <a href="./templates/deployment-console/">
                 deployment and rollback console
+              </a>
+              , the{" "}
+              <a href="./templates/topology-explorer/">topology explorer</a>, the{" "}
+              <a href="./templates/provisioning-wizard/">provisioning wizard</a>
+              , the{" "}
+              <a href="./templates/identity-access-console/">
+                identity and access console
               </a>{" "}
               and the{" "}
-              <a href="./templates/topology-explorer/">topology explorer</a>.
+              <a href="./templates/billing-usage-portal/">
+                billing and usage portal
+              </a>
+              .
               Each has steps for Vite and Next.js. Run the{" "}
               <a href="./console/">Vite email console</a> or explore the{" "}
               <a href={repo + "/tree/main/apps/next"}>Next.js examples</a>.
@@ -1085,6 +1095,9 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               "observability-workspace",
               "deployment-console",
               "topology-explorer",
+              "provisioning-wizard",
+              "identity-access-console",
+              "billing-usage-portal",
             ].map((name) => (
               <a
                 className="spec"

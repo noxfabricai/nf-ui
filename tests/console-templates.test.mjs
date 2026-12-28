@@ -13,6 +13,9 @@ const names = [
   "observability-workspace",
   "deployment-console",
   "topology-explorer",
+  "provisioning-wizard",
+  "identity-access-console",
+  "billing-usage-portal",
 ];
 const root = (path) =>
   fileURLToPath(new URL("../templates/" + path, import.meta.url));

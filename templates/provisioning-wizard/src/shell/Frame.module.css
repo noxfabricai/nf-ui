@@ -1,0 +1,57 @@
+/* Layout only. Colors and spacing come from the tokens of Theme. */
+.app {
+  min-height: 100vh;
+  background: var(--nf-paper);
+  color: var(--nf-ink);
+  font-family: var(--nf-font-ui);
+}
+
+.bar,
+.page,
+.sample {
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: var(--nf-space-lg) var(--nf-space-xl);
+}
+
+.bar,
+.row,
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-md);
+}
+
+.bar {
+  justify-content: space-between;
+}
+
+.brand {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nf-space-lg);
+}
+
+.page:focus {
+  outline: none;
+}
+
+.sample {
+  color: var(--nf-sub);
+  font-size: var(--nf-text-sm);
+}
+
+@media (max-width: 480px) {
+  .bar,
+  .page,
+  .sample {
+    padding-inline: var(--nf-space-md);
+  }
+}
