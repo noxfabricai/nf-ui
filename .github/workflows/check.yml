@@ -16,7 +16,8 @@ jobs:
       - run: npm pack --dry-run --workspace @noxfabric/ui
       - run: npm run docs
       - run: npm run build:template:next
-      - run: npx playwright install --with-deps chromium --only-shell
+      # Self-hosted runners have no passwordless sudo, so their system libraries are set up once by hand.
+      - run: npx playwright install ${{ !vars.CI_RUNNER && '--with-deps' || '' }} chromium --only-shell
       - run: npm run test:browser
   react18:
     runs-on: ubuntu-latest
