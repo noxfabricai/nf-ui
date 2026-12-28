@@ -462,6 +462,48 @@ NotificationCenter lists important updates from your services. Your app loads th
 
 For a badge in your navigation, count with the same rules: `mergeNotifications(notifications).filter((item) => !item.read).length` from `@noxfabric/ui/models`. The Next.js examples are at `/notifications` and `/notifications-classic`.
 
+## Help beside the page
+
+HelpPanel shows documentation for the current page without leaving it. Wrap the page in it, and keep it mounted while the help is closed:
+
+```tsx
+<HelpPanel
+  open={open}
+  onClose={() => setOpen(false)}
+  route={pathname}
+  topics={[
+    {
+      id: 'connect',
+      title: 'Connect to a database',
+      routes: ['/databases/*'],
+      content: <p>Use the pooled address for web apps.</p>,
+      sections: [
+        {
+          id: 'timeouts',
+          title: 'Set a statement timeout',
+          examples: [{ id: 'role', label: 'Set it for one role', code: "ALTER ROLE app SET statement_timeout = '30s';" }],
+          href: 'https://docs.example.com/connect#timeouts',
+        },
+      ],
+      href: 'https://docs.example.com/connect',
+    },
+  ]}
+  fallbackHref="https://docs.example.com"
+>
+  <DatabasePage />
+</HelpPanel>
+```
+
+- **Routes.** The topic whose `routes` match `route` most closely is shown. `*` stands for one segment, and `**` at the end for any number of them. When the route changes, the help follows, is announced politely, and leaves the focus where it is. `findHelpTopic(topics, route)` from `@noxfabric/ui/models` tells you whether a page has help.
+- **Deep links.** `target={{ topic: 'connect', section: 'timeouts' }}` opens one section. Read it from your URL to make help shareable, and update it in `onTargetChange`. Without `target`, the panel keeps track of related topics itself, until the route changes.
+- **Page state.** The page is never remounted. The help sits beside it from 760px of width, and below it in less space. Links to the documentation open in a new tab.
+- **Focus.** Opening moves the focus to the topic or section. Escape or Close returns it to the control that opened the help, or to `returnFocusRef`. If that control is gone, the page gets the focus.
+- **Unavailable help.** A missing topic or section, a failed request (`error`, `onRetry`) and content that throws are each explained, with a link to the topic's `href` or to `fallbackHref`. Content that suspends shows a placeholder inside the panel.
+- **Content.** `content` is rendered as given, so pass only content you trust. `href` values go through `safeHref`.
+- **Position.** Set `headerOffset` to the height of a sticky header in your app. Mount fixed elements, such as Toast, outside the panel.
+
+The Next.js examples are at `/help` and `/help-classic`. `/help?topic=connect&section=timeouts` is a deep link.
+
 ## Resource lifecycle
 
 Version 0.4 adds ResourceWizard, KeyValueEditor, ConfigurationEditor, DiffViewer, ChangePreview, DeploymentManager, DeleteDialog, UnsavedChangesGuard, DependencyGraph and RulesEditor. Data, evaluation and every mutation stay in your host.

@@ -978,6 +978,41 @@
       }
     },
     {
+      "name": "HelpPanel",
+      "file": "help",
+      "boundary": "client",
+      "useWhen": "Show documentation for the current page beside it, without leaving the page.",
+      "description": "Wrap the page in it and keep it mounted. The page stays in place and usable while the help is open: beside it in a wide container, and below it in a narrow one. route picks the topic whose routes match most closely. * stands for one segment and ** at the end for any number. target opens another topic, or one of its sections, as a deep link. Keep it in your URL to share it. Topics take content, sections and code examples with copy buttons. Links to the documentation open in a new tab, and unsafe URLs are not linked. A missing topic, a failed request and content that throws each keep the page working and link to the topic's own page or to fallbackHref. Opening moves the focus to the help, and Escape or Close returns it. When the route changes, the new topic is announced and the focus stays. The component loads and stores nothing, and content is rendered as given, so pass only content you trust.",
+      "example": "<HelpPanel open onClose={()=>{}} route=\"/databases/orders\" fallbackHref=\"https://docs.example.com\" topics={[{id:\"connect\",title:\"Connect to a database\",routes:[\"/databases/*\"],content:\"Use the pooled address for web apps.\",examples:[{id:\"psql\",label:\"Connect with psql\",code:\"psql $DATABASE_URL\"}],href:\"https://docs.example.com/connect\"}]}>Your page</HelpPanel>",
+      "required": [
+        "children",
+        "open",
+        "onClose",
+        "route",
+        "topics",
+        "fallbackHref"
+      ],
+      "props": {
+        "children": "ReactNode",
+        "open": "boolean",
+        "onClose": "close callback",
+        "route": "path of the current page",
+        "topics": "readonly HelpTopic[]",
+        "target": "HelpTarget or null",
+        "onTargetChange": "(target: HelpTarget | null) → void",
+        "fallbackHref": "URL of your documentation",
+        "isLoading": "boolean",
+        "error": "ReactNode",
+        "onRetry": "retry callback",
+        "onContentError": "(error: unknown, topicId: string) → void",
+        "returnFocusRef": "ref of the element that receives focus on close",
+        "headerOffset": "number of pixels",
+        "title": "string",
+        "headingLevel": "1 to 4",
+        "messages": "MessageOverrides<\"HelpPanel\">"
+      }
+    },
+    {
       "name": "TimeRangePicker",
       "file": "time-range",
       "category": "Observability",
@@ -1934,7 +1969,8 @@
       "applyDismissals",
       "sessionPhase",
       "readDashboardLayout",
-      "mergeNotifications"
+      "mergeNotifications",
+      "findHelpTopic"
     ]
   },
   "localization": {
@@ -1989,6 +2025,7 @@
       "EventTimeline",
       "Field",
       "FilterBuilder",
+      "HelpPanel",
       "InvoiceExplorer",
       "JSONInspector",
       "KeyValueEditor",
