@@ -1,0 +1,30 @@
+{
+  "name": "@noxfabric/template-nextjs-app-router",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Standalone Next.js App Router starter for @noxfabric/ui with a server-rendered resource list, client islands and a saved theme.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9.3"
+  },
+  "stackblitz": {
+    "startCommand": "npm run dev -- --webpack"
+  }
+}
