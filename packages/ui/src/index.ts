@@ -48,3 +48,5 @@ export * from "./network-audit.js";
 export * from "./approvals.js";
 export * from "./credentials.js";
 export * from "./page-outline.js";
+export * from "./usage.js";
+export * from "./costs.js";

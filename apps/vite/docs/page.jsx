@@ -1,6 +1,7 @@
 import { IdentityPreview } from "../../next/identity-demos.jsx";
 import { LifecyclePreview } from "../../next/lifecycle-demos.jsx";
 import { ObservabilityPreview } from "./observability.jsx";
+import { BillingPreview } from "./billing.jsx";
 import { CollectionPreview } from "./collections.jsx";
 import { PrimitivePreview } from "./primitives.jsx";
 import React, { useEffect, useState, useRef, useMemo } from "react";
@@ -83,6 +84,12 @@ const sections = [
     "Observability",
     catalog.components
       .filter((c) => c.category === "Observability")
+      .map((c) => [c.name, Box]),
+  ],
+  [
+    "Cost and usage",
+    catalog.components
+      .filter((c) => c.category === "Billing")
       .map((c) => [c.name, Box]),
   ],
   [
@@ -605,6 +612,7 @@ export function Page() {
                       "Forms",
                       "Console primitives",
                       "Observability",
+                      "Cost and usage",
                       "Lifecycle",
                       "Identity and governance",
                     ].includes(group) ? null : (
@@ -937,6 +945,8 @@ export function Page() {
                     <LifecyclePreview name={c.name} />
                   ) : c.category === "Observability" ? (
                     <ObservabilityPreview name={c.name} />
+                  ) : c.category === "Billing" ? (
+                    <BillingPreview name={c.name} />
                   ) : c.name === "PageOutline" ? (
                     <IdentityPreview name={c.name} />
                   ) : c.name === "LocaleProvider" ? (

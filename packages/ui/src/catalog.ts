@@ -16,6 +16,7 @@ import {
   resourceFields,
   search,
   secretDialog,
+  usageAmounts,
 } from "./shared-messages.js";
 
 export const Metric = { empty: "No data", loading: "Loading" } as const;
@@ -210,11 +211,14 @@ export const ChartPanel = {
   comparisonSeries: "{series} · comparison",
   comparison: "Comparison",
   showTable: "Show table",
+  /** @deprecated The button keeps the text of showTable in both states. */
   hideTable: "Hide table",
   inspect: "Inspect {chart}",
   time: "Time",
   comparisonTime: "Comparison time",
   annotation: "Annotation",
+  partial: "Partial period",
+  outsidePeriod: "Outside this period",
 } as const;
 export const MetricsExplorer = {
   ...aggregations,
@@ -651,4 +655,82 @@ export const ApprovalPanel = {
   failed:
     "Decision could not be recorded. Refresh the request before trying again.",
   refreshFailed: "Could not refresh this request.",
+} as const;
+
+export const UsageMeter = {
+  ...usageAmounts,
+  loading: "Loading usage",
+  normal: "Within limit",
+  threshold: "Near limit",
+  exhausted: "Limit reached",
+  over: "Over limit",
+  unlimited: "Unlimited",
+  unknown: "Unknown",
+  used: "{used} used",
+  usedOfLimit: "{used} of {limit} used",
+  unknownUsed: "Usage is not available",
+  unknownOfLimit: "Usage is not available. The limit is {limit}",
+  unknownLimit: "The limit is not available",
+  noLimit: "No limit applies",
+  share: "{share} used",
+  hour: "Hourly",
+  day: "Daily",
+  week: "Weekly",
+  month: "Monthly",
+  year: "Yearly",
+  never: "Does not reset",
+  thresholds: "Alerts at {thresholds}",
+  thresholdAt: "{share} ({amount})",
+  retry: "Retry",
+} as const;
+export const QuotaAlerts = {
+  ...usageAmounts,
+  label: "Quota alerts",
+  threshold: "{label} reached {share} of the limit",
+  exhausted: "{label} reached the limit",
+  over: "{label} is over the limit",
+  dismiss: "Dismiss",
+  dismissAlert: "Dismiss alert for {label}",
+  dismissFailed: "The alert could not be dismissed. Try again.",
+} as const;
+export const CostExplorer = {
+  title: "Cost explorer",
+  service: "Service",
+  region: "Region",
+  project: "Project",
+  period: "Period",
+  groupBy: "Group by",
+  all: "All",
+  compare: "Compare with {period}",
+  netCost: "Net cost",
+  credits: "Credits",
+  charges: "Charges",
+  estimated: "Estimated",
+  estimatedPart: "{amount} is estimated",
+  comparisonCost: "Comparison period",
+  change: "Change",
+  changeWithShare: "{amount} ({share})",
+  chart: "Cost by {dimension}",
+  table: "Costs by {dimension}",
+  other: "Other ({count})",
+  unassigned: "Unassigned",
+  noCost: "No cost",
+  status: "Status",
+  final: "Final",
+  partial:
+    "This period is incomplete. Costs have arrived up to {date}, so the total will change.",
+  partialComparison:
+    "This period is incomplete. Costs have arrived up to {date}, so the change does not compare equal periods.",
+  summary: {
+    one: "{total} net cost in {count} group",
+    other: "{total} net cost in {count} groups",
+  },
+  export: "Export costs",
+  exported: "Export ready",
+  exportFailed: "The costs could not be exported. Try again.",
+  loading: "Loading costs",
+  empty: "No costs match",
+  emptyHint: "Choose another period or clear the filters.",
+  clear: "Clear filters",
+  retry: "Retry",
 } as const;

@@ -1,4 +1,6 @@
+import { cached } from "./format-message.js";
 import { modelError, timeErrors } from "./model-messages.js";
+import type { ValueFormat } from "./value-format.js";
 
 /** UTC epoch milliseconds. The end of each interval is exclusive. */
 export type TimeWindow = { start: number; end: number };
@@ -15,16 +17,21 @@ function verify(window: TimeWindow) {
 }
 function formatter(zone: string) {
   if (!zone) throw modelError(RangeError, timeErrors, "enterZone");
-  return new Intl.DateTimeFormat("sv-SE", {
-    timeZone: zone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  });
+  return cached(
+    "clock",
+    zone,
+    () =>
+      new Intl.DateTimeFormat("sv-SE", {
+        timeZone: zone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+      }),
+  );
 }
 export function localTime(ms: number, zone: string) {
   const parts = Object.fromEntries(
@@ -100,6 +107,83 @@ export function decodeTimeRange(search: string): TimeRange {
   return range;
 }
 
+/** Calendar units. Weeks start on Monday. */
+export type Granularity = "minute" | "hour" | "day" | "week" | "month";
+/** One bucket. It is partial when the range cuts off part of the unit. */
+export type TimeBucket = TimeWindow & { partial: boolean };
+const maxBuckets = 10000;
+
+/** The first instant of a local date, or undefined when the zone skipped it. */
+function startOfDay(date: string, zone: string) {
+  // Some zones change their clocks at midnight, so the day starts later.
+  for (const clock of ["T00:00", "T00:30", "T01:00"])
+    try {
+      return resolveTime(date + clock, zone);
+    } catch {}
+}
+function moveDate(date: string, unit: Granularity, steps: number) {
+  const day = new Date(date + "T00:00:00Z");
+  if (unit === "month") day.setUTCMonth(day.getUTCMonth() + steps, 1);
+  else {
+    if (unit === "week")
+      day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
+    day.setUTCDate(day.getUTCDate() + steps * (unit === "week" ? 7 : 1));
+  }
+  return day.toISOString().slice(0, 10);
+}
+/**
+ * Splits a window into calendar units of a time zone. A local day has 23 or 25
+ * hours when the clocks change. The first and last bucket end at the window.
+ */
+export function timeBuckets(
+  window: TimeWindow,
+  granularity: Granularity,
+  zone: string,
+): TimeBucket[] {
+  verify(window);
+  formatter(zone);
+  let start: number;
+  let next: () => number;
+  if (granularity === "minute" || granularity === "hour") {
+    const size = granularity === "hour" ? 3600000 : 60000;
+    const floor = (time: number) => {
+      const wall = Date.parse(localTime(time, zone) + "Z");
+      const second = Math.floor(time / 1000) * 1000;
+      return second - (((wall % size) + size) % size);
+    };
+    start = floor(window.start);
+    let current = start;
+    next = () => (current = floor(current + size));
+  } else {
+    let date = moveDate(
+      localTime(window.start, zone).slice(0, 10),
+      granularity,
+      0,
+    );
+    start = startOfDay(date, zone) ?? window.start;
+    next = () => {
+      for (;;) {
+        date = moveDate(date, granularity, 1);
+        const time = startOfDay(date, zone);
+        if (time !== undefined) return time;
+      }
+    };
+  }
+  const result: TimeBucket[] = [];
+  while (start < window.end) {
+    if (result.length === maxBuckets)
+      throw new RangeError("Use 1–10000 buckets.");
+    const end = next();
+    result.push({
+      start: Math.max(start, window.start),
+      end: Math.min(end, window.end),
+      partial: start < window.start || end > window.end,
+    });
+    start = end;
+  }
+  return result;
+}
+
 export type Sample = { time: number; value: number | null };
 export type Aggregation = "sum" | "average" | "max" | "min";
 export type MetricSeries = {
@@ -109,40 +193,57 @@ export type MetricSeries = {
   points: Sample[];
   dimensions?: Record<string, string>;
   tone?: "success" | "warning" | "danger" | "info";
+  /** How to show the values. Series with the same unit share one format. */
+  format?: ValueFormat;
+  /**
+   * Place in the chart palette, from 0. Defaults to the position. Set it to keep
+   * the color and pattern of a series when others are filtered out.
+   */
+  slot?: number;
 };
-export function aggregateSamples(
-  points: Sample[],
+/** Position of the bucket that holds a time, or -1 outside all of them. */
+function bucketAt(
+  time: number,
   range: TimeWindow,
-  buckets: number,
+  buckets: number | readonly TimeWindow[],
+) {
+  if (!Number.isFinite(time) || time < range.start || time >= range.end)
+    return -1;
+  if (typeof buckets === "number")
+    return Math.min(
+      buckets - 1,
+      Math.floor(((time - range.start) * buckets) / (range.end - range.start)),
+    );
+  let low = 0,
+    high = buckets.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (buckets[middle].end <= time) low = middle + 1;
+    else high = middle;
+  }
+  return low < buckets.length && buckets[low].start <= time ? low : -1;
+}
+/** Takes a number of equal buckets, or ordered windows from timeBuckets. */
+export function aggregateSamples(
+  points: readonly Sample[],
+  range: TimeWindow,
+  buckets: number | readonly TimeWindow[],
   method: Aggregation,
 ) {
   verify(range);
-  if (!Number.isInteger(buckets) || buckets < 1 || buckets > 10000)
+  const length = typeof buckets === "number" ? buckets : buckets.length;
+  if (!Number.isInteger(length) || length < 1 || length > maxBuckets)
     throw new RangeError("Use 1–10000 buckets.");
-  const bins = Array.from({ length: buckets }, () => ({
+  const bins = Array.from({ length }, () => ({
     count: 0,
     total: 0,
     min: Infinity,
     max: -Infinity,
   }));
   for (const { time, value } of points) {
-    if (
-      !Number.isFinite(time) ||
-      time < range.start ||
-      time >= range.end ||
-      value === null ||
-      !Number.isFinite(value)
-    )
-      continue;
-    const bin =
-      bins[
-        Math.min(
-          buckets - 1,
-          Math.floor(
-            ((time - range.start) * buckets) / (range.end - range.start),
-          ),
-        )
-      ];
+    const index = bucketAt(time, range, buckets);
+    if (index < 0 || value === null || !Number.isFinite(value)) continue;
+    const bin = bins[index];
     bin.count++;
     bin.total += value;
     bin.min = Math.min(bin.min, value);

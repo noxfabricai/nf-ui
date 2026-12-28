@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { formatDate, formatNumber } from "./format-message.js";
+import { formatDate } from "./format-message.js";
 import { StatusIndicator, type StatusIndicatorProps } from "./primitives.js";
+import { formatValue, type ValueFormat } from "./value-format.js";
 
 export type CellValue = string | number | boolean | Date | null | undefined;
 /** Names of the fields in T that hold a value a table can format. */
@@ -13,18 +14,7 @@ export type FieldKey<T> = T extends object
 /** Plain data, so a server component can pass it to DataTable. */
 export type CellFormat =
   | { type: "code" }
-  | {
-      type: "number";
-      minimumFractionDigits?: number;
-      maximumFractionDigits?: number;
-      /** An Intl unit, such as "millisecond" or "megabyte". */
-      unit?: string;
-    }
-  | {
-      type: "currency";
-      /** ISO 4217 code. Values are in major units, such as dollars. */
-      currency: string;
-    }
+  | ValueFormat
   | {
       /** Accepts a Date, epoch milliseconds or an ISO string with a zone. */
       type: "date" | "dateTime";
@@ -43,13 +33,13 @@ export type CellFormat =
 
 const isBlank = (value: CellValue) => value == null || value === "";
 const isNumeric = (format?: CellFormat) =>
-  format?.type === "number" || format?.type === "currency";
+  !!format && ["number", "currency", "percent"].includes(format.type);
 /** Numbers line up at the end unless the column says otherwise. */
 export const cellAlign = (format?: CellFormat, align?: "start" | "end") =>
   align ?? (isNumeric(format) ? "end" : "start");
 
 /** A date without a time names a day, so it stays the same in every zone. */
-const isDay = (value: CellValue) =>
+export const isDay = (value: unknown) =>
   typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
 export type CellDefaults = {
   locale: string;
@@ -87,9 +77,9 @@ export function cellFormatter(
       );
     };
   };
-  const number = (options: Intl.NumberFormatOptions) => (value: CellValue) =>
+  const number = (numeric: ValueFormat) => (value: CellValue) =>
     Number.isFinite(Number(value))
-      ? formatNumber(Number(value), locale, options)
+      ? formatValue(Number(value), numeric, locale)
       : String(value);
   const flag =
     (trueLabel = yes, falseLabel = no) =>
@@ -104,13 +94,9 @@ export function cellFormatter(
       case "code":
         return (value) => <code>{String(value)}</code>;
       case "number":
-        return number({
-          minimumFractionDigits: format.minimumFractionDigits,
-          maximumFractionDigits: format.maximumFractionDigits,
-          ...(format.unit && { style: "unit", unit: format.unit }),
-        });
       case "currency":
-        return number({ style: "currency", currency: format.currency });
+      case "percent":
+        return number(format);
       case "date":
       case "dateTime":
         return date(format.type === "dateTime", format.timeZone);

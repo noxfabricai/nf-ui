@@ -198,7 +198,7 @@ test("charts and graph keep their layout in a dark compact viewport", async ({
   const metrics = await demo(page, "ChartPanel");
   await button(page, "Toggle theme").click();
   await button(page, "Compact").click();
-  const plot = metrics.locator(".nf-plot svg");
+  const plot = metrics.locator(".nf-plot > svg").first();
   expect((await plot.boundingBox()).width).toBeGreaterThan(400);
   const graph = page.locator("#ServiceTopology .nf-map svg");
   expect((await graph.boundingBox()).height).toBeGreaterThan(250);
