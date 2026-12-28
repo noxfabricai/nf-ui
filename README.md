@@ -17,7 +17,15 @@ Engineered by [NoxFabric](https://noxfabric.com/?ref=github)
 
 nf-ui is NoxFabric’s React design system for cloud consoles and developer tools. It pairs typed components with scoped CSS variables so a dense log table and a resource detail view can share the same typography, colors and spacing.
 
-[Documentation](https://noxfabricai.github.io/nf-ui/) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Changelog](CHANGELOG.md)
+[Documentation](https://noxfabricai.github.io/nf-ui/) · [Playgrounds](#playgrounds) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Changelog](CHANGELOG.md)
+
+## Playgrounds
+
+Change the data, theme and density of these components in your browser, then copy the code.
+
+- [Log playground](https://noxfabricai.github.io/nf-ui/#Log-playground): follow a stream, search it and open a record.
+- [Trace playground](https://noxfabricai.github.io/nf-ui/#Trace-playground): see nested and failed spans on one time scale.
+- [Diff playground](https://noxfabricai.github.io/nf-ui/#Diff-playground): compare two configurations with secrets masked.
 
 ## Compatibility
 
@@ -70,6 +78,24 @@ export default function Delivery() {
 ```
 
 The clipboard control owns its client boundary and needs a secure browser context. In the App Router, pass event handlers to `Button` from a client component.
+
+### Copy one component with shadcn
+
+To add the source of a component without installing the package, add the registry to the `components.json` of your app.
+
+```json
+{
+  "registries": {
+    "@nf-ui": "https://noxfabricai.github.io/nf-ui/r/{name}.json"
+  }
+}
+```
+
+```sh
+npx shadcn@latest add @nf-ui/data-table
+```
+
+The files go to `components/nf-ui`. Import `styles.css` from there once and wrap your console in `Theme`. The copies are yours to change, and later releases do not update them. The shadcn MCP server reads the same configuration, so a coding agent can find and add components. See the [registry guide](https://noxfabricai.github.io/nf-ui/#shadcn-registry).
 
 ## Forms and console primitives
 
@@ -165,7 +191,7 @@ Use the [agent index](https://noxfabricai.github.io/nf-ui/llms.txt) for discover
 
 ## Development
 
-Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds. Then run `npm run docs`, `npx playwright install chromium --only-shell` and `npm run test:browser` to exercise the production console, docs and Next.js examples in Chromium.
+Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds. Then run `npm run docs`, `npx playwright install chromium --only-shell` and `npm run test:browser` to exercise the production console, docs and Next.js examples in Chromium. `npm run test:registry` installs the shadcn registry into a clean Vite app and a clean Next.js app.
 
 Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
 

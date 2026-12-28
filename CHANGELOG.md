@@ -9,6 +9,8 @@
 - **Benchmarks.** The docs show how long the data components take to render and to respond at documented data sizes. `npm run bench` repeats the measurements. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
 - **Root attributes.** Every component with a root element accepts `className`, `style`, `id`, `testId`, ARIA attributes and data attributes, and has a stable `data-nf-part` name. The catalog lists the parts of each component and the two components without a root. `RootProps` is a new type. [#111](https://github.com/noxfabricai/nf-ui/issues/111)
 - **Accessibility audit.** CI checks every component against the automated WCAG 2.2 A and AA rules of axe in both themes and densities, and checks that Tab reaches every control. [Accessibility](docs/accessibility.md) lists what was tested, how, and the known gaps. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+- **shadcn registry.** Every component can be copied into an app with `npx shadcn add @nf-ui/<name>`, together with the files, the stylesheet and the theme variables it needs. It also works through the shadcn MCP server. [#62](https://github.com/noxfabricai/nf-ui/issues/62)
+- **Playgrounds.** The docs open with live playgrounds for LiveLogViewer, TraceWaterfall and DiffViewer. Change the data, theme and density, then copy the code. [#63](https://github.com/noxfabricai/nf-ui/issues/63)
 
 ### Changed
 
@@ -19,6 +21,10 @@
 
 - **DataTable** pin and resize controls are at least 24 by 24 pixels. They were 15 and 8 pixels wide. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
 - **DependencyGraph** includes the visible zoom level in the name of the button that resets it, so that speech input finds it. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+
+### Fixed
+
+- **PageOutline** no longer logs an SVG error when its items change.
 
 ## 0.8.0
 

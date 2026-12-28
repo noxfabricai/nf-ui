@@ -4,6 +4,9 @@ import { ObservabilityPreview } from "./observability.jsx";
 import { BillingPreview } from "./billing.jsx";
 import { CollectionPreview } from "./collections.jsx";
 import { PrimitivePreview } from "./primitives.jsx";
+import { Code } from "./code.jsx";
+import { playgrounds } from "./playground-data.js";
+import { PlaygroundLinks, PlaygroundSections } from "./playground.jsx";
 import React, { Fragment, useEffect, useState, useRef, useMemo } from "react";
 import {
   Theme,
@@ -40,6 +43,8 @@ import {
   Box,
   Gauge,
   PersonStanding,
+  Boxes,
+  FlaskConical,
   BookOpen,
   Check,
   Copy,
@@ -54,8 +59,10 @@ const sections = [
     [
       ["Overview", Layers],
       ["Installation", Terminal],
+      ["shadcn registry", Boxes],
     ],
   ],
+  ["Playgrounds", playgrounds.map(({ title }) => [title, FlaskConical])],
   [
     "Foundations",
     [
@@ -121,29 +128,6 @@ const sections = [
 const id = (s) => s.replaceAll(" ", "-");
 const nonColorToken =
   /^--nf-(radius|control(-small)?|row|space|text|font|shadow|focus-)/;
-function Code({ text }) {
-  const [state, set] = useState("");
-  return (
-    <div className="code">
-      <pre>{text}</pre>
-      <button
-        aria-label="Copy snippet"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text);
-            set("Copied");
-          } catch {
-            set("Select text to copy");
-          }
-          setTimeout(() => set(""), 2500);
-        }}
-      >
-        {state === "Copied" ? <Check /> : <Copy />}
-        <span aria-live="polite">{state}</span>
-      </button>
-    </div>
-  );
-}
 function Mark() {
   return (
     <svg className="art" viewBox="0 0 300 240" aria-hidden="true">
@@ -451,6 +435,22 @@ const milliseconds = {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 };
+const registryConfig = `{
+  "registries": {
+    "@nf-ui": "https://noxfabricai.github.io/nf-ui/r/{name}.json"
+  }
+}`;
+const registryExample = `import "@/components/nf-ui/styles.css"
+import { Theme } from "@/components/nf-ui/primitives"
+import { DataTable } from "@/components/nf-ui/table"`;
+const registryMcp = `{
+  "mcpServers": {
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
+    }
+  }
+}`;
 export function Page() {
   const [systemDark, setSystemDark] = useState(false),
     [overrideDark, setOverrideDark] = useState(null),
@@ -662,6 +662,9 @@ export function Page() {
               </div>
               <Mark />
             </div>
+            <h2>Playgrounds</h2>
+            <p>Try these components with your own data, then copy the code.</p>
+            <PlaygroundLinks />
             <div className="split">
               <h2>Component preview</h2>
               <button
@@ -727,6 +730,44 @@ export function Page() {
             </p>
             <Code text={example} />
           </section>
+          <section id="shadcn-registry">
+            <small>GET STARTED</small>
+            <h2>shadcn registry</h2>
+            <p>
+              Copy the source of one component into your app with the shadcn CLI,
+              without installing the package. The registry has every component of
+              this version, and each item brings the files it needs. The copies
+              are yours to change, so later releases do not update them.
+            </p>
+            <p>
+              Your app needs a <code>components.json</code> file, which{" "}
+              <code>npx shadcn@latest init</code> creates. Add the registry to
+              it:
+            </p>
+            <Code text={registryConfig} />
+            <Code text="npx shadcn@latest add @nf-ui/data-table" />
+            <p>
+              Import the stylesheet once and wrap your console in Theme. The
+              files are in <code>components/nf-ui</code>.
+            </p>
+            <Code text={registryExample} />
+            <p>
+              Item names are the component names in lower case with dashes, such
+              as <code>trace-waterfall</code>. Run{" "}
+              <code>npx shadcn@latest list @nf-ui</code> to see all of them. The
+              theme variables also have Tailwind names, such as{" "}
+              <code>bg-nf-surface</code> and <code>text-nf-ink</code>, for
+              elements inside Theme.
+            </p>
+            <h3>Use it from a coding agent</h3>
+            <p>
+              The shadcn MCP server reads the registries in{" "}
+              <code>components.json</code>. Add the server to the MCP settings of
+              your editor, then ask for a component by name.
+            </p>
+            <Code text={registryMcp} />
+          </section>
+          <PlaygroundSections />
           <section id="Colors">
             <small>FOUNDATIONS</small>
             <h2>Colors</h2>
