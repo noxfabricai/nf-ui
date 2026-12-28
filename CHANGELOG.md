@@ -6,6 +6,7 @@
 
 ### Added
 
+- **Bundle sizes.** The documentation reports minified and gzip sizes for each runtime export and the stylesheet. CI checks reviewed per-export budgets and verifies that a Button import does not include unrelated component code. [#64](https://github.com/noxfabricai/nf-ui/issues/64)
 - **Templates.** The Next.js App Router starter is a standalone Next.js 16 and React 19 console on the published `@noxfabric/ui@0.7.0`. The server renders the resource list and detail pages. Client islands handle the filters, a create dialog and the theme, which is saved in a cookie so that it does not flash. It has a typed server adapter, synthetic, empty and error fixtures, real links and a Content Security Policy with nonces. [#44](https://github.com/noxfabricai/nf-ui/issues/44)
 
 ## 0.7.0

@@ -1087,6 +1087,9 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
                 Contributor instructions ↗
               </a>
             </p>
+            <p>
+              <a href="./bundle-sizes.html">Per-component bundle sizes ↗</a>
+            </p>
           </section>
         </main>
         <PageOutline items={outline} />

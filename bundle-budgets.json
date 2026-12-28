@@ -1,0 +1,342 @@
+{
+  "AlertRuleEditor": {
+    "minified": 17664,
+    "gzip": 7168
+  },
+  "ApiKeyManager": {
+    "minified": 30208,
+    "gzip": 11264
+  },
+  "ApprovalPanel": {
+    "minified": 22784,
+    "gzip": 9344
+  },
+  "AuditLogExplorer": {
+    "minified": 28160,
+    "gzip": 11520
+  },
+  "Breadcrumbs": {
+    "minified": 13056,
+    "gzip": 5504
+  },
+  "BudgetManager": {
+    "minified": 25344,
+    "gzip": 9472
+  },
+  "BulkActionBar": {
+    "minified": 16128,
+    "gzip": 6656
+  },
+  "Button": {
+    "minified": 1792,
+    "gzip": 896
+  },
+  "ChangePreview": {
+    "minified": 17152,
+    "gzip": 7168
+  },
+  "ChartPanel": {
+    "minified": 28672,
+    "gzip": 11776
+  },
+  "Checkbox": {
+    "minified": 16384,
+    "gzip": 6528
+  },
+  "CommandPalette": {
+    "minified": 17664,
+    "gzip": 7296
+  },
+  "ComparisonTable": {
+    "minified": 13312,
+    "gzip": 5504
+  },
+  "ConfigurationEditor": {
+    "minified": 22272,
+    "gzip": 8576
+  },
+  "ConfirmDialog": {
+    "minified": 15360,
+    "gzip": 6400
+  },
+  "CopyButton": {
+    "minified": 14592,
+    "gzip": 6272
+  },
+  "CostExplorer": {
+    "minified": 58624,
+    "gzip": 22400
+  },
+  "DashboardBuilder": {
+    "minified": 33792,
+    "gzip": 12800
+  },
+  "DataTable": {
+    "minified": 27392,
+    "gzip": 11392
+  },
+  "DeleteDialog": {
+    "minified": 21760,
+    "gzip": 8448
+  },
+  "DependencyGraph": {
+    "minified": 18688,
+    "gzip": 7808
+  },
+  "DeploymentManager": {
+    "minified": 24576,
+    "gzip": 10112
+  },
+  "DescriptionList": {
+    "minified": 1792,
+    "gzip": 896
+  },
+  "Dialog": {
+    "minified": 2048,
+    "gzip": 1024
+  },
+  "DiffViewer": {
+    "minified": 18688,
+    "gzip": 8064
+  },
+  "EffectiveAccessInspector": {
+    "minified": 15360,
+    "gzip": 6272
+  },
+  "EmptyState": {
+    "minified": 2048,
+    "gzip": 896
+  },
+  "EventTimeline": {
+    "minified": 20992,
+    "gzip": 8832
+  },
+  "Field": {
+    "minified": 16896,
+    "gzip": 6656
+  },
+  "FilterBuilder": {
+    "minified": 18688,
+    "gzip": 7680
+  },
+  "HelpPanel": {
+    "minified": 24832,
+    "gzip": 9856
+  },
+  "InvoiceExplorer": {
+    "minified": 24832,
+    "gzip": 9088
+  },
+  "JSONInspector": {
+    "minified": 18944,
+    "gzip": 7936
+  },
+  "KeyValueEditor": {
+    "minified": 19968,
+    "gzip": 7808
+  },
+  "LinkButton": {
+    "minified": 1280,
+    "gzip": 640
+  },
+  "LiveLogViewer": {
+    "minified": 22784,
+    "gzip": 9472
+  },
+  "LocaleProvider": {
+    "minified": 1280,
+    "gzip": 640
+  },
+  "MessageInspector": {
+    "minified": 26624,
+    "gzip": 10624
+  },
+  "Metric": {
+    "minified": 14336,
+    "gzip": 6016
+  },
+  "MetricsExplorer": {
+    "minified": 29696,
+    "gzip": 12160
+  },
+  "NavTabs": {
+    "minified": 2048,
+    "gzip": 896
+  },
+  "Navigation": {
+    "minified": 17408,
+    "gzip": 7296
+  },
+  "NetworkAllowlistEditor": {
+    "minified": 17152,
+    "gzip": 7296
+  },
+  "Notice": {
+    "minified": 1792,
+    "gzip": 896
+  },
+  "NotificationCenter": {
+    "minified": 29952,
+    "gzip": 11264
+  },
+  "OperationsCenter": {
+    "minified": 16384,
+    "gzip": 6656
+  },
+  "PageHeader": {
+    "minified": 2048,
+    "gzip": 896
+  },
+  "PageOutline": {
+    "minified": 15616,
+    "gzip": 6784
+  },
+  "Pagination": {
+    "minified": 16384,
+    "gzip": 6784
+  },
+  "Panel": {
+    "minified": 1536,
+    "gzip": 768
+  },
+  "PermissionsMatrix": {
+    "minified": 21248,
+    "gzip": 8192
+  },
+  "PolicyEditor": {
+    "minified": 18176,
+    "gzip": 7296
+  },
+  "PricingCalculator": {
+    "minified": 37120,
+    "gzip": 14336
+  },
+  "QuotaAlerts": {
+    "minified": 18944,
+    "gzip": 7808
+  },
+  "QuotaManager": {
+    "minified": 28928,
+    "gzip": 10752
+  },
+  "RadioGroup": {
+    "minified": 16384,
+    "gzip": 6528
+  },
+  "ResourcePicker": {
+    "minified": 15360,
+    "gzip": 6528
+  },
+  "ResourceTree": {
+    "minified": 15104,
+    "gzip": 6528
+  },
+  "ResourceWizard": {
+    "minified": 24064,
+    "gzip": 9216
+  },
+  "RoleEditor": {
+    "minified": 25344,
+    "gzip": 9472
+  },
+  "RulesEditor": {
+    "minified": 19456,
+    "gzip": 7680
+  },
+  "SavedViews": {
+    "minified": 16128,
+    "gzip": 6784
+  },
+  "ScopePicker": {
+    "minified": 16896,
+    "gzip": 6656
+  },
+  "ScopeSwitcher": {
+    "minified": 13824,
+    "gzip": 5888
+  },
+  "SecretManager": {
+    "minified": 17664,
+    "gzip": 7168
+  },
+  "Select": {
+    "minified": 16128,
+    "gzip": 6528
+  },
+  "ServiceAnnouncements": {
+    "minified": 22272,
+    "gzip": 8960
+  },
+  "ServiceTopology": {
+    "minified": 16384,
+    "gzip": 7040
+  },
+  "SessionGuard": {
+    "minified": 24064,
+    "gzip": 9344
+  },
+  "ShortcutKeys": {
+    "minified": 4352,
+    "gzip": 2304
+  },
+  "ShortcutManager": {
+    "minified": 35328,
+    "gzip": 13440
+  },
+  "Skeleton": {
+    "minified": 2048,
+    "gzip": 1024
+  },
+  "SplitPanel": {
+    "minified": 14080,
+    "gzip": 6016
+  },
+  "StatusIndicator": {
+    "minified": 2304,
+    "gzip": 1024
+  },
+  "Switch": {
+    "minified": 16128,
+    "gzip": 6528
+  },
+  "Tabs": {
+    "minified": 2048,
+    "gzip": 1152
+  },
+  "TextArea": {
+    "minified": 16384,
+    "gzip": 6528
+  },
+  "TextInput": {
+    "minified": 16384,
+    "gzip": 6528
+  },
+  "Theme": {
+    "minified": 1792,
+    "gzip": 896
+  },
+  "TimeRangePicker": {
+    "minified": 17920,
+    "gzip": 7424
+  },
+  "Toast": {
+    "minified": 13312,
+    "gzip": 5632
+  },
+  "TraceWaterfall": {
+    "minified": 22272,
+    "gzip": 9088
+  },
+  "UnsavedChangesGuard": {
+    "minified": 16128,
+    "gzip": 6656
+  },
+  "UsageMeter": {
+    "minified": 20736,
+    "gzip": 8192
+  },
+  "styles.css": {
+    "minified": 64768,
+    "gzip": 12160
+  }
+}
