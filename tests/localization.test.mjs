@@ -349,6 +349,7 @@ const fixtures = {
       })),
     },
   ],
+  BudgetManager: [{ currency: "USD", limit: 1000, actual: 510, projected: 930, period: { start: 0, end: 86400000 }, onSave: async }],
   CostExplorer: [
     {
       entries: [

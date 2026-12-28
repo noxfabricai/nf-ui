@@ -1167,6 +1167,33 @@
       }
     },
     {
+      "name": "BudgetManager",
+      "file": "budgets",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Compare spending and configure host-managed notification rules.",
+      "description": "Compare spending and configure host-managed notification rules. Data, persistence, and authorization belong to the host.",
+      "props": {
+        "currency": "ISO 4217 code",
+        "limit": "number",
+        "actual": "number",
+        "projected": "number",
+        "period": "{ start: number; end: number }",
+        "initial": "BudgetRule",
+        "onSave": "(rule: BudgetRule) => Promise<void>",
+        "messages": "MessageOverrides<\"BudgetManager\">"
+      },
+      "required": [
+        "currency",
+        "limit",
+        "actual",
+        "projected",
+        "period",
+        "onSave"
+      ],
+      "example": "<BudgetManager currency=\"USD\" limit={1000} actual={510} projected={930} period={{start:1735689600000,end:1738368000000}} onSave={async () => {}} />"
+    },
+    {
       "name": "CostExplorer",
       "file": "costs",
       "category": "Billing",
@@ -1738,6 +1765,7 @@
       "ApprovalPanel",
       "AuditLogExplorer",
       "Breadcrumbs",
+      "BudgetManager",
       "BulkActionBar",
       "ChangePreview",
       "ChartPanel",
