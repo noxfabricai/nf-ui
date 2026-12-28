@@ -26,6 +26,10 @@
     },
     "./styles.css": "./dist/styles.css",
     "./components.json": "./components.json",
+    "./messages": {
+      "types": "./dist/messages.d.ts",
+      "default": "./dist/messages.js"
+    },
     "./models": {
       "types": "./dist/models.d.ts",
       "default": "./dist/models.js"

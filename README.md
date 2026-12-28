@@ -17,7 +17,7 @@ Engineered by [NoxFabric](https://noxfabric.com/?ref=github)
 
 nf-ui is NoxFabric’s React design system for cloud consoles and developer tools. It pairs typed components with scoped CSS variables so a dense log table and a resource detail view can share the same typography, colors and spacing.
 
-[Documentation](https://noxfabricai.github.io/nf-ui/) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Releases](https://github.com/noxfabricai/nf-ui/releases)
+[Documentation](https://noxfabricai.github.io/nf-ui/) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Changelog](CHANGELOG.md)
 
 ## Compatibility
 
@@ -79,6 +79,10 @@ Native [form controls](https://noxfabricai.github.io/nf-ui/#Field) work with HTM
 
 Navigation, breadcrumbs, route tabs, pagination and table rows render native links and accept the link component of your router. DataTable can show one page of records from a server component without a client module. See the [package guide](packages/ui/README.md#links-and-routing).
 
+## Localization
+
+Translate library text, including accessible names, and show numbers and timestamps for a locale and time zone. Text stays English and times stay in UTC until you set them. See the [package guide](packages/ui/README.md#localization).
+
 ## Identity and governance
 
 Review privilege changes, inspect host authorization decisions, and manage policy, credentials, approval requests, and audit events. The host authorizes all writes, validates revisions, and supplies sanitized metadata.
@@ -112,7 +116,7 @@ Use stable IDs for events, spans and log entries. Keep authorization and sensiti
 
 ## Collections and workspaces
 
-The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 69 components.
+The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 70 components.
 
 | Workflow | Components |
 | --- | --- |
@@ -145,7 +149,7 @@ Run `npm run dev:next` in another terminal for the Next.js examples. Both comman
 | --- | --- |
 | [UI package](packages/ui) | Inspect the public types and scoped styles |
 | [Vite console](apps/vite) | Filter email logs, preview a row and inspect its timeline |
-| [Next.js](apps/next) | Open `/`, `/theme`, `/forms` and `/tables/invoices` for App Router, `/classic`, `/theme-classic`, `/forms-classic` and `/tables-classic/invoices` for Pages Router |
+| [Next.js](apps/next) | Open `/`, `/theme`, `/forms`, `/tables/invoices` and `/locale/de` for App Router, `/classic`, `/theme-classic`, `/forms-classic`, `/tables-classic/invoices` and `/locale-classic/de` for Pages Router |
 
 The console uses synthetic data. Actions and preferences are stored in the browser. The explorer and inspector are reference screens, outside the package API.
 
@@ -160,6 +164,10 @@ Use the [agent index](https://noxfabricai.github.io/nf-ui/llms.txt) for discover
 Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds. Then run `npm run docs`, `npx playwright install chromium --only-shell` and `npm run test:browser` to exercise the production console, docs and Next.js examples in Chromium.
 
 Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
+
+## Upgrades
+
+The [changelog](CHANGELOG.md) covers every release. The [versioning policy](docs/versioning.md) says which parts are public API, what a release can change and how deprecations work.
 
 ## License
 

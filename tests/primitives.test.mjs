@@ -100,11 +100,13 @@ test("pagination renders links or buttons and marks the current page", () => {
   assert.doesNotMatch(links, /<button/);
   assert.match(
     links,
-    /aria-label="Page 5" aria-current="page"[^>]*href="\?page=5"/,
+    /aria-current="page"[^>]*href="\?page=5"[^>]*><span[^>]*>Page 5</,
   );
   assert.match(links, /rel="next"[^>]*href="\?page=6"/);
   assert.deepEqual(
-    [...links.matchAll(/aria-label="Page (\d+)"/g)].map((m) => +m[1]),
+    [...links.matchAll(/>Page (\d+)<\/span><span aria-hidden/g)].map(
+      (m) => +m[1],
+    ),
     [1, 4, 5, 6, 9],
   );
   assert.equal(links.match(/…/g).length, 2);
@@ -116,13 +118,16 @@ test("pagination renders links or buttons and marks the current page", () => {
   const first = render(
     h(ui.Pagination, { page: 1, hasNext: true, onPage() {} }),
   );
-  assert.match(first, /aria-label="Previous page"[^>]*disabled/);
-  assert.doesNotMatch(first, /aria-label="Next page"[^>]*disabled/);
+  assert.match(first, /<button[^>]*disabled=""[^>]*><span[^>]*>Previous page</);
+  assert.doesNotMatch(
+    first,
+    /<button[^>]*disabled=""[^>]*><span[^>]*>Next page</,
+  );
   assert.match(first, /aria-live="polite">Page 1</);
   const last = render(
     h(ui.Pagination, { page: 2, pageCount: 2, getHref: (n) => "?" + n }),
   );
-  assert.match(last, /aria-label="Next page"[^>]*aria-disabled="true"/);
+  assert.match(last, /aria-disabled="true"[^>]*><span[^>]*>Next page</);
   assert.doesNotMatch(last, /href="\?3"/);
 });
 

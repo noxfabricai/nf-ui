@@ -1,5 +1,9 @@
 "use client";
 import { useState } from "react";
+import * as english from "./catalog.js";
+import { formatDate, formatNumber } from "./format-message.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import {
   aggregateSamples,
@@ -17,11 +21,8 @@ export type ChartPanelProps = {
   buckets?: number;
   aggregation?: Aggregation;
   annotations?: { time: number; label: string }[];
+  messages?: MessageOverrides<"ChartPanel">;
 };
-const format = (n: number | null) =>
-  n === null
-    ? "No sample"
-    : n.toLocaleString("en-US", { maximumFractionDigits: 3 });
 const chartColors = 6;
 function Chart({
   title,
@@ -30,7 +31,13 @@ function Chart({
   buckets = 24,
   aggregation = "average",
   annotations = [],
+  messages,
 }: ChartPanelProps) {
+  const { t, locale } = useCopy("ChartPanel", english.ChartPanel, messages);
+  const format = (n: number | null) =>
+    n === null
+      ? t("noSample")
+      : formatNumber(n, locale ?? "en-US", { maximumFractionDigits: 3 });
   const [cursor, setCursor] = useState(0),
     [table, setTable] = useState(false);
   const selected = Math.min(cursor, buckets - 1);
@@ -50,7 +57,7 @@ function Chart({
           current,
           {
             ...current,
-            name: s.label + " · comparison",
+            name: t("comparisonSeries", { series: s.label }),
             prior: true,
             values: aggregateSamples(
               s.points,
@@ -72,7 +79,13 @@ function Chart({
   const timestamp = (i: number, w: { start: number; end: number } = range) =>
     w.start + Math.floor(((w.end - w.start) * i) / buckets);
   const stamp = (i: number, w: { start: number; end: number } = range) =>
-    localTime(timestamp(i, w), range.zone).replace("T", " ");
+    locale
+      ? formatDate(timestamp(i, w), locale, {
+          timeZone: range.zone,
+          dateStyle: "medium",
+          timeStyle: "medium",
+        })
+      : localTime(timestamp(i, w), range.zone).replace("T", " ");
   const notes = (i: number) =>
     annotations
       .filter(
@@ -106,10 +119,10 @@ function Chart({
           {title} · {unit}
         </strong>
         <span className="nf-muted">
-          {aggregation} · {range.zone}
+          {t(aggregation)} · {range.zone}
         </span>
         <Button aria-pressed={table} onClick={() => setTable(!table)}>
-          {table ? "Hide table" : "Show table"}
+          {table ? t("hideTable") : t("showTable")}
         </Button>
       </div>
       <div className="nf-row">
@@ -122,11 +135,11 @@ function Chart({
       </div>
       {range.comparison && (
         <div className="nf-muted">
-          Comparison · {stamp(0, range.comparison)} –{" "}
+          {t("comparison")} · {stamp(0, range.comparison)} –{" "}
           {stamp(buckets, range.comparison)}
         </div>
       )}
-      {!values.length && <span role="status">No samples in this period</span>}
+      {!values.length && <span role="status">{t("noSamples")}</span>}
       <div
         className="nf-plot"
         onPointerMove={(e) => {
@@ -205,7 +218,7 @@ function Chart({
         type="range"
         min="0"
         max={buckets - 1}
-        aria-label={"Inspect " + title + " " + unit}
+        aria-label={t("inspect", { chart: title + " " + unit })}
         value={selected}
         aria-valuetext={readout(selected)}
         onChange={(e) => setCursor(+e.target.value)}
@@ -216,14 +229,14 @@ function Chart({
           <table aria-label={title + " " + unit}>
             <thead>
               <tr>
-                <th scope="col">Time</th>
-                {range.comparison && <th scope="col">Comparison time</th>}
+                <th scope="col">{t("time")}</th>
+                {range.comparison && <th scope="col">{t("comparisonTime")}</th>}
                 {data.map((s, i) => (
                   <th key={i} scope="col">
                     {s.name} ({unit})
                   </th>
                 ))}
-                <th scope="col">Annotation</th>
+                <th scope="col">{t("annotation")}</th>
               </tr>
             </thead>
             <tbody>
@@ -247,11 +260,12 @@ function Chart({
   );
 }
 export function ChartPanel(props: ChartPanelProps) {
+  const { t } = useCopy("ChartPanel", english.ChartPanel, props.messages);
   const units = Array.from(new Set(props.series.map((s) => s.unit)));
   return (
     <div className="nf-box nf-stack nf-observe">
       {!units.length
-        ? "No matching series"
+        ? t("noSeries")
         : units.map((unit) => (
             <Chart
               key={unit}
@@ -262,8 +276,12 @@ export function ChartPanel(props: ChartPanelProps) {
     </div>
   );
 }
-export type MetricsExplorerProps = ChartPanelProps;
-export function MetricsExplorer(props: MetricsExplorerProps) {
+export type MetricsExplorerProps = Omit<ChartPanelProps, "messages"> & {
+  /** Text of the filters. The chart uses the text of ChartPanel. */
+  messages?: MessageOverrides<"MetricsExplorer">;
+};
+export function MetricsExplorer({ messages, ...props }: MetricsExplorerProps) {
+  const { t } = useCopy("MetricsExplorer", english.MetricsExplorer, messages);
   const [filters, setFilters] = useState<Record<string, string>>({}),
     [aggregate, setAggregate] = useState<Aggregation>(
       props.aggregation ?? "average",
@@ -278,13 +296,15 @@ export function MetricsExplorer(props: MetricsExplorerProps) {
     <div className="nf-stack">
       <div className="nf-box nf-row nf-observe">
         <label>
-          Aggregation{" "}
+          {t("aggregation")}{" "}
           <select
             value={aggregate}
             onChange={(e) => setAggregate(e.target.value as Aggregation)}
           >
-            {["average", "sum", "min", "max"].map((a) => (
-              <option key={a}>{a}</option>
+            {(["average", "sum", "min", "max"] as const).map((a) => (
+              <option key={a} value={a}>
+                {t(a)}
+              </option>
             ))}
           </select>
         </label>
@@ -295,7 +315,7 @@ export function MetricsExplorer(props: MetricsExplorerProps) {
               value={filters[k] || ""}
               onChange={(e) => setFilters({ ...filters, [k]: e.target.value })}
             >
-              <option value="">All</option>
+              <option value="">{t("all")}</option>
               {Array.from(
                 new Set(props.series.map((s) => s.dimensions?.[k])),
               ).map((v) => v && <option key={v}>{v}</option>)}
@@ -313,7 +333,13 @@ export type AlertRuleEditorProps = {
   samples: (number | null)[];
   initial: AlertRule;
   onSave: (rule: AlertRule) => Promise<void>;
+  messages?: MessageOverrides<"AlertRuleEditor">;
 };
+const missingSummary = {
+  ignore: "missingIgnore",
+  breach: "missingBreach",
+  recover: "missingRecover",
+} as const;
 function destinationValid(value: string) {
   if (/^[^\s@:/]+@[^\s@:/]+\.[^\s@:/]+$/.test(value)) return true;
   if (!/^https:\/\/[^\s]+$/i.test(value)) return false;
@@ -334,9 +360,15 @@ export function AlertRuleEditor({
   samples,
   initial,
   onSave,
+  messages,
 }: AlertRuleEditorProps) {
+  const { t, number } = useCopy(
+    "AlertRuleEditor",
+    english.AlertRuleEditor,
+    messages,
+  );
   const [rule, setRule] = useState(initial),
-    [status, setStatus] = useState(""),
+    [status, setStatus] = useState<"" | "invalid" | "saved" | "saveFailed">(""),
     [busy, setBusy] = useState(false);
   function update(change: Partial<AlertRule>) {
     setRule({ ...rule, ...change });
@@ -349,17 +381,15 @@ export function AlertRuleEditor({
   const results = valid ? evaluateAlert(samples, rule) : [];
   async function submit() {
     if (!valid || !destinationValid(rule.destination)) {
-      setStatus(
-        "Enter a valid threshold, positive window and email or HTTPS destination.",
-      );
+      setStatus("invalid");
       return;
     }
     setBusy(true);
     try {
       await onSave(rule);
-      setStatus("Rule saved");
+      setStatus("saved");
     } catch {
-      setStatus("Save failed. Check the destination and retry.");
+      setStatus("saveFailed");
     } finally {
       setBusy(false);
     }
@@ -368,21 +398,21 @@ export function AlertRuleEditor({
     <div className="nf-box nf-stack nf-observe">
       <code>{query}</code>
       <fieldset disabled={busy} className="nf-row">
-        <legend>Evaluation</legend>
+        <legend>{t("evaluation")}</legend>
         <label>
-          Direction{" "}
+          {t("direction")}{" "}
           <select
             value={rule.direction}
             onChange={(e) =>
               update({ direction: e.target.value as AlertRule["direction"] })
             }
           >
-            <option>above</option>
-            <option>below</option>
+            <option value="above">{t("above")}</option>
+            <option value="below">{t("below")}</option>
           </select>
         </label>
         <label>
-          Threshold{" "}
+          {t("threshold")}{" "}
           <input
             type="number"
             step="any"
@@ -391,7 +421,7 @@ export function AlertRuleEditor({
           />
         </label>
         <label>
-          Window (samples){" "}
+          {t("window")}{" "}
           <input
             type="number"
             min={1}
@@ -400,20 +430,20 @@ export function AlertRuleEditor({
           />
         </label>
         <label>
-          Missing data{" "}
+          {t("missingData")}{" "}
           <select
             value={rule.missing}
             onChange={(e) =>
               update({ missing: e.target.value as AlertRule["missing"] })
             }
           >
-            <option>ignore</option>
-            <option>breach</option>
-            <option>recover</option>
+            <option value="ignore">{t("ignore")}</option>
+            <option value="breach">{t("breach")}</option>
+            <option value="recover">{t("recover")}</option>
           </select>
         </label>
         <label>
-          Destination{" "}
+          {t("destination")}{" "}
           <input
             value={rule.destination}
             onChange={(e) => update({ destination: e.target.value })}
@@ -425,30 +455,28 @@ export function AlertRuleEditor({
           <div className="nf-row">
             {results.map((state, i) => (
               <span key={i} className="nf-chip" data-result={state}>
-                {samples[i] ?? "—"} · {state}
+                {samples[i] == null ? "—" : number(samples[i])} · {t(state)}
               </span>
             ))}
           </div>
           <div>
-            Fire after {rule.window} consecutive samples {rule.direction}{" "}
-            {rule.threshold}. Recover on the first sample{" "}
-            {rule.direction === "above" ? "at or below" : "at or above"}{" "}
-            {rule.threshold}. Missing samples{" "}
-            {rule.missing === "ignore"
-              ? "leave the count unchanged"
-              : rule.missing === "recover"
-                ? "reset the count"
-                : "count as breaches"}
-            .
+            {t(rule.direction === "above" ? "fireAbove" : "fireBelow", {
+              count: rule.window,
+              threshold: rule.threshold,
+            })}{" "}
+            {t(rule.direction === "above" ? "recoverAbove" : "recoverBelow", {
+              threshold: rule.threshold,
+            })}{" "}
+            {t(missingSummary[rule.missing])}
           </div>
         </>
       )}
       <div>
         <Button tone="primary" isLoading={busy} onClick={submit}>
-          Save rule
+          {t("save")}
         </Button>
       </div>
-      <span role="status">{status}</span>
+      <span role="status">{status && t(status)}</span>
     </div>
   );
 }

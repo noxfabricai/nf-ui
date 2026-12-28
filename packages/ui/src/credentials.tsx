@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
+import * as english from "./catalog.js";
+import { Timestamp, useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { ConfirmDialog, Dialog } from "./dialog.js";
 import { Checkbox, Field, Select, TextArea, TextInput } from "./forms.js";
 import { Notice } from "./layout.js";
 import { reviewNetworks } from "./governance-models.js";
+import { secretDialog } from "./shared-messages.js";
 
 type Choice = { id: string; label: string };
 export type ScopePickerProps = {
@@ -13,16 +17,19 @@ export type ScopePickerProps = {
   selected: string[];
   onChange: (scopes: string[]) => void;
   disabled?: boolean;
+  messages?: MessageOverrides<"ScopePicker">;
 };
 export function ScopePicker({
   scopes,
   selected,
   onChange,
   disabled,
+  messages,
 }: ScopePickerProps) {
+  const { t } = useCopy("ScopePicker", english.ScopePicker, messages);
   return (
     <fieldset disabled={disabled} className="nf-row">
-      <legend>Scopes</legend>
+      <legend>{t("label")}</legend>
       {scopes.map((scope) => (
         <Checkbox
           key={scope.id}
@@ -45,18 +52,24 @@ function SecretDialog({
   secret,
   onClose,
   returnFocusRef,
+  owner,
+  messages,
 }: {
   secret: string;
   onClose: () => void;
   returnFocusRef?: RefObject<HTMLElement | null>;
+  /** The component whose text it uses. */
+  owner: "ApiKeyManager" | "SecretManager";
+  messages?: MessageOverrides<"ApiKeyManager" | "SecretManager">;
 }) {
+  const { t } = useCopy(owner, secretDialog, messages);
   return (
     <Dialog
-      title="Credential value"
-      description="Store this value securely before dismissing it."
+      title={t("valueTitle")}
+      description={t("valueDescription")}
       onClose={onClose}
       returnFocusRef={returnFocusRef}
-      footer={<Button onClick={onClose}>Dismiss value</Button>}
+      footer={<Button onClick={onClose}>{t("dismissValue")}</Button>}
     >
       <code className="nf-secret">{secret}</code>
     </Dialog>
@@ -87,9 +100,17 @@ export type ApiKeyManagerProps = {
   onCreate: (input: ApiKeyDraft) => Promise<{ secret: string }>;
   onRotate: (id: string) => Promise<{ secret: string }>;
   onRevoke: (id: string) => Promise<void>;
+  messages?: MessageOverrides<"ApiKeyManager">;
 };
-const operationFailed =
-  "Could not complete the credential operation. Refresh key metadata before retrying.";
+const keyHeadings = [
+  "key",
+  "environment",
+  "scopes",
+  "expiry",
+  "lastUsed",
+  "rotation",
+  "actions",
+] as const;
 export function ApiKeyManager({
   keys,
   scopes,
@@ -97,7 +118,9 @@ export function ApiKeyManager({
   onCreate,
   onRotate,
   onRevoke,
+  messages,
 }: ApiKeyManagerProps) {
+  const { t } = useCopy("ApiKeyManager", english.ApiKeyManager, messages);
   const [form, setForm] = useState({
     name: "",
     environment: "",
@@ -111,8 +134,10 @@ export function ApiKeyManager({
   }>();
   const [shown, setShown] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [error, setError] = useState<
+    "" | "incomplete" | "reviewNetworks" | "invalidNetworks" | "failed"
+  >("");
+  const [revoked, setRevoked] = useState(false);
   const running = useRef(false);
   // The control that opened a dialog, or the table once that control is disabled.
   const origin = useRef<HTMLElement | null>(null);
@@ -122,6 +147,7 @@ export function ApiKeyManager({
   const key = keys.find(
     (k) => k.id === confirmation?.id && k.rotationState !== "revoked",
   );
+  const revoking = confirmation?.action === "revoke";
   async function execute(mode: "create" | "rotate" | "revoke") {
     if (running.current || shown) return;
     if (mode !== "create" && !key) return;
@@ -135,9 +161,7 @@ export function ApiKeyManager({
         !Number.isFinite(expiry) ||
         expiry <= Date.now()
       ) {
-        setError(
-          "Enter a name, environment, at least one scope and a future UTC expiry.",
-        );
+        setError("incomplete");
         return;
       }
       try {
@@ -148,7 +172,7 @@ export function ApiKeyManager({
             .filter(Boolean),
         );
         if (result.issues.length || result.unrestricted) {
-          setError("Review overlapping or unrestricted network entries.");
+          setError("reviewNetworks");
           return;
         }
         draft = {
@@ -159,14 +183,14 @@ export function ApiKeyManager({
           allowlist: result.networks,
         };
       } catch {
-        setError("Enter valid IPv4 or IPv6 ranges.");
+        setError("invalidNetworks");
         return;
       }
     }
     running.current = true;
     setBusy(true);
     setError("");
-    setMessage("");
+    setRevoked(false);
     try {
       if (mode === "revoke") {
         // The host may disable or remove the row before this resolves.
@@ -178,7 +202,7 @@ export function ApiKeyManager({
           origin.current = opener;
           throw reason;
         }
-        setMessage("Key revoked.");
+        setRevoked(true);
       } else {
         const result =
           mode === "create" ? await onCreate(draft!) : await onRotate(key!.id);
@@ -193,7 +217,7 @@ export function ApiKeyManager({
     } catch (reason) {
       // The confirmation dialog shows its own message.
       if (mode !== "create") throw reason;
-      setError(operationFailed);
+      setError("failed");
     } finally {
       running.current = false;
       setBusy(false);
@@ -202,20 +226,12 @@ export function ApiKeyManager({
   return (
     <div className="nf-box nf-stack nf-life">
       <div className="nf-overflow" ref={table} tabIndex={-1}>
-        <table aria-label="API keys">
+        <table aria-label={t("label")}>
           <thead>
             <tr>
-              {[
-                "Key",
-                "Environment",
-                "Scopes",
-                "Expiry",
-                "Last used",
-                "Rotation",
-                "Actions",
-              ].map((c) => (
-                <th scope="col" key={c}>
-                  {c}
+              {keyHeadings.map((key) => (
+                <th scope="col" key={key}>
+                  {t(key)}
                 </th>
               ))}
             </tr>
@@ -228,30 +244,42 @@ export function ApiKeyManager({
                 </th>
                 <td>{k.environment}</td>
                 <td>{k.scopes.join(", ")}</td>
-                <td>{k.expiresAt ?? "No expiry supplied"}</td>
-                <td>{k.lastUsedAt ?? "Never"}</td>
-                <td>{k.rotationState}</td>
+                <td>
+                  {k.expiresAt == null ? (
+                    t("noExpiry")
+                  ) : (
+                    <Timestamp value={k.expiresAt} />
+                  )}
+                </td>
+                <td>
+                  {k.lastUsedAt == null ? (
+                    t("never")
+                  ) : (
+                    <Timestamp value={k.lastUsedAt} />
+                  )}
+                </td>
+                <td>{t(k.rotationState)}</td>
                 <td>
                   <div className="nf-row">
                     <Button
                       disabled={k.rotationState === "revoked"}
                       onClick={(e) => {
                         origin.current = e.currentTarget;
-                        setMessage("");
+                        setRevoked(false);
                         setConfirmation({ id: k.id, action: "rotate" });
                       }}
                     >
-                      Rotate {k.name}
+                      {t("rotate", { name: k.name })}
                     </Button>
                     <Button
                       disabled={k.rotationState === "revoked"}
                       onClick={(e) => {
                         origin.current = e.currentTarget;
-                        setMessage("");
+                        setRevoked(false);
                         setConfirmation({ id: k.id, action: "revoke" });
                       }}
                     >
-                      Revoke {k.name}
+                      {t("revoke", { name: k.name })}
                     </Button>
                   </div>
                 </td>
@@ -262,22 +290,20 @@ export function ApiKeyManager({
       </div>
       {confirmation && key && (
         <ConfirmDialog
-          title={`Confirm ${confirmation.action} for ${key.name}?`}
-          description={
-            confirmation.action === "revoke"
-              ? "Clients that use this key will lose access."
-              : "A new value is created and shown once."
-          }
-          tone={confirmation.action === "revoke" ? "danger" : "primary"}
-          confirmLabel={"Confirm " + confirmation.action}
-          errorMessage={operationFailed}
+          title={t(revoking ? "revokeTitle" : "rotateTitle", {
+            name: key.name,
+          })}
+          description={t(revoking ? "revokeDescription" : "rotateDescription")}
+          tone={revoking ? "danger" : "primary"}
+          confirmLabel={t(revoking ? "confirmRevoke" : "confirmRotate")}
+          errorMessage={t("failed")}
           returnFocusRef={origin}
           onConfirm={() => execute(confirmation.action)}
           onCancel={() => setConfirmation(undefined)}
         />
       )}
       {confirmation && !key && !busy && (
-        <p role="status">The key is no longer available for this action.</p>
+        <p role="status">{t("keyUnavailable")}</p>
       )}
       <form
         className="nf-stack"
@@ -288,21 +314,21 @@ export function ApiKeyManager({
         }}
       >
         <fieldset className="nf-stack" disabled={busy}>
-          <legend>Create an API key</legend>
-          <Field label="Key name" required>
+          <legend>{t("create")}</legend>
+          <Field label={t("name")} required>
             <TextInput
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
           </Field>
-          <Field label="Environment" required>
+          <Field label={t("environment")} required>
             <Select
               value={form.environment}
               onChange={(e) =>
                 setForm({ ...form, environment: e.target.value })
               }
             >
-              <option value="">Choose an environment</option>
+              <option value="">{t("chooseEnvironment")}</option>
               {environments.map((env) => (
                 <option key={env.id} value={env.id}>
                   {env.label}
@@ -310,7 +336,7 @@ export function ApiKeyManager({
               ))}
             </Select>
           </Field>
-          <Field label="Expiry date (UTC)" required>
+          <Field label={t("expiryDate")} required>
             <TextInput
               type="date"
               value={form.expiresAt}
@@ -322,11 +348,7 @@ export function ApiKeyManager({
             selected={validIds}
             onChange={setSelected}
           />
-          <Field
-            label="Network restrictions"
-            optional
-            hint="One IPv4 or IPv6 range per line."
-          >
+          <Field label={t("networks")} optional hint={t("networksHint")}>
             <TextArea
               code
               value={form.networks}
@@ -335,23 +357,25 @@ export function ApiKeyManager({
           </Field>
           <div>
             <Button type="submit" tone="primary">
-              Create key
+              {t("submit")}
             </Button>
           </div>
         </fieldset>
       </form>
       {error && (
         <Notice role="alert" tone="danger">
-          {error}
+          {t(error)}
         </Notice>
       )}
-      {message && (
+      {revoked && (
         <Notice role="status" tone="success">
-          {message}
+          {t("keyRevoked")}
         </Notice>
       )}
       {shown && (
         <SecretDialog
+          owner="ApiKeyManager"
+          messages={messages}
           secret={shown}
           onClose={destroy}
           returnFocusRef={origin}
@@ -372,11 +396,26 @@ export type SecretManagerProps = {
   name: string;
   versions: SecretVersion[];
   onReveal?: (versionId: string) => Promise<string>;
+  messages?: MessageOverrides<"SecretManager">;
 };
+const secretHeadings = [
+  "version",
+  "created",
+  "expiry",
+  "state",
+  "rotationHealth",
+  "value",
+] as const;
 export function SecretManager(props: SecretManagerProps) {
   return <SecretHistory key={props.name} {...props} />;
 }
-function SecretHistory({ name, versions, onReveal }: SecretManagerProps) {
+function SecretHistory({
+  name,
+  versions,
+  onReveal,
+  messages,
+}: SecretManagerProps) {
+  const { t } = useCopy("SecretManager", english.SecretManager, messages);
   const [shown, setShown] = useState<{ version: string; value: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -406,19 +445,12 @@ function SecretHistory({ name, versions, onReveal }: SecretManagerProps) {
     <div className="nf-box nf-stack nf-life">
       <strong>{name}</strong>
       <div className="nf-overflow">
-        <table aria-label="Secret versions">
+        <table aria-label={t("label")}>
           <thead>
             <tr>
-              {[
-                "Version",
-                "Created",
-                "Expiry",
-                "State",
-                "Rotation health",
-                "Value",
-              ].map((x) => (
-                <th scope="col" key={x}>
-                  {x}
+              {secretHeadings.map((key) => (
+                <th scope="col" key={key}>
+                  {t(key)}
                 </th>
               ))}
             </tr>
@@ -427,9 +459,17 @@ function SecretHistory({ name, versions, onReveal }: SecretManagerProps) {
             {versions.map((v) => (
               <tr key={v.id}>
                 <th scope="row">{v.id}</th>
-                <td>{v.createdAt}</td>
-                <td>{v.expiresAt ?? "No expiry supplied"}</td>
-                <td>{v.active ? "Active" : "Previous"}</td>
+                <td>
+                  <Timestamp value={v.createdAt} />
+                </td>
+                <td>
+                  {v.expiresAt == null ? (
+                    t("noExpiry")
+                  ) : (
+                    <Timestamp value={v.expiresAt} />
+                  )}
+                </td>
+                <td>{t(v.active ? "active" : "previous")}</td>
                 <td>
                   <StatusIndicator
                     status={
@@ -440,7 +480,7 @@ function SecretHistory({ name, versions, onReveal }: SecretManagerProps) {
                           : "danger"
                     }
                   >
-                    {v.rotationHealth}
+                    {t(v.rotationHealth)}
                   </StatusIndicator>
                 </td>
                 <td>
@@ -449,7 +489,7 @@ function SecretHistory({ name, versions, onReveal }: SecretManagerProps) {
                       disabled={busy || !!shown}
                       onClick={() => reveal(v.id)}
                     >
-                      Reveal {v.id}
+                      {t("reveal", { version: v.id })}
                     </Button>
                   )}
                 </td>
@@ -458,9 +498,11 @@ function SecretHistory({ name, versions, onReveal }: SecretManagerProps) {
           </tbody>
         </table>
       </div>
-      {error && <p role="alert">The value could not be retrieved.</p>}
+      {error && <p role="alert">{t("failed")}</p>}
       {visible && (
         <SecretDialog
+          owner="SecretManager"
+          messages={messages}
           secret={visible.value}
           onClose={() => setShown(undefined)}
         />

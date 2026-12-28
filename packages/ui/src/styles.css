@@ -822,7 +822,7 @@ div.nf-foot {
   font-size: var(--nf-text-sm);
   border-top: 1px solid var(--nf-line);
 }
-.nf-foot span {
+.nf-foot > span {
   margin-right: auto;
 }
 .nf-workspace {

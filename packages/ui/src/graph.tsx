@@ -1,5 +1,8 @@
 "use client";
 import { useId, useMemo, useState } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import {
   affectedResources,
@@ -13,6 +16,7 @@ export type DependencyGraphProps = {
   onSelect?: (resource: ResourceNode) => void;
   /** IDs of resources with a proposed change. Their transitive dependents are marked affected. */
   proposed?: string[];
+  messages?: MessageOverrides<"DependencyGraph">;
 };
 const zooms = [0.5, 0.75, 1, 1.25, 1.5];
 
@@ -21,7 +25,13 @@ export function DependencyGraph({
   selected,
   onSelect,
   proposed = [],
+  messages,
 }: DependencyGraphProps) {
+  const { t, number } = useCopy(
+    "DependencyGraph",
+    english.DependencyGraph,
+    messages,
+  );
   const marker = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [own, setOwn] = useState("");
   const [zoom, setZoom] = useState(2);
@@ -57,11 +67,15 @@ export function DependencyGraph({
   }, [resources, key]);
   const changed = new Set(proposed);
   const active = layout.nodes.get(selected ?? own) ?? resources[0];
-  if (!active) return <div>No resources</div>;
+  if (!active) return <div>{t("empty")}</div>;
   const label = (id: string) => layout.nodes.get(id)?.label ?? id;
-  const names = (ids: string[]) => ids.map(label).join(", ") || "nothing";
+  const names = (ids: string[]) => ids.map(label).join(", ") || t("nothing");
   const state = (id: string) =>
-    changed.has(id) ? "Changing" : affected.has(id) ? "Affected" : "";
+    changed.has(id) ? "changing" : affected.has(id) ? "affected" : undefined;
+  const stateName = (id: string) => {
+    const current = state(id);
+    return current && t(current);
+  };
   function choose(resource: ResourceNode) {
     setOwn(resource.id);
     onSelect?.(resource);
@@ -69,19 +83,19 @@ export function DependencyGraph({
   const scale = zooms[zoom];
   return (
     <div className="nf-box nf-stack nf-observe nf-graph">
-      <div className="nf-row" role="group" aria-label="Zoom">
+      <div className="nf-row" role="group" aria-label={t("zoom")}>
         <Button
-          aria-label="Zoom out"
+          aria-label={t("zoomOut")}
           disabled={!zoom}
           onClick={() => setZoom(zoom - 1)}
         >
           −
         </Button>
-        <Button aria-label="Reset zoom" onClick={() => setZoom(2)}>
-          {scale * 100}%
+        <Button aria-label={t("resetZoom")} onClick={() => setZoom(2)}>
+          {number(scale * 100)}%
         </Button>
         <Button
-          aria-label="Zoom in"
+          aria-label={t("zoomIn")}
           disabled={zoom === zooms.length - 1}
           onClick={() => setZoom(zoom + 1)}
         >
@@ -92,7 +106,7 @@ export function DependencyGraph({
         className="nf-overflow"
         tabIndex={0}
         role="region"
-        aria-label="Resource graph"
+        aria-label={t("graph")}
       >
         <div
           style={{
@@ -157,14 +171,18 @@ export function DependencyGraph({
                   key={r.id}
                   style={{ left: at.x, top: at.y }}
                   aria-pressed={active.id === r.id}
-                  data-change={state(r.id).toLowerCase() || undefined}
+                  data-change={state(r.id)}
                   onClick={() => choose(r)}
                 >
                   <strong>{r.label}</strong>
-                  <span>Depends on {r.dependsOn.length}</span>
                   <span>
-                    {state(r.id) ||
-                      `Used by ${layout.usedBy.get(r.id)!.length}`}
+                    {t("dependsOnCount", { count: r.dependsOn.length })}
+                  </span>
+                  <span>
+                    {stateName(r.id) ??
+                      t("usedByCount", {
+                        count: layout.usedBy.get(r.id)!.length,
+                      })}
                   </span>
                 </button>
               );
@@ -176,17 +194,17 @@ export function DependencyGraph({
         <strong>{active.label}</strong>
         {active.description && ` · ${active.description}`}
         <br />
-        Depends on {names(active.dependsOn)} · Used by{" "}
-        {names(layout.usedBy.get(active.id)!)}
+        {t("dependsOn", { resources: names(active.dependsOn) })} ·{" "}
+        {t("usedBy", { resources: names(layout.usedBy.get(active.id)!) })}
         {!!proposed.length && (
           <>
             <br />
-            Affected dependents · {names([...affected])}
+            {t("affectedDependents", { resources: names([...affected]) })}
           </>
         )}
       </div>
       <details>
-        <summary>Text view · {resources.length} resources</summary>
+        <summary>{t("textView", { count: resources.length })}</summary>
         <ul>
           {resources.map((r) => (
             <li key={r.id}>
@@ -196,9 +214,11 @@ export function DependencyGraph({
               >
                 {r.label}
               </Button>{" "}
-              depends on {names(r.dependsOn)}; used by{" "}
-              {names(layout.usedBy.get(r.id)!)}
-              {state(r.id) && ` · ${state(r.id)}`}
+              {t("relations", {
+                dependencies: names(r.dependsOn),
+                dependents: names(layout.usedBy.get(r.id)!),
+              })}
+              {state(r.id) && ` · ${stateName(r.id)}`}
             </li>
           ))}
         </ul>

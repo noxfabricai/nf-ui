@@ -797,7 +797,7 @@ aside .nf-nav :is(button, a) {
 .app .nf-grid td .nf-status {
   font-size: 12px;
 }
-.app .nf-grid .nf-foot span {
+.app .nf-grid .nf-foot > span {
   font-size: 13px;
 }
 .app .nf-dialog {

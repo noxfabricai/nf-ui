@@ -6,6 +6,9 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import type { StatusIndicatorProps } from "./primitives.js";
 
 export type ToastProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
@@ -17,6 +20,7 @@ export type ToastProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
   /** Milliseconds before onDismiss. Use null to wait for the user. */
   duration?: number | null;
   onDismiss: () => void;
+  messages?: MessageOverrides<"Toast">;
   testId?: string;
 };
 /** Keep it mounted, so screen readers know the live region before it changes. */
@@ -26,10 +30,12 @@ export function Toast({
   action,
   duration = 6000,
   onDismiss,
+  messages,
   testId,
   className = "",
   ...rest
 }: ToastProps) {
+  const { t } = useCopy("Toast", english.Toast, messages);
   const [hovered, setHovered] = useState(false),
     [focused, setFocused] = useState(false);
   const dismiss = useRef(onDismiss),
@@ -82,7 +88,7 @@ export function Toast({
           <button
             type="button"
             className="nf-toast-dismiss"
-            aria-label="Dismiss notification"
+            aria-label={t("dismiss")}
             onClick={() => {
               origin.current?.focus();
               onDismiss();

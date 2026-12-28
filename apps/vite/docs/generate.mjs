@@ -44,6 +44,10 @@ const links = [
   "",
   catalog.models.import + " — " + catalog.models.exports.join(", "),
   "",
+  "## Localization",
+  "",
+  catalog.localization.import + " — " + catalog.localization.exports.join(", "),
+  "",
   "## Components",
   "",
   ...catalogData.components.map(
@@ -52,6 +56,11 @@ const links = [
 ].join("\n");
 writeFileSync(out + "llms.txt", links + "\n");
 const types = [
+  "format-message",
+  "model-messages",
+  "catalog",
+  "messages",
+  "locale",
   "primitives",
   "links",
   "cells",

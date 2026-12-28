@@ -1,6 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import * as english from "./catalog.js";
+import { Timestamp, useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { DiffViewer } from "./configuration.js";
 
@@ -32,6 +35,7 @@ export type ApprovalPanelProps = {
     reason: string;
   }) => Promise<ApprovalRequest>;
   onRefresh?: () => Promise<ApprovalRequest>;
+  messages?: MessageOverrides<"ApprovalPanel">;
 };
 export function ApprovalPanel(props: ApprovalPanelProps) {
   return (
@@ -51,11 +55,13 @@ function ApprovalReview({
   requireReason,
   onDecide,
   onRefresh,
+  messages,
 }: ApprovalPanelProps) {
+  const { t } = useCopy("ApprovalPanel", english.ApprovalPanel, messages);
   const [fresh, setFresh] = useState<ApprovalRequest>();
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"" | "failed" | "refreshFailed">("");
   const [stale, setStale] = useState(false);
   const pending = useRef(false);
   const current = fresh ?? request;
@@ -83,9 +89,7 @@ function ApprovalReview({
       setReason("");
     } catch {
       setStale(true);
-      setError(
-        "Decision could not be recorded. Refresh the request before trying again.",
-      );
+      setError("failed");
     } finally {
       pending.current = false;
       setBusy(false);
@@ -103,7 +107,7 @@ function ApprovalReview({
       setStale(false);
       setReason("");
     } catch {
-      setError("Could not refresh this request.");
+      setError("refreshFailed");
     } finally {
       pending.current = false;
       setBusy(false);
@@ -123,20 +127,26 @@ function ApprovalReview({
                 : "danger"
           }
         >
-          {current.status}
+          {t(current.status)}
         </StatusIndicator>
       </div>
       <p>
-        Reviewers · {current.reviewers.join(", ") || "None"} · Approvals ·{" "}
-        {approvals} / {current.requiredApprovals}
+        {t("reviewers", {
+          reviewers: current.reviewers.join(", ") || t("none"),
+        })}{" "}
+        ·{" "}
+        {t("approvals", {
+          count: approvals,
+          required: current.requiredApprovals,
+        })}
       </p>
       {(current.before || current.after) && (
         <DiffViewer before={current.before ?? {}} after={current.after ?? {}} />
       )}
-      <ul aria-label="Decision history">
+      <ul aria-label={t("history")}>
         {current.history.map((d, i) => (
           <li key={i}>
-            {d.reviewer} · {d.decision} · {d.time}
+            {d.reviewer} · {t(d.decision)} · <Timestamp value={d.time} />
             {d.reason && " · " + d.reason}
           </li>
         ))}
@@ -144,7 +154,7 @@ function ApprovalReview({
       {active && (
         <div className="nf-stack">
           <label>
-            Decision reason{" "}
+            {t("reason")}{" "}
             <textarea
               value={reason}
               required={requireReason}
@@ -158,23 +168,23 @@ function ApprovalReview({
               disabled={busy || (requireReason && !reason.trim())}
               onClick={() => decide("approve")}
             >
-              Approve
+              {t("approve")}
             </Button>
             <Button
               tone="danger"
               disabled={busy || (requireReason && !reason.trim())}
               onClick={() => decide("reject")}
             >
-              Reject
+              {t("reject")}
             </Button>
           </div>
         </div>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
       {stale && onRefresh && (
         <div>
           <Button isLoading={busy} onClick={refresh}>
-            Refresh request
+            {t("refresh")}
           </Button>
         </div>
       )}

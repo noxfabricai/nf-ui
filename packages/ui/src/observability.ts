@@ -1,3 +1,5 @@
+import { modelError, timeErrors } from "./model-messages.js";
+
 /** UTC epoch milliseconds. The end of each interval is exclusive. */
 export type TimeWindow = { start: number; end: number };
 export type TimeRange = TimeWindow & { zone: string; comparison?: TimeWindow };
@@ -9,10 +11,10 @@ function verify(window: TimeWindow) {
     !validTime(window.end) ||
     window.start >= window.end
   )
-    throw new RangeError("End must be later than start.");
+    throw modelError(RangeError, timeErrors, "endAfterStart");
 }
 function formatter(zone: string) {
-  if (!zone) throw new RangeError("Enter a time zone.");
+  if (!zone) throw modelError(RangeError, timeErrors, "enterZone");
   return new Intl.DateTimeFormat("sv-SE", {
     timeZone: zone,
     year: "numeric",
@@ -51,10 +53,10 @@ export function resolveTime(
   fold: "earlier" | "later" = "earlier",
 ) {
   if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(local))
-    throw new RangeError("Enter a valid local date and time.");
+    throw modelError(RangeError, timeErrors, "enterLocalTime");
   const target = local.length === 16 ? local + ":00" : local;
   const wall = Date.parse(target + "Z");
-  if (!validTime(wall)) throw new RangeError("Invalid date.");
+  if (!validTime(wall)) throw modelError(RangeError, timeErrors, "invalidDate");
   const candidates = new Set<number>();
   for (const delta of [-86400000, 0, 86400000]) {
     const probe = wall + delta;
@@ -62,9 +64,7 @@ export function resolveTime(
     if (localTime(instant, zone) === target) candidates.add(instant);
   }
   if (!candidates.size)
-    throw new RangeError(
-      "This local time does not exist. Check the date and daylight saving transition.",
-    );
+    throw modelError(RangeError, timeErrors, "missingLocalTime");
   return (fold === "earlier" ? Math.min : Math.max)(...candidates);
 }
 export function encodeTimeRange(range: TimeRange) {

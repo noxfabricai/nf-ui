@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatDate, formatNumber } from "./format-message.js";
 import { StatusIndicator, type StatusIndicatorProps } from "./primitives.js";
 
 export type CellValue = string | number | boolean | Date | null | undefined;
@@ -27,7 +28,7 @@ export type CellFormat =
   | {
       /** Accepts a Date, epoch milliseconds or an ISO string with a zone. */
       type: "date" | "dateTime";
-      /** IANA zone. Defaults to UTC. */
+      /** IANA zone. Defaults to the zone of LocaleProvider, or UTC. */
       timeZone?: string;
     }
   | { type: "boolean"; trueLabel?: string; falseLabel?: string }
@@ -47,46 +48,57 @@ const isNumeric = (format?: CellFormat) =>
 export const cellAlign = (format?: CellFormat, align?: "start" | "end") =>
   align ?? (isNumeric(format) ? "end" : "start");
 
-/** Builds the Intl formatters once per column. Returns null for no value. */
+/** A date without a time names a day, so it stays the same in every zone. */
+const isDay = (value: CellValue) =>
+  typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
+export type CellDefaults = {
+  locale: string;
+  /** Used by columns that do not set a zone. */
+  timeZone?: string;
+  yes: string;
+  no: string;
+};
+
+/** Builds one function per column. It returns null for no value. */
 export function cellFormatter(
   format: CellFormat | undefined,
-  locale: string,
+  { locale, timeZone: defaultZone = "UTC", yes, no }: CellDefaults,
 ): (value: CellValue) => ReactNode {
-  const date = (withTime: boolean, timeZone = "UTC") => {
-    const intl = new Intl.DateTimeFormat(locale, {
-      timeZone,
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-      ...(withTime && {
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-        timeZoneName: "short",
-      }),
-    });
+  const date = (withTime: boolean, timeZone?: string) => {
     return (value: CellValue) => {
       const time = new Date(value as string | number | Date);
       if (Number.isNaN(time.getTime())) return String(value);
       const exact = time.toISOString();
       return (
         <time dateTime={exact} title={exact}>
-          {intl.format(time)}
+          {formatDate(time, locale, {
+            timeZone: timeZone ?? (isDay(value) ? "UTC" : defaultZone),
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            ...(withTime && {
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+              timeZoneName: "short",
+            }),
+          })}
         </time>
       );
     };
   };
-  const number = (options: Intl.NumberFormatOptions) => {
-    const intl = new Intl.NumberFormat(locale, options);
-    return (value: CellValue) =>
-      Number.isFinite(Number(value))
-        ? intl.format(Number(value))
-        : String(value);
-  };
+  const number = (options: Intl.NumberFormatOptions) => (value: CellValue) =>
+    Number.isFinite(Number(value))
+      ? formatNumber(Number(value), locale, options)
+      : String(value);
   const flag =
-    (yes = "Yes", no = "No") =>
+    (trueLabel = yes, falseLabel = no) =>
     (value: CellValue) =>
-      typeof value === "boolean" ? (value ? yes : no) : String(value);
+      typeof value === "boolean"
+        ? value
+          ? trueLabel
+          : falseLabel
+        : String(value);
   const build = (): ((value: CellValue) => ReactNode) => {
     switch (format?.type) {
       case "code":

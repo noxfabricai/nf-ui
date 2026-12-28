@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 export type PolicyStatement = {
   effect: "allow" | "deny";
@@ -16,7 +19,9 @@ export type PolicyEditorProps = {
   value: PolicyDocument;
   onChange: (value: PolicyDocument) => void;
   validate?: (value: PolicyDocument) => string[];
+  messages?: MessageOverrides<"PolicyEditor">;
 };
+type Problem = "incomplete" | "syntax" | "unsupported" | "emptyValues";
 
 function strings(value: unknown): value is string[] {
   return (
@@ -43,9 +48,18 @@ function check(value: unknown): value is PolicyDocument {
     )
   );
 }
-export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
+export function PolicyEditor({
+  value,
+  onChange,
+  validate,
+  messages,
+}: PolicyEditorProps) {
+  const { t } = useCopy("PolicyEditor", english.PolicyEditor, messages);
   const [source, setSource] = useState<string | null>(null);
-  const [problem, setProblem] = useState("");
+  // Issues from the host come with their text.
+  const [problem, setProblem] = useState<Problem | { text: string } | null>(
+    null,
+  );
   const [review, setReview] = useState(false);
   const [visual, setVisual] = useState<PolicyDocument | null>(null);
   const text = JSON.stringify(value, null, 2);
@@ -61,15 +75,15 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
   const errors = validate?.(draft) ?? [];
   function publish(next: PolicyDocument) {
     if (!check(next)) {
-      setProblem("Each statement requires an effect, actions and resources.");
+      setProblem("incomplete");
       return false;
     }
     const issues = validate?.(next) ?? [];
     if (issues.length) {
-      setProblem(issues.join(" "));
+      setProblem({ text: issues.join(" ") });
       return false;
     }
-    setProblem("");
+    setProblem(null);
     onChange(next);
     return true;
   }
@@ -77,12 +91,12 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
     try {
       const parsed: unknown = JSON.parse(source ?? text);
       if (!check(parsed)) {
-        setProblem("Each statement requires an effect, actions and resources.");
+        setProblem("incomplete");
         return null;
       }
       return parsed;
     } catch {
-      setProblem("Check JSON syntax.");
+      setProblem("syntax");
       return null;
     }
   }
@@ -111,18 +125,16 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
                 ),
               )
             ) {
-              setProblem(
-                "This policy contains clauses that require JSON mode.",
-              );
+              setProblem("unsupported");
               return;
             }
             setVisual(next);
             setSource(null);
-            setProblem("");
+            setProblem(null);
             setReview(false);
           }}
         >
-          Visual
+          {t("visual")}
         </Button>
         <Button
           aria-pressed={source !== null}
@@ -130,7 +142,7 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
             if (source === null) {
               setSource(JSON.stringify(draft, null, 2));
               setReview(false);
-              setProblem("");
+              setProblem(null);
             }
           }}
         >
@@ -139,23 +151,23 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
       </div>
       {source !== null ? (
         <textarea
-          aria-label="Policy JSON"
+          aria-label={t("source")}
           rows={10}
           spellCheck={false}
           value={source}
           onChange={(e) => {
             setSource(e.target.value);
             setReview(false);
-            setProblem("");
+            setProblem(null);
           }}
         />
       ) : supported ? (
         <>
           {draft.statements.map((s, i) => (
             <fieldset key={i} className="nf-stack">
-              <legend>Statement {i + 1}</legend>
+              <legend>{t("statement", { number: i + 1 })}</legend>
               <label>
-                Effect{" "}
+                {t("effect")}{" "}
                 <select
                   value={s.effect}
                   onChange={(e) =>
@@ -164,12 +176,12 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
                     })
                   }
                 >
-                  <option>allow</option>
-                  <option>deny</option>
+                  <option value="allow">{t("allow")}</option>
+                  <option value="deny">{t("deny")}</option>
                 </select>
               </label>
               <label>
-                Actions (comma separated){" "}
+                {t("actions")}{" "}
                 <input
                   value={s.actions.join(",")}
                   onChange={(e) =>
@@ -178,7 +190,7 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
                 />
               </label>
               <label>
-                Resources (comma separated){" "}
+                {t("resources")}{" "}
                 <input
                   value={s.resources.join(",")}
                   onChange={(e) =>
@@ -195,7 +207,7 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
                   setReview(false);
                 }}
               >
-                Remove statement
+                {t("remove")}
               </Button>
             </fieldset>
           ))}
@@ -211,13 +223,17 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
               setReview(false);
             }}
           >
-            Add statement
+            {t("add")}
           </Button>
         </>
       ) : (
-        <p>Open JSON to edit clauses that require JSON mode.</p>
+        <p>{t("openJson")}</p>
       )}
-      {problem && <p role="alert">{problem}</p>}
+      {problem && (
+        <p role="alert">
+          {typeof problem === "string" ? t(problem) : problem.text}
+        </p>
+      )}
       {errors.length > 0 && source === null && (
         <ul>
           {errors.map((error, i) => (
@@ -225,17 +241,8 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
           ))}
         </ul>
       )}
-      {wildcard && source === null && (
-        <p>
-          Wildcard grant · Review the actions and resources this rule can match.
-        </p>
-      )}
-      {review && (
-        <p role="status">
-          This policy contains wildcard grants. Review their scope before
-          applying.
-        </p>
-      )}
+      {wildcard && source === null && <p>{t("wildcard")}</p>}
+      {review && <p role="status">{t("wildcardReview")}</p>}
       <div>
         <Button
           tone="primary"
@@ -252,7 +259,7 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
               })),
             };
             if (!check(normalized)) {
-              setProblem("Actions and resources cannot be empty.");
+              setProblem("emptyValues");
               return;
             }
             if (
@@ -272,7 +279,7 @@ export function PolicyEditor({ value, onChange, validate }: PolicyEditorProps) {
             }
           }}
         >
-          {review ? "Confirm wildcard grants" : "Apply policy"}
+          {t(review ? "confirmWildcard" : "apply")}
         </Button>
       </div>
     </div>

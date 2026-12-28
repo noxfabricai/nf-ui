@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { PredicateEditor } from "./filter.js";
 import { ruleConflicts, type Rule, type RuleSet } from "./lifecycle-models.js";
@@ -16,6 +19,7 @@ export type RulesEditorProps = {
     sample: string,
     rules: RuleSet,
   ) => RuleResult | Promise<RuleResult>;
+  messages?: MessageOverrides<"RulesEditor">;
 };
 
 export function RulesEditor({
@@ -25,19 +29,21 @@ export function RulesEditor({
   onChange,
   newRule,
   evaluate,
+  messages,
 }: RulesEditorProps) {
+  const { t, describe } = useCopy("RulesEditor", english.RulesEditor, messages);
   const root = useRef<HTMLDivElement>(null),
     focus = useRef<string | null>(null),
     run = useRef(0);
   const [sample, setSample] = useState("");
   const [result, setResult] = useState<RuleResult>();
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
   const conflicts = useMemo(() => ruleConflicts(value.rules), [value.rules]);
   // A result describes one rule set and sample. Drop it, and any pending run, when either changes.
   useEffect(() => {
     run.current++;
     setResult(undefined);
-    setError("");
+    setError(null);
   }, [value, sample]);
   useEffect(() => {
     if (focus.current === null) return;
@@ -48,16 +54,14 @@ export function RulesEditor({
   }, [value.rules]);
   async function test() {
     const current = ++run.current;
-    setError("");
+    setError(null);
     try {
       const next = await evaluate(sample, value);
       if (current === run.current) setResult(next);
     } catch (e) {
       if (current !== run.current) return;
       setResult(undefined);
-      setError(
-        e instanceof Error ? e.message : "Could not evaluate the input.",
-      );
+      setError(e ?? true);
     }
   }
   // Matching rules that disagree with each other, as reported by the host evaluator.
@@ -82,32 +86,32 @@ export function RulesEditor({
             focus.current = rule.id;
             update(next);
           };
-          const name = rule.name || `Rule ${i + 1}`;
+          const name = rule.name || t("rule", { number: i + 1 });
           return (
             <li key={rule.id} className="nf-stack" aria-label={name}>
               <div className="nf-row">
                 <input
                   data-rule-focus={rule.id}
-                  aria-label={`Rule ${i + 1} name`}
+                  aria-label={t("ruleName", { number: i + 1 })}
                   value={rule.name}
                   onChange={(e) => set({ name: e.target.value })}
                 />
                 <Button
-                  aria-label={"Move up " + name}
+                  aria-label={t("moveUp", { rule: name })}
                   disabled={!i}
                   onClick={() => move(i - 1)}
                 >
                   ↑
                 </Button>
                 <Button
-                  aria-label={"Move down " + name}
+                  aria-label={t("moveDown", { rule: name })}
                   disabled={i === value.rules.length - 1}
                   onClick={() => move(i + 1)}
                 >
                   ↓
                 </Button>
                 <Button
-                  aria-label={"Remove " + name}
+                  aria-label={t("removeRule", { rule: name })}
                   onClick={() => {
                     const rest = value.rules.filter((r) => r !== rule);
                     focus.current =
@@ -115,14 +119,16 @@ export function RulesEditor({
                     update(rest);
                   }}
                 >
-                  Remove
+                  {t("remove")}
                 </Button>
                 {conflicts.has(rule.id) && (
-                  <StatusIndicator status="warning">Conflict</StatusIndicator>
+                  <StatusIndicator status="warning">
+                    {t("conflict")}
+                  </StatusIndicator>
                 )}
                 {matched.has(rule.id) && (
                   <StatusIndicator status={overlapping ? "warning" : "info"}>
-                    {overlapping ? "Overlapping match" : "Matched"}
+                    {t(overlapping ? "overlapping" : "matched")}
                   </StatusIndicator>
                 )}
               </div>
@@ -131,6 +137,8 @@ export function RulesEditor({
                   fields={fields}
                   node={rule.when}
                   change={(when) => set({ when })}
+                  owner="RulesEditor"
+                  messages={messages}
                 />
                 {!("children" in rule.when) && (
                   <Button
@@ -138,14 +146,14 @@ export function RulesEditor({
                       set({ when: { join: "AND", children: [rule.when] } })
                     }
                   >
-                    Group conditions
+                    {t("groupConditions")}
                   </Button>
                 )}
               </div>
               <label>
-                Then{" "}
+                {t("then")}{" "}
                 <select
-                  aria-label={"Action for " + name}
+                  aria-label={t("actionFor", { rule: name })}
                   value={rule.action}
                   onChange={(e) => set({ action: e.target.value })}
                 >
@@ -167,12 +175,12 @@ export function RulesEditor({
             update([...value.rules, rule]);
           }}
         >
-          Add rule
+          {t("add")}
         </button>
         <label>
-          Otherwise{" "}
+          {t("otherwise")}{" "}
           <select
-            aria-label="Default action"
+            aria-label={t("defaultAction")}
             value={value.defaultAction}
             onChange={(e) =>
               onChange({ ...value, defaultAction: e.target.value })
@@ -183,17 +191,23 @@ export function RulesEditor({
         </label>
       </div>
       <textarea
-        aria-label="Sample input"
+        aria-label={t("sample")}
         rows={3}
         value={sample}
         spellCheck={false}
         onChange={(e) => setSample(e.target.value)}
       />
       <div className="nf-row">
-        <Button onClick={test}>Evaluate sample</Button>
-        <span role="status">{result && "Action · " + result.action}</span>
+        <Button onClick={test}>{t("evaluate")}</Button>
+        <span role="status">
+          {result && t("result", { action: result.action })}
+        </span>
       </div>
-      {error && <span role="alert">{error}</span>}
+      {!!error && (
+        <span role="alert">
+          {error instanceof Error ? describe(error) : t("failed")}
+        </span>
+      )}
     </div>
   );
 }

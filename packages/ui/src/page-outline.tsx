@@ -1,19 +1,26 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 
 export type PageOutlineItem = { id: string; label: string; depth: number };
 export type PageOutlineProps = {
   items: PageOutlineItem[];
   label?: string;
   headerOffset?: number;
+  messages?: MessageOverrides<"PageOutline">;
 };
 
 export function PageOutline({
   items,
-  label = "On this page",
+  label: givenLabel,
   headerOffset = 72,
+  messages,
 }: PageOutlineProps) {
+  const { t } = useCopy("PageOutline", english.PageOutline, messages);
+  const label = givenLabel ?? t("label");
   const nav = useRef<HTMLElement>(null);
   const guide = useRef<SVGSVGElement>(null);
   const path = useRef<SVGPathElement>(null);

@@ -1,5 +1,8 @@
 "use client";
 import { useState, useEffect } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import {
   resolveTime,
@@ -12,18 +15,38 @@ export type TimeRangePickerProps = {
   onChange: (range: TimeRange) => void;
   zones?: string[];
   now?: () => number;
+  messages?: MessageOverrides<"TimeRangePicker">;
 };
+const presets = {
+  15: "last15Minutes",
+  60: "lastHour",
+  360: "last6Hours",
+  1440: "lastDay",
+  10080: "last7Days",
+} as const;
+const boundLabels = [
+  "start",
+  "end",
+  "comparisonStart",
+  "comparisonEnd",
+] as const;
 export function TimeRangePicker({
   value,
   onChange,
   zones = ["America/New_York", "Europe/London", "Asia/Kolkata", "Asia/Tokyo"],
   now = Date.now,
+  messages,
 }: TimeRangePickerProps) {
+  const { t, describe } = useCopy(
+    "TimeRangePicker",
+    english.TimeRangePicker,
+    messages,
+  );
   const [zone, setZone] = useState(value.zone),
     [preset, setPreset] = useState("custom"),
     [compare, setCompare] = useState(value.comparison ? "custom" : "none"),
     [fold, setFold] = useState<"earlier" | "later">("earlier"),
-    [error, setError] = useState("");
+    [error, setError] = useState<unknown>(null);
   const [bounds, setBounds] = useState<string[]>([]);
   const signature = encodeTimeRange(value);
   useEffect(() => {
@@ -31,7 +54,7 @@ export function TimeRangePicker({
     setCompare(value.comparison ? "custom" : "none");
     setPreset("custom");
     setBounds([]);
-    setError("");
+    setError(null);
   }, [signature]);
   const span = value.end - value.start;
   const times = [
@@ -56,28 +79,28 @@ export function TimeRangePicker({
         range.comparison = { start: read(2), end: read(3) };
       encodeTimeRange(range);
     } catch (e) {
-      setError((e as Error).message);
+      setError(e);
       return;
     }
-    setError("");
+    setError(null);
     onChange(range);
   }
   return (
     <div className="nf-box nf-stack nf-observe">
       <div className="nf-row">
         <label>
-          Period{" "}
+          {t("period")}{" "}
           <select value={preset} onChange={(e) => setPreset(e.target.value)}>
-            {[15, 60, 360, 1440, 10080].map((m, i) => (
-              <option key={m} value={m}>
-                Last {["15 minutes", "hour", "6 hours", "day", "7 days"][i]}
+            {Object.entries(presets).map(([minutes, key]) => (
+              <option key={minutes} value={minutes}>
+                {t(key)}
               </option>
             ))}
-            <option value="custom">Absolute</option>
+            <option value="custom">{t("absolute")}</option>
           </select>
         </label>
         <label>
-          Time zone{" "}
+          {t("timeZone")}{" "}
           <select
             value={zone}
             onChange={(e) => {
@@ -91,20 +114,20 @@ export function TimeRangePicker({
           </select>
         </label>
         <label>
-          Comparison{" "}
+          {t("comparison")}{" "}
           <select value={compare} onChange={(e) => setCompare(e.target.value)}>
-            <option value="none">None</option>
-            <option value="previous">Previous period</option>
-            <option value="custom">Custom</option>
+            <option value="none">{t("none")}</option>
+            <option value="previous">{t("previousPeriod")}</option>
+            <option value="custom">{t("custom")}</option>
           </select>
         </label>
       </div>
       <div className="nf-row">
-        {["Start", "End", "Comparison start", "Comparison end"].map(
+        {boundLabels.map(
           (name, i) =>
             (i < 2 ? preset : compare) === "custom" && (
               <label key={name}>
-                {name}{" "}
+                {t(name)}{" "}
                 <input
                   type="datetime-local"
                   step={1}
@@ -120,21 +143,21 @@ export function TimeRangePicker({
         )}
         {zone !== "UTC" && (
           <label>
-            Repeated local times{" "}
+            {t("repeatedTimes")}{" "}
             <select
               value={fold}
               onChange={(e) => setFold(e.target.value as typeof fold)}
             >
-              <option value="earlier">First occurrence</option>
-              <option value="later">Second occurrence</option>
+              <option value="earlier">{t("firstOccurrence")}</option>
+              <option value="later">{t("secondOccurrence")}</option>
             </select>
           </label>
         )}
       </div>
-      {error && <div role="alert">{error}</div>}
+      {!!error && <div role="alert">{describe(error)}</div>}
       <div>
         <Button tone="primary" onClick={apply}>
-          Apply range
+          {t("apply")}
         </Button>
       </div>
     </div>

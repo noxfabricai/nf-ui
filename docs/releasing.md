@@ -2,11 +2,14 @@
 
 [`release-plan.json`](../release-plan.json) identifies the GitHub milestone and the version of all three packages. Milestone 5 tracks v0.6.0. Align the package manifests, the CLI SDK dependency, the demo app dependencies and the lockfile with the release version before cutting a release.
 
+In the same PR, rename the Unreleased heading in [`CHANGELOG.md`](../CHANGELOG.md) to the version alone, such as `## 0.6.0`, and put the date and links on the line below it. The release links to that heading. Add a new empty Unreleased section above it. The [versioning policy](versioning.md) decides whether the changes need a minor or a patch version.
+
 The Milestone release workflow evaluates readiness after a successful Foundation push run on main, an issue closure, or a manual retry. It packs and publishes only when:
 
 - The configured milestone contains at least one issue, and every issue is closed as completed.
 - The exact current main commit has a successful Foundation push run.
 - The three package versions match the plan, and its GitHub release is still pending.
+- `CHANGELOG.md` has an entry for the planned version.
 
 Pull requests assigned to the milestone do not count as issues. Leave unfinished issues open. If the release owner reschedules or cancels work, update its milestone assignment explicitly so the release milestone reflects the approved scope.
 

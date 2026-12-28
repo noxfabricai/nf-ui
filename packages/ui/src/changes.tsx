@@ -6,6 +6,10 @@ import {
   useLayoutEffect,
   type ReactNode,
 } from "react";
+import * as english from "./catalog.js";
+import { formatNumber } from "./format-message.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { ConfirmDialog, Dialog } from "./dialog.js";
 import { Field, TextInput } from "./forms.js";
@@ -17,7 +21,30 @@ export type ChangePreviewProps = {
   apply: (planId: string, revision: string) => Promise<void>;
   actionLabel?: string;
   label?: ReactNode;
+  messages?: MessageOverrides<"ChangePreview">;
 };
+const planActions = ["create", "replace", "update", "delete"] as const;
+/** Plans may use units that are not ISO currencies, such as credits. */
+function formatDelta(plan: ChangePlan, locale?: string) {
+  const { monthlyDelta: value, currency } = plan;
+  if (!locale)
+    return (value >= 0 ? "+" : "") + value.toFixed(2) + " " + currency;
+  if (/^[A-Z]{3}$/i.test(currency))
+    return formatNumber(value, locale, {
+      style: "currency",
+      currency,
+      signDisplay: "always",
+    });
+  return (
+    formatNumber(value, locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      signDisplay: "always",
+    }) +
+    " " +
+    currency
+  );
+}
 export function ChangePreview(props: ChangePreviewProps) {
   return <Plan key={props.revision} {...props} />;
 }
@@ -25,16 +52,23 @@ function Plan({
   revision,
   preview,
   apply,
-  actionLabel = "Apply changes",
+  actionLabel,
   label = revision,
+  messages,
 }: ChangePreviewProps) {
+  const { t, locale, number } = useCopy(
+    "ChangePreview",
+    english.ChangePreview,
+    messages,
+  );
   const [plan, setPlan] = useState<ChangePlan>(),
     [reviewed, setReviewed] = useState(false),
     [stage, setStage] = useState<"idle" | "preview" | "apply" | "done">("idle"),
-    [error, setError] = useState("");
+    [error, setError] = useState<"" | "applyFailed" | "previewFailed">("");
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const busy = stage === "apply" || stage === "preview";
+  const counts = plan && summarizePlan(plan);
   async function run(commit: boolean) {
     if (pending.current || stage === "done" || (commit && (!plan || !reviewed)))
       return;
@@ -66,11 +100,7 @@ function Plan({
         setPlan(undefined);
         setReviewed(false);
         setStage("idle");
-        setError(
-          commit
-            ? "Plan expired or request rejected. Refresh the preview before retrying."
-            : "Could not preview changes. Try again.",
-        );
+        setError(commit ? "applyFailed" : "previewFailed");
       }
     } finally {
       pending.current = null;
@@ -79,31 +109,26 @@ function Plan({
   return (
     <div className="nf-box nf-stack nf-life">
       <div className="nf-row">
-        <strong>Change plan</strong>
+        <strong>{t("title")}</strong>
         <code>{label}</code>
         <Button disabled={busy || stage === "done"} onClick={() => run(false)}>
-          {stage === "preview"
-            ? "Checking…"
-            : plan
-              ? "Refresh preview"
-              : "Preview changes"}
+          {t(stage === "preview" ? "checking" : plan ? "refresh" : "preview")}
         </Button>
       </div>
-      {error && <span role="alert">{error}</span>}
-      {plan && (
+      {error && <span role="alert">{t(error)}</span>}
+      {plan && counts && (
         <>
           <div className="nf-counts">
-            {Object.entries(summarizePlan(plan)).map(([action, n]) => (
+            {planActions.map((action) => (
               <div key={action}>
-                <strong>{n}</strong>
-                {action}
+                <strong>{number(counts[action])}</strong>
+                {t(action)}
               </div>
             ))}
           </div>
           <div>
-            Downtime · {plan.downtimeMinutes} min · Monthly change ·{" "}
-            {plan.monthlyDelta >= 0 ? "+" : ""}
-            {plan.monthlyDelta.toFixed(2)} {plan.currency}
+            {t("downtime", { minutes: plan.downtimeMinutes })} ·{" "}
+            {t("monthlyChange", { amount: formatDelta(plan, locale) })}
           </div>
           {plan.changes.map((c, i) => (
             <div key={i} className="nf-row">
@@ -116,7 +141,7 @@ function Plan({
                       : "info"
                 }
               >
-                {c.action}
+                {t(c.action)}
               </StatusIndicator>
               <code>{c.resource}</code>
             </div>
@@ -129,13 +154,13 @@ function Plan({
                 disabled={busy}
                 onChange={(e) => setReviewed(e.target.checked)}
               />{" "}
-              I reviewed this plan
+              {t("reviewed")}
             </label>
           )}
         </>
       )}
       {stage === "done" ? (
-        <strong role="status">Changes applied</strong>
+        <strong role="status">{t("applied")}</strong>
       ) : (
         <div>
           <Button
@@ -143,7 +168,7 @@ function Plan({
             disabled={!reviewed || !plan?.changes.length || busy}
             onClick={() => run(true)}
           >
-            {stage === "apply" ? "Applying…" : actionLabel}
+            {stage === "apply" ? t("applying") : (actionLabel ?? t("apply"))}
           </Button>
         </div>
       )}
@@ -169,6 +194,7 @@ export type DeploymentManagerProps = {
     signal: AbortSignal,
   ) => Promise<ChangePlan>;
   rollback: (from: string, to: string, planId: string) => Promise<void>;
+  messages?: MessageOverrides<"DeploymentManager">;
 };
 export function DeploymentManager({
   current,
@@ -177,24 +203,31 @@ export function DeploymentManager({
   mask,
   preview,
   rollback,
+  messages,
 }: DeploymentManagerProps) {
+  const { t, number } = useCopy(
+    "DeploymentManager",
+    english.DeploymentManager,
+    messages,
+  );
   const [target, setTarget] = useState(""),
     [complete, setComplete] = useState(""),
     [busy, setBusy] = useState(false);
   const chosen = versions.find((v) => v.id === target && v.id !== current.id);
   return (
     <div className="nf-box nf-stack nf-life">
-      <strong>Current revision · {current.id}</strong>
+      <strong>{t("current", { revision: current.id })}</strong>
       {stages.map((s) => (
         <div className="nf-row" key={s.id}>
           <span>{s.label}</span>
           <progress aria-label={s.label} max={100} value={s.progress} />
-          {s.progress}%{s.failure && <span role="alert">{s.failure}</span>}
+          {number(s.progress)}%
+          {s.failure && <span role="alert">{s.failure}</span>}
           {s.operation && <a href={s.operation.href}>{s.operation.label}</a>}
         </div>
       ))}
       <label>
-        Recovery version{" "}
+        {t("recovery")}{" "}
         <select
           value={target}
           disabled={busy}
@@ -203,7 +236,7 @@ export function DeploymentManager({
             setComplete("");
           }}
         >
-          <option value="">Choose a revision</option>
+          <option value="">{t("choose")}</option>
           {versions
             .filter((v) => v.id !== current.id)
             .map((v) => (
@@ -212,11 +245,9 @@ export function DeploymentManager({
         </select>
       </label>
       {complete ? (
-        <div role="status">Rollback accepted · {complete}</div>
+        <div role="status">{t("accepted", { revision: complete })}</div>
       ) : target && !chosen ? (
-        <div role="alert">
-          This revision is stale. Choose a different version.
-        </div>
+        <div role="alert">{t("stale")}</div>
       ) : (
         chosen && (
           <>
@@ -227,7 +258,7 @@ export function DeploymentManager({
             />
             <ChangePreview
               revision={JSON.stringify([current.id, chosen.id])}
-              actionLabel="Roll back"
+              actionLabel={t("rollBack")}
               label={current.id + " → " + chosen.id}
               preview={(_, signal) => preview(current.id, chosen.id, signal)}
               apply={async (id) => {
@@ -253,6 +284,7 @@ export type DeleteDialogProps = {
   severity?: "standard" | "high";
   onDelete: () => Promise<void>;
   onCancel: () => void;
+  messages?: MessageOverrides<"DeleteDialog">;
 };
 export function DeleteDialog(props: DeleteDialogProps) {
   return (
@@ -268,22 +300,19 @@ function DeleteConfirmation({
   severity = "high",
   onDelete,
   onCancel,
+  messages,
 }: DeleteDialogProps) {
+  const { t } = useCopy("DeleteDialog", english.DeleteDialog, messages);
   const [name, setName] = useState("");
   const matches = severity === "standard" || (!!resource && name === resource);
   return (
     <ConfirmDialog
-      title={"Delete " + resource + "?"}
-      description={
-        <>
-          This action cannot be undone. Affected dependencies ·{" "}
-          {dependencies.length}
-        </>
-      }
+      title={t("title", { resource })}
+      description={t("description", { count: dependencies.length })}
       tone="danger"
-      confirmLabel="Delete resource"
+      confirmLabel={t("confirm")}
       confirmDisabled={!matches}
-      errorMessage="Delete failed. Check the resource and try again."
+      errorMessage={t("failed")}
       onConfirm={onDelete}
       onCancel={onCancel}
     >
@@ -295,7 +324,7 @@ function DeleteConfirmation({
         </ul>
       )}
       {severity === "high" && (
-        <Field label={<>Type {resource} to confirm</>}>
+        <Field label={t("typeName", { resource })}>
           <TextInput
             autoComplete="off"
             value={name}
@@ -312,6 +341,7 @@ export type UnsavedChangesGuardProps = {
   onSave: () => Promise<void>;
   onLeave: (choice: "saved" | "discard" | "clean") => void;
   onCancel: () => void;
+  messages?: MessageOverrides<"UnsavedChangesGuard">;
 };
 export function UnsavedChangesGuard({
   dirty,
@@ -319,7 +349,13 @@ export function UnsavedChangesGuard({
   onSave,
   onLeave,
   onCancel,
+  messages,
 }: UnsavedChangesGuardProps) {
+  const { t } = useCopy(
+    "UnsavedChangesGuard",
+    english.UnsavedChangesGuard,
+    messages,
+  );
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(false);
   const handled = useRef(false);
@@ -375,27 +411,25 @@ export function UnsavedChangesGuard({
   if (!pending || (!dirty && !busy)) return null;
   return (
     <Dialog
-      title="Unsaved changes"
-      description="Save your edits before leaving?"
+      title={t("title")}
+      description={t("description")}
       isBusy={busy}
       onClose={onCancel}
       footer={
         <>
           <Button disabled={busy} onClick={onCancel}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button disabled={busy} onClick={() => onLeave("discard")}>
-            Discard
+            {t("discard")}
           </Button>
           <Button isLoading={busy} tone="primary" onClick={save}>
-            Save and leave
+            {t("save")}
           </Button>
         </>
       }
     >
-      {error && (
-        <span role="alert">Save failed. Your edits are still here.</span>
-      )}
+      {error && <span role="alert">{t("failed")}</span>}
     </Dialog>
   );
 }

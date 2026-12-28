@@ -7,7 +7,11 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import * as english from "./catalog.js";
+import { formatNumber } from "./format-message.js";
 import { isPlainClick, type LinkComponent } from "./links.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { EmptyState } from "./layout.js";
 import type { StorageAdapter } from "./models.js";
@@ -18,6 +22,7 @@ export type BulkActionBarProps = {
   actions: Action[];
   onComplete?: (label: string, ids: string[]) => void;
   onClear: () => void;
+  messages?: MessageOverrides<"BulkActionBar">;
 };
 export function BulkActionBar({
   selected,
@@ -25,11 +30,15 @@ export function BulkActionBar({
   actions,
   onClear,
   onComplete,
+  messages,
 }: BulkActionBarProps) {
+  const { t } = useCopy("BulkActionBar", english.BulkActionBar, messages);
   const [all, setAll] = useState(false),
     [plan, setPlan] = useState<{ ids: string[]; action: Action }>(),
     [busy, setBusy] = useState(false),
-    [results, setResults] = useState<Map<string, string>>(new Map());
+    [results, setResults] = useState<Map<string, "succeeded" | "failed">>(
+      new Map(),
+    );
   async function run(ids: string[], action: Action) {
     setBusy(true);
     const next = new Map(results);
@@ -39,9 +48,9 @@ export function BulkActionBar({
         const id = ids[index++];
         try {
           await action.run(id);
-          next.set(id, "Succeeded");
+          next.set(id, "succeeded");
         } catch {
-          next.set(id, "Failed");
+          next.set(id, "failed");
         }
       }
     }
@@ -51,11 +60,11 @@ export function BulkActionBar({
     setPlan(undefined);
     onComplete?.(
       action.label,
-      ids.filter((id) => next.get(id) === "Succeeded"),
+      ids.filter((id) => next.get(id) === "succeeded"),
     );
   }
   const ids = Array.from(new Set(all ? matching : selected));
-  const failed = [...results].filter(([, v]) => v === "Failed").map(([k]) => k);
+  const failed = [...results].filter(([, v]) => v === "failed").map(([k]) => k);
   const last = useRef<Action | null>(null);
   const [limit, setLimit] = useState(25);
   return (
@@ -63,8 +72,10 @@ export function BulkActionBar({
       {plan ? (
         <div className="nf-row">
           <strong>
-            {plan.action.label} · {plan.ids.length}{" "}
-            {plan.ids.length === 1 ? "record" : "records"}?
+            {t("confirmTitle", {
+              action: plan.action.label,
+              count: plan.ids.length,
+            })}
           </strong>
           <Button
             isLoading={busy}
@@ -73,21 +84,22 @@ export function BulkActionBar({
               void run(plan.ids, plan.action);
             }}
           >
-            Confirm
+            {t("confirm")}
           </Button>
           <Button disabled={busy} onClick={() => setPlan(undefined)}>
-            Cancel
+            {t("cancel")}
           </Button>
         </div>
       ) : results.size ? (
         <>
           <div className="nf-row" role="status">
-            {results.size - failed.length} succeeded · {failed.length} failed
+            {t("succeededCount", { count: results.size - failed.length })} ·{" "}
+            {t("failedCount", { count: failed.length })}
             {!!failed.length && (
               <Button
                 onClick={() => setPlan({ ids: failed, action: last.current! })}
               >
-                Retry failed
+                {t("retryFailed")}
               </Button>
             )}
             <Button
@@ -98,7 +110,7 @@ export function BulkActionBar({
                 onClear();
               }}
             >
-              Done
+              {t("done")}
             </Button>
           </div>
           <div className="nf-results">
@@ -107,23 +119,29 @@ export function BulkActionBar({
               .slice(0, limit)
               .map(([id, status]) => (
                 <div key={id}>
-                  {id} · {status}
+                  {id} · {t(status)}
                 </div>
               ))}
             {limit < results.size && (
-              <Button onClick={() => setLimit(limit + 25)}>Show more</Button>
+              <Button onClick={() => setLimit(limit + 25)}>
+                {t("showMore")}
+              </Button>
             )}
           </div>
         </>
       ) : (
         <div className="nf-row">
           <select
-            aria-label="Action scope"
+            aria-label={t("scope")}
             value={all ? "all" : "selected"}
             onChange={(e) => setAll(e.target.value === "all")}
           >
-            <option value="selected">{selected.length} selected</option>
-            <option value="all">All {matching.length} matching</option>
+            <option value="selected">
+              {t("selected", { count: selected.length })}
+            </option>
+            <option value="all">
+              {t("allMatching", { count: matching.length })}
+            </option>
           </select>
           {actions.map((a) => (
             <Button
@@ -140,7 +158,7 @@ export function BulkActionBar({
               onClear();
             }}
           >
-            Clear selection
+            {t("clear")}
           </Button>
         </div>
       )}
@@ -161,6 +179,7 @@ export type ScopeSwitcherProps = {
   onChange: (scope: Scope) => void;
   guard?: (next: Scope) => boolean | Promise<boolean>;
   children?: ReactNode;
+  messages?: MessageOverrides<"ScopeSwitcher">;
 };
 const keys = ["organization", "project", "environment", "region"] as const;
 export function ScopeSwitcher({
@@ -169,15 +188,17 @@ export function ScopeSwitcher({
   onChange,
   guard,
   children,
+  messages,
 }: ScopeSwitcherProps) {
+  const { t } = useCopy("ScopeSwitcher", english.ScopeSwitcher, messages);
   const [waiting, setWaiting] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(false);
   const current = JSON.stringify(keys.map((k) => value[k]));
   const revision = useRef(0);
   useEffect(() => {
     revision.current++;
     setWaiting(false);
-    setError("");
+    setError(false);
     return () => {
       revision.current++;
     };
@@ -186,13 +207,12 @@ export function ScopeSwitcher({
     if (!next) return;
     const token = revision.current;
     setWaiting(true);
-    setError("");
+    setError(false);
     try {
       const allowed = !guard || (await guard(next));
       if (token === revision.current && allowed) onChange(next);
     } catch {
-      if (token === revision.current)
-        setError("Unable to switch workspace. Try again.");
+      if (token === revision.current) setError(true);
     } finally {
       if (token === revision.current) setWaiting(false);
     }
@@ -210,7 +230,7 @@ export function ScopeSwitcher({
           const unique = Array.from(new Set(list.map((o) => o[key])));
           return (
             <label key={key}>
-              {key}{" "}
+              {t(key)}{" "}
               <select
                 disabled={waiting}
                 value={value[key]}
@@ -237,12 +257,12 @@ export function ScopeSwitcher({
             </label>
           );
         })}
-        {error && <span role="alert">{error}</span>}
+        {error && <span role="alert">{t("failed")}</span>}
       </div>
       {available ? (
         <div key={current}>{children}</div>
       ) : (
-        <span role="alert">Scope unavailable</span>
+        <span role="alert">{t("unavailable")}</span>
       )}
     </div>
   );
@@ -273,6 +293,7 @@ export type NavigationProps = {
   mobile?: boolean;
   onDismiss?: () => void;
   breadcrumbs?: boolean;
+  messages?: MessageOverrides<"Navigation">;
 };
 export function Navigation(props: NavigationProps) {
   return <WorkspaceNav key={props.workspace} {...props} />;
@@ -288,7 +309,9 @@ function WorkspaceNav({
   mobile = false,
   onDismiss,
   breadcrumbs = true,
+  messages,
 }: NavigationProps) {
+  const { t } = useCopy("Navigation", english.Navigation, messages);
   const flat = new Map<string, NavItem[]>();
   function collect(nodes: NavItem[], path: NavItem[]) {
     for (const node of nodes) {
@@ -448,15 +471,15 @@ function WorkspaceNav({
   return (
     <nav
       className="nf-nav"
-      aria-label="Workspace"
+      aria-label={t("label")}
       ref={nav}
       onKeyDown={(e) => {
         if (e.key === "Escape" && mobile) onDismiss?.();
       }}
     >
-      {mobile && <Button onClick={onDismiss}>Close menu</Button>}
+      {mobile && <Button onClick={onDismiss}>{t("closeMenu")}</Button>}
       {breadcrumbs && !collapsed && path.length > 0 && (
-        <nav className="nf-breadcrumbs" aria-label="Breadcrumbs">
+        <nav className="nf-breadcrumbs" aria-label={t("breadcrumbs")}>
           <ol>
             {path.map((n) => (
               <li key={n.id}>{link(n)}</li>
@@ -467,12 +490,12 @@ function WorkspaceNav({
       {render(items)}
       <button
         type="button"
-        title="Pinned and recent"
-        aria-label="Pinned and recent"
+        title={t("shortcuts")}
+        aria-label={t("shortcuts")}
         aria-expanded={shortcuts}
         onClick={() => setShortcuts(!shortcuts)}
       >
-        ☆{!collapsed && <span>Pinned and recent</span>}
+        ☆{!collapsed && <span>{t("shortcuts")}</span>}
       </button>
       {shortcuts && (
         <div>
@@ -486,17 +509,17 @@ function WorkspaceNav({
                 )
               }
             >
-              {pins.includes(active) ? "Unpin" : "Pin"} current
+              {t(pins.includes(active) ? "unpinCurrent" : "pinCurrent")}
             </Button>
           )}
           {(
             [
-              ["Pinned", pins],
-              ["Recent", recent],
+              ["pinned", pins],
+              ["recent", recent],
             ] as const
           ).map(([label, ids]) => (
             <div key={label}>
-              <b>{label}</b>
+              <b>{t(label)}</b>
               {ids.map((id) =>
                 flat.has(id)
                   ? link(flat.get(id)!.slice(-1)[0], collapsed)
@@ -506,7 +529,7 @@ function WorkspaceNav({
           ))}
         </div>
       )}
-      {error && <span role="alert">Navigation preferences unavailable</span>}
+      {error && <span role="alert">{t("storageFailed")}</span>}
     </nav>
   );
 }
@@ -523,12 +546,18 @@ export type OperationsCenterProps = {
   subscribe: (id: string, update: (job: Job) => void) => () => void;
   cancel?: (id: string) => void | Promise<void>;
   retry?: (id: string) => void | Promise<void>;
+  messages?: MessageOverrides<"OperationsCenter">;
 };
 export function OperationsCenter(props: OperationsCenterProps) {
+  const { t } = useCopy(
+    "OperationsCenter",
+    english.OperationsCenter,
+    props.messages,
+  );
   return (
     <div className="nf-stack">
       {!props.ids.length ? (
-        <EmptyState title="No operations" />
+        <EmptyState title={t("empty")} />
       ) : (
         props.ids.map((id) => <Operation key={id} id={id} {...props} />)
       )}
@@ -540,9 +569,15 @@ function Operation({
   subscribe,
   cancel,
   retry,
+  messages,
 }: OperationsCenterProps & { id: string }) {
+  const { t, locale } = useCopy(
+    "OperationsCenter",
+    english.OperationsCenter,
+    messages,
+  );
   const [job, setJob] = useState<Job>(),
-    [error, setError] = useState(""),
+    [error, setError] = useState<"" | "connectFailed" | "actionFailed">(""),
     [busy, setBusy] = useState(false),
     [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -556,7 +591,7 @@ function Operation({
         stop();
       };
     } catch {
-      setError("Unable to connect");
+      setError("connectFailed");
     }
   }, [id, subscribe, attempt]);
   async function run(action: (id: string) => void | Promise<void>) {
@@ -565,19 +600,23 @@ function Operation({
     try {
       await action(id);
     } catch {
-      setError("Action failed");
+      setError("actionFailed");
     } finally {
       setBusy(false);
     }
   }
   const state = job?.state;
+  const percent = (value: number) =>
+    locale
+      ? formatNumber(value / 100, locale, { style: "percent" })
+      : value + "%";
   return (
     <div className="nf-box nf-row">
       <b>{job?.label || id}</b>
       <span role="status">
-        {state ?? "Connecting"}{" "}
+        {t(state ?? "connecting")}{" "}
         {state === "running" && job?.progress != null
-          ? Math.floor(job.progress / 10) * 10 + "%"
+          ? percent(Math.floor(job.progress / 10) * 10)
           : ""}
       </span>
       {state === "running" && (
@@ -587,26 +626,26 @@ function Operation({
         job?.canCancel &&
         (state === "queued" || state === "running") && (
           <Button disabled={busy} onClick={() => run(cancel)}>
-            Cancel
+            {t("cancel")}
           </Button>
         )}
       {retry &&
         job?.canRetry &&
         (state === "failed" || state === "canceled") && (
           <Button disabled={busy} onClick={() => run(retry)}>
-            Retry
+            {t("retry")}
           </Button>
         )}
       {error && (
         <span role="alert">
-          {error}{" "}
+          {t(error)}{" "}
           <Button
             onClick={() => {
               setError("");
               setAttempt(attempt + 1);
             }}
           >
-            Reconnect
+            {t("reconnect")}
           </Button>
         </span>
       )}

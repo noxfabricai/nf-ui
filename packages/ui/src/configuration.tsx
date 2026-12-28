@@ -1,5 +1,8 @@
 "use client";
 import { useState, useRef, useMemo, useId } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
 import { TextArea } from "./forms.js";
@@ -10,6 +13,7 @@ import {
   type ResourceField,
   type ResourceValues,
 } from "./lifecycle-models.js";
+import { configErrors, modelError } from "./model-messages.js";
 
 type Config = Record<string, unknown>;
 type Mode = "Form" | "JSON" | "YAML";
@@ -29,6 +33,7 @@ export type ConfigurationEditorProps = {
   fields: ResourceField[];
   yaml?: ConfigCodec;
   onChange: (state: ConfigState) => void;
+  messages?: MessageOverrides<"ConfigurationEditor">;
 };
 function parse(text: string, mode: Mode, yaml?: ConfigCodec): Config {
   let parsed: unknown;
@@ -41,19 +46,17 @@ function parse(text: string, mode: Mode, yaml?: ConfigCodec): Config {
         message.match(/position (\d+)/)?.[1] ?? text.length,
       );
       const lines = text.slice(0, position).split("\n");
-      throw Error(
-        "JSON syntax error at line " +
-          lines.length +
-          ", column " +
-          (lines[lines.length - 1].length + 1),
-      );
+      throw modelError(Error, configErrors, "jsonSyntax", {
+        line: lines.length,
+        column: lines[lines.length - 1].length + 1,
+      });
     }
   } else parsed = yaml!.parse(text);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
-    throw Error("Use an object at the document root.");
+    throw modelError(Error, configErrors, "objectRoot");
   JSON.stringify(parsed, (_, v) => {
     if (typeof v === "number" && !Number.isFinite(v))
-      throw Error("Use finite numbers.");
+      throw modelError(Error, configErrors, "finiteNumbers");
     return v;
   });
   return parsed as Config;
@@ -63,18 +66,24 @@ export function ConfigurationEditor({
   fields,
   yaml,
   onChange,
+  messages,
 }: ConfigurationEditorProps) {
+  const { t, describe } = useCopy(
+    "ConfigurationEditor",
+    english.ConfigurationEditor,
+    messages,
+  );
   const [value, setValue] = useState(initial),
     [mode, setMode] = useState<Mode>("Form"),
     [source, setSource] = useState(""),
-    [problem, setProblem] = useState("");
+    [problem, setProblem] = useState<unknown>(null);
   const errorId = useId();
   const baseline = useRef(JSON.stringify(initial));
   const dirty = !!problem || JSON.stringify(value) !== baseline.current;
-  const errors = validateFields(fields, value as ResourceValues);
+  const errors = validateFields(fields, value as ResourceValues, t);
   function change(next: Config) {
-    const validation = validateFields(fields, next as ResourceValues);
-    setProblem("");
+    const validation = validateFields(fields, next as ResourceValues, t);
+    setProblem(null);
     setValue(next);
     onChange({
       value: next,
@@ -89,13 +98,12 @@ export function ConfigurationEditor({
     try {
       next = parse(text, mode, yaml);
     } catch (e) {
-      const message = (e as Error).message;
-      setProblem(message);
+      setProblem(e);
       onChange({
         value,
         dirty: true,
         valid: false,
-        errors: { source: message },
+        errors: { source: describe(e) },
       });
       return;
     }
@@ -121,12 +129,12 @@ export function ConfigurationEditor({
             disabled={!!problem && name !== mode}
             onClick={() => switchMode(name)}
           >
-            {name}
+            {name === "Form" ? t("form") : name}
           </Button>
         ))}
         <span role="status">
-          {dirty ? "Modified" : "Unchanged"} ·{" "}
-          {problem || Object.keys(errors).length ? "Invalid" : "Valid"}
+          {t(dirty ? "modified" : "unchanged")} ·{" "}
+          {t(problem || Object.keys(errors).length ? "invalid" : "valid")}
         </span>
       </div>
       {mode === "Form" ? (
@@ -135,12 +143,13 @@ export function ConfigurationEditor({
           values={value as ResourceValues}
           errors={errors}
           onChange={change}
+          choose={t("choose")}
         />
       ) : (
         <>
           <TextArea
             code
-            aria-label={mode + " configuration"}
+            aria-label={t("source", { format: mode })}
             value={source}
             rows={10}
             spellCheck={false}
@@ -152,7 +161,7 @@ export function ConfigurationEditor({
           />
           <div className="nf-stack" id={errorId}>
             {problem ? (
-              <span role="alert">{problem}</span>
+              <span role="alert">{describe(problem)}</span>
             ) : (
               Object.entries(errors).map(([key, v]) => (
                 <span role="alert" key={key}>
@@ -171,8 +180,10 @@ export type DiffViewerProps = {
   before: Config;
   after: Config;
   mask?: string[];
+  messages?: MessageOverrides<"DiffViewer">;
 };
-export function DiffViewer({ before, after, mask }: DiffViewerProps) {
+export function DiffViewer({ before, after, mask, messages }: DiffViewerProps) {
+  const { t } = useCopy("DiffViewer", english.DiffViewer, messages);
   const [split, setSplit] = useState(true),
     [index, setIndex] = useState(0),
     root = useRef<HTMLTableSectionElement>(null);
@@ -193,12 +204,7 @@ export function DiffViewer({ before, after, mask }: DiffViewerProps) {
       return null;
     }
   }, [before, after, mask]);
-  if (!diff)
-    return (
-      <p role="alert">
-        Cannot compare this input. Supply smaller JSON objects without cycles.
-      </p>
-    );
+  if (!diff) return <p role="alert">{t("unavailable")}</p>;
   const { rows, hits, patch } = diff;
   const selected = index % hits.length;
   function jump(delta: number) {
@@ -212,29 +218,31 @@ export function DiffViewer({ before, after, mask }: DiffViewerProps) {
     <div className="nf-box nf-stack nf-life">
       <div className="nf-row">
         <Button onClick={() => setSplit(!split)}>
-          {split ? "Inline" : "Side by side"}
+          {t(split ? "inline" : "sideBySide")}
         </Button>
         <Button disabled={!hits.length} onClick={() => jump(-1)}>
-          Previous change
+          {t("previousChange")}
         </Button>
         <Button disabled={!hits.length} onClick={() => jump(1)}>
-          Next change
+          {t("nextChange")}
         </Button>
         <output>
-          {hits.length ? selected + 1 + " of " + hits.length : "No changes"}
+          {hits.length
+            ? t("changeOf", { position: selected + 1, count: hits.length })
+            : t("noChanges")}
         </output>
-        <CopyButton text={patch} label="Copy diff" />
+        <CopyButton text={patch} label={t("copy")} />
       </div>
       <div className="nf-overflow nf-patch" tabIndex={0}>
-        <table aria-label="Configuration differences">
+        <table aria-label={t("label")}>
           <thead>
             <tr>
               {(split
-                ? ["Old", "Before", "New", "After"]
-                : ["Old", "New", "Content"]
+                ? (["oldLine", "before", "newLine", "after"] as const)
+                : (["oldLine", "newLine", "content"] as const)
               ).map((h) => (
                 <th key={h} scope="col">
-                  {h}
+                  {t(h)}
                 </th>
               ))}
             </tr>
