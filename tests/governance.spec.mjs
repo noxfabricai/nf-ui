@@ -43,6 +43,18 @@ test("allowlist normalizes prefixes and blocks overlaps before confirmation", as
   await expect(ranges).toHaveValue(/2001:db8::\/64/);
 });
 
+test("audit filters keep text that is typed while the page starts", async ({
+  page,
+}) => {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const el = await preview(page, "AuditLogExplorer");
+  const actor = el.getByLabel("Actor", { exact: true });
+  await actor.fill("Avery");
+  await page.waitForTimeout(500);
+  await expect(actor).toHaveValue("Avery");
+});
+
 test("audit filters are shareable and no export is offered without permission", async ({
   page,
 }) => {

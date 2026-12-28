@@ -12,6 +12,10 @@ Planned as 0.7.0. Props and callbacks from 0.6.0 keep working.
 - **Session prompts.** SessionGuard warns before a session expires and lets people extend it, sign in again or sign out while their work stays on the page. It also asks for a recent sign-in before sensitive actions. The countdown is never announced, and nothing is stored. `sessionPhase` is new in `@noxfabric/ui/models`. [#57](https://github.com/noxfabricai/nf-ui/issues/57)
 - **Dashboards.** DashboardBuilder arranges your widgets in a grid that people can change and save. They move, resize, hide and reset widgets with the keyboard or a pointer, with separate layouts for large, medium and small widths. Shared filters reach every widget, and a widget that fails leaves the others working. `readDashboardLayout` is new in `@noxfabric/ui/models`. [#47](https://github.com/noxfabricai/nf-ui/issues/47)
 
+### Fixed
+
+- **AuditLogExplorer** keeps filter text that people type while the page is still starting.
+
 ## 0.6.0
 
 2026-12-28 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.6.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/5)
