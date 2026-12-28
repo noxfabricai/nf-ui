@@ -13,6 +13,5 @@ playwright-report/
 
 /packages/ui-sdk/components.json
 /packages/ui-sdk/LICENSE
-/packages/cli/banner.mjs
 /packages/cli/tokens.mjs
 /packages/cli/LICENSE

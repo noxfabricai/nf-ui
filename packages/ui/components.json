@@ -2,10 +2,17 @@
   "schemaVersion": 1,
   "import": "@noxfabric/ui",
   "stylesheet": "@noxfabric/ui/styles.css",
+  "layeredStylesheet": "@noxfabric/ui/styles.layer.css",
   "provider": "Theme",
   "components": [
     {
       "name": "Theme",
+      "styling": {
+        "parts": [
+          "theme"
+        ],
+        "ref": "HTMLDivElement"
+      },
       "boundary": "universal",
       "useWhen": "Scope colors, theme mode and density around nf-ui components.",
       "description": "The wrapper scopes CSS variables and color scheme. Defaults to theme=\"light\" and density=\"comfortable\". theme=\"system\" follows the device and theme=\"inherit\" follows the nearest ancestor with a data-theme of light, dark or system, such as html, and is light without one. Both work in CSS alone. Set --nf-brand-* inputs on any ancestor to brand every Theme below it, or a token such as --nf-focus on one Theme to change only that Theme.",
@@ -87,6 +94,12 @@
     },
     {
       "name": "Button",
+      "styling": {
+        "parts": [
+          "button"
+        ],
+        "ref": "HTMLButtonElement"
+      },
       "boundary": "universal",
       "useWhen": "Trigger an action. Place event callbacks in a client module.",
       "description": "Defaults to a native button with type=\"button\", tone=\"secondary\" and size=\"medium\". Set type=\"submit\" for forms. isLoading disables the button, sets aria-busy and keeps its width when the label is unchanged. Icons are decorative. Without children, add an aria-label. Small buttons are at least 24px high, or 44px on touch screens.",
@@ -473,6 +486,14 @@
     },
     {
       "name": "Panel",
+      "styling": {
+        "parts": [
+          "panel",
+          "panel-header",
+          "panel-footer"
+        ],
+        "ref": "HTMLElement"
+      },
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
@@ -569,6 +590,12 @@
     },
     {
       "name": "DataTable",
+      "styling": {
+        "parts": [
+          "data-table",
+          "data-table-scroll"
+        ]
+      },
       "file": "table",
       "boundary": "client",
       "useWhen": "Display a sorted collection, or one page of it from a server, with stable row keys.",
@@ -1165,6 +1192,63 @@
         "label": "string",
         "messages": "MessageOverrides<\"QuotaAlerts\">"
       }
+    },
+    {
+      "name": "PricingCalculator",
+      "file": "pricing",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Estimate recurring and one-time charges while choosing a configuration.",
+      "description": "The host owns price lookup and supplies configurations, unit rates, quote freshness and unsupported states. Results from canceled requests are discarded. Callback identity should remain stable unless the price source changes.",
+      "props": {
+        "configurations": "readonly PricingConfiguration[]",
+        "onQuote": "(id: string, signal: AbortSignal) => Promise<PricingQuote>",
+        "defaultConfiguration": "string",
+        "messages": "MessageOverrides<\"PricingCalculator\">"
+      },
+      "required": [
+        "configurations",
+        "onQuote"
+      ],
+      "example": "<PricingCalculator configurations={[{id:\"small\",label:\"Small\"}]} onQuote={async () => ({status:\"estimated\",currency:\"USD\",recurring:18,oneTime:5,interval:\"Monthly\",pricedAt:1735689600000,rates:[{id:\"compute\",label:\"Compute\",unit:\"instance hour\",amount:0.025}]})} />"
+    },
+    {
+      "name": "InvoiceExplorer",
+      "file": "invoices",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Reconcile invoice totals and request authorized statements.",
+      "description": "The host supplies billed totals, signed charges, credits and taxes, document availability and a download callback. The explorer filters by a supplied billing period, formats each invoice in its currency and handles download failure.",
+      "props": {
+        "invoices": "readonly Invoice[]",
+        "periods": "readonly { id: string; label: string }[]",
+        "onDownload": "(invoiceId: string) => Promise<void>",
+        "messages": "MessageOverrides<\"InvoiceExplorer\">"
+      },
+      "required": [
+        "invoices",
+        "periods"
+      ],
+      "example": "<InvoiceExplorer periods={[{id:\"jan\",label:\"January\"}]} invoices={[{id:\"INV-1\",period:\"jan\",currency:\"USD\",total:6,lines:[{id:\"compute\",label:\"Compute\",amount:6,kind:\"charge\"}]}]} />"
+    },
+    {
+      "name": "QuotaManager",
+      "file": "quota-manager",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Review usage and request capacity increases by region.",
+      "description": "Review usage and request capacity increases by region. Data, persistence, and authorization belong to the host.",
+      "props": {
+        "scopes": "readonly QuotaScope[]",
+        "requests": "readonly QuotaIncrease[]",
+        "onRequest": "(request: { scopeId: string; desiredLimit: number }) => Promise<void>",
+        "messages": "MessageOverrides<\"QuotaManager\">"
+      },
+      "required": [
+        "scopes",
+        "requests"
+      ],
+      "example": "<QuotaManager scopes={[{id:\"east\",label:\"US East\",used:7,limit:10,unit:\"instances\",adjustable:true}]} requests={[]} />"
     },
     {
       "name": "BudgetManager",
@@ -1784,6 +1868,7 @@
       "EventTimeline",
       "Field",
       "FilterBuilder",
+      "InvoiceExplorer",
       "JSONInspector",
       "KeyValueEditor",
       "LiveLogViewer",
@@ -1797,7 +1882,9 @@
       "Pagination",
       "PermissionsMatrix",
       "PolicyEditor",
+      "PricingCalculator",
       "QuotaAlerts",
+      "QuotaManager",
       "ResourcePicker",
       "ResourceTree",
       "ResourceWizard",

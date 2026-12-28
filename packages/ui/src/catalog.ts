@@ -735,6 +735,62 @@ export const CostExplorer = {
   retry: "Retry",
 } as const;
 
+export const PricingCalculator = {
+  title: "Pricing calculator",
+  configuration: "Configuration",
+  assumptions: "Estimate assumptions",
+  loading: "Calculating estimate…",
+  failed: "The estimate could not be calculated.",
+  retry: "Retry estimate",
+  unsupported: "Pricing is unavailable for this configuration.",
+  empty: "No pricing configurations are available.",
+  recurring: "Estimated recurring charge",
+  oneTime: "Estimated one-time charge",
+  pricedAt: "Prices checked {date}.",
+  validUntil: "Quote valid until {date}.",
+  rates: "Unit rates",
+  item: "Item",
+  unit: "Unit",
+  rate: "Unit rate",
+} as const;
+
+export const InvoiceExplorer = {
+  title: "Invoice explorer",
+  period: "Billing period",
+  allPeriods: "All billing periods",
+  empty: "No invoices for this period",
+  invoice: "Invoice {id}",
+  total: "Billed total",
+  breakdown: "Charge breakdown",
+  charge: "Charges",
+  credit: "Credits",
+  tax: "Taxes",
+  noLines: "No line items are available.",
+  download: "Download statement",
+  downloadInvoice: "Download statement for invoice {id}",
+  documentUnavailable: "The statement is unavailable.",
+  ready: "Statement download started.",
+  failed: "The statement could not be downloaded. Try again.",
+} as const;
+
+export const QuotaManager = {
+  title: "Quota manager",
+  scope: "Region or scope",
+  fixed: "The quota cannot be changed in this scope.",
+  history: "Increase requests",
+  noRequests: "No increase requests for this scope.",
+  empty: "No quota scopes are available.",
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
+  requested: "Requested limit: {value}",
+  desired: "Desired limit",
+  invalid: "Enter a whole number above the current limit and within the allowed maximum.",
+  request: "Request increase",
+  failed: "The increase request could not be submitted. Try again.",
+  sent: "Increase request submitted.",
+} as const;
+
 export const BudgetManager = {
   title: "Budget manager",
   period: "Budget period: {start} – {end}",
