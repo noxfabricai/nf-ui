@@ -1,0 +1,27 @@
+{
+  "name": "@noxfabric/template-cloud-console-dashboard",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Standalone cloud console dashboard for @noxfabric/ui with scoped navigation, usage metrics, recent activity and incident banners.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^5.9.3",
+    "vite": "^8"
+  }
+}
