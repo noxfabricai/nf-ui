@@ -1,5 +1,8 @@
 "use client";
 import { useState, useRef, useEffect, useId, type ReactNode } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { Checkbox, Field, Select, TextInput } from "./forms.js";
 import { DescriptionList } from "./layout.js";
@@ -17,11 +20,14 @@ export function FieldInputs({
   values,
   errors,
   onChange,
+  choose,
 }: {
   fields: ResourceField[];
   values: ResourceValues;
   errors: Record<string, string>;
   onChange: (values: ResourceValues) => void;
+  /** Text of the empty option in a select. */
+  choose: string;
 }) {
   return (
     <div className="nf-fields">
@@ -55,7 +61,7 @@ export function FieldInputs({
                 value={String(values[f.key] ?? "")}
                 onChange={(e) => set(e.target.value)}
               >
-                <option value="">Choose…</option>
+                <option value="">{choose}</option>
                 {f.choices.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
@@ -91,6 +97,7 @@ export type ResourceWizardProps = {
   draft?: { storage: StorageAdapter; key: string; version: number };
   estimate: (values: ResourceValues) => ReactNode;
   onCreate: (values: ResourceValues) => Promise<void>;
+  messages?: MessageOverrides<"ResourceWizard">;
 };
 export function ResourceWizard(props: ResourceWizardProps) {
   return (
@@ -100,18 +107,29 @@ export function ResourceWizard(props: ResourceWizardProps) {
     />
   );
 }
+type WizardMessage =
+  | ""
+  | "draftVersion"
+  | "draftRestored"
+  | "draftUnreadable"
+  | "draftSaved"
+  | "draftFailed"
+  | "draftNotCleared"
+  | "failed";
 function Wizard({
   steps,
   initial = {},
   draft,
   estimate,
   onCreate,
+  messages,
 }: ResourceWizardProps) {
+  const { t } = useCopy("ResourceWizard", english.ResourceWizard, messages);
   const [values, setValues] = useState(initial),
     [step, setStep] = useState(0),
     [validate, setValidate] = useState(false),
     [busy, setBusy] = useState(false),
-    [message, setMessage] = useState(""),
+    [message, setMessage] = useState<WizardMessage>(""),
     [created, setCreated] = useState(false);
   const lock = useRef(false),
     restored = useRef(false);
@@ -124,15 +142,15 @@ function Wizard({
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (saved.version !== draft.version) {
-        setMessage("Draft version changed. Starting a new draft.");
+        setMessage("draftVersion");
         return;
       }
       if (saved.values) {
         setValues({ ...initial, ...draftValues(all, saved.values) });
-        setMessage("Draft restored. Re-enter sensitive fields.");
+        setMessage("draftRestored");
       }
     } catch {
-      setMessage("Could not restore draft.");
+      setMessage("draftUnreadable");
     }
   }, [draft]);
   const visible = steps.filter((s) => !s.when || s.when(values));
@@ -144,7 +162,7 @@ function Wizard({
       .filter((f) => Object.prototype.hasOwnProperty.call(values, f.key))
       .map((f) => [f.key, values[f.key]]),
   ) as ResourceValues;
-  const errors = validateFields(current?.fields ?? fields, active);
+  const errors = validateFields(current?.fields ?? fields, active, t);
   function save() {
     if (!draft) return;
     try {
@@ -155,9 +173,9 @@ function Wizard({
           values: draftValues(all, values),
         }),
       );
-      setMessage("Draft saved without sensitive fields.");
+      setMessage("draftSaved");
     } catch {
-      setMessage("Draft could not be saved.");
+      setMessage("draftFailed");
     }
   }
   async function next() {
@@ -186,27 +204,27 @@ function Wizard({
             JSON.stringify({ version: draft.version, values: null }),
           );
       } catch {
-        setMessage("Created, but the stored draft could not be cleared.");
+        setMessage("draftNotCleared");
       }
     } catch {
       lock.current = false;
-      setMessage("Creation failed. Review your settings and retry.");
+      setMessage("failed");
     } finally {
       setBusy(false);
     }
   }
-  if (!visible.length) return <div role="status">No available steps</div>;
+  if (!visible.length) return <div role="status">{t("noSteps")}</div>;
   return (
     <div className="nf-box nf-stack nf-life">
       <ol className="nf-row nf-steps">
-        {[...visible.map((s) => s.title), "Review"].map((name, i) => (
+        {[...visible.map((s) => s.title), t("review")].map((name, i) => (
           <li key={i} aria-current={i === index ? "step" : undefined}>
             {i + 1}. {name}
           </li>
         ))}
       </ol>
       {created ? (
-        <strong role="status">Resource created</strong>
+        <strong role="status">{t("created")}</strong>
       ) : (
         <>
           {current ? (
@@ -218,6 +236,7 @@ function Wizard({
                 setMessage("");
               }}
               errors={validate ? errors : {}}
+              choose={t("choose")}
             />
           ) : (
             <>
@@ -230,7 +249,9 @@ function Wizard({
                     : String(active[f.key] ?? "—"),
                 }))}
               />
-              <strong>Estimated cost · {estimate(active)}</strong>
+              <strong>
+                {t("estimatedCost")} · {estimate(active)}
+              </strong>
             </>
           )}
           <div className="nf-row">
@@ -242,20 +263,20 @@ function Wizard({
                 setMessage("");
               }}
             >
-              Back
+              {t("back")}
             </Button>
             {draft && (
               <Button disabled={busy} onClick={save}>
-                Save draft
+                {t("saveDraft")}
               </Button>
             )}
             <Button tone="primary" isLoading={busy} onClick={next}>
-              {current ? "Continue" : "Create resource"}
+              {t(current ? "continue" : "create")}
             </Button>
           </div>
         </>
       )}
-      {message && <div role="status">{message}</div>}
+      {message && <div role="status">{t(message)}</div>}
     </div>
   );
 }
@@ -272,6 +293,7 @@ export type KeyValueEditorProps = {
   newRow: () => KeyValueEntry;
   duplicates?: "allow" | "exact" | "ignore-case";
   validate?: (entry: KeyValueEntry) => string | undefined;
+  messages?: MessageOverrides<"KeyValueEditor">;
 };
 export function KeyValueEditor({
   rows,
@@ -279,7 +301,9 @@ export function KeyValueEditor({
   newRow,
   duplicates = "exact",
   validate,
+  messages,
 }: KeyValueEditorProps) {
+  const { t } = useCopy("KeyValueEditor", english.KeyValueEditor, messages);
   const root = useRef<HTMLDivElement>(null),
     focus = useRef<number | null>(null),
     errorId = useId();
@@ -302,8 +326,9 @@ export function KeyValueEditor({
         const error =
           validate?.(r) ||
           (duplicates !== "allow" && r.key && counts.get(normalize(r.key))! > 1
-            ? "Duplicate key"
+            ? t("duplicate")
             : "");
+        const row = { number: i + 1 };
         function update(patch: Partial<KeyValueEntry>) {
           onChange(rows.map((x) => (x.id === r.id ? { ...x, ...patch } : x)));
         }
@@ -319,7 +344,7 @@ export function KeyValueEditor({
             <div className="nf-row">
               <TextInput
                 data-entry-focus
-                aria-label={"Key " + (i + 1)}
+                aria-label={t("key", row)}
                 aria-invalid={!!error}
                 aria-describedby={error ? errorId + "-" + i : undefined}
                 value={r.key}
@@ -327,40 +352,38 @@ export function KeyValueEditor({
               />
               <TextInput
                 type={r.masked ? "password" : "text"}
-                aria-label={"Value " + (i + 1)}
+                aria-label={t("value", row)}
                 value={r.value}
                 onChange={(e) => update({ value: e.target.value })}
               />
               <Button
-                aria-label={
-                  (r.masked ? "Reveal value " : "Mask value ") + (i + 1)
-                }
+                aria-label={t(r.masked ? "revealValue" : "maskValue", row)}
                 onClick={() => update({ masked: !r.masked })}
               >
-                {r.masked ? "Reveal" : "Mask"}
+                {t(r.masked ? "reveal" : "mask")}
               </Button>
               <Button
-                aria-label={"Move up " + (i + 1)}
+                aria-label={t("moveUp", row)}
                 disabled={!i}
                 onClick={() => move(i - 1)}
               >
                 ↑
               </Button>
               <Button
-                aria-label={"Move down " + (i + 1)}
+                aria-label={t("moveDown", row)}
                 disabled={i === rows.length - 1}
                 onClick={() => move(i + 1)}
               >
                 ↓
               </Button>
               <Button
-                aria-label={"Remove row " + (i + 1)}
+                aria-label={t("removeRow", row)}
                 onClick={() => {
                   focus.current = Math.min(i, Math.max(0, rows.length - 2));
                   onChange(rows.filter((x) => x.id !== r.id));
                 }}
               >
-                Remove
+                {t("remove")}
               </Button>
             </div>
             {error && (
@@ -381,7 +404,7 @@ export function KeyValueEditor({
             onChange([...rows, newRow()]);
           }}
         >
-          Add entry
+          {t("add")}
         </button>
       </div>
     </div>

@@ -10,6 +10,7 @@ export {
 } from "./links.js";
 export type { CellFormat, CellValue, FieldKey } from "./cells.js";
 export * from "./copy-button.js";
+export { LocaleProvider, type LocaleProviderProps } from "./locale.js";
 export * from "./forms.js";
 export * from "./layout.js";
 export * from "./dialog.js";

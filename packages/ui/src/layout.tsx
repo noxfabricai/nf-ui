@@ -1,5 +1,9 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import * as english from "./catalog.js";
+import type { MessageParams } from "./format-message.js";
 import { intercept, type LinkComponent } from "./links.js";
+import { CopyNav, CopyText } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button, type StatusIndicatorProps } from "./primitives.js";
 
 type Box<T extends "div" | "section" | "nav" | "dl"> = Omit<
@@ -235,6 +239,7 @@ export type PaginationProps = Box<"nav"> & {
   showPages?: boolean;
   /** Renders the page links. Only used with getHref. */
   linkComponent?: LinkComponent;
+  messages?: MessageOverrides<"Pagination">;
 } & (
     | {
         /** Renders real links, one URL for each page. */
@@ -261,7 +266,7 @@ function pageWindow(page: number, count: number): (number | null)[] {
   });
 }
 export function Pagination({
-  label = "Pagination",
+  label,
   page,
   pageCount,
   hasNext = pageCount !== undefined && page < pageCount,
@@ -270,22 +275,39 @@ export function Pagination({
   linkComponent: Link,
   getHref,
   onPage,
+  messages,
   testId,
   className = "",
   ...rest
 }: PaginationProps) {
+  const copy = (
+    id: keyof typeof english.Pagination,
+    params?: MessageParams,
+  ) => ({
+    component: "Pagination" as const,
+    id,
+    english: english.Pagination[id],
+    own: messages?.[id],
+    params,
+  });
   const control = (
     target: number,
-    name: string,
-    content: ReactNode,
+    name: ReactNode,
+    symbol: ReactNode,
     enabled = true,
     rel?: string,
   ) => {
+    // The name is text, so it can be translated below a server component.
+    const content = (
+      <>
+        <span className="nf-visually-hidden">{name}</span>
+        <span aria-hidden="true">{symbol}</span>
+      </>
+    );
     const current = target === page ? ("page" as const) : undefined;
     if (!getHref)
       return (
         <Button
-          aria-label={name}
           aria-current={current}
           disabled={!enabled}
           onClick={() => onPage(target)}
@@ -296,7 +318,6 @@ export function Pagination({
     const shared = {
       className: "nf-button",
       "data-tone": "secondary",
-      "aria-label": name,
       rel,
     };
     if (!enabled)
@@ -317,19 +338,26 @@ export function Pagination({
       </Tag>
     );
   };
-  return (
-    <nav
-      data-testid={testId}
-      aria-label={label}
-      {...rest}
-      className={`nf-pagination ${className}`}
-    >
+  const shared = { ...rest, className: `nf-pagination ${className}` };
+  const contents = (
+    <>
       <span aria-live="polite">
-        {summary ??
-          "Page " + page + (pageCount !== undefined ? " of " + pageCount : "")}
+        {summary ?? (
+          <CopyText
+            {...(pageCount === undefined
+              ? copy("page", { page })
+              : copy("pageOf", { page, count: pageCount }))}
+          />
+        )}
       </span>
       <div>
-        {control(page - 1, "Previous page", "‹", page > 1, "prev")}
+        {control(
+          page - 1,
+          <CopyText {...copy("previous")} />,
+          "‹",
+          page > 1,
+          "prev",
+        )}
         {showPages && pageCount !== undefined && (
           <ul>
             {pageWindow(page, pageCount).map((n, i) => (
@@ -337,14 +365,29 @@ export function Pagination({
                 {n === null ? (
                   <span aria-hidden="true">…</span>
                 ) : (
-                  control(n, "Page " + n, n)
+                  control(n, <CopyText {...copy("page", { page: n })} />, n)
                 )}
               </li>
             ))}
           </ul>
         )}
-        {control(page + 1, "Next page", "›", hasNext, "next")}
+        {control(
+          page + 1,
+          <CopyText {...copy("next")} />,
+          "›",
+          hasNext,
+          "next",
+        )}
       </div>
+    </>
+  );
+  return label === undefined ? (
+    <CopyNav copy={copy("label")} data-testid={testId} {...shared}>
+      {contents}
+    </CopyNav>
+  ) : (
+    <nav data-testid={testId} aria-label={label} {...shared}>
+      {contents}
     </nav>
   );
 }

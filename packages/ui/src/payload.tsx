@@ -1,5 +1,8 @@
 "use client";
 import { useMemo, useState, useRef, useEffect } from "react";
+import * as english from "./catalog.js";
+import { Clock, useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
 type Redactor = (value: unknown) => unknown;
@@ -8,6 +11,7 @@ export type JSONInspectorProps = {
   parseText?: boolean;
   redact?: Redactor;
   maxBytes?: number;
+  messages?: MessageOverrides<"JSONInspector">;
 };
 type Entry = {
   path: string;
@@ -21,7 +25,12 @@ function prepare({
   parseText,
   redact,
   maxBytes = 262144,
-}: JSONInspectorProps) {
+}: JSONInspectorProps):
+  | "tooManyBytes"
+  | "formattedTooLarge"
+  | "tooDeep"
+  | "unreadable"
+  | { entries: Entry[]; text: string } {
   try {
     const limit = Math.max(1, Math.min(2097152, maxBytes));
     const source = parseText ? String(value) : JSON.stringify(value);
@@ -29,12 +38,12 @@ function prepare({
       source.length > limit ||
       new TextEncoder().encode(source).length > limit
     )
-      return "Payload exceeds the byte limit.";
+      return "tooManyBytes";
     const raw: unknown = JSON.parse(source);
     const sanitized = redact ? redact(raw) : raw;
     const text = JSON.stringify(sanitized, null, 2);
     if (new TextEncoder().encode(text).length > limit * 4)
-      return "Formatted payload exceeds the byte limit.";
+      return "formattedTooLarge";
     const entries: Entry[] = [];
     function visit(
       item: unknown,
@@ -56,9 +65,7 @@ function prepare({
     visit(JSON.parse(text), "$", "$", []);
     return { entries, text };
   } catch (e) {
-    return e instanceof RangeError
-      ? "Payload too large or deeply nested."
-      : "Cannot inspect payload. Check JSON and redaction settings.";
+    return e instanceof RangeError ? "tooDeep" : "unreadable";
   }
 }
 export function JSONInspector({
@@ -66,7 +73,13 @@ export function JSONInspector({
   parseText,
   redact,
   maxBytes,
+  messages,
 }: JSONInspectorProps) {
+  const { t, number } = useCopy(
+    "JSONInspector",
+    english.JSONInspector,
+    messages,
+  );
   const prepared = useMemo(
     () => prepare({ value, parseText, redact, maxBytes }),
     [value, parseText, redact, maxBytes],
@@ -89,7 +102,8 @@ export function JSONInspector({
   useEffect(() => {
     if (hit) chosen.current?.scrollIntoView({ block: "nearest" });
   }, [hit?.path, query]);
-  if (typeof prepared === "string") return <div role="alert">{prepared}</div>;
+  if (typeof prepared === "string")
+    return <div role="alert">{t(prepared)}</div>;
   function download() {
     if (typeof prepared === "string") return;
     const link = document.createElement("a");
@@ -105,8 +119,8 @@ export function JSONInspector({
       <div className="nf-row">
         <input
           type="search"
-          aria-label="Search JSON"
-          placeholder="Search keys or values"
+          aria-label={t("search")}
+          placeholder={t("placeholder")}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -117,8 +131,11 @@ export function JSONInspector({
           <>
             <output>
               {hit
-                ? (index % matches.length) + 1 + " of " + matches.length
-                : "No matches"}
+                ? t("matchOf", {
+                    position: (index % matches.length) + 1,
+                    count: matches.length,
+                  })
+                : t("noMatches")}
             </output>
             <Button
               disabled={!hit}
@@ -126,17 +143,17 @@ export function JSONInspector({
                 setIndex((index + matches.length - 1) % matches.length)
               }
             >
-              Previous
+              {t("previous")}
             </Button>
             <Button
               disabled={!hit}
               onClick={() => setIndex((index + 1) % matches.length)}
             >
-              Next
+              {t("next")}
             </Button>
           </>
         )}
-        <Button onClick={download}>Download JSON</Button>
+        <Button onClick={download}>{t("download")}</Button>
       </div>
       <div className="nf-json">
         {entries.map((e) => {
@@ -175,9 +192,9 @@ export function JSONInspector({
                 {e.branch ? (expanded ? "▾ " : "▸ ") : ""}
                 {e.label}{" "}
                 {e.branch
-                  ? (Array.isArray(e.value) ? "Array" : "Object") +
+                  ? t(Array.isArray(e.value) ? "array" : "object") +
                     " · " +
-                    Object.keys(e.value as object).length
+                    number(Object.keys(e.value as object).length)
                   : ": " + JSON.stringify(e.value)}
               </code>
             </button>
@@ -186,10 +203,10 @@ export function JSONInspector({
       </div>
       <div className="nf-row">
         <code>{active.path}</code>
-        <CopyButton text={active.path} label="Copy path" />
+        <CopyButton text={active.path} label={t("copyPath")} />
         <CopyButton
           text={JSON.stringify(active.value, null, 2)}
-          label="Copy value"
+          label={t("copyValue")}
         />
       </div>
     </div>
@@ -212,6 +229,7 @@ export type LiveLogViewerProps = {
   subscribe: (sink: LogSink) => () => void;
   capacity?: number;
   redact?: Redactor;
+  messages?: MessageOverrides<"LiveLogViewer">;
 };
 function highlight(text: string, query: string) {
   if (!query) return text;
@@ -239,7 +257,9 @@ export function LiveLogViewer({
   subscribe,
   capacity = 500,
   redact,
+  messages,
 }: LiveLogViewerProps) {
+  const { t } = useCopy("LiveLogViewer", english.LiveLogViewer, messages);
   const [rows, setRows] = useState<LogEntry[]>([]),
     [query, setQuery] = useState(""),
     [paused, setPaused] = useState(false),
@@ -323,33 +343,38 @@ export function LiveLogViewer({
   return (
     <div className="nf-box nf-stack nf-observe">
       <div className="nf-row">
-        <strong>{error ? "Disconnected" : paused ? "Paused" : "Live"}</strong>
+        <strong>
+          {t(error ? "disconnected" : paused ? "paused" : "live")}
+        </strong>
         <Button onClick={() => pause(!paused)}>
-          {paused ? "Resume" : "Pause"}
+          {t(paused ? "resume" : "pause")}
         </Button>
         <input
           type="search"
-          aria-label="Search logs"
+          aria-label={t("search")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search logs"
+          placeholder={t("search")}
         />
         <span className="nf-muted">
-          {filtered.length} shown · {lost} dropped or evicted · {attempt}{" "}
-          reconnects
+          {t("shown", { count: filtered.length })} ·{" "}
+          {t("dropped", { count: lost })} ·{" "}
+          {t("reconnects", { count: attempt })}
         </span>
       </div>
       {error && (
         <div role="alert">
-          Stream interrupted.{" "}
-          <Button onClick={() => reconnect(attempt + 1)}>Reconnect</Button>
+          {t("interrupted")}{" "}
+          <Button onClick={() => reconnect(attempt + 1)}>
+            {t("reconnect")}
+          </Button>
         </div>
       )}
       <div
         className="nf-log"
         ref={list}
         tabIndex={0}
-        aria-label="Log stream"
+        aria-label={t("stream")}
         role="region"
         onScroll={(e) => {
           const el = e.currentTarget;
@@ -357,8 +382,7 @@ export function LiveLogViewer({
           if (!follow.current && !stopped.current) pause(true);
         }}
       >
-        {!filtered.length &&
-          (rows.length ? "No matching logs" : "Waiting for records…")}
+        {!filtered.length && t(rows.length ? "noMatches" : "waiting")}
         {filtered.map((r) => (
           <div key={r.id}>
             <button
@@ -369,9 +393,7 @@ export function LiveLogViewer({
                 expand(expanded === r.id ? "" : r.id);
               }}
             >
-              <time title={new Date(r.time).toISOString()}>
-                {new Date(r.time).toISOString().slice(11, 23)}Z
-              </time>{" "}
+              <Clock time={r.time} milliseconds />{" "}
               <b>{highlight(r.level, query)}</b> {highlight(r.message, query)}
             </button>
             {expanded === r.id && (

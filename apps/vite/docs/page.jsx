@@ -11,6 +11,8 @@ import {
   Button,
   CopyButton,
   StatusIndicator,
+  EventTimeline,
+  LocaleProvider,
 } from "@noxfabric/ui";
 import {
   ArrowUpRight,
@@ -21,6 +23,7 @@ import {
   Menu,
   X,
   Code2,
+  Languages,
   Layers,
   Type,
   Palette,
@@ -57,6 +60,7 @@ const sections = [
       ["Typography", Type],
       ["Density", PanelTop],
       ["Spacing and focus", Ruler],
+      ["Localization", Languages],
     ],
   ],
   [
@@ -272,6 +276,37 @@ function Preview({ name }) {
         )}
       </div>
     );
+  if (name === "LocaleProvider")
+    return (
+      <LocaleProvider
+        locale="de-DE"
+        timeZone="Europe/Berlin"
+        messages={{
+          CopyButton: { copy: "Kopieren", copied: "Kopiert" },
+          Metric: { empty: "Keine Daten" },
+        }}
+      >
+        <div lang="de" className="nf-stack">
+          <Metric label="Offene Rechnungen" value={null} />
+          <EventTimeline
+            hidePayload
+            events={[
+              {
+                id: "evt_1",
+                correlationId: "INV-2061",
+                time: Date.UTC(2026, 0, 31, 23, 30),
+                label: "Rechnung gesendet",
+                status: "success",
+                payload: {},
+              },
+            ]}
+          />
+          <div>
+            <CopyButton text="INV-2061" />
+          </div>
+        </div>
+      </LocaleProvider>
+    );
   if (name === "Metric")
     return (
       <div className="metrics">
@@ -368,6 +403,24 @@ function Preview({ name }) {
     </>
   );
 }
+const localeExample = `import { LocaleProvider } from "@noxfabric/ui"
+import type { Messages } from "@noxfabric/ui/messages"
+
+const german: Messages = {
+  CopyButton: { copy: "Kopieren", copied: "Kopiert" },
+  DataTable: { rangeOf: "{range} von {total}" },
+  BulkActionBar: {
+    confirmTitle: {
+      one: "{action} · {count} Datensatz?",
+      other: "{action} · {count} Datensätze?",
+    },
+  },
+}
+
+<LocaleProvider locale="de-DE" timeZone="Europe/Berlin" messages={german}>
+  <Console />
+</LocaleProvider>`;
+const overrideExample = `<EventTimeline events={events} messages={{ empty: "No deliveries yet" }} />`;
 const setup =
   "git clone https://github.com/noxfabricai/nf-ui.git\ncd nf-ui\nnpm ci\nnpm run dev:vite";
 const example = `import '@noxfabric/ui/styles.css'
@@ -824,6 +877,45 @@ export function Page() {
               contrast again when you override colors.
             </p>
           </section>
+          <section id="Localization">
+            <small>FOUNDATIONS</small>
+            <h2>Localization</h2>
+            <p>
+              Library text is English by default. Wrap your console in{" "}
+              <a href="#LocaleProvider">LocaleProvider</a> to translate it and
+              to format numbers and dates. Any message you leave out stays in
+              English.
+            </p>
+            <Code text={localeExample} />
+            <h3>Messages</h3>
+            <p>
+              Messages are plain strings with placeholders such as{" "}
+              <code>{"{count}"}</code>, so they can come from a JSON file or a
+              server component. A counted message has one form for each plural
+              category of the language. Import <code>messages</code> from{" "}
+              <code>@noxfabric/ui/messages</code> to read the English text and
+              keys of all {catalog.localization.components.length} components
+              that have text.
+            </p>
+            <p>
+              To change the text of a single component, pass its{" "}
+              <code>messages</code> prop. It wins over the provider.
+            </p>
+            <Code text={overrideExample} />
+            <h3>Dates and time zones</h3>
+            <p>
+              Timestamps show UTC, or the text you pass, until you set{" "}
+              <code>timeZone</code>. After that, they show local time and keep
+              the exact UTC time in the title. Dates without a time stay on
+              their day. Audit filters, URLs, exports and callback values always
+              use UTC.
+            </p>
+            <p>
+              nf-ui does not read the language or time zone of the browser. Pass
+              the same values on the server and the client, and both render the
+              same text.
+            </p>
+          </section>
           {catalog.components.map((c) => (
             <section id={c.name} key={c.name}>
               <small>
@@ -847,6 +939,8 @@ export function Page() {
                     <ObservabilityPreview name={c.name} />
                   ) : c.name === "PageOutline" ? (
                     <IdentityPreview name={c.name} />
+                  ) : c.name === "LocaleProvider" ? (
+                    <Preview name={c.name} />
                   ) : c.file ? (
                     <CollectionPreview name={c.name} />
                   ) : (

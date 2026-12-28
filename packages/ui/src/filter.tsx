@@ -1,5 +1,8 @@
 "use client";
 import { useId, useState, useEffect } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import {
   formatFilter,
@@ -11,31 +14,38 @@ import {
   type Filter,
   type StorageAdapter,
 } from "./models.js";
+import { conditions } from "./shared-messages.js";
 
 export function PredicateEditor({
   node,
   fields,
   change,
+  owner,
+  messages,
 }: {
   node: Filter;
   fields: Fields;
   change: (value: Filter) => void;
+  /** The component whose text it uses. */
+  owner: "FilterBuilder" | "RulesEditor";
+  messages?: MessageOverrides<"FilterBuilder" | "RulesEditor">;
 }) {
+  const { t } = useCopy(owner, conditions, messages);
   const blank: Filter = { field: "", operator: ":", value: "" };
   if ("children" in node)
     return (
       <fieldset className="nf-stack">
         <legend>
-          Match{" "}
+          {t("match")}{" "}
           <select
-            aria-label="Group operator"
+            aria-label={t("groupOperator")}
             value={node.join}
             onChange={(e) =>
               change({ ...node, join: e.target.value as "AND" | "OR" })
             }
           >
-            <option>AND</option>
-            <option>OR</option>
+            <option value="AND">{t("and")}</option>
+            <option value="OR">{t("or")}</option>
           </select>
         </legend>
         {node.children.map((c, i) => (
@@ -43,6 +53,8 @@ export function PredicateEditor({
             <PredicateEditor
               node={c}
               fields={fields}
+              owner={owner}
+              messages={messages}
               change={(v) =>
                 change({
                   ...node,
@@ -51,7 +63,7 @@ export function PredicateEditor({
               }
             />
             <Button
-              aria-label={"Remove condition " + (i + 1)}
+              aria-label={t("removeCondition", { number: i + 1 })}
               onClick={() =>
                 change({
                   ...node,
@@ -69,7 +81,7 @@ export function PredicateEditor({
               change({ ...node, children: [...node.children, blank] })
             }
           >
-            Add condition
+            {t("addCondition")}
           </Button>
           <Button
             onClick={() =>
@@ -79,7 +91,7 @@ export function PredicateEditor({
               })
             }
           >
-            Add group
+            {t("addGroup")}
           </Button>
         </div>
       </fieldset>
@@ -87,19 +99,19 @@ export function PredicateEditor({
   return (
     <>
       <select
-        aria-label="Field"
+        aria-label={t("field")}
         value={node.field}
         onChange={(e) =>
           change({ ...node, field: e.target.value, operator: ":" })
         }
       >
-        <option value="">Any field</option>
+        <option value="">{t("anyField")}</option>
         {Object.keys(fields).map((k) => (
           <option key={k}>{k}</option>
         ))}
       </select>
       <select
-        aria-label="Operator"
+        aria-label={t("operator")}
         value={node.operator}
         onChange={(e) =>
           change({ ...node, operator: e.target.value as typeof node.operator })
@@ -115,7 +127,7 @@ export function PredicateEditor({
         ))}
       </select>
       <input
-        aria-label="Value"
+        aria-label={t("value")}
         value={node.value}
         onChange={(e) => change({ ...node, value: e.target.value })}
       />
@@ -126,29 +138,40 @@ export type FilterBuilderProps = {
   fields: Fields;
   query: string;
   onApply: (query: string, tree: Filter) => void;
+  messages?: MessageOverrides<"FilterBuilder">;
 };
-export function FilterBuilder({ fields, query, onApply }: FilterBuilderProps) {
+export function FilterBuilder({
+  fields,
+  query,
+  onApply,
+  messages,
+}: FilterBuilderProps) {
+  const { t, describe } = useCopy(
+    "FilterBuilder",
+    english.FilterBuilder,
+    messages,
+  );
   const [draft, set] = useState(query),
     [tree, edit] = useState<Filter | null>(null),
-    [error, report] = useState("");
+    [error, report] = useState<unknown>(null);
   const id = useId();
   useEffect(() => {
     set(query);
     edit(null);
-    report("");
+    report(null);
   }, [query]);
   function validate(visual = false) {
     const text = tree ? formatFilter(tree) : draft;
     try {
       const parsed = parseFilter(text, fields);
-      report("");
+      report(null);
       if (visual)
         edit(
           "children" in parsed ? parsed : { join: "AND", children: [parsed] },
         );
       else onApply(text, parsed);
     } catch (e) {
-      report((e as Error).message);
+      report(e);
     }
   }
   const prefix = draft.match(/[\w.-]*$/)?.[0] || "";
@@ -162,18 +185,24 @@ export function FilterBuilder({ fields, query, onApply }: FilterBuilderProps) {
             edit(null);
           }}
         >
-          Query
+          {t("query")}
         </Button>
         <Button aria-pressed={!!tree} onClick={() => !tree && validate(true)}>
-          Visual
+          {t("visual")}
         </Button>
       </div>
       {tree ? (
-        <PredicateEditor fields={fields} node={tree} change={edit} />
+        <PredicateEditor
+          fields={fields}
+          node={tree}
+          change={edit}
+          owner="FilterBuilder"
+          messages={messages}
+        />
       ) : (
         <>
           <input
-            aria-label="Filter query"
+            aria-label={t("filterQuery")}
             list={id}
             value={draft}
             onChange={(e) => set(e.target.value)}
@@ -196,20 +225,20 @@ export function FilterBuilder({ fields, query, onApply }: FilterBuilderProps) {
           </datalist>
         </>
       )}
-      {error && <span role="alert">{error}</span>}
+      {!!error && <span role="alert">{describe(error)}</span>}
       <div className="nf-row">
         <Button tone="primary" onClick={() => validate()}>
-          Apply filter
+          {t("apply")}
         </Button>
         <Button
           onClick={() => {
             set("");
             edit(null);
-            report("");
+            report(null);
             onApply("", parseFilter("", fields));
           }}
         >
-          Clear filters
+          {t("clear")}
         </Button>
       </div>
     </div>
@@ -221,6 +250,7 @@ export type SavedViewsProps = {
   current: CollectionView;
   available: string[];
   onApply: (view: CollectionView, name: string) => void;
+  messages?: MessageOverrides<"SavedViews">;
 };
 export function SavedViews({
   storage,
@@ -228,11 +258,15 @@ export function SavedViews({
   current,
   available,
   onApply,
+  messages,
 }: SavedViewsProps) {
+  const { t } = useCopy("SavedViews", english.SavedViews, messages);
   const [views, save] = useState<Record<string, string>>({}),
     [name, setName] = useState(""),
     [selected, setSelected] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState<
+      "" | "loadFailed" | "uniqueName" | "saveFailed"
+    >("");
   const [blocked, block] = useState(true);
   useEffect(() => {
     block(true);
@@ -252,14 +286,14 @@ export function SavedViews({
       save(raw);
       block(false);
     } catch {
-      setError("Cannot load saved views. Check storage access.");
+      setError("loadFailed");
     }
   }, [storage, storageKey]);
   function update(mode: "new" | "rename" | "delete") {
     const key = name.trim(),
       next = { ...views };
     if (mode !== "delete" && (!key || key in views))
-      return setError("Enter a unique view name.");
+      return setError("uniqueName");
     if (mode !== "new") delete next[selected];
     if (mode !== "delete")
       next[key] = mode === "new" ? encodeView(current) : views[selected];
@@ -270,33 +304,33 @@ export function SavedViews({
       setName("");
       setError("");
     } catch {
-      setError("Unable to save views. Check storage access.");
+      setError("saveFailed");
     }
   }
   return (
     <div className="nf-box nf-stack">
       <select
-        aria-label="Saved views"
+        aria-label={t("label")}
         value={selected}
         onChange={(e) => {
           setSelected(e.target.value);
           setName(e.target.value);
         }}
       >
-        <option value="">New view</option>
+        <option value="">{t("newView")}</option>
         {Object.keys(views).map((k) => (
           <option key={k}>{k}</option>
         ))}
       </select>
       <input
-        aria-label="View name"
-        placeholder="View name"
+        aria-label={t("name")}
+        placeholder={t("name")}
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
       <div className="nf-row">
         <Button disabled={blocked} onClick={() => update("new")}>
-          Save view
+          {t("save")}
         </Button>
         {selected && (
           <>
@@ -308,16 +342,16 @@ export function SavedViews({
                 )
               }
             >
-              Apply view
+              {t("apply")}
             </Button>
-            <Button onClick={() => update("rename")}>Rename</Button>
+            <Button onClick={() => update("rename")}>{t("rename")}</Button>
             <Button tone="danger" onClick={() => update("delete")}>
-              Remove
+              {t("remove")}
             </Button>
           </>
         )}
       </div>
-      {error && <span role="alert">{error}</span>}
+      {error && <span role="alert">{t(error)}</span>}
     </div>
   );
 }

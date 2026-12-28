@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useState, useRef, type KeyboardEvent } from "react";
+import * as english from "./catalog.js";
 import { isPlainClick, LinkButton, type LinkComponent } from "./links.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
+import { search as searchCopy } from "./shared-messages.js";
 export type Resource = { id: string; label: string; scope: string };
 type Page = { items: Resource[]; more: boolean };
 export type ResourcePickerProps = {
@@ -15,8 +19,15 @@ export type ResourcePickerProps = {
     page: number,
     signal: AbortSignal,
   ) => Promise<Page>;
+  messages?: MessageOverrides<"ResourcePicker">;
 };
-function useResults<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
+function useResults<T>(
+  key: string,
+  load: (signal: AbortSignal) => Promise<T>,
+  owner: "ResourcePicker" | "CommandPalette",
+  messages?: MessageOverrides<"ResourcePicker" | "CommandPalette">,
+) {
+  const { t } = useCopy(owner, searchCopy, messages);
   const [result, setResult] = useState<{
     key: string;
     data?: T;
@@ -46,11 +57,11 @@ function useResults<T>(key: string, load: (signal: AbortSignal) => Promise<T>) {
     data: result?.key === key ? result.data : undefined,
     notice:
       result?.key !== key ? (
-        <span role="status">Loading…</span>
+        <span role="status">{t("loading")}</span>
       ) : result.error ? (
         <span role="alert">
-          Search failed.{" "}
-          <Button onClick={() => setAttempt((a) => a + 1)}>Retry</Button>
+          {t("searchFailed")}{" "}
+          <Button onClick={() => setAttempt((a) => a + 1)}>{t("retry")}</Button>
         </span>
       ) : null,
   };
@@ -64,19 +75,28 @@ function ScopedPicker({
   onChange,
   search,
   multiple,
+  messages,
 }: ResourcePickerProps) {
+  const { t, number } = useCopy(
+    "ResourcePicker",
+    english.ResourcePicker,
+    messages,
+  );
   const [query, setQuery] = useState(""),
     [page, setPage] = useState(1);
-  const { data, notice } = useResults(JSON.stringify([query, page]), (s) =>
-    search(scope, query, page, s),
+  const { data, notice } = useResults(
+    JSON.stringify([query, page]),
+    (s) => search(scope, query, page, s),
+    "ResourcePicker",
+    messages,
   );
   const invalid = value.filter((v) => v.scope !== scope);
   return (
     <div className="nf-box nf-stack">
       <input
         type="search"
-        aria-label="Find resources"
-        placeholder={"Search " + scope}
+        aria-label={t("find")}
+        placeholder={t("placeholder", { scope })}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -85,17 +105,17 @@ function ScopedPicker({
       />
       {invalid.length > 0 && (
         <div role="alert">
-          Outside current scope:{" "}
+          {t("outsideScope")}{" "}
           {invalid.map((v) => v.label + " · " + v.scope).join(", ")}{" "}
           <Button
             onClick={() => onChange(value.filter((v) => v.scope === scope))}
           >
-            Remove invalid
+            {t("removeInvalid")}
           </Button>
         </div>
       )}
       {notice}
-      {data?.items.length === 0 && "No matches"}
+      {data?.items.length === 0 && t("empty")}
       {data?.items.map((r) => {
         const same = (v: Resource) => v.id === r.id && v.scope === r.scope;
         return (
@@ -120,11 +140,11 @@ function ScopedPicker({
       })}
       <div className="nf-row">
         <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
-          Previous
+          {t("previous")}
         </Button>
-        {page}
+        {number(page)}
         <Button disabled={!data?.more} onClick={() => setPage(page + 1)}>
-          Next
+          {t("next")}
         </Button>
       </div>
     </div>
@@ -138,6 +158,7 @@ export type ResourceTreeProps = {
   value: string[];
   onChange: (ids: string[]) => void;
   revision?: string | number;
+  messages?: MessageOverrides<"ResourceTree">;
 };
 export function ResourceTree({
   roots,
@@ -145,7 +166,9 @@ export function ResourceTree({
   value,
   onChange,
   revision,
+  messages,
 }: ResourceTreeProps) {
+  const { t } = useCopy("ResourceTree", english.ResourceTree, messages);
   const [expanded, setExpanded] = useState<string[]>([]),
     [branches, setBranches] = useState<Record<string, TreeNode[] | null>>({}),
     [focus, setFocus] = useState(""),
@@ -272,7 +295,7 @@ export function ResourceTree({
       className="nf-box nf-tree"
       ref={root}
       role="tree"
-      aria-label="Resources"
+      aria-label={t("label")}
       aria-multiselectable
     >
       {rows.map((r, i) => {
@@ -305,11 +328,11 @@ export function ResourceTree({
             {open && (
               <span aria-live="polite">
                 {retry
-                  ? " — Failed · Retry"
+                  ? " — " + t("failed")
                   : !branches[r.id]
-                    ? " — Loading…"
+                    ? " — " + t("loading")
                     : branches[r.id]?.length === 0
-                      ? " — Empty"
+                      ? " — " + t("empty")
                       : ""}
               </span>
             )}
@@ -344,12 +367,15 @@ export type CommandPaletteProps = {
     signal: AbortSignal,
   ) => Promise<(Command | CommandLink)[]>;
   linkComponent?: LinkComponent;
+  messages?: MessageOverrides<"CommandPalette">;
 };
 export function CommandPalette({
   shortcut = "k",
   search,
   linkComponent,
+  messages,
 }: CommandPaletteProps) {
+  const { t } = useCopy("CommandPalette", english.CommandPalette, messages);
   const dialog = useRef<HTMLDialogElement>(null),
     previous = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false),
@@ -380,12 +406,12 @@ export function CommandPalette({
         onClick={show}
         aria-keyshortcuts={"Control+" + shortcut + " Meta+" + shortcut}
       >
-        Commands
+        {t("commands")}
       </Button>
       <dialog
         className="nf-box nf-dialog"
         ref={dialog}
-        aria-label="Commands"
+        aria-label={t("commands")}
         onClose={() => {
           setOpen(false);
           previous.current?.focus();
@@ -395,6 +421,7 @@ export function CommandPalette({
           <Results
             search={search}
             linkComponent={linkComponent}
+            messages={messages}
             recent={recent}
             done={(id) => {
               if (id)
@@ -412,22 +439,30 @@ function Results({
   linkComponent,
   recent,
   done,
+  messages,
 }: {
   search: CommandPaletteProps["search"];
   linkComponent?: LinkComponent;
   recent: string[];
   done: (id?: string) => void;
+  messages: CommandPaletteProps["messages"];
 }) {
+  const { t } = useCopy("CommandPalette", english.CommandPalette, messages);
   const [q, setQ] = useState(""),
     [pending, setPending] = useState<Command>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false);
-  const { data, notice } = useResults(q, (s) => search(q, s));
+  const { data, notice } = useResults(
+    q,
+    (s) => search(q, s),
+    "CommandPalette",
+    messages,
+  );
   const list = data || [];
   const blocks = new Map<string, (Command | CommandLink)[]>();
   if (!q && recent.length)
     blocks.set(
-      "Recent",
+      t("recent"),
       recent.flatMap((id) => list.filter((c) => c.id === id)),
     );
   for (const c of list) {
@@ -472,23 +507,23 @@ function Results({
     >
       {pending ? (
         <>
-          <strong>Confirm {pending.label}?</strong>
+          <strong>{t("confirmTitle", { command: pending.label })}</strong>
           <Button
             tone="danger"
             disabled={busy}
             onClick={() => execute(pending)}
           >
-            Confirm action
+            {t("confirm")}
           </Button>
           <Button disabled={busy} onClick={() => setPending(undefined)}>
-            Cancel
+            {t("cancel")}
           </Button>
         </>
       ) : (
         <>
           <input
             autoFocus
-            aria-label="Search commands"
+            aria-label={t("searchCommands")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
@@ -502,7 +537,7 @@ function Results({
             }}
           />
           {notice}
-          {data && !list.length && "No commands found"}
+          {data && !list.length && t("empty")}
           {[...blocks].map(([group, items]) =>
             items.length ? (
               <div className="nf-stack" key={group}>
@@ -532,8 +567,8 @@ function Results({
           )}
         </>
       )}
-      {error && <span role="alert">Command failed. Try again.</span>}
-      <Button onClick={() => done()}>Close</Button>
+      {error && <span role="alert">{t("failed")}</span>}
+      <Button onClick={() => done()}>{t("close")}</Button>
     </div>
   );
 }

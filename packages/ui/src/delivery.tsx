@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import * as english from "./catalog.js";
+import { Clock, useCopy, useLocale } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import {
   Button,
   StatusIndicator,
@@ -23,6 +26,7 @@ export type EventTimelineProps = {
   urlKey?: string;
   redact?: JSONInspectorProps["redact"];
   hidePayload?: boolean;
+  messages?: MessageOverrides<"EventTimeline">;
 };
 function useEventSelection(key: string | undefined, selected?: string) {
   const [id, setId] = useState("");
@@ -52,7 +56,10 @@ export function EventTimeline({
   urlKey,
   redact,
   hidePayload,
+  messages,
 }: EventTimelineProps) {
+  const { t } = useCopy("EventTimeline", english.EventTimeline, messages);
+  const { timeZone = "UTC" } = useLocale();
   const [id, choose] = useEventSelection(urlKey, selected);
   const ordered = [...events].sort(
     (a, b) => a.time - b.time || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
@@ -65,11 +72,11 @@ export function EventTimeline({
   const active = ordered.find((e) => e.id === id) ?? ordered[0];
   return (
     <div className="nf-stack nf-events">
-      {!active && "No events"}
+      {!active && t("empty")}
       {[...groups].map(([key, items]) => (
         <div key={key}>
           <div className="nf-muted">
-            <code>{key}</code> · UTC
+            <code>{key}</code> · {timeZone}
           </div>
           {items.map((e) => (
             <button
@@ -86,9 +93,7 @@ export function EventTimeline({
                 style={{ background: "var(--nf-" + (e.status || "sub") + ")" }}
               />
               <span>{e.label}</span>
-              <time title={new Date(e.time).toISOString()}>
-                {new Date(e.time).toISOString().slice(11, 19)}
-              </time>
+              <Clock time={e.time} />
             </button>
           ))}
         </div>
@@ -133,7 +138,14 @@ export type MessageInspectorProps = {
   onNavigate?: (tab: MessageTab, eventId: string) => void;
   urlKey?: string;
   redact?: JSONInspectorProps["redact"];
+  messages?: MessageOverrides<"MessageInspector">;
 };
+const tabNames = {
+  Overview: "overview",
+  Headers: "headers",
+  Payload: "payload",
+  Webhooks: "webhooks",
+} as const;
 export function MessageInspector(props: MessageInspectorProps) {
   return <Delivery key={props.message.id} {...props} />;
 }
@@ -148,12 +160,14 @@ function Delivery({
   onNavigate,
   urlKey,
   redact,
+  messages,
 }: MessageInspectorProps) {
+  const { t } = useCopy("MessageInspector", english.MessageInspector, messages);
   const [id, choose] = useEventSelection(urlKey, selected);
   const [localTab, setTab] = useState<MessageTab>("Overview"),
     [confirmed, append] = useState<WebhookAttempt[]>([]),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
+    [error, setError] = useState(false),
     [confirm, setConfirm] = useState(false);
   const history = [
     ...attempts,
@@ -165,7 +179,7 @@ function Delivery({
       id: "webhook:" + a.id,
       correlationId: m.id,
       time: a.time,
-      label: "Webhook #" + (i + 1) + " · " + a.code,
+      label: t("webhook", { number: i + 1, code: String(a.code) }),
       status: a.code >= 200 && a.code < 300 ? "success" : "danger",
       payload: a.payload,
     })),
@@ -184,7 +198,7 @@ function Delivery({
   async function replay() {
     if (!onReplay || busy) return;
     setBusy(true);
-    setError("");
+    setError(false);
     try {
       const attempt = await onReplay(m.id);
       if (
@@ -199,9 +213,7 @@ function Delivery({
       append((old) => [...old, attempt]);
       setConfirm(false);
     } catch {
-      setError(
-        "Replay was not confirmed. Check delivery status before retrying.",
-      );
+      setError(true);
     } finally {
       setBusy(false);
     }
@@ -209,40 +221,44 @@ function Delivery({
   const webhook = (
     <div className="nf-stack">
       <div className="nf-row">
-        <strong>Webhook attempts ({history.length})</strong>
+        <strong>{t("attempts", { count: history.length })}</strong>
         {onReplay && !confirm && (
-          <Button onClick={() => setConfirm(true)}>Replay webhook</Button>
+          <Button onClick={() => setConfirm(true)}>{t("replay")}</Button>
         )}
       </div>
       {confirm && (
         <div className="nf-row">
-          Replay webhook for {m.id}?{" "}
+          {t("confirmTitle", { message: m.id })}{" "}
           <Button isLoading={busy} onClick={replay}>
-            Confirm replay
+            {t("confirm")}
           </Button>
           <Button
             disabled={busy}
             onClick={() => {
               setConfirm(false);
-              setError("");
+              setError(false);
             }}
           >
-            Cancel
+            {t("cancel")}
           </Button>
         </div>
       )}
-      {error && <div role="alert">{error}</div>}
+      {error && <div role="alert">{t("replayFailed")}</div>}
       <div aria-live="polite">
         {history.map((a, i) => (
           <details key={a.id}>
             <summary>
-              #{i + 1} · HTTP {a.code} · {a.durationMs} ms ·{" "}
-              <code>{a.requestId}</code>
+              {t("attempt", {
+                number: i + 1,
+                code: String(a.code),
+                duration: a.durationMs,
+              })}{" "}
+              · <code>{a.requestId}</code>
             </summary>
             <div className="nf-row">
-              <CopyButton text={a.requestId} label="Copy request ID" />
+              <CopyButton text={a.requestId} label={t("copyRequestId")} />
               <Button onClick={() => navigate("Payload", "webhook:" + a.id)}>
-                Inspect payload
+                {t("inspectPayload")}
               </Button>
             </div>
             <JSONInspector value={a.response} redact={redact} />
@@ -255,7 +271,7 @@ function Delivery({
     <div className="nf-box nf-observe nf-inspector">
       <div className="nf-columns">
         <div className="nf-stack">
-          <strong>Event timeline</strong>
+          <strong>{t("timeline")}</strong>
           <EventTimeline
             events={combined}
             selected={active?.id}
@@ -269,17 +285,17 @@ function Delivery({
             <StatusIndicator status={m.tone}>{m.status}</StatusIndicator>
           </div>
           <div className="nf-muted">
-            From {m.from} · To {m.to}
+            {t("from", { address: m.from })} · {t("to", { address: m.to })}
           </div>
           <div className="nf-row">
             {(["Overview", "Headers", "Payload", "Webhooks"] as const).map(
-              (t) => (
+              (name) => (
                 <Button
-                  key={t}
-                  aria-pressed={visible === t}
-                  onClick={() => navigate(t, active?.id ?? "")}
+                  key={name}
+                  aria-pressed={visible === name}
+                  onClick={() => navigate(name, active?.id ?? "")}
                 >
-                  {t}
+                  {t(tabNames[name])}
                 </Button>
               ),
             )}
@@ -288,21 +304,24 @@ function Delivery({
             <>
               {m.reason && (
                 <div className="nf-reason">
-                  <strong>Delivery detail</strong>
+                  <strong>{t("detail")}</strong>
                   <div>{m.reason}</div>
                   {m.requestId && (
                     <div className="nf-row">
                       <code>{m.requestId}</code>
-                      <CopyButton text={m.requestId} label="Copy request ID" />
+                      <CopyButton
+                        text={m.requestId}
+                        label={t("copyRequestId")}
+                      />
                     </div>
                   )}
                 </div>
               )}
               <div className="nf-row">
-                Recipient · {m.suppressed ? "Suppressed" : "Active"}
+                {t("recipient")} · {t(m.suppressed ? "suppressed" : "active")}
                 {onSuppression && (
                   <Button onClick={() => onSuppression(m.to)}>
-                    Manage suppression
+                    {t("manageSuppression")}
                   </Button>
                 )}
               </div>
@@ -312,7 +331,7 @@ function Delivery({
             webhook
           ) : visible === "Headers" ? (
             <>
-              <CopyButton text={m.headers} label="Copy headers" />
+              <CopyButton text={m.headers} label={t("copyHeaders")} />
               <pre>{m.headers}</pre>
             </>
           ) : active ? (
@@ -325,7 +344,7 @@ function Delivery({
               />
             </>
           ) : (
-            "No payload"
+            t("noPayload")
           )}
         </div>
       </div>

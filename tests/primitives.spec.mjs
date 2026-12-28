@@ -66,7 +66,9 @@ test("page links work as links and the server renders the requested page", async
   await expect(pager).toContainText("Page 2 of 6");
   await pager.getByRole("link", { name: "Next page" }).click();
   await expect(page).toHaveURL(/page=3/);
-  await expect(pager.locator("[aria-current=page]")).toHaveText("3");
+  await expect(
+    pager.getByRole("link", { name: "Page 3", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
   const tabs = page.getByRole("navigation", { name: "Webhooks" });
   await expect(tabs.locator("[aria-current=page]")).toHaveText("Endpoints");
   await tabs.getByRole("link", { name: "Pages Router" }).click();

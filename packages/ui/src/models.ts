@@ -1,3 +1,5 @@
+import { filterErrors, modelError } from "./model-messages.js";
+
 export type Fields = Record<string, "text" | "number" | "boolean">;
 export type Condition = {
   field: string;
@@ -15,41 +17,47 @@ export function parseFilter(source: string, fields: Fields): Filter {
   );
   let i = 0;
   const peek = () => tokens[i]?.[0] || "";
-  function fail(reason: string): never {
-    throw new SyntaxError(
-      reason + " at character " + ((tokens[i]?.index ?? source.length) + 1),
-    );
+  const position = () => (tokens[i]?.index ?? source.length) + 1;
+  function fail(
+    reason: Exclude<keyof typeof filterErrors, "unknownField">,
+  ): never {
+    throw modelError(SyntaxError, filterErrors, reason, {
+      position: position(),
+    });
   }
   const read = () => {
     const t = peek();
-    if (!t || /^[():=<>!]/.test(t)) fail("Expected a value");
+    if (!t || /^[():=<>!]/.test(t)) fail("expectedValue");
     let value = t;
     if (t.startsWith('"')) {
       try {
         value = JSON.parse(t);
       } catch {
-        fail("Check closing quotes and escapes");
+        fail("checkQuotes");
       }
     }
     i++;
     return value;
   };
   function term(depth: number): Filter {
-    if (depth > 32) fail("Too many groups");
+    if (depth > 32) fail("tooManyGroups");
     if (peek() === "(") {
       i++;
       const inner = expression(depth + 1);
-      if (peek() !== ")") fail("Expected )");
+      if (peek() !== ")") fail("expectedClose");
       i++;
       return inner;
     }
-    if (/^(AND|OR)$/i.test(peek())) fail("Expected a condition");
+    if (/^(AND|OR)$/i.test(peek())) fail("expectedCondition");
     const first = read();
     if (!/^(?:!=|[<>]=?|:|=)$/.test(peek()))
       return { field: "", operator: ":", value: first };
     if (!Object.prototype.hasOwnProperty.call(fields, first)) {
       i--;
-      fail("Unknown field " + first);
+      throw modelError(SyntaxError, filterErrors, "unknownField", {
+        field: first,
+        position: position(),
+      });
     }
     const operator = peek() as Condition["operator"],
       type = fields[first];
@@ -61,7 +69,7 @@ export function parseFilter(source: string, fields: Fields): Filter {
       operator !== "!="
     ) {
       i--;
-      fail("Comparison requires a number field");
+      fail("needsNumberField");
     }
     const value = read();
     if (
@@ -69,11 +77,11 @@ export function parseFilter(source: string, fields: Fields): Filter {
       (!value.trim() || !Number.isFinite(Number(value)))
     ) {
       i--;
-      fail("Expected a number");
+      fail("expectedNumber");
     }
     if (type === "boolean" && !/^(true|false)$/i.test(value)) {
       i--;
-      fail("Expected true or false");
+      fail("expectedBoolean");
     }
     return { field: first, operator, value };
   }
@@ -94,7 +102,7 @@ export function parseFilter(source: string, fields: Fields): Filter {
   }
   if (!tokens.length) return { join: "AND", children: [] };
   const tree = expression(0);
-  if (peek()) fail("Unexpected token");
+  if (peek()) fail("unexpectedToken");
   return tree;
 }
 export function formatFilter(node: Filter): string {

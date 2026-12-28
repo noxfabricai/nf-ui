@@ -1,4 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import * as english from "./catalog.js";
+import { CopyText } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 
 type Props<T extends "div" | "span" | "button"> =
   ComponentPropsWithoutRef<T> & { testId?: string };
@@ -147,18 +150,28 @@ export type MetricProps = Omit<Props<"div">, "children"> & {
   detail?: ReactNode;
   isLoading?: boolean;
   emptyLabel?: ReactNode;
+  messages?: MessageOverrides<"Metric">;
 };
 export function Metric({
   label,
   value,
   detail,
   isLoading = false,
-  emptyLabel = "No data",
+  emptyLabel,
+  messages,
   testId,
   className = "",
   ...rest
 }: MetricProps) {
   const isEmpty = value == null || value === "";
+  const text = (id: "empty" | "loading") => (
+    <CopyText
+      component="Metric"
+      id={id}
+      english={english.Metric[id]}
+      own={messages?.[id]}
+    />
+  );
   return (
     <div
       data-testid={testId}
@@ -169,10 +182,13 @@ export function Metric({
       <span className="nf-label">{label}</span>
       {isLoading ? (
         <span className="nf-metric-placeholder">
-          <Skeleton label="Loading" />
+          <Skeleton />
+          <span className="nf-visually-hidden">{text("loading")}</span>
         </span>
       ) : isEmpty ? (
-        <span className="nf-metric-placeholder">{emptyLabel}</span>
+        <span className="nf-metric-placeholder">
+          {emptyLabel === undefined ? text("empty") : emptyLabel}
+        </span>
       ) : (
         <strong>{value}</strong>
       )}

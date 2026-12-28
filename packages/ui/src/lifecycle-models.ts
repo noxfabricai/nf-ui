@@ -1,3 +1,4 @@
+import { fieldErrors, inEnglish, type Translate } from "./model-messages.js";
 import type { Filter } from "./models.js";
 export type ResourceValue = string | number | boolean;
 export type ResourceValues = Record<string, ResourceValue>;
@@ -13,15 +14,17 @@ export type ResourceField = {
     values: ResourceValues,
   ) => string | undefined;
 };
+/** Pass translate to get the errors in another language. */
 export function validateFields(
   fields: ResourceField[],
   values: ResourceValues,
+  translate: Translate<typeof fieldErrors> = inEnglish(fieldErrors),
 ) {
   const errors: Record<string, string> = Object.create(null);
   for (const field of fields) {
     const value = values[field.key];
     const blank = value == null || (typeof value === "string" && !value.trim());
-    if (blank && field.required) errors[field.key] = "Required";
+    if (blank && field.required) errors[field.key] = translate("required");
     else if (
       !blank &&
       typeof value !==
@@ -31,11 +34,11 @@ export function validateFields(
             ? "number"
             : "string")
     )
-      errors[field.key] = "Invalid value type";
+      errors[field.key] = translate("invalidType");
     else if (typeof value === "number" && !Number.isFinite(value))
-      errors[field.key] = "Enter a finite number";
+      errors[field.key] = translate("finiteNumber");
     else if (!blank && field.choices && !field.choices.includes(String(value)))
-      errors[field.key] = "Choose an available value";
+      errors[field.key] = translate("chooseAvailable");
     else {
       const error = field.validate?.(value, values);
       if (error) errors[field.key] = error;

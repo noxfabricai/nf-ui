@@ -1,5 +1,8 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button, type ButtonProps } from "./primitives.js";
 export type CopyButtonProps = Omit<
   ButtonProps,
@@ -9,6 +12,7 @@ export type CopyButtonProps = Omit<
   label?: string;
   /** Show only the icon. The label remains the accessible name. */
   iconOnly?: boolean;
+  messages?: MessageOverrides<"CopyButton">;
 };
 const glyphs = {
   copy: "M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3",
@@ -31,11 +35,14 @@ function Glyph({ name }: { name: keyof typeof glyphs }) {
 }
 export function CopyButton({
   text,
-  label = "Copy",
+  label: givenLabel,
   icon,
   iconOnly = false,
+  messages,
   ...rest
 }: CopyButtonProps) {
+  const { t } = useCopy("CopyButton", english.CopyButton, messages);
+  const label = givenLabel ?? t("copy");
   const [result, setResult] = useState<"copied" | "failed">();
   async function copy() {
     try {
@@ -45,12 +52,7 @@ export function CopyButton({
       setResult("failed");
     }
   }
-  const feedback =
-    result === "copied"
-      ? "Copied"
-      : result === "failed"
-        ? "Copy failed"
-        : undefined;
+  const feedback = result && t(result);
   const idleIcon = icon ?? (iconOnly ? <Glyph name="copy" /> : undefined);
   const button = (
     <Button

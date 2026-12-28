@@ -1,5 +1,8 @@
 "use client";
 import { useState, useId } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { JSONInspector, type JSONInspectorProps } from "./payload.js";
 export type TraceSpan = {
@@ -16,6 +19,7 @@ export type TraceWaterfallProps = {
   spans: TraceSpan[];
   onSelect?: (span: TraceSpan) => void;
   redact?: JSONInspectorProps["redact"];
+  messages?: MessageOverrides<"TraceWaterfall">;
 };
 function orderSpans(spans: TraceSpan[]) {
   const children = new Map<string, TraceSpan[]>(),
@@ -49,7 +53,9 @@ export function TraceWaterfall({
   spans,
   onSelect,
   redact,
+  messages,
 }: TraceWaterfallProps) {
+  const { t } = useCopy("TraceWaterfall", english.TraceWaterfall, messages);
   const [zoom, setZoom] = useState(1),
     [id, setId] = useState("");
   const rows = orderSpans(
@@ -60,7 +66,7 @@ export function TraceWaterfall({
         s.durationMs >= 0,
     ),
   );
-  if (!rows.length) return <div>No valid spans</div>;
+  if (!rows.length) return <div>{t("empty")}</div>;
   const start = rows.reduce((n, r) => Math.min(n, r.span.start), Infinity),
     end = rows.reduce(
       (n, r) => Math.max(n, r.span.start + r.span.durationMs),
@@ -71,9 +77,11 @@ export function TraceWaterfall({
   return (
     <div className="nf-box nf-stack nf-observe">
       <div className="nf-row">
-        <strong>Trace · {total} ms</strong>
+        <strong>
+          {t("trace")} · {t("duration", { value: total })}
+        </strong>
         <label>
-          Zoom{" "}
+          {t("zoom")}{" "}
           <select value={zoom} onChange={(e) => setZoom(+e.target.value)}>
             {[1, 2, 4, 8].map((n) => (
               <option key={n} value={n}>
@@ -86,10 +94,12 @@ export function TraceWaterfall({
       <div className="nf-overflow" tabIndex={0}>
         <div style={{ minWidth: 480, width: zoom * 100 + "%" }}>
           <div className="nf-span">
-            <b>Span</b>
+            <b>{t("span")}</b>
             <div className="nf-axis">
               {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-                <span key={f}>{+(total * f).toFixed(2)} ms</span>
+                <span key={f}>
+                  {t("duration", { value: +(total * f).toFixed(2) })}
+                </span>
               ))}
             </div>
             <span />
@@ -108,8 +118,8 @@ export function TraceWaterfall({
               <span style={{ paddingLeft: Math.min(8, depth) * 10 }}>
                 {depth ? "↳ " : ""}
                 {span.label}
-                {orphan ? " · detached" : ""}
-                {span.failed ? " · failed" : ""}
+                {orphan ? " · " + t("detached") : ""}
+                {span.failed ? " · " + t("failed") : ""}
               </span>
               <span className="nf-track">
                 <i
@@ -122,15 +132,15 @@ export function TraceWaterfall({
                   }}
                 />
               </span>
-              <code>{span.durationMs} ms</code>
+              <code>{t("duration", { value: span.durationMs })}</code>
             </button>
           ))}
         </div>
       </div>
       <div className="nf-row">
         <strong>{active.label}</strong>
-        <code>+{active.start - start} ms</code>
-        {active.logsHref && <a href={active.logsHref}>View logs</a>}
+        <code>+{t("duration", { value: active.start - start })}</code>
+        {active.logsHref && <a href={active.logsHref}>{t("viewLogs")}</a>}
       </div>
       {active.metadata !== undefined && (
         <JSONInspector
@@ -155,16 +165,19 @@ export type ServiceTopologyProps = {
   services: ServiceNode[];
   edges: { from: string; to: string }[];
   onSelect?: (service: ServiceNode) => void;
+  messages?: MessageOverrides<"ServiceTopology">;
 };
 export function ServiceTopology({
   services,
   edges,
   onSelect,
+  messages,
 }: ServiceTopologyProps) {
+  const { t } = useCopy("ServiceTopology", english.ServiceTopology, messages);
   const marker = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [id, setId] = useState("");
   const active = services.find((n) => n.id === id) ?? services[0];
-  if (!active) return <div>No services</div>;
+  if (!active) return <div>{t("empty")}</div>;
   const nodes = new Map(services.map((s) => [s.id, s]));
   const links = edges.filter((e) => nodes.has(e.from) && nodes.has(e.to));
   const targets = new Set<string>();
@@ -201,7 +214,7 @@ export function ServiceTopology({
     onSelect?.(n);
   }
   const summary = (s: ServiceNode) =>
-    s.latencyMs + " ms · " + s.requestsPerSecond + " req/s";
+    t("summary", { latency: s.latencyMs, rate: s.requestsPerSecond });
   const dependencies = (outgoing.get(active.id) ?? []).map(
     (id) => nodes.get(id)!.label,
   );
@@ -210,7 +223,7 @@ export function ServiceTopology({
       <div
         className="nf-overflow"
         tabIndex={0}
-        aria-label="Dependency graph"
+        aria-label={t("graph")}
         role="region"
       >
         <div className="nf-map" style={{ width, height }}>
@@ -284,13 +297,13 @@ export function ServiceTopology({
               >
                 <strong>{s.label}</strong>
                 <span>{summary(s)}</span>
-                <span>{s.failurePercent}% failures</span>
+                <span>{t("failures", { percent: s.failurePercent })}</span>
               </button>
             );
           })}
         </div>
       </div>
-      <div className="nf-row" role="group" aria-label="Services">
+      <div className="nf-row" role="group" aria-label={t("services")}>
         {services.map((s) => (
           <Button
             key={s.id}
@@ -303,10 +316,12 @@ export function ServiceTopology({
       </div>
       <div aria-live="polite">
         <strong>{active.label}</strong> · {summary(active)} ·{" "}
-        {active.failurePercent}% failures
+        {t("failures", { percent: active.failurePercent })}
         <br />
-        Calls {dependencies.join(", ") || "no downstream services"} ·{" "}
-        <a href={active.tracesHref}>View filtered traces</a>
+        {dependencies.length
+          ? t("calls", { services: dependencies.join(", ") })
+          : t("noCalls")}{" "}
+        · <a href={active.tracesHref}>{t("viewTraces")}</a>
       </div>
     </div>
   );

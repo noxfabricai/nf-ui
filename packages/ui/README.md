@@ -27,7 +27,7 @@ Use a client module for event handlers in Next.js. CopyButton handles its own cl
 
 The catalog at `@noxfabric/ui/components.json` lists examples and rendering boundaries. The generated TypeScript declarations define the full API.
 
-[Repository and examples](https://github.com/noxfabricai/nf-ui) · MIT
+[Repository and examples](https://github.com/noxfabricai/nf-ui) · [Changelog](https://github.com/noxfabricai/nf-ui/blob/main/CHANGELOG.md) · MIT
 
 ## Buttons, status and foundation tokens
 
@@ -109,16 +109,6 @@ Values are chosen in this order:
 
 Links, selection marks and native controls use `accent-ink`, which follows the accent. Give a pale accent a darker `accent-ink` in the light theme. `sub`, `control-edge`, `focus`, `danger-fill` and `on-danger` are the other inputs to adjust when a palette needs more contrast. The defaults and a blue and a yellow brand are tested in both themes. Other palettes need their own checks. `npx --package=@noxfabric/cli noxfabric theme brand.json` writes the CSS from a JSON file and reports the contrast of common token pairs.
 
-### Token versioning
-
-The tokens listed under `theming` in `components.json`, and their brand inputs, are public API. Before 1.0, a minor release may rename or remove one, and its release notes say so. Patch releases only add tokens or correct a default for accessibility. `--nf-when-*`, `--nf-derived-*` and variables declared inside a component are internal.
-
-### Changes from 0.5
-
-- The second chart color is `#c97b1d` in the light theme, because `#d68623` reached only 2.9:1 on white. The dark theme keeps the old value.
-- Digits have equal widths in apps built with Vite, as they already had elsewhere. The CSS minifier used to drop that setting.
-- Text on primary buttons uses `--nf-on-accent`, which defaults to `--nf-surface` as before.
-
 ## Forms
 
 Field, TextInput, TextArea, Select, Checkbox, RadioGroup and Switch render native controls. They forward refs and native attributes, support `value` and `defaultValue`, and submit through FormData.
@@ -163,15 +153,6 @@ The host validates, authorizes and saves. Browser validation is a convenience, s
 The last column is the rollout order. Each component moves over in the release that reworks it, and a new variant is added only when two of these consumers need it.
 
 Use NavTabs when every tab has a URL, and Tabs for views inside one page. Pagination takes `getHref` for real links or `onPage` for paging in place. With both, unmodified clicks call `onPage`. Dialog and ConfirmDialog are open while rendered, so render them only when needed. Illustrations come from your app.
-
-### Changes from 0.5
-
-Props and callbacks of the existing components are unchanged. These corrections affect markup and keyboard behavior:
-
-- ApiKeyManager confirms rotation and revocation in a modal dialog instead of an inline row. Errors from those two actions appear in the dialog. Focus returns to the button that opened it, or to the table when that button is disabled.
-- Dialog titles are level 2 headings, and dialog text is linked as the description. Focus stays in the dialog while an action is pending.
-- Config, wizard, role and API key fields use visible labels as their names and link their errors with `aria-describedby`. Checkboxes sit beside their labels.
-- The DataTable pager is a navigation landmark named after the table, and announces the new range.
 
 ## Links and routing
 
@@ -238,13 +219,49 @@ Everything in this table is plain data, so it can come straight from a server co
 />
 ```
 
-- **Formats.** `code`, `number`, `currency`, `date`, `dateTime`, `boolean` and `status`. Dates show the exact ISO time on hover. The locale defaults to `en-US` and the zone to UTC, so the server and the browser produce the same text. Missing values show a dash that is read as "No value".
+- **Formats.** `code`, `number`, `currency`, `date`, `dateTime`, `boolean` and `status`. Dates show the exact ISO time on hover. The locale and zone come from [LocaleProvider](#localization), or are `en-US` and UTC, so the server and the browser produce the same text. Missing values show a dash that is read as "No value".
 - **Links.** `hrefField` links a cell to the URL in another field. `rowHref` adds an Open link to each row. Rows are never wrapped in links, so buttons and inputs in cells keep working. `pageHref` sets one query parameter, `page` unless you name another, and keeps the rest of the URL.
 - **Custom cells.** Columns with `render` still work. They are functions, so define them in a client module.
 - **Column features.** Pinning and resizing are on in client mode and off in the other modes. Turn them on with `columnFeatures={["pin", "resize"]}`, or off with an empty array. `sortable: false` leaves a column out of `onSort`.
 - **Slots.** `toolbar` holds controls above the table. `loadingContent` replaces the loading message.
 - **Small screens.** The table scrolls sideways. There is no stacked layout, because it would separate values from their headers for screen readers.
 - **Exports.** Put the export link in `toolbar` only when the user may export, and check the permission again in the route that returns the file. `apps/next/app/audit-export` shows both.
+
+## Localization
+
+Library text is English by default. Wrap your console in LocaleProvider to translate it and to format numbers, dates and times:
+
+```tsx
+import { LocaleProvider } from '@noxfabric/ui'
+import type { Messages } from '@noxfabric/ui/messages'
+
+const german: Messages = {
+  CopyButton: { copy: 'Kopieren', copied: 'Kopiert' },
+  DataTable: { rangeOf: '{range} von {total}' },
+  BulkActionBar: {
+    confirmTitle: {
+      one: '{action} · {count} Datensatz?',
+      other: '{action} · {count} Datensätze?',
+    },
+  },
+}
+
+<LocaleProvider locale="de-DE" timeZone="Europe/Berlin" messages={german}>
+  <Console />
+</LocaleProvider>
+```
+
+- **Messages.** `messages` from `@noxfabric/ui/messages` has the English text of every component, including names that only screen readers use. Messages are plain data, so load them from JSON or pass them from a server component. Anything you leave out stays in English.
+- **Placeholders and plurals.** Keep the placeholders of the English text, such as `{count}`, in any order. A counted message has one form for each [plural category](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) of the language, and `other` is required.
+- **One component.** Pass `messages` to a component to change only its text. Text props such as `label` win, then `messages`, then the nearest provider, then English. A component inside another one, such as the pager of DataTable, takes its text from the provider. Checkbox, Switch and RadioGroup share the `Field` messages.
+- **Numbers.** `locale` sets the format of numbers, currency and dates. The `locale` prop of DataTable still wins.
+- **Time zones.** Without `timeZone`, timestamps show UTC or the text you pass. With it, they show local time and keep the exact time in the title. Dates without a time stay on their day. Charts use the zone of their range, and a column can set its own zone.
+- **What stays in UTC.** Audit filters, URLs, exports and values in callbacks do not change with the locale or the time zone.
+- **Server rendering.** nf-ui does not read the language or zone of the browser. Pass the same values on the server and the client. Server components can render LocaleProvider.
+- **Errors.** Errors that `@noxfabric/ui/models` throws for people to read keep their English `message` and add a `messageKey` and `messageParams`. Pass them to `formatMessage` to translate them yourself.
+- **What is not translated.** Your own labels and data, identifiers, and format names such as JSON, YAML and UTC.
+
+The Next.js examples show this at `/locale/de` and `/locale-classic/de`. `/locale/en-XA` marks all library text with brackets, which makes untranslated text easy to find.
 
 ## Collections and workspaces
 
@@ -287,3 +304,7 @@ The role editor submits explicit edits with the source revision. The access insp
 Pass sanitized records to `AuditLogExplorer` and `ApprovalPanel`. Export requires a host callback and permission. Keep credential values out of metadata, logs, and exports. Supply values only through the API key creation, rotation, and secret reveal callbacks.
 
 Use `PageOutline` with unique target IDs and depth starting at zero. Set scroll margins on the target headings for the sticky header. The outline appears on screens 1200px and wider.
+
+## Versioning
+
+Exports, props, the tokens in `components.json`, message keys and catalog fields are public API. Class names are not. Before 1.0, a minor release can break the public API, and the [changelog](https://github.com/noxfabricai/nf-ui/blob/main/CHANGELOG.md) says how to upgrade. The [versioning policy](https://github.com/noxfabricai/nf-ui/blob/main/docs/versioning.md) covers deprecations, defaults, cascade layers and accessibility corrections.

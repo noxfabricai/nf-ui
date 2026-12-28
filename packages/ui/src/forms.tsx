@@ -8,6 +8,9 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 
 type FieldState = {
   id: string;
@@ -25,6 +28,7 @@ type Messages = {
   /** Shown under the control, linked with aria-describedby, and marks it invalid. */
   error?: ReactNode;
 };
+type FieldCopy = { messages?: MessageOverrides<"Field"> };
 type ControlAttributes = {
   id?: string;
   required?: boolean;
@@ -68,19 +72,21 @@ function LabelText({
   children,
   required,
   optional,
-}: {
+  messages,
+}: FieldCopy & {
   id: string;
   children: ReactNode;
   required?: boolean;
   optional?: boolean;
 }) {
+  const { t } = useCopy("Field", english.Field, messages);
   return (
     <>
       {children}
       {required && <span aria-hidden="true"> *</span>}
       {optional && !required && (
         <span aria-hidden="true" className="nf-field-optional" id={id}>
-          Optional
+          {t("optional")}
         </span>
       )}
     </>
@@ -104,7 +110,8 @@ function FieldMessages({ id, hint, error }: Messages & { id: string }) {
 }
 
 export type FieldProps = Omit<ComponentPropsWithoutRef<"div">, "children"> &
-  Messages & {
+  Messages &
+  FieldCopy & {
     label: ReactNode;
     /** ID given to the control. Generated when omitted. */
     controlId?: string;
@@ -125,6 +132,7 @@ export function Field({
   required,
   optional = false,
   disabled,
+  messages,
   testId,
   className = "",
   children,
@@ -140,6 +148,7 @@ export function Field({
           id={id + "-optional"}
           required={required}
           optional={isOptional}
+          messages={messages}
         >
           {label}
         </LabelText>
@@ -224,7 +233,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
 );
 
 type ToggleProps = Omit<ComponentPropsWithoutRef<"input">, "type"> &
-  Messages & {
+  Messages &
+  FieldCopy & {
     /** Text beside the control. Omit it inside a Field or with an aria-label. */
     label?: ReactNode;
     /** Shows "Optional" beside the label. */
@@ -233,7 +243,17 @@ type ToggleProps = Omit<ComponentPropsWithoutRef<"input">, "type"> &
   };
 const Toggle = forwardRef<HTMLInputElement, ToggleProps & { kind: string }>(
   function Toggle(
-    { kind, label, hint, error, optional, testId, className = "", ...rest },
+    {
+      kind,
+      label,
+      hint,
+      error,
+      optional,
+      messages,
+      testId,
+      className = "",
+      ...rest
+    },
     ref,
   ) {
     const generated = useId();
@@ -270,6 +290,7 @@ const Toggle = forwardRef<HTMLInputElement, ToggleProps & { kind: string }>(
               id={id + "-optional"}
               required={control.required}
               optional={isOptional}
+              messages={messages}
             >
               {label}
             </LabelText>
@@ -304,7 +325,8 @@ export type RadioGroupProps = Omit<
   ComponentPropsWithoutRef<"fieldset">,
   "children" | "onChange" | "defaultValue" | "name" | "role"
 > &
-  Messages & {
+  Messages &
+  FieldCopy & {
     label: ReactNode;
     /** Form field name, shared by every radio in the group. */
     name: string;
@@ -329,6 +351,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
       error,
       required,
       optional = false,
+      messages,
       testId,
       className = "",
       ...rest
@@ -358,6 +381,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
             id={id + "-optional"}
             required={required}
             optional={isOptional}
+            messages={messages}
           >
             {label}
           </LabelText>

@@ -1,3 +1,11 @@
+import {
+  inEnglish,
+  modelError,
+  networkErrors,
+  networkIssues,
+  type Translate,
+} from "./model-messages.js";
+
 type AddressRange = {
   family: 4 | 6;
   start: bigint;
@@ -13,26 +21,26 @@ export function normalizeNetwork(input: string): AddressRange {
     !address ||
     (suffix !== undefined && !/^\d+$/.test(suffix))
   )
-    throw Error("Enter a valid address or CIDR.");
+    throw modelError(Error, networkErrors, "enterAddress");
   const family = address.includes(":") ? 6 : 4;
   const bits = family === 4 ? 32 : 128;
   const prefix = suffix === undefined ? bits : Number(suffix);
-  if (prefix > bits) throw Error("Prefix is out of range.");
+  if (prefix > bits) throw modelError(Error, networkErrors, "prefixOutOfRange");
   let parts: number[];
   if (family === 4) {
     if (!/^(0|[1-9]\d{0,2})(\.(0|[1-9]\d{0,2})){3}$/.test(address))
-      throw Error("Enter four IPv4 octets.");
+      throw modelError(Error, networkErrors, "ipv4Octets");
     parts = address.split(".").map(Number);
     if (parts.some((part) => part > 255))
-      throw Error("IPv4 octets must be between 0 and 255.");
+      throw modelError(Error, networkErrors, "ipv4OctetRange");
   } else {
     if (!/^[\da-f:.]+$/i.test(address))
-      throw Error("Enter a valid IPv6 address.");
+      throw modelError(Error, networkErrors, "enterIpv6");
     let canonical: string;
     try {
       canonical = new URL("http://[" + address + "]/").hostname.slice(1, -1);
     } catch {
-      throw Error("Enter a valid IPv6 address.");
+      throw modelError(Error, networkErrors, "enterIpv6");
     }
     const [left, right] = canonical.split("::");
     const unpack = (part: string) =>
@@ -65,7 +73,11 @@ export function normalizeNetwork(input: string): AddressRange {
         ).hostname.slice(1, -1);
   return { family, start, end, prefix, cidr: network + "/" + prefix };
 }
-export function reviewNetworks(values: string[]) {
+/** Pass translate to get the issues in another language. */
+export function reviewNetworks(
+  values: string[],
+  translate: Translate<typeof networkIssues> = inEnglish(networkIssues),
+) {
   const ranges = values.map(normalizeNetwork);
   const issues: string[] = [];
   const sorted = [...ranges].sort(
@@ -77,10 +89,14 @@ export function reviewNetworks(values: string[]) {
   let farthest: AddressRange | undefined;
   const seen = new Set<string>();
   for (const range of sorted) {
-    if (seen.has(range.cidr)) issues.push("Duplicate range · " + range.cidr);
+    if (seen.has(range.cidr))
+      issues.push(translate("duplicateRange", { range: range.cidr }));
     else if (farthest?.family === range.family && range.start <= farthest.end)
       issues.push(
-        "Overlapping ranges · " + farthest.cidr + " and " + range.cidr,
+        translate("overlappingRanges", {
+          first: farthest.cidr,
+          second: range.cidr,
+        }),
       );
     seen.add(range.cidr);
     if (farthest?.family !== range.family || range.end > farthest.end)

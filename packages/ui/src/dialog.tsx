@@ -8,6 +8,9 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import * as english from "./catalog.js";
+import { useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 
 export type DialogProps = Omit<
@@ -115,18 +118,21 @@ export type ConfirmDialogProps = Omit<
   /** Stop rendering the dialog once this resolves. It stays busy until then. */
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
+  messages?: MessageOverrides<"ConfirmDialog">;
 };
 export function ConfirmDialog({
   confirmLabel,
-  cancelLabel = "Cancel",
+  cancelLabel,
   tone = "primary",
   confirmDisabled = false,
-  errorMessage = "The action could not be completed. Try again.",
+  errorMessage,
   onConfirm,
   onCancel,
+  messages,
   children,
   ...rest
 }: ConfirmDialogProps) {
+  const { t } = useCopy("ConfirmDialog", english.ConfirmDialog, messages);
   const [busy, setBusy] = useState(false),
     [failed, setFailed] = useState(false);
   const running = useRef(false);
@@ -151,7 +157,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button disabled={busy} onClick={onCancel}>
-            {cancelLabel}
+            {cancelLabel === undefined ? t("cancel") : cancelLabel}
           </Button>
           <Button
             tone={tone}
@@ -165,7 +171,11 @@ export function ConfirmDialog({
       }
     >
       {children}
-      {failed && <div role="alert">{errorMessage}</div>}
+      {failed && (
+        <div role="alert">
+          {errorMessage === undefined ? t("error") : errorMessage}
+        </div>
+      )}
     </Dialog>
   );
 }

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import * as english from "./catalog.js";
+import { Timestamp, useCopy } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import {
   readAuditFilters,
@@ -13,53 +16,58 @@ import { DiffViewer } from "./configuration.js";
 export type NetworkAllowlistEditorProps = {
   networks: string[];
   onConfirm: (networks: string[]) => void | Promise<void>;
+  messages?: MessageOverrides<"NetworkAllowlistEditor">;
 };
 export function NetworkAllowlistEditor({
   networks,
   onConfirm,
+  messages,
 }: NetworkAllowlistEditorProps) {
+  const { t, describe } = useCopy(
+    "NetworkAllowlistEditor",
+    english.NetworkAllowlistEditor,
+    messages,
+  );
   const [draft, setDraft] = useState(networks.join("\n"));
-  const [preview, setPreview] = useState<ReturnType<typeof reviewNetworks>>();
-  const [message, setMessage] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [reviewed, setReviewed] = useState<string[]>();
+  const [message, setMessage] = useState<"" | "confirmed" | "failed">("");
+  const [invalid, setInvalid] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const baseline = JSON.stringify(networks);
   useEffect(() => {
     setDraft(networks.join("\n"));
-    setPreview(undefined);
+    setReviewed(undefined);
     setMessage("");
-    setFailed(false);
+    setInvalid(null);
   }, [baseline]);
+  // The ranges were valid when they were stored, so this cannot throw.
+  const preview = reviewed && reviewNetworks(reviewed, t);
   function review() {
-    setFailed(false);
+    setInvalid(null);
     setMessage("");
+    const ranges = draft
+      .split(/[\n,]+/)
+      .map((x) => x.trim())
+      .filter(Boolean);
     try {
-      setPreview(
-        reviewNetworks(
-          draft
-            .split(/[\n,]+/)
-            .map((x) => x.trim())
-            .filter(Boolean),
-        ),
-      );
+      reviewNetworks(ranges);
+      setReviewed(ranges);
     } catch (error) {
-      setPreview(undefined);
-      setFailed(true);
-      setMessage((error as Error).message);
+      setReviewed(undefined);
+      setInvalid(error);
     }
   }
   async function confirm() {
     if (!preview || preview.issues.length || busy) return;
     setBusy(true);
     setMessage("");
-    setFailed(false);
+    setInvalid(null);
     try {
       await onConfirm(preview.networks);
-      setPreview(undefined);
-      setMessage("Allowlist confirmed.");
+      setReviewed(undefined);
+      setMessage("confirmed");
     } catch {
-      setFailed(true);
-      setMessage("Could not save the allowlist. Try again.");
+      setMessage("failed");
     } finally {
       setBusy(false);
     }
@@ -75,44 +83,44 @@ export function NetworkAllowlistEditor({
   );
   const added = preview?.networks.filter((n) => !previous.has(n)) ?? [];
   const removed = [...previous].filter((n) => !preview?.networks.includes(n));
+  const list = (ranges: string[]) => ranges.join(", ") || t("none");
   return (
     <div className="nf-box nf-stack nf-life">
       <label>
-        IPv4 and IPv6 ranges{" "}
+        {t("ranges")}{" "}
         <textarea
-          aria-label="Network ranges"
+          aria-label={t("label")}
           rows={5}
           value={draft}
           disabled={busy}
           onChange={(e) => {
             setDraft(e.target.value);
-            setPreview(undefined);
+            setReviewed(undefined);
+            setInvalid(null);
             setMessage("");
           }}
         />
       </label>
       <div>
         <Button disabled={busy} onClick={review}>
-          Preview ranges
+          {t("preview")}
         </Button>
       </div>
-      {message && <p role={failed ? "alert" : "status"}>{message}</p>}
+      {!!invalid && <p role="alert">{describe(invalid)}</p>}
+      {message && (
+        <p role={message === "failed" ? "alert" : "status"}>{t(message)}</p>
+      )}
       {preview && (
         <div className="nf-stack">
-          {preview.unrestricted && (
-            <p role="alert">
-              Unrestricted access · A /0 range allows every address in its IP
-              family.
-            </p>
-          )}
+          {preview.unrestricted && <p role="alert">{t("unrestricted")}</p>}
           {preview.issues.map((issue, i) => (
             <div role="alert" key={i}>
               {issue}
             </div>
           ))}
-          <div>Added · {added.join(", ") || "None"}</div>
-          <div>Removed · {removed.join(", ") || "None"}</div>
-          <div>Normalized ranges · {preview.networks.join(", ") || "None"}</div>
+          <div>{t("added", { ranges: list(added) })}</div>
+          <div>{t("removed", { ranges: list(removed) })}</div>
+          <div>{t("normalized", { ranges: list(preview.networks) })}</div>
           <div>
             <Button
               tone="primary"
@@ -120,7 +128,7 @@ export function NetworkAllowlistEditor({
               disabled={!!preview.issues.length}
               onClick={confirm}
             >
-              Confirm allowlist
+              {t("confirm")}
             </Button>
           </div>
         </div>
@@ -146,21 +154,32 @@ export type AuditLogExplorerProps = {
   urlPrefix?: string;
   canExport?: boolean;
   onExport?: (filters: AuditFilters) => Promise<void>;
+  messages?: MessageOverrides<"AuditLogExplorer">;
 };
-const labels: Record<keyof AuditFilters, string> = {
-  actor: "Actor",
-  from: "From (UTC)",
-  to: "To (UTC)",
-  operation: "Operation",
-  resource: "Resource",
-  requestId: "Request ID",
-};
+const filterKeys = [
+  "actor",
+  "from",
+  "to",
+  "operation",
+  "resource",
+  "requestId",
+] as const;
+const headings = [
+  "time",
+  "actor",
+  "operation",
+  "resource",
+  "outcome",
+  "details",
+] as const;
 export function AuditLogExplorer({
   records,
   urlPrefix = "audit.",
   canExport,
   onExport,
+  messages,
 }: AuditLogExplorerProps) {
+  const { t } = useCopy("AuditLogExplorer", english.AuditLogExplorer, messages);
   const [filters, setFilters] = useState(() => readAuditFilters(""));
   const [open, setOpen] = useState("");
   const [exporting, setExporting] = useState(false);
@@ -215,27 +234,24 @@ export function AuditLogExplorer({
           change(draft);
         }}
       >
-        {Object.entries(labels).map(([k, label]) => {
-          const key = k as keyof AuditFilters;
-          return (
-            <label key={key}>
-              {label}{" "}
-              <input
-                aria-label={label}
-                type={key === "from" || key === "to" ? "date" : "text"}
-                value={draft[key]}
-                onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
-              />
-            </label>
-          );
-        })}
-        <Button type="submit">Apply filters</Button>
+        {filterKeys.map((key) => (
+          <label key={key}>
+            {t(key)}{" "}
+            <input
+              aria-label={t(key)}
+              type={key === "from" || key === "to" ? "date" : "text"}
+              value={draft[key]}
+              onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+            />
+          </label>
+        ))}
+        <Button type="submit">{t("apply")}</Button>
         <Button onClick={() => change(readAuditFilters(""))}>
-          Clear filters
+          {t("clear")}
         </Button>
       </form>
-      {invalid && <p role="alert">Enter a valid UTC date range.</p>}
-      <p role="status">{shown.length} matching events</p>
+      {invalid && <p role="alert">{t("invalidRange")}</p>}
+      <p role="status">{t("matching", { count: shown.length })}</p>
       {canExport && onExport && (
         <div>
           <Button
@@ -253,25 +269,18 @@ export function AuditLogExplorer({
               }
             }}
           >
-            Export audit events
+            {t("export")}
           </Button>
         </div>
       )}
-      {exportError && <p role="alert">Could not export audit events.</p>}
+      {exportError && <p role="alert">{t("exportFailed")}</p>}
       <div className="nf-overflow">
-        <table aria-label="Audit events">
+        <table aria-label={t("label")}>
           <thead>
             <tr>
-              {[
-                "Time",
-                "Actor",
-                "Operation",
-                "Resource",
-                "Outcome",
-                "Details",
-              ].map((x) => (
-                <th scope="col" key={x}>
-                  {x}
+              {headings.map((key) => (
+                <th scope="col" key={key}>
+                  {t(key)}
                 </th>
               ))}
             </tr>
@@ -279,7 +288,9 @@ export function AuditLogExplorer({
           <tbody>
             {shown.map((r) => (
               <tr key={r.id}>
-                <td>{r.time}</td>
+                <td>
+                  <Timestamp value={r.time} />
+                </td>
                 <td>{r.actor}</td>
                 <td>{r.operation}</td>
                 <td>{r.resource}</td>
@@ -287,7 +298,7 @@ export function AuditLogExplorer({
                   <StatusIndicator
                     status={r.outcome === "succeeded" ? "success" : "danger"}
                   >
-                    {r.outcome}
+                    {t(r.outcome)}
                   </StatusIndicator>
                 </td>
                 <td>
@@ -295,7 +306,7 @@ export function AuditLogExplorer({
                     aria-expanded={open === r.id}
                     onClick={() => setOpen(open === r.id ? "" : r.id)}
                   >
-                    Inspect {r.requestId}
+                    {t("inspect", { request: r.requestId })}
                   </Button>
                 </td>
               </tr>
@@ -304,10 +315,12 @@ export function AuditLogExplorer({
         </table>
       </div>
       {active && (
-        <section aria-label="Audit event details">
+        <section aria-label={t("eventDetails")}>
           <p>
-            Request · {active.requestId} · Source ·{" "}
-            {active.sourceAddress ?? "Unavailable"}
+            {t("request", { request: active.requestId })} ·{" "}
+            {t("source", {
+              address: active.sourceAddress ?? t("sourceUnavailable"),
+            })}
           </p>
           <DiffViewer before={active.before ?? {}} after={active.after ?? {}} />
         </section>

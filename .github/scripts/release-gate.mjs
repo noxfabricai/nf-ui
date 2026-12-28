@@ -16,9 +16,14 @@ function validatePlan(plan) {
   }
 }
 
+/** The release notes link to this heading. */
+export const hasChangelogEntry = (changelog, version) =>
+  changelog.split(/\r?\n/).includes("## " + version);
+
 export function evaluateRelease({
   plan,
   packageVersions,
+  changelog,
   issues,
   sha,
   checkedSha,
@@ -38,6 +43,9 @@ export function evaluateRelease({
   }
   if (packages.some((name) => packageVersions[name] !== plan.version)) {
     return "The three workspace package versions must match the release plan.";
+  }
+  if (!hasChangelogEntry(changelog, plan.version)) {
+    return "CHANGELOG.md needs an entry for the planned version.";
   }
   return null;
 }
@@ -102,6 +110,7 @@ function main() {
       : evaluateRelease({
           plan,
           packageVersions,
+          changelog: readFileSync("CHANGELOG.md", "utf8"),
           issues,
           sha,
           checkedSha: runs[0]?.head_sha,

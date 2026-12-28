@@ -1,0 +1,96 @@
+# Changelog
+
+`@noxfabric/ui`, `@noxfabric/ui-sdk` and `@noxfabric/cli` share one version, and this file covers all three. The [versioning policy](docs/versioning.md) says what an upgrade can change.
+
+## Unreleased
+
+Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
+
+### Added
+
+- **Localization.** LocaleProvider translates the text and accessible names of the library, and formats numbers, dates and times for a locale and time zone. `@noxfabric/ui/messages` exports the English text of every component. Components with text also take a `messages` prop. [#81](https://github.com/noxfabricai/nf-ui/issues/81)
+- **Links.** Navigation, Breadcrumbs, NavTabs, Pagination, CommandPalette and DataTable render native links and accept the link of your router as `linkComponent`. LinkButton is a link that looks like a button. Navigation items take a `badge`, and `onNavigate` is now optional. `safeHref` and `pageHref` are new in `@noxfabric/ui/models`. [#84](https://github.com/noxfabricai/nf-ui/issues/84)
+- **Server tables.** DataTable has `server` and `unpaged` modes, columns described as plain data, formats, linked cells and rows, `toolbar`, `loadingContent` and `columnFeatures`. [#87](https://github.com/noxfabricai/nf-ui/issues/87)
+- **Form controls.** Field, TextInput, TextArea, Select, Checkbox, RadioGroup and Switch. [#82](https://github.com/noxfabricai/nf-ui/issues/82)
+- **Console primitives.** Dialog, ConfirmDialog, Notice, EmptyState, Tabs, NavTabs, Skeleton, Toast, Panel, DescriptionList, PageHeader, Breadcrumbs and Pagination. [#83](https://github.com/noxfabricai/nf-ui/issues/83)
+- **Brands and theme modes.** `--nf-brand-*` inputs, the `system` and `inherit` themes, and `noxfabric theme` in the CLI, which turns a JSON file of colors into CSS. [#79](https://github.com/noxfabricai/nf-ui/issues/79), [#80](https://github.com/noxfabricai/nf-ui/issues/80)
+- **Tokens** for spacing, type, fonts, radius, elevation, focus, control edges, charts and the dialog backdrop. [#86](https://github.com/noxfabricai/nf-ui/issues/86), [#92](https://github.com/noxfabricai/nf-ui/issues/92)
+- **Buttons and status.** Button and CopyButton take `size` and `icon`, and CopyButton has an `iconOnly` form. StatusIndicator takes `icon`, `marker` and `size`. Metric has loading and empty states. [#71](https://github.com/noxfabricai/nf-ui/issues/71), [#90](https://github.com/noxfabricai/nf-ui/issues/90)
+
+### Changed
+
+- A Metric without a value shows "No data" instead of a blank.
+- Loading buttons show a spinner and keep their width and name. Disabled buttons look the same in every tone.
+- ApiKeyManager confirms rotation and revocation in a modal dialog instead of an inline row. Errors from those two actions appear in the dialog. Focus returns to the button that opened it, or to the table when that button is disabled.
+- Labels sit above the controls of the API key form and the bulk role editor. Checkboxes sit beside their labels.
+- Digits have equal widths in apps built with Vite, as they already had elsewhere. The CSS minifier used to drop that setting.
+- Text on primary buttons uses `--nf-on-accent`, which defaults to `--nf-surface` as before.
+
+### Accessibility corrections
+
+- The focus ring has its own color and a gap, so it stays visible on filled controls.
+- Borders of inputs, selects and text areas reach 3:1 against the surface next to them.
+- The second chart color is `#c97b1d` in the light theme, because `#d68623` reached only 2.9:1 on white. The dark theme keeps the old value.
+- Dialog titles are level 2 headings, and dialog text is linked as the description. Focus stays in the dialog while an action is pending.
+- Config, wizard, role and API key fields use visible labels as their names and link their errors with `aria-describedby`.
+- Breadcrumbs in Navigation are a labelled landmark with one current item.
+- The DataTable pager is a navigation landmark named after the table, and announces the new range.
+
+## 0.5.0
+
+Released 2026-12-27 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.5.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/4)
+
+### Added
+
+- PermissionsMatrix, RoleEditor and EffectiveAccessInspector to review and stage role permissions and explain access decisions.
+- PolicyEditor with visual and JSON modes, and NetworkAllowlistEditor for IPv4 and IPv6 ranges.
+- AuditLogExplorer with filters in the URL, and ApprovalPanel for approval requests.
+- ApiKeyManager, ScopePicker and SecretManager for keys, scopes, expiry and rotation history.
+- PageOutline, a sticky outline for wide screens.
+
+## 0.4.0
+
+Released 2026-12-27 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.4.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/3)
+
+The first version on npm.
+
+### Added
+
+- ResourceWizard, with conditional steps, a cost review and opt-in drafts.
+- KeyValueEditor and ConfigurationEditor, with an optional YAML codec in `@noxfabric/ui/yaml`.
+- DiffViewer, ChangePreview and DeploymentManager to compare revisions, review changes and roll back.
+- DependencyGraph and RulesEditor.
+- DeleteDialog and UnsavedChangesGuard.
+- `@noxfabric/ui-sdk`, an offline copy of the component catalog, and `@noxfabric/cli` to browse it from a terminal.
+
+## 0.3.0
+
+Released 2026-12-27 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.3.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/2)
+
+### Added
+
+- TimeRangePicker, ChartPanel, MetricsExplorer and AlertRuleEditor.
+- ServiceTopology, TraceWaterfall and LiveLogViewer.
+- EventTimeline, JSONInspector and MessageInspector.
+- Helpers for time ranges, aggregation and alert evaluation in `@noxfabric/ui/models`.
+
+## 0.2.0
+
+Released 2026-12-27 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.2.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/1)
+
+### Added
+
+- DataTable, FilterBuilder, SavedViews, ComparisonTable and SplitPanel.
+- ResourceTree, ResourcePicker, CommandPalette and Navigation.
+- BulkActionBar, ScopeSwitcher and OperationsCenter.
+- `@noxfabric/ui/models`, with helpers for queries and shareable URLs that need no browser.
+
+## 0.1.0
+
+Released 2026-12-27 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.1.0)
+
+### Added
+
+- Theme, with light and dark palettes and comfortable or compact density.
+- Button, CopyButton, Metric and StatusIndicator.
+- The component catalog, and examples for Vite and both Next.js routers.

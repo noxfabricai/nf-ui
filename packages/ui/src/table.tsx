@@ -6,15 +6,20 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
+import * as english from "./catalog.js";
 import {
   cellAlign,
   cellFormatter,
+  type CellDefaults,
   type CellFormat,
   type CellValue,
   type FieldKey,
 } from "./cells.js";
+import { formatNumber } from "./format-message.js";
 import { Pagination } from "./layout.js";
 import { intercept, type LinkComponent } from "./links.js";
+import { useCopy, useLocale } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 import { pageHref as pageUrl, safeHref, type PageLink } from "./models.js";
 import { Button } from "./primitives.js";
 export type Column<T> = {
@@ -70,7 +75,10 @@ export type DataTableProps<T> = {
   toolbar?: ReactNode;
   /** Replaces the loading message, for example with a Skeleton. */
   loadingContent?: ReactNode;
-  /** Formats values of field columns and record counts. Defaults to en-US. */
+  /**
+   * Formats values of field columns and record counts. Defaults to the locale
+   * of LocaleProvider, or en-US.
+   */
   locale?: string;
   sort?: string;
   ascending?: boolean;
@@ -88,6 +96,7 @@ export type DataTableProps<T> = {
   error?: string;
   empty?: ReactNode;
   activeKey?: string;
+  messages?: MessageOverrides<"DataTable">;
 };
 const read = <T,>(row: T, field: FieldKey<T>) =>
   (row as Record<string, CellValue>)[field];
@@ -103,12 +112,13 @@ const resolve = <T, R>(
 /** Turns a field column into the same shape as a column with a renderer. */
 function toColumn<T>(
   column: Column<T> | FieldColumn<T>,
-  locale: string,
+  defaults: CellDefaults,
+  noValue: string,
   Link: LinkComponent | "a",
 ): Column<T> {
   if ("render" in column) return column;
   const { field, format, hrefField, ...rest } = column;
-  const show = cellFormatter(format, locale);
+  const show = cellFormatter(format, defaults);
   return {
     ...rest,
     id: column.id ?? field,
@@ -119,7 +129,7 @@ function toColumn<T>(
         return (
           <>
             <span aria-hidden="true">—</span>
-            <span className="nf-visually-hidden">No value</span>
+            <span className="nf-visually-hidden">{noValue}</span>
           </>
         );
       const href = hrefField && safeHref(read(row, hrefField));
@@ -132,18 +142,6 @@ function toColumn<T>(
       );
     },
   };
-}
-/** The records in view and how many there are, as far as the host knows. */
-function describeRange(
-  start: number,
-  shown: number,
-  total: number | undefined,
-  hasNext: boolean,
-  format: (n: number) => string,
-) {
-  const range = shown ? `${format(start + 1)}–${format(start + shown)}` : "0";
-  if (total !== undefined) return `${range} of ${format(total)}`;
-  return hasNext ? `${range} of more than ${format(start + shown)}` : range;
 }
 export function DataTable<T>({
   rows,
@@ -159,7 +157,7 @@ export function DataTable<T>({
   columnFeatures = mode === "client" ? ["pin", "resize"] : [],
   toolbar,
   loadingContent,
-  locale = "en-US",
+  locale: ownLocale,
   sort,
   ascending,
   onSort,
@@ -176,7 +174,11 @@ export function DataTable<T>({
   error,
   empty,
   activeKey,
+  messages,
 }: DataTableProps<T>) {
+  const { t } = useCopy("DataTable", english.DataTable, messages);
+  const provided = useLocale();
+  const locale = ownLocale ?? provided.locale ?? "en-US";
   const [widths, setWidths] = useState<Record<string, number>>({}),
     [pin, setPin] = useState(""),
     [virtualized, setWindowed] = useState(virtual),
@@ -213,24 +215,32 @@ export function DataTable<T>({
     : (givenTotal ?? (givenNext === false && count ? end : undefined));
   const hasNext =
     total === undefined ? !!givenNext : (paged ? start + size : end) < total;
-  const formatCount = isClient
-    ? String
-    : (n: number) => new Intl.NumberFormat(locale).format(n);
-  const summary = describeRange(
-    start,
-    visible.length,
-    total,
-    hasNext,
-    formatCount,
-  );
+  const formatCount = (n: number) =>
+    isClient && !provided.locale ? String(n) : formatNumber(n, locale);
+  // The records in view and how many there are, as far as the host knows.
+  const range = visible.length
+    ? t("range", { start: formatCount(start + 1), end: formatCount(end) })
+    : formatCount(0);
+  const summary =
+    total !== undefined
+      ? t("rangeOf", { range, total: formatCount(total), count: total })
+      : hasNext
+        ? t("rangeOfMore", { range, seen: formatCount(end), count: end })
+        : range;
   const rowKey = (row: T) => String(resolve(row, keySource));
   const selected = new Set(selection),
     ids = visible.map(rowKey),
     all = ids.length > 0 && ids.every((id) => selected.has(id));
   const canPin = columnFeatures.includes("pin"),
     canResize = columnFeatures.includes("resize");
+  const defaults: CellDefaults = {
+    locale,
+    timeZone: provided.timeZone,
+    yes: t("yes"),
+    no: t("no"),
+  };
   const cols = columns
-    .map((c) => toColumn(c, locale, Link))
+    .map((c) => toColumn(c, defaults, t("noValue"), Link))
     .sort((a, b) => Number(b.id === pin) - Number(a.id === pin));
   const width = (c: Column<T>) =>
     typeof widths[c.id] === "number" ? widths[c.id] : (c.width ?? 160);
@@ -264,13 +274,13 @@ export function DataTable<T>({
       {toolbar != null && <div className="nf-toolbar">{toolbar}</div>}
       {isClient && virtual && (
         <Button onClick={() => setWindowed(!windowed)}>
-          {windowed ? "Use paged table" : "Use virtual scrolling"}
+          {windowed ? t("usePaged") : t("useVirtual")}
         </Button>
       )}
       <div role="status">
         {loading
-          ? (loadingContent ?? "Loading records…")
-          : error || (!count ? (empty ?? "No records") : null)}
+          ? (loadingContent ?? t("loading"))
+          : error || (!count ? (empty ?? t("empty")) : null)}
       </div>
       <div
         ref={scroll}
@@ -306,7 +316,7 @@ export function DataTable<T>({
                 <th scope="col">
                   <input
                     type="checkbox"
-                    aria-label="Select visible rows"
+                    aria-label={t("selectVisible")}
                     checked={all}
                     disabled={!ids.length}
                     ref={(el) => {
@@ -353,8 +363,8 @@ export function DataTable<T>({
                       <button
                         type="button"
                         aria-pressed={pin === c.id}
-                        aria-label={"Pin " + c.label}
-                        title="Pin column"
+                        aria-label={t("pin", { column: c.label })}
+                        title={t("pinColumn")}
                         onClick={() => setPin(pin === c.id ? "" : c.id)}
                       >
                         ⌖
@@ -364,7 +374,7 @@ export function DataTable<T>({
                       <input
                         className="nf-width"
                         type="range"
-                        aria-label={"Resize " + c.label}
+                        aria-label={t("resize", { column: c.label })}
                         min={100}
                         max={640}
                         step={1}
@@ -388,7 +398,7 @@ export function DataTable<T>({
                   </div>
                 </th>
               ))}
-              {hasActions && <th scope="col" aria-label="Row actions" />}
+              {hasActions && <th scope="col" aria-label={t("rowActions")} />}
             </tr>
           </thead>
           <tbody>
@@ -429,7 +439,7 @@ export function DataTable<T>({
                       <input
                         type="checkbox"
                         checked={selected.has(k)}
-                        aria-label={"Select " + k}
+                        aria-label={t("selectRow", { row: k })}
                         onChange={() =>
                           onSelection(
                             selected.has(k)
@@ -458,7 +468,7 @@ export function DataTable<T>({
                         <button
                           type="button"
                           data-preview
-                          aria-label={"Preview " + k}
+                          aria-label={t("previewRow", { row: k })}
                           onClick={() => onPreview(r)}
                         >
                           ›
@@ -468,15 +478,15 @@ export function DataTable<T>({
                         <Link
                           className="nf-cell-link"
                           href={link}
-                          aria-label={"Open " + k}
+                          aria-label={t("openRow", { row: k })}
                           onClick={intercept(onOpen && (() => onOpen(r)))}
                         >
-                          Open
+                          {t("open")}
                         </Link>
                       )}
                       {onOpen && !onPreview && !link && (
                         <button type="button" onClick={() => onOpen(r)}>
-                          Open
+                          {t("open")}
                         </button>
                       )}
                     </td>
@@ -491,7 +501,7 @@ export function DataTable<T>({
       {paged && (linked || isClient) ? (
         <Pagination
           className="nf-foot"
-          label={label + " pages"}
+          label={t("pages", { label })}
           page={
             total === undefined
               ? page
@@ -527,13 +537,16 @@ export type SplitPanelProps = {
   detail?: ReactNode;
   storageKey?: string;
   onClose: () => void;
+  messages?: MessageOverrides<"SplitPanel">;
 };
 export function SplitPanel({
   children,
   detail,
   storageKey,
   onClose,
+  messages,
 }: SplitPanelProps) {
+  const { t } = useCopy("SplitPanel", english.SplitPanel, messages);
   const [width, setWidth] = useState(420);
   const root = useRef<HTMLDivElement>(null),
     opener = useRef<HTMLElement | null>(null),
@@ -582,7 +595,7 @@ export function SplitPanel({
           <>
             <div
               role="separator"
-              aria-label="Detail width"
+              aria-label={t("width")}
               aria-orientation="vertical"
               aria-valuemin={320}
               aria-valuemax={720}
@@ -616,7 +629,7 @@ export function SplitPanel({
               <button
                 type="button"
                 ref={close}
-                aria-label="Close preview"
+                aria-label={t("close")}
                 onClick={onClose}
               >
                 ×
@@ -636,8 +649,14 @@ export type ComparisonTableProps = {
     label: string;
     values: Record<string, string | number | null | undefined>;
   }[];
+  messages?: MessageOverrides<"ComparisonTable">;
 };
-export function ComparisonTable({ fields, items }: ComparisonTableProps) {
+export function ComparisonTable({
+  fields,
+  items,
+  messages,
+}: ComparisonTableProps) {
+  const { t } = useCopy("ComparisonTable", english.ComparisonTable, messages);
   const [diff, setDiff] = useState(false);
   const read = (r: (typeof items)[number], k: string) =>
     Object.prototype.hasOwnProperty.call(r.values, k)
@@ -651,13 +670,13 @@ export function ComparisonTable({ fields, items }: ComparisonTableProps) {
           checked={diff}
           onChange={(e) => setDiff(e.target.checked)}
         />{" "}
-        Differences only
+        {t("differencesOnly")}
       </label>
       <div className="nf-overflow">
         <table>
           <thead>
             <tr>
-              <th scope="col">Field</th>
+              <th scope="col">{t("field")}</th>
               {items.map((r) => (
                 <th key={r.id} scope="col">
                   {r.label}
@@ -679,9 +698,9 @@ export function ComparisonTable({ fields, items }: ComparisonTableProps) {
                     return (
                       <td key={r.id}>
                         {v === undefined
-                          ? "Absent"
+                          ? t("absent")
                           : v === null
-                            ? "Unknown"
+                            ? t("unknown")
                             : v}
                       </td>
                     );

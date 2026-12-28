@@ -25,6 +25,20 @@
       "example": "<Theme theme=\"dark\" density=\"compact\">Console</Theme>"
     },
     {
+      "name": "LocaleProvider",
+      "file": "locale",
+      "boundary": "client",
+      "useWhen": "Translate library text and format numbers, dates and times for a locale and time zone.",
+      "description": "Without it, text is English, numbers and dates use en-US, and timestamps show UTC or the text they were given. locale sets number, date and plural formats. timeZone moves displayed timestamps to an IANA zone, and the exact UTC time stays in the title. Audit filters, URLs, exports and callback values stay in UTC. messages replaces text by component and key, and missing keys stay in English. A messages prop on a component wins over the provider. Nested providers change only the props they set. Nothing is read from the browser, so pass the same values on the server and the client.",
+      "props": {
+        "locale": "BCP 47 tag",
+        "timeZone": "IANA time zone",
+        "messages": "Messages"
+      },
+      "required": [],
+      "example": "<LocaleProvider locale=\"de-DE\" timeZone=\"Europe/Berlin\" messages={{CopyButton:{copy:\"Kopieren\",copied:\"Kopiert\"}}}><CopyButton text=\"req_123\" /></LocaleProvider>"
+    },
+    {
       "name": "StatusIndicator",
       "boundary": "universal",
       "useWhen": "Show a state with a visible text label.",
@@ -63,7 +77,8 @@
         "value": "ReactNode",
         "detail": "ReactNode",
         "isLoading": "boolean",
-        "emptyLabel": "ReactNode"
+        "emptyLabel": "ReactNode",
+        "messages": "MessageOverrides<\"Metric\">"
       },
       "required": [
         "label"
@@ -137,7 +152,8 @@
           "small",
           "medium"
         ],
-        "isLoading": "boolean"
+        "isLoading": "boolean",
+        "messages": "MessageOverrides<\"CopyButton\">"
       },
       "required": [
         "text"
@@ -163,7 +179,8 @@
         "controlId": "string",
         "required": "boolean",
         "optional": "boolean",
-        "disabled": "boolean"
+        "disabled": "boolean",
+        "messages": "MessageOverrides<\"Field\">"
       }
     },
     {
@@ -231,7 +248,8 @@
         "optional": "boolean",
         "checked": "boolean",
         "defaultChecked": "boolean",
-        "onChange": "native change event"
+        "onChange": "native change event",
+        "messages": "MessageOverrides<\"Field\">"
       }
     },
     {
@@ -258,7 +276,8 @@
         "error": "ReactNode",
         "required": "boolean",
         "optional": "boolean",
-        "disabled": "boolean"
+        "disabled": "boolean",
+        "messages": "MessageOverrides<\"Field\">"
       }
     },
     {
@@ -277,7 +296,8 @@
         "optional": "boolean",
         "checked": "boolean",
         "defaultChecked": "boolean",
-        "onChange": "native change event"
+        "onChange": "native change event",
+        "messages": "MessageOverrides<\"Field\">"
       }
     },
     {
@@ -329,7 +349,8 @@
         "onConfirm": "() → void | Promise<void>",
         "onCancel": "() → void",
         "returnFocusRef": "RefObject<HTMLElement>",
-        "children": "ReactNode"
+        "children": "ReactNode",
+        "messages": "MessageOverrides<\"ConfirmDialog\">"
       }
     },
     {
@@ -446,7 +467,8 @@
         ],
         "action": "ReactNode",
         "duration": "number | null",
-        "onDismiss": "() → void"
+        "onDismiss": "() → void",
+        "messages": "MessageOverrides<\"Toast\">"
       }
     },
     {
@@ -517,7 +539,8 @@
       "props": {
         "items": "Breadcrumb[]",
         "label": "string",
-        "linkComponent": "component that renders href as a native anchor"
+        "linkComponent": "component that renders href as a native anchor",
+        "messages": "MessageOverrides<\"Breadcrumbs\">"
       }
     },
     {
@@ -540,7 +563,8 @@
         "showPages": "boolean",
         "getHref": "(page: number) → string",
         "onPage": "(page: number) → void",
-        "linkComponent": "component that renders href as a native anchor"
+        "linkComponent": "component that renders href as a native anchor",
+        "messages": "MessageOverrides<\"Pagination\">"
       }
     },
     {
@@ -548,7 +572,7 @@
       "file": "table",
       "boundary": "client",
       "useWhen": "Display a sorted collection, or one page of it from a server, with stable row keys.",
-      "description": "mode defaults to \"client\": pass the full filtered and sorted array and supply onPage for controlled, one-based paging. With \"server\", pass the rows of one page with page, pageSize and either total or hasNext. With \"unpaged\", all supplied rows show without a pager. pageHref makes the pager use links, and rowHref adds an Open link to each row. Columns with field and format are plain data, so a server component can pass them. Columns with render need a client module. locale defaults to \"en-US\" and dates to UTC. columnFeatures defaults to pin and resize in client mode and to none in the other modes. Resize with the handle or arrow keys. Virtual mode needs client mode, assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus. Narrow screens scroll the table sideways.",
+      "description": "mode defaults to \"client\": pass the full filtered and sorted array and supply onPage for controlled, one-based paging. With \"server\", pass the rows of one page with page, pageSize and either total or hasNext. With \"unpaged\", all supplied rows show without a pager. pageHref makes the pager use links, and rowHref adds an Open link to each row. Columns with field and format are plain data, so a server component can pass them. Columns with render need a client module. locale and the zone of dates default to the ones of LocaleProvider, or \"en-US\" and UTC. columnFeatures defaults to pin and resize in client mode and to none in the other modes. Resize with the handle or arrow keys. Virtual mode needs client mode, assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus. Narrow screens scroll the table sideways.",
       "example": "<DataTable label=\"Invoices\" mode=\"server\" page={2} pageSize={25} total={61} pageHref={{href:\"/invoices\"}} rows={[{id:\"INV-2048\",amount:1284.6}]} rowKey=\"id\" columns={[{field:\"id\",label:\"Invoice\"},{field:\"amount\",label:\"Amount\",format:{type:\"currency\",currency:\"USD\"}}]} />",
       "required": [
         "rows",
@@ -590,7 +614,8 @@
         "loadingContent": "ReactNode",
         "error": "string",
         "empty": "ReactNode",
-        "locale": "string"
+        "locale": "string",
+        "messages": "MessageOverrides<\"DataTable\">"
       }
     },
     {
@@ -608,7 +633,8 @@
       "props": {
         "fields": "Fields",
         "query": "string",
-        "onApply": "query and parsed filter callback"
+        "onApply": "query and parsed filter callback",
+        "messages": "MessageOverrides<\"FilterBuilder\">"
       }
     },
     {
@@ -630,7 +656,8 @@
         "storageKey": "string",
         "available": "string[]",
         "current": "CollectionView",
-        "onApply": "view and name callback"
+        "onApply": "view and name callback",
+        "messages": "MessageOverrides<\"SavedViews\">"
       }
     },
     {
@@ -648,7 +675,8 @@
         "children": "ReactNode",
         "detail": "ReactNode",
         "storageKey": "string",
-        "onClose": "close callback"
+        "onClose": "close callback",
+        "messages": "MessageOverrides<\"SplitPanel\">"
       }
     },
     {
@@ -669,7 +697,8 @@
         "load": "ID and signal → Promise<TreeNode[]>",
         "value": "string[]",
         "onChange": "ID list callback",
-        "revision": "string or number"
+        "revision": "string or number",
+        "messages": "MessageOverrides<\"ResourceTree\">"
       }
     },
     {
@@ -685,7 +714,8 @@
       "props": {
         "shortcut": "string",
         "search": "query and signal → Promise<(Command | CommandLink)[]>",
-        "linkComponent": "component that renders href as a native anchor"
+        "linkComponent": "component that renders href as a native anchor",
+        "messages": "MessageOverrides<\"CommandPalette\">"
       }
     },
     {
@@ -706,7 +736,8 @@
         "multiple": "boolean",
         "value": "Resource[]",
         "onChange": "resource list callback",
-        "search": "scope, query, page and signal → Promise<Page>"
+        "search": "scope, query, page and signal → Promise<Page>",
+        "messages": "MessageOverrides<\"ResourcePicker\">"
       }
     },
     {
@@ -722,7 +753,8 @@
       ],
       "props": {
         "fields": "Record<string, string>",
-        "items": "array of ID, label and values"
+        "items": "array of ID, label and values",
+        "messages": "MessageOverrides<\"ComparisonTable\">"
       }
     },
     {
@@ -743,7 +775,8 @@
         "matching": "string[]",
         "actions": "Action[]",
         "onClear": "clear callback",
-        "onComplete": "label and successful IDs callback"
+        "onComplete": "label and successful IDs callback",
+        "messages": "MessageOverrides<\"BulkActionBar\">"
       }
     },
     {
@@ -763,7 +796,8 @@
         "value": "Scope",
         "onChange": "scope callback",
         "guard": "scope → boolean or Promise<boolean>",
-        "children": "ReactNode"
+        "children": "ReactNode",
+        "messages": "MessageOverrides<\"ScopeSwitcher\">"
       }
     },
     {
@@ -788,7 +822,8 @@
         "mobile": "boolean",
         "onDismiss": "close callback",
         "breadcrumbs": "boolean",
-        "linkComponent": "component that renders href as a native anchor"
+        "linkComponent": "component that renders href as a native anchor",
+        "messages": "MessageOverrides<\"Navigation\">"
       }
     },
     {
@@ -806,7 +841,8 @@
         "ids": "string[]",
         "subscribe": "job ID and update callback → unsubscribe",
         "cancel": "job ID callback",
-        "retry": "job ID callback"
+        "retry": "job ID callback",
+        "messages": "MessageOverrides<\"OperationsCenter\">"
       }
     },
     {
@@ -825,7 +861,8 @@
         "value": "TimeRange",
         "onChange": "TimeRange callback",
         "zones": "IANA zone names",
-        "now": "clock returning epoch milliseconds"
+        "now": "clock returning epoch milliseconds",
+        "messages": "MessageOverrides<\"TimeRangePicker\">"
       }
     },
     {
@@ -847,7 +884,8 @@
         "series": "MetricSeries[]",
         "buckets": "integer from 1 to 10000",
         "aggregation": "sum, average, min or max",
-        "annotations": "time and label pairs"
+        "annotations": "time and label pairs",
+        "messages": "MessageOverrides<\"ChartPanel\">"
       }
     },
     {
@@ -869,7 +907,8 @@
         "series": "MetricSeries[]",
         "buckets": "integer from 1 to 10000",
         "aggregation": "sum, average, min or max",
-        "annotations": "time and label pairs"
+        "annotations": "time and label pairs",
+        "messages": "MessageOverrides<\"MetricsExplorer\">"
       }
     },
     {
@@ -886,7 +925,8 @@
       "props": {
         "subscribe": "LogSink → cleanup",
         "capacity": "1 to 10000 records",
-        "redact": "structured value transform"
+        "redact": "structured value transform",
+        "messages": "MessageOverrides<\"LiveLogViewer\">"
       }
     },
     {
@@ -903,7 +943,8 @@
       "props": {
         "spans": "TraceSpan[]",
         "onSelect": "span callback",
-        "redact": "metadata transform"
+        "redact": "metadata transform",
+        "messages": "MessageOverrides<\"TraceWaterfall\">"
       }
     },
     {
@@ -921,7 +962,8 @@
         "value": "unknown",
         "parseText": "boolean",
         "redact": "JSON transform",
-        "maxBytes": "number"
+        "maxBytes": "number",
+        "messages": "MessageOverrides<\"JSONInspector\">"
       }
     },
     {
@@ -941,7 +983,8 @@
         "onSelect": "event callback",
         "urlKey": "search parameter",
         "redact": "payload transform",
-        "hidePayload": "boolean"
+        "hidePayload": "boolean",
+        "messages": "MessageOverrides<\"EventTimeline\">"
       }
     },
     {
@@ -967,7 +1010,8 @@
         "urlKey": "search parameter",
         "onReplay": "message ID → Promise<WebhookAttempt>",
         "onSuppression": "recipient callback",
-        "redact": "payload transform"
+        "redact": "payload transform",
+        "messages": "MessageOverrides<\"MessageInspector\">"
       }
     },
     {
@@ -988,7 +1032,8 @@
         "query": "string",
         "samples": "array of numbers or null",
         "initial": "AlertRule",
-        "onSave": "rule → Promise<void>"
+        "onSave": "rule → Promise<void>",
+        "messages": "MessageOverrides<\"AlertRuleEditor\">"
       }
     },
     {
@@ -1006,7 +1051,8 @@
       "props": {
         "services": "ServiceNode[]",
         "edges": "array of from and to IDs",
-        "onSelect": "service callback"
+        "onSelect": "service callback",
+        "messages": "MessageOverrides<\"ServiceTopology\">"
       }
     },
     {
@@ -1027,7 +1073,8 @@
         "initial": "values",
         "draft": "storage, key and version",
         "estimate": "values → ReactNode",
-        "onCreate": "values → Promise<void>"
+        "onCreate": "values → Promise<void>",
+        "messages": "MessageOverrides<\"ResourceWizard\">"
       }
     },
     {
@@ -1048,7 +1095,8 @@
         "onChange": "rows callback",
         "newRow": "() → KeyValueEntry",
         "duplicates": "allow, exact or ignore-case",
-        "validate": "entry → error"
+        "validate": "entry → error",
+        "messages": "MessageOverrides<\"KeyValueEditor\">"
       }
     },
     {
@@ -1068,7 +1116,8 @@
         "initial": "object",
         "fields": "ResourceField[]",
         "yaml": "ConfigCodec",
-        "onChange": "value, dirty, valid and errors"
+        "onChange": "value, dirty, valid and errors",
+        "messages": "MessageOverrides<\"ConfigurationEditor\">"
       }
     },
     {
@@ -1086,7 +1135,8 @@
       "props": {
         "before": "object",
         "after": "object",
-        "mask": "extra key names"
+        "mask": "extra key names",
+        "messages": "MessageOverrides<\"DiffViewer\">"
       }
     },
     {
@@ -1107,7 +1157,8 @@
         "preview": "revision, signal → Promise<ChangePlan>",
         "apply": "plan ID, revision → Promise<void>",
         "actionLabel": "string",
-        "label": "ReactNode"
+        "label": "ReactNode",
+        "messages": "MessageOverrides<\"ChangePreview\">"
       }
     },
     {
@@ -1131,7 +1182,8 @@
         "stages": "DeploymentStage[]",
         "mask": "extra key names",
         "preview": "from, to, signal → Promise<ChangePlan>",
-        "rollback": "from, to, plan ID → Promise<void>"
+        "rollback": "from, to, plan ID → Promise<void>",
+        "messages": "MessageOverrides<\"DeploymentManager\">"
       }
     },
     {
@@ -1153,7 +1205,8 @@
         "dependencies": "string[]",
         "severity": "standard or high",
         "onDelete": "() → Promise<void>",
-        "onCancel": "callback"
+        "onCancel": "callback",
+        "messages": "MessageOverrides<\"DeleteDialog\">"
       }
     },
     {
@@ -1176,7 +1229,8 @@
         "pending": "boolean",
         "onSave": "() → Promise<void>",
         "onLeave": "saved, discard or clean",
-        "onCancel": "callback"
+        "onCancel": "callback",
+        "messages": "MessageOverrides<\"UnsavedChangesGuard\">"
       }
     },
     {
@@ -1194,7 +1248,8 @@
         "resources": "ResourceNode[]",
         "selected": "resource ID",
         "onSelect": "resource callback",
-        "proposed": "resource IDs"
+        "proposed": "resource IDs",
+        "messages": "MessageOverrides<\"DependencyGraph\">"
       }
     },
     {
@@ -1219,7 +1274,8 @@
         "value": "RuleSet",
         "onChange": "rule set callback",
         "newRule": "() → Rule",
-        "evaluate": "sample, rules → matched IDs and action"
+        "evaluate": "sample, rules → matched IDs and action",
+        "messages": "MessageOverrides<\"RulesEditor\">"
       }
     },
     {
@@ -1231,7 +1287,8 @@
         "resources": "PermissionResource[]",
         "actions": "PermissionAction[]",
         "onEdit": "Edit callback",
-        "disabled": "boolean"
+        "disabled": "boolean",
+        "messages": "MessageOverrides<\"PermissionsMatrix\">"
       },
       "required": [
         "resources",
@@ -1251,7 +1308,8 @@
         "revision": "string",
         "resources": "PermissionResource[]",
         "actions": "PermissionAction[]",
-        "onSave": "Edit list and revision → Promise<void>"
+        "onSave": "Edit list and revision → Promise<void>",
+        "messages": "MessageOverrides<\"RoleEditor\">"
       },
       "required": [
         "roleName",
@@ -1278,7 +1336,8 @@
           "denied",
           "unknown"
         ],
-        "assignments": "AccessAssignment[]"
+        "assignments": "AccessAssignment[]",
+        "messages": "MessageOverrides<\"EffectiveAccessInspector\">"
       },
       "required": [
         "principal",
@@ -1302,7 +1361,8 @@
       "props": {
         "value": "PolicyDocument",
         "onChange": "Policy callback",
-        "validate": "Optional host validation"
+        "validate": "Optional host validation",
+        "messages": "MessageOverrides<\"PolicyEditor\">"
       },
       "required": [
         "value",
@@ -1319,7 +1379,8 @@
       "example": "<NetworkAllowlistEditor networks={[\"192.0.2.0/24\"]} onConfirm={()=>{}} />",
       "props": {
         "networks": "string[]",
-        "onConfirm": "Normalized ranges callback"
+        "onConfirm": "Normalized ranges callback",
+        "messages": "MessageOverrides<\"NetworkAllowlistEditor\">"
       },
       "required": [
         "networks",
@@ -1338,7 +1399,8 @@
         "records": "AuditRecord[]",
         "urlPrefix": "string",
         "canExport": "boolean",
-        "onExport": "Authorized export callback"
+        "onExport": "Authorized export callback",
+        "messages": "MessageOverrides<\"AuditLogExplorer\">"
       },
       "required": [
         "records"
@@ -1356,7 +1418,8 @@
         "scopes": "Choice[]",
         "selected": "string[]",
         "onChange": "Selection callback",
-        "disabled": "boolean"
+        "disabled": "boolean",
+        "messages": "MessageOverrides<\"ScopePicker\">"
       },
       "required": [
         "scopes",
@@ -1378,7 +1441,8 @@
         "environments": "Choice[]",
         "onCreate": "Host creation callback",
         "onRotate": "Host rotation callback",
-        "onRevoke": "Host revocation callback"
+        "onRevoke": "Host revocation callback",
+        "messages": "MessageOverrides<\"ApiKeyManager\">"
       },
       "required": [
         "keys",
@@ -1400,7 +1464,8 @@
       "props": {
         "name": "string",
         "versions": "SecretVersion[]",
-        "onReveal": "Authorized version reveal callback"
+        "onReveal": "Authorized version reveal callback",
+        "messages": "MessageOverrides<\"SecretManager\">"
       },
       "required": [
         "name",
@@ -1420,7 +1485,8 @@
         "canDecide": "boolean",
         "requireReason": "boolean",
         "onDecide": "Revision-validated decision callback",
-        "onRefresh": "Refresh request callback"
+        "onRefresh": "Refresh request callback",
+        "messages": "MessageOverrides<\"ApprovalPanel\">"
       },
       "required": [
         "request",
@@ -1437,7 +1503,8 @@
       "props": {
         "items": "PageOutlineItem[]",
         "label": "string",
-        "headerOffset": "number"
+        "headerOffset": "number",
+        "messages": "MessageOverrides<\"PageOutline\">"
       },
       "required": [
         "items"
@@ -1473,6 +1540,85 @@
       "writeAuditFilters",
       "safeHref",
       "pageHref"
+    ]
+  },
+  "localization": {
+    "import": "@noxfabric/ui/messages",
+    "exports": [
+      "messages",
+      "formatMessage"
+    ],
+    "types": [
+      "Messages",
+      "MessageOverrides",
+      "Message",
+      "PluralMessage",
+      "MessageParams",
+      "LocalizedComponent",
+      "LocalizableError"
+    ],
+    "defaults": {
+      "language": "English",
+      "locale": "en-US",
+      "timeZone": "UTC"
+    },
+    "precedence": [
+      "A text prop on the component, such as label",
+      "The messages prop on the component",
+      "The nearest LocaleProvider with that key",
+      "English"
+    ],
+    "components": [
+      "AlertRuleEditor",
+      "ApiKeyManager",
+      "ApprovalPanel",
+      "AuditLogExplorer",
+      "Breadcrumbs",
+      "BulkActionBar",
+      "ChangePreview",
+      "ChartPanel",
+      "CommandPalette",
+      "ComparisonTable",
+      "ConfigurationEditor",
+      "ConfirmDialog",
+      "CopyButton",
+      "DataTable",
+      "DeleteDialog",
+      "DependencyGraph",
+      "DeploymentManager",
+      "DiffViewer",
+      "EffectiveAccessInspector",
+      "EventTimeline",
+      "Field",
+      "FilterBuilder",
+      "JSONInspector",
+      "KeyValueEditor",
+      "LiveLogViewer",
+      "MessageInspector",
+      "Metric",
+      "MetricsExplorer",
+      "Navigation",
+      "NetworkAllowlistEditor",
+      "OperationsCenter",
+      "PageOutline",
+      "Pagination",
+      "PermissionsMatrix",
+      "PolicyEditor",
+      "ResourcePicker",
+      "ResourceTree",
+      "ResourceWizard",
+      "RoleEditor",
+      "RulesEditor",
+      "SavedViews",
+      "ScopePicker",
+      "ScopeSwitcher",
+      "SecretManager",
+      "ServiceTopology",
+      "SplitPanel",
+      "TimeRangePicker",
+      "Toast",
+      "TraceWaterfall",
+      "UnsavedChangesGuard"
     ]
   },
   "theming": {

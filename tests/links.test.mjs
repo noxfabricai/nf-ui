@@ -86,7 +86,7 @@ test("server tables show the range for known and unknown totals", () => {
   // A page past the end leads back to the last page that exists.
   const past = table({ ...server, rows: [], page: 99, total: 5 });
   assert.equal(footer(past), "0 of 5");
-  assert.match(past, /aria-label="Previous page"[^>]*href="\/i\?page=3"/);
+  assert.match(past, /href="\/i\?page=3"[^>]*><span[^>]*>Previous page</);
   assert.match(past, /No records/);
 
   // The rows of a page are never sliced again.
@@ -109,7 +109,7 @@ test("client tables keep their pager and column controls", () => {
   const rows = Array.from({ length: 1500 }, (_, i) => ({ id: "r" + i }));
   const paged = table({ rows, page: 2, onPage() {} });
   assert.equal(footer(paged), "26–50 of 1500");
-  assert.match(paged, /<button[^>]*aria-label="Next page"/);
+  assert.match(paged, /<button[^>]*><span[^>]*>Next page</);
   assert.match(paged, /aria-label="Pin Invoice"/);
   assert.match(paged, /aria-label="Resize Invoice"/);
   assert.doesNotMatch(table({}), /<nav/);

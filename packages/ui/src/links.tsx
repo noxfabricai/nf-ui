@@ -4,6 +4,9 @@ import type {
   MouseEvent,
   ReactNode,
 } from "react";
+import * as english from "./catalog.js";
+import { CopyNav } from "./locale.js";
+import type { MessageOverrides } from "./messages.js";
 
 export type LinkComponentProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
   href: string;
@@ -93,40 +96,54 @@ export type BreadcrumbsProps = Omit<
   /** From the top level to the current page, which comes last. */
   items: Breadcrumb[];
   linkComponent?: LinkComponent;
+  messages?: MessageOverrides<"Breadcrumbs">;
   testId?: string;
 };
 export function Breadcrumbs({
-  label = "Breadcrumbs",
+  label,
   items,
   linkComponent: Link,
+  messages,
   testId,
   className = "",
   ...rest
 }: BreadcrumbsProps) {
   const Tag = Link ?? "a";
-  return (
-    <nav
+  const shared = { ...rest, className: `nf-breadcrumbs ${className}` };
+  const list = (
+    <ol>
+      {items.map((item, index) => {
+        const current = index === items.length - 1 ? "page" : undefined;
+        return (
+          <li key={item.id}>
+            {item.href === undefined ? (
+              <span aria-current={current}>{item.label}</span>
+            ) : (
+              <Tag href={item.href} aria-current={current}>
+                {item.label}
+              </Tag>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+  return label === undefined ? (
+    <CopyNav
+      copy={{
+        component: "Breadcrumbs",
+        id: "label",
+        english: english.Breadcrumbs.label,
+        own: messages?.label,
+      }}
       data-testid={testId}
-      aria-label={label}
-      {...rest}
-      className={`nf-breadcrumbs ${className}`}
+      {...shared}
     >
-      <ol>
-        {items.map((item, index) => {
-          const current = index === items.length - 1 ? "page" : undefined;
-          return (
-            <li key={item.id}>
-              {item.href === undefined ? (
-                <span aria-current={current}>{item.label}</span>
-              ) : (
-                <Tag href={item.href} aria-current={current}>
-                  {item.label}
-                </Tag>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      {list}
+    </CopyNav>
+  ) : (
+    <nav data-testid={testId} aria-label={label} {...shared}>
+      {list}
     </nav>
   );
 }
