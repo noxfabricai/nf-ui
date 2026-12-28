@@ -64,6 +64,42 @@
       "source": "templates/message-inspector",
       "preview": "https://noxfabricai.github.io/nf-ui/templates/message-inspector/",
       "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><MessageInspector message={{id:\"msg_7036\",subject:\"Your invoice\",from:\"hello@acme.example\",to:\"james@contoso.example\",status:\"Delivered\",tone:\"success\",headers:\"From: hello@acme.example\"}} events={[{id:\"accepted\",correlationId:\"msg_7036\",time:Date.UTC(2026,11,1),label:\"Accepted\",status:\"info\",payload:{type:\"message.accepted\"}}]} attempts={[]} tab=\"Payload\" selected=\"accepted\" onNavigate={() => {}} /></LocaleProvider></Theme>"
+    },
+    {
+      "name": "observability-workspace",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Investigate a request across metrics, traces and live logs with one time range.",
+      "description": "TimeRangePicker, ChartPanel, DataTable, TraceWaterfall and LiveLogViewer share a time range, a service and a correlation ID in the URL. App.tsx takes createAdapter and services, and reads only the typed ObservabilityAdapter: getMetrics, listRequests, getTrace and subscribeToLogs. Without a range the logs are live, and a link to a range or a request can be shared. Each panel loads and fails on its own. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/observability-workspace/template.json",
+      "source": "templates/observability-workspace",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/observability-workspace/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><TimeRangePicker value={{start:1798452000000,end:1798455600000,zone:\"UTC\"}} onChange={() => {}} /><ChartPanel title=\"Latency\" mode=\"line\" range={{start:1798452000000,end:1798455600000,zone:\"UTC\"}} series={[{id:\"p95\",label:\"95th percentile\",unit:\"ms\",points:[{time:1798452600000,value:262}]}]} /><TraceWaterfall spans={[{id:\"gateway\",label:\"edge-gateway · GET /orders\",start:0,durationMs:94,logsHref:\"?correlation=req_2z2rp4&service=edge-gateway\"}]} /><LiveLogViewer subscribe={(sink) => {sink.append([{id:\"1\",time:1798452600000,level:\"info\",message:\"GET /orders finished in 94 ms\",data:{correlationId:\"req_2z2rp4\"}}]);return () => {};}} /></LocaleProvider></Theme>"
+    },
+    {
+      "name": "deployment-console",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Follow deployments, compare revisions and roll back after a review.",
+      "description": "A DataTable of services opens a page with OperationsCenter for the stages, DiffViewer for a revision, ChangePreview for the reviewed rollback and DependencyGraph for the impact. App.tsx takes createAdapter and reads only the typed DeploymentAdapter: listServices, getDeployment, subscribeToStage, listDependencies, previewRollback and rollBack. The service and the compared revision are in the URL. The host checks the plan again before it rolls back. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/deployment-console/template.json",
+      "source": "templates/deployment-console",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/deployment-console/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><OperationsCenter ids={[\"dep_1204:canary\"]} subscribe={(id, update) => {update({id,label:\"Canary, 10% of traffic\",state:\"running\",progress:40});return () => {};}} /><DiffViewer before={{image:\"checkout-api:2.14.0\",replicas:6}} after={{image:\"checkout-api:2.13.0\",replicas:4}} /><ChangePreview revision=\"r45\" label=\"r47 → r45\" actionLabel=\"Roll back to r45\" preview={async () => ({id:\"plan_1\",changes:[{resource:\"checkout-api/deployment\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:-42,currency:\"USD\"})} apply={async () => {}} /><DependencyGraph resources={[{id:\"checkout-api\",label:\"Checkout API\",dependsOn:[]},{id:\"web\",label:\"Web storefront\",dependsOn:[\"checkout-api\"]}]} proposed={[\"checkout-api\"]} /></LocaleProvider></Theme>"
+    },
+    {
+      "name": "topology-explorer",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Explore infrastructure and the impact of a change on what depends on it.",
+      "description": "ResourceTree, DependencyGraph and an inspector with JSONInspector share the resource in the URL. App.tsx takes createAdapter and environments, and reads only the typed TopologyAdapter: listGroups, listResources, getGraph and getResource. The tree loads a group when it opens, and the inspector links to the resources around the selected one. Each panel loads and fails on its own. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/topology-explorer/template.json",
+      "source": "templates/topology-explorer",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/topology-explorer/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><ResourceTree roots={[{id:\"group:data\",label:\"Data\",branch:true}]} load={async () => [{id:\"orders-db\",label:\"Orders database\"}]} value={[\"orders-db\"]} onChange={() => {}} /><DependencyGraph resources={[{id:\"orders-db\",label:\"Orders database\",dependsOn:[]},{id:\"payments-api\",label:\"Payments API\",dependsOn:[\"orders-db\"]}]} selected=\"orders-db\" onSelect={() => {}} proposed={[\"orders-db\"]} /><DescriptionList items={[{term:\"Type\",description:\"PostgreSQL database\"}]} /></LocaleProvider></Theme>"
     }
   ],
   "components": [

@@ -1,0 +1,23 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nf-space-lg);
+  min-width: 0;
+}
+
+.current {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--nf-space-xl);
+  align-items: start;
+}
+
+.line {
+  width: 100%;
+  height: 24px;
+}
+
+.block {
+  width: 100%;
+  height: 200px;
+}

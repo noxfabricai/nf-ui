@@ -4,6 +4,9 @@ const names = [
   "cloud-console-dashboard",
   "collection-explorer",
   "message-inspector",
+  "observability-workspace",
+  "deployment-console",
+  "topology-explorer",
 ];
 /** The production build, which npm run docs puts in the docs site. */
 const vite = (name) => "/docs/templates/" + name + "/";
@@ -11,6 +14,14 @@ const vite = (name) => "/docs/templates/" + name + "/";
 const nextRouters = ["templates", "templates-classic"].map(
   (folder) => (name) => `http://127.0.0.1:3217/${folder}/${name}`,
 );
+/** The first record, in a table or in a tree. */
+const record = (page) => page.locator("tbody tr, [role=treeitem]").first();
+/** The parts that fail on their own with the error fixture, when not one. */
+const failures = {
+  "cloud-console-dashboard": 4,
+  "observability-workspace": 3,
+  "topology-explorer": 2,
+};
 const table = (page, name) => page.getByRole("table", { name, exact: true });
 const rows = (page, name) => table(page, name).locator("tbody tr");
 
@@ -31,7 +42,7 @@ for (const name of names) {
   }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(vite(name));
-    await expect(page.locator("tbody tr").first()).toBeVisible();
+    await expect(record(page)).toBeVisible();
     const theme = page.locator('[data-nf-part="theme"]');
     for (const value of ["light", "dark"])
       for (const density of ["comfortable", "compact"]) {
@@ -51,16 +62,16 @@ for (const name of names) {
     // The sample service fails until the page allows it.
     await page.goto(vite(name) + "?source=error");
     const retry = page.getByRole("button", { name: "Retry" }).last();
-    // The panels of the dashboard fail one after the other.
+    // The panels of a screen fail one after the other.
     await expect(page.getByRole("main").getByRole("alert")).toHaveCount(
-      name === "cloud-console-dashboard" ? 4 : 1,
+      failures[name] ?? 1,
     );
     await retry.press("Enter");
     await expect(retry).toHaveAttribute("aria-busy", "true");
     await expect(retry).not.toHaveAttribute("aria-busy");
     await expect(retry).toBeFocused();
     await page.getByRole("link", { name: "Synthetic data" }).click();
-    await expect(page.locator("tbody tr").first()).toBeVisible();
+    await expect(record(page)).toBeVisible();
     await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
   });
 
@@ -73,13 +84,13 @@ for (const name of names) {
         "Acme console",
       );
       await page.goto(next(name));
-      await expect(page.locator("tbody tr").first()).toBeVisible();
+      await expect(record(page)).toBeVisible();
       await page.getByRole("link", { name: "Empty fixture" }).click();
       await expect(page).toHaveURL(next(name) + "?source=empty");
       await expect(page.getByText(/yet$/).first()).toBeVisible();
       await page.goBack();
       await expect(page).toHaveURL(next(name));
-      await expect(page.locator("tbody tr").first()).toBeVisible();
+      await expect(record(page)).toBeVisible();
       await page.goForward();
       await expect(page.getByText(/yet$/).first()).toBeVisible();
       await page.reload();

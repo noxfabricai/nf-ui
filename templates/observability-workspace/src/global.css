@@ -1,0 +1,10 @@
+/* Page defaults. Everything else is in CSS modules, so it moves with src/. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}

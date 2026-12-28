@@ -11,6 +11,9 @@
 - **Cloud console dashboard template.** A standalone Vite console with navigation by organization, project, environment and region, usage metrics and quotas, recent activity and incident banners. Each panel loads and fails on its own. [#48](https://github.com/noxfabricai/nf-ui/issues/48)
 - **Collection Explorer template.** A standalone browser for any collection, with filters, saved views, actions on a selection or on every match, server pages and a detail panel that links can open. The sample shows an email log. [#50](https://github.com/noxfabricai/nf-ui/issues/50)
 - **Message Inspector template.** A standalone inspector with a message search, a delivery timeline, headers, payload search, webhook replay and suppression history. Links open one message, tab or event. [#52](https://github.com/noxfabricai/nf-ui/issues/52)
+- **Observability workspace template.** A standalone workspace where metrics, requests, a trace waterfall and live logs share a time range, a service and a correlation ID. Links open one range or one request, and each span links to its logs. [#54](https://github.com/noxfabricai/nf-ui/issues/54)
+- **Deployment and rollback console template.** A standalone console with live deployment progress, a comparison of revisions, the services that a change can affect and a rollback that starts after its plan is reviewed. [#59](https://github.com/noxfabricai/nf-ui/issues/59)
+- **Topology explorer template.** A standalone explorer where a resource tree, a dependency graph and an inspector share one selection. It can mark everything that a change would affect. [#61](https://github.com/noxfabricai/nf-ui/issues/61)
 
 ### Fixed
 
