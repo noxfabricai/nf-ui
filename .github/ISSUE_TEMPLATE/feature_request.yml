@@ -1,0 +1,48 @@
+name: Feature request
+description: Propose a component or improvement for nf-ui
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Search existing issues first. Explain the developer workflow this
+        would improve, without including confidential project data.
+  - type: input
+    id: version
+    attributes:
+      label: nf-ui version
+      description: The version you use or evaluated
+      placeholder: 0.7.0
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options:
+        - Vite
+        - Next.js App Router
+        - Next.js Pages Router
+        - Other React setup
+    validations:
+      required: true
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use case and reproduction
+      description: Show the current workflow, sample data or a minimal example
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the API or interaction you need
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Existing approaches
+      description: What have you tried, and where does it fall short?
