@@ -29,7 +29,7 @@ nf-ui is NoxFabric’s React design system for cloud consoles and developer tool
   <a href="https://vite.dev/"><img src="docs/assets/vite.svg" height="26" alt="Vite logo"></a>&nbsp; Vite
 </p>
 
-The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
+The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. CI tests React 18.2 with the packed UI package, including types, server rendering, hydration, refs and browser interactions. The examples and main build use React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
 
 **Templates** · The standalone [Vite React starter](templates/vite-react-starter) and [Next.js App Router starter](templates/nextjs-app-router-starter) install the published package and keep their data host-controlled. The Next.js one renders on the server, with client islands for the theme, the filters and a create dialog.
 

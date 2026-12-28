@@ -6,6 +6,7 @@
 
 ### Added
 
+- **Compatibility checks.** CI installs the packed UI package in a separate React 18.2 consumer and verifies types, server rendering, hydration, forwarded refs and browser interactions for a form, dialog, table and chart. [#112](https://github.com/noxfabricai/nf-ui/issues/112)
 - **Templates.** The Next.js App Router starter is a standalone Next.js 16 and React 19 console on the published `@noxfabric/ui@0.7.0`. The server renders the resource list and detail pages. Client islands handle the filters, a create dialog and the theme, which is saved in a cookie so that it does not flash. It has a typed server adapter, synthetic, empty and error fixtures, real links and a Content Security Policy with nonces. [#44](https://github.com/noxfabricai/nf-ui/issues/44)
 
 ## 0.7.0
