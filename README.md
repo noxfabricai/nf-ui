@@ -6,7 +6,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v0.6.0"><img src="docs/assets/chip-release.svg" alt="Release v0.6.0"></a>
+  <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v0.7.0"><img src="docs/assets/chip-release.svg" alt="Release v0.7.0"></a>
   <a href="https://www.npmjs.com/package/@noxfabric/ui"><img src="docs/assets/chip-npm.svg" alt="npm package @noxfabric/ui"></a>
   <a href="https://github.com/noxfabricai/nf-ui/actions/workflows/check.yml"><img src="https://github.com/noxfabricai/nf-ui/actions/workflows/check.yml/badge.svg?branch=main" alt="Foundation workflow"></a>
   <a href="https://github.com/noxfabricai/nf-ui/actions/workflows/pages.yml"><img src="https://github.com/noxfabricai/nf-ui/actions/workflows/pages.yml/badge.svg?branch=main" alt="Documentation workflow"></a>
