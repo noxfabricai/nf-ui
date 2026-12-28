@@ -21,6 +21,8 @@ Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
 
 ### Changed
 
+- `@noxfabric/ui` installs without a lifecycle hook. Use `noxfabric banner` to display the NF-UI banner. [#93](https://github.com/noxfabricai/nf-ui/issues/93)
+
 - Series in MetricsExplorer keep their color when a filter hides others.
 - Chart legends use square samples in place of dots. With more than three series, one sample explains the comparison.
 - A Metric without a value shows "No data" instead of a blank.
