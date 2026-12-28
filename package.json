@@ -12,7 +12,8 @@
     "dev:next": "npm run build:ui && npm run dev -w demo-next",
     "test": "npm run build:ui && npm run build:distribution && node --test tests/*.test.mjs",
     "check": "npm test && npm run build",
-    "docs": "npm run build:ui && npm run docs -w demo-vite",
+    "docs": "npm run build:ui && npm run docs -w demo-vite && npm run build:template",
+    "build:template": "npm install --prefix templates/vite-react-starter && npm --prefix templates/vite-react-starter run build -- --outDir ../../apps/vite/dist/docs/starter --emptyOutDir",
     "test:browser": "playwright test",
     "build:distribution": "node packages/build-distribution.mjs"
   },

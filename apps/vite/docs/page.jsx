@@ -1025,11 +1025,22 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
             <small>RESOURCES</small>
             <h2>Templates</h2>
             <p>
-              Run the <a href="./console/">Vite email console</a> or explore the{" "}
+              Start from the{" "}
+              <a href="./starter/">Vite React starter</a>: theme and density
+              controls over a server-paged resource list that keeps its data
+              host-controlled behind a typed adapter. Run the{" "}
+              <a href="./console/">Vite email console</a> or explore the{" "}
               <a href={repo + "/tree/main/apps/next"}>Next.js examples</a>.
-              Standalone templates are planned in the{" "}
+              Standalone Next.js templates are planned in the{" "}
               <a href={repo + "/milestone/7"}>developer templates milestone</a>.
             </p>
+            <a
+              className="spec"
+              href={repo + "/tree/main/templates/vite-react-starter"}
+            >
+              <code>vite-react-starter</code>
+              <ArrowUpRight />
+            </a>
           </section>
           <section id="Agent-tools">
             <small>RESOURCES</small>

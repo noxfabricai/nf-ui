@@ -4,6 +4,20 @@
   "stylesheet": "@noxfabric/ui/styles.css",
   "layeredStylesheet": "@noxfabric/ui/styles.layer.css",
   "provider": "Theme",
+  "templates": [
+    {
+      "name": "vite-react-starter",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Start a standalone Vite console that installs the published @noxfabric/ui and owns no data of its own.",
+      "description": "Theme and density controls over a server-paged resource list. main.tsx mounts one Theme and imports the stylesheet once. App.tsx takes a createAdapter prop and reads only the typed ResourceAdapter, so data and side effects stay host-controlled: listResources returns one page of { rows, total } and forwards an AbortSignal, and createResource returns what the server stored. The synthetic, empty and error fixtures in fixtures.ts make each designed state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/vite-react-starter/template.json",
+      "source": "templates/vite-react-starter",
+      "preview": "https://noxfabricai.github.io/nf-ui/starter/",
+      "example": "<Theme theme=\"light\" density=\"comfortable\" className=\"app\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><DataTable label=\"Resources\" mode=\"server\" page={1} pageSize={10} total={1} rowKey=\"id\" rows={[{id:\"vm-1001\",name:\"edge-proxy-1\",status:\"running\",monthlyCost:412.5}]} columns={[{field:\"name\",label:\"Name\"},{field:\"status\",label:\"Status\",format:{type:\"status\",values:{running:{label:\"Running\",status:\"success\"}}}},{field:\"monthlyCost\",label:\"Monthly cost\",format:{type:\"currency\",currency:\"USD\"}}]} /></LocaleProvider></Theme>"
+    }
+  ],
   "components": [
     {
       "name": "Theme",
