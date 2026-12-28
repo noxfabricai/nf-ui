@@ -349,6 +349,13 @@ const fixtures = {
       })),
     },
   ],
+  PricingCalculator: [
+    { configurations: [], onQuote: async },
+    {
+      configurations: [{ id: "base", label: host("configuration") }],
+      onQuote: async,
+    },
+  ],
   QuotaManager: [{ scopes: [], requests: [] }, { scopes: [{ id: "a", label: host("scope"), used: 7, limit: 10, unit: host("unit"), adjustable: true }], requests: [], onRequest: async }],
   CostExplorer: [
     {

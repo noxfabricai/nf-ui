@@ -5,6 +5,7 @@ import {
   useRef,
   type ReactNode,
   type CSSProperties,
+  type ComponentPropsWithoutRef,
 } from "react";
 import * as english from "./catalog.js";
 import {
@@ -49,7 +50,8 @@ export type FieldColumn<T> = {
   sortable?: boolean;
 };
 export type ColumnFeature = "pin" | "resize";
-export type DataTableProps<T> = {
+export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<"div">, "children" | "onError"> & {
+  testId?: string;
   rows: readonly T[];
   columns: readonly (Column<T> | FieldColumn<T>)[];
   /** A field with a unique value, or a function in a client module. */
@@ -175,6 +177,10 @@ export function DataTable<T>({
   empty,
   activeKey,
   messages,
+  testId,
+  className = "",
+  "aria-busy": ariaBusy,
+  ...rootProps
 }: DataTableProps<T>) {
   const { t } = useCopy("DataTable", english.DataTable, messages);
   const provided = useLocale();
@@ -270,7 +276,13 @@ export function DataTable<T>({
     setOffset(0);
   }, [page, sort, ascending, windowed]);
   return (
-    <div className="nf-box nf-grid" aria-busy={loading}>
+    <div
+      data-testid={testId}
+      {...rootProps}
+      className={`nf-box nf-grid ${className}`}
+      data-nf-part="data-table"
+      aria-busy={loading || ariaBusy}
+    >
       {toolbar != null && <div className="nf-toolbar">{toolbar}</div>}
       {isClient && virtual && (
         <Button onClick={() => setWindowed(!windowed)}>
@@ -285,6 +297,7 @@ export function DataTable<T>({
       <div
         ref={scroll}
         className="nf-overflow"
+        data-nf-part="data-table-scroll"
         style={{ maxHeight: windowed ? 400 : undefined }}
         onScroll={(e) =>
           windowed &&

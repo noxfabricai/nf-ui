@@ -92,7 +92,7 @@ export function TraceWaterfall({
         </label>
       </div>
       <div className="nf-overflow" tabIndex={0}>
-        <div style={{ minWidth: 480, width: zoom * 100 + "%" }}>
+        <div className="nf-trace-content" style={{ width: zoom * 100 + "%" }}>
           <div className="nf-span">
             <b>{t("span")}</b>
             <div className="nf-axis">
@@ -123,12 +123,10 @@ export function TraceWaterfall({
               </span>
               <span className="nf-track">
                 <i
+                  data-failed={span.failed || undefined}
                   style={{
                     left: (100 * (span.start - start)) / (total || 1) + "%",
                     width: (100 * span.durationMs) / (total || 1) + "%",
-                    background: span.failed
-                      ? "var(--nf-danger)"
-                      : "var(--nf-info)",
                   }}
                 />
               </span>

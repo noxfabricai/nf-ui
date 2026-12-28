@@ -964,12 +964,17 @@ div.nf-foot {
 }
 .nf-key i,
 .nf-events i {
+  background: var(--nf-sub);
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   flex: none;
 }
+.nf-events [data-event-status="success"] { background: var(--nf-success); }
+.nf-events [data-event-status="warning"] { background: var(--nf-warning); }
+.nf-events [data-event-status="danger"] { background: var(--nf-danger); }
+.nf-events [data-event-status="info"] { background: var(--nf-info); }
 .nf-key i {
   position: relative;
   overflow: hidden;
@@ -1168,12 +1173,15 @@ div.nf-foot {
     transparent 1px 25%
   );
 }
+.nf-trace-content { min-width: 480px; }
 .nf-track i {
+  background: var(--nf-info);
   position: absolute;
   min-width: 2px;
   height: 100%;
   border-radius: var(--nf-radius-xs);
 }
+.nf-track i[data-failed] { background: var(--nf-danger); }
 .nf-map {
   background: radial-gradient(var(--nf-edge) 0.8px, transparent 1px) 0 0/14px
     14px;

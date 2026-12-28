@@ -7,6 +7,7 @@ export interface ComponentEntry {
   example: string;
   props: Record<string, string | string[]>;
   required: string[];
+  styling?: { parts: string[]; ref?: string };
 }
 
 export function listComponents(options?: {
