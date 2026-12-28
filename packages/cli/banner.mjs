@@ -1,4 +1,4 @@
-const banner = String.raw`
+export const banner = String.raw`
  _   _ _____     _   _ ___
 | \ | |  ___|   | | | |_ _|
 |  \| | |_ _____| | | || |
@@ -7,9 +7,3 @@ const banner = String.raw`
 
 NoxFabric UI · https://noxfabric.com/?ref=npm
 `.trimStart();
-
-module.exports = banner;
-
-if (require.main === module && process.stdout.isTTY && !process.env.CI) {
-  process.stdout.write(banner);
-}

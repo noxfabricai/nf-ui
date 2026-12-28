@@ -1,6 +1,6 @@
 # @noxfabric/ui
 
-Install in a React project with `npm install @noxfabric/ui`. To see the NF-UI banner during an interactive install, add `--foreground-scripts`.
+Install in a React project with `npm install @noxfabric/ui`. To display the NF-UI banner, run `npx --package=@noxfabric/cli noxfabric banner`.
 
 Use `@noxfabric/ui-sdk` for the offline component catalog or run `npx --package=@noxfabric/cli noxfabric list` to browse from the terminal.
 
