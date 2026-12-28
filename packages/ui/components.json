@@ -2,10 +2,17 @@
   "schemaVersion": 1,
   "import": "@noxfabric/ui",
   "stylesheet": "@noxfabric/ui/styles.css",
+  "layeredStylesheet": "@noxfabric/ui/styles.layer.css",
   "provider": "Theme",
   "components": [
     {
       "name": "Theme",
+      "styling": {
+        "parts": [
+          "theme"
+        ],
+        "ref": "HTMLDivElement"
+      },
       "boundary": "universal",
       "useWhen": "Scope colors, theme mode and density around nf-ui components.",
       "description": "The wrapper scopes CSS variables and color scheme. Defaults to theme=\"light\" and density=\"comfortable\". theme=\"system\" follows the device and theme=\"inherit\" follows the nearest ancestor with a data-theme of light, dark or system, such as html, and is light without one. Both work in CSS alone. Set --nf-brand-* inputs on any ancestor to brand every Theme below it, or a token such as --nf-focus on one Theme to change only that Theme.",
@@ -87,6 +94,12 @@
     },
     {
       "name": "Button",
+      "styling": {
+        "parts": [
+          "button"
+        ],
+        "ref": "HTMLButtonElement"
+      },
       "boundary": "universal",
       "useWhen": "Trigger an action. Place event callbacks in a client module.",
       "description": "Defaults to a native button with type=\"button\", tone=\"secondary\" and size=\"medium\". Set type=\"submit\" for forms. isLoading disables the button, sets aria-busy and keeps its width when the label is unchanged. Icons are decorative. Without children, add an aria-label. Small buttons are at least 24px high, or 44px on touch screens.",
@@ -473,6 +486,14 @@
     },
     {
       "name": "Panel",
+      "styling": {
+        "parts": [
+          "panel",
+          "panel-header",
+          "panel-footer"
+        ],
+        "ref": "HTMLElement"
+      },
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
@@ -569,6 +590,12 @@
     },
     {
       "name": "DataTable",
+      "styling": {
+        "parts": [
+          "data-table",
+          "data-table-scroll"
+        ]
+      },
       "file": "table",
       "boundary": "client",
       "useWhen": "Display a sorted collection, or one page of it from a server, with stable row keys.",

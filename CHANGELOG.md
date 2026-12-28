@@ -8,6 +8,8 @@ Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
 
 ### Added
 
+- **Styling contracts.** Theme, Button, Panel and DataTable expose documented styling parts. The optional layered stylesheet lets hosts set CSS cascade order. [#85](https://github.com/noxfabricai/nf-ui/issues/85)
+
 - **Charts.** ChartPanel and MetricsExplorer draw lines, areas and stacked bars. New props are `mode`, `stacked`, `granularity`, `timeFormat`, `completeThrough`, `spans`, `differentiate`, `legend` and `height`. A series takes a `format` and a `slot`. DataTable columns take a `percent` format, and `fractionDigits` for currency. `timeBuckets` is new in `@noxfabric/ui/models`. [#88](https://github.com/noxfabricai/nf-ui/issues/88)
 - **Cost and usage.** CostExplorer groups, filters, compares and exports costs. UsageMeter and QuotaAlerts explain allowances, thresholds and overages. `summarizeCosts`, `costCsv` and `summarizeUsage` are new in the models. [#39](https://github.com/noxfabricai/nf-ui/issues/39), [#40](https://github.com/noxfabricai/nf-ui/issues/40)
 - **Localization.** LocaleProvider translates the text and accessible names of the library, and formats numbers, dates and times for a locale and time zone. `@noxfabric/ui/messages` exports the English text of every component. Components with text also take a `messages` prop. [#81](https://github.com/noxfabricai/nf-ui/issues/81)
@@ -22,6 +24,7 @@ Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
 ### Changed
 
 - Event and trace colors use stylesheet rules. The CSP guide covers strict deployment and fallbacks for dynamic geometry. [#91](https://github.com/noxfabricai/nf-ui/issues/91)
+- `@noxfabric/ui` installs without a lifecycle hook. Use `noxfabric banner` to display the NF-UI banner. [#93](https://github.com/noxfabricai/nf-ui/issues/93)
 
 - Series in MetricsExplorer keep their color when a filter hides others.
 - Chart legends use square samples in place of dots. With more than three series, one sample explains the comparison.
