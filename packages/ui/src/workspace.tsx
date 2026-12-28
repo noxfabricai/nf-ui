@@ -293,6 +293,7 @@ export type NavigationProps = {
   mobile?: boolean;
   onDismiss?: () => void;
   breadcrumbs?: boolean;
+  preferences?: { showShortcuts?: boolean };
   messages?: MessageOverrides<"Navigation">;
 };
 export function Navigation(props: NavigationProps) {
@@ -309,6 +310,7 @@ function WorkspaceNav({
   mobile = false,
   onDismiss,
   breadcrumbs = true,
+  preferences,
   messages,
 }: NavigationProps) {
   const { t } = useCopy("Navigation", english.Navigation, messages);
@@ -488,16 +490,18 @@ function WorkspaceNav({
         </nav>
       )}
       {render(items)}
-      <button
-        type="button"
-        title={t("shortcuts")}
-        aria-label={t("shortcuts")}
-        aria-expanded={shortcuts}
-        onClick={() => setShortcuts(!shortcuts)}
-      >
-        ☆{!collapsed && <span>{t("shortcuts")}</span>}
-      </button>
-      {shortcuts && (
+      {preferences?.showShortcuts !== false && (
+        <button
+          type="button"
+          title={t("shortcuts")}
+          aria-label={t("shortcuts")}
+          aria-expanded={shortcuts}
+          onClick={() => setShortcuts(!shortcuts)}
+        >
+          ☆{!collapsed && <span>{t("shortcuts")}</span>}
+        </button>
+      )}
+      {preferences?.showShortcuts !== false && shortcuts && (
         <div>
           {path.length > 0 && (
             <Button

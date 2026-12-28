@@ -282,7 +282,10 @@ export type DeleteDialogProps = {
   resource: string;
   dependencies: string[];
   severity?: "standard" | "high";
-  onDelete: () => Promise<void>;
+  reason?: { required?: boolean };
+  /** Return true after the host completes reauthentication. */
+  reauthenticate?: () => Promise<boolean>;
+  onDelete: (reason?: string) => Promise<void>;
   onCancel: () => void;
   messages?: MessageOverrides<"DeleteDialog">;
 };
@@ -298,22 +301,31 @@ function DeleteConfirmation({
   resource,
   dependencies,
   severity = "high",
+  reason,
+  reauthenticate,
   onDelete,
   onCancel,
   messages,
 }: DeleteDialogProps) {
   const { t } = useCopy("DeleteDialog", english.DeleteDialog, messages);
   const [name, setName] = useState("");
+  const [note, setNote] = useState("");
   const matches = severity === "standard" || (!!resource && name === resource);
+  const canDelete = matches && (!reason?.required || !!note.trim());
+  async function confirm() {
+    if (!canDelete || (reauthenticate && !(await reauthenticate()))) throw new Error();
+    if (reason) await onDelete(note.trim() || undefined);
+    else await onDelete();
+  }
   return (
     <ConfirmDialog
       title={t("title", { resource })}
       description={t("description", { count: dependencies.length })}
       tone="danger"
       confirmLabel={t("confirm")}
-      confirmDisabled={!matches}
+      confirmDisabled={!canDelete}
       errorMessage={t("failed")}
-      onConfirm={onDelete}
+      onConfirm={confirm}
       onCancel={onCancel}
     >
       {!!dependencies.length && (
@@ -322,6 +334,11 @@ function DeleteConfirmation({
             <li key={i}>{dep}</li>
           ))}
         </ul>
+      )}
+      {reason && (
+        <Field label={t("reason")} required={reason.required}>
+          <TextInput value={note} onChange={(event) => setNote(event.target.value)} />
+        </Field>
       )}
       {severity === "high" && (
         <Field label={t("typeName", { resource })}>

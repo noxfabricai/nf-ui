@@ -424,6 +424,7 @@ export const DeploymentManager = {
   rollBack: "Roll back",
 } as const;
 export const DeleteDialog = {
+  reason: "Reason for deletion",
   title: "Delete {resource}?",
   description: "This action cannot be undone. Affected dependencies · {count}",
   confirm: "Delete resource",
@@ -584,6 +585,8 @@ export const AuditLogExplorer = {
 
 export const ScopePicker = { label: "Scopes" } as const;
 export const ApiKeyManager = {
+  missingAllowlist: "Add at least one allowed network.",
+  expiryTooLong: "Choose an expiry within the allowed lifetime.",
   ...secretDialog,
   label: "API keys",
   key: "Key",
@@ -752,4 +755,66 @@ export const PricingCalculator = {
   item: "Item",
   unit: "Unit",
   rate: "Unit rate",
+} as const;
+
+export const InvoiceExplorer = {
+  title: "Invoice explorer",
+  period: "Billing period",
+  allPeriods: "All billing periods",
+  empty: "No invoices for this period",
+  invoice: "Invoice {id}",
+  total: "Billed total",
+  breakdown: "Charge breakdown",
+  charge: "Charges",
+  credit: "Credits",
+  tax: "Taxes",
+  noLines: "No line items are available.",
+  download: "Download statement",
+  downloadInvoice: "Download statement for invoice {id}",
+  documentUnavailable: "The statement is unavailable.",
+  ready: "Statement download started.",
+  failed: "The statement could not be downloaded. Try again.",
+} as const;
+
+export const QuotaManager = {
+  title: "Quota manager",
+  scope: "Region or scope",
+  fixed: "The quota cannot be changed in this scope.",
+  history: "Increase requests",
+  noRequests: "No increase requests for this scope.",
+  empty: "No quota scopes are available.",
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
+  requested: "Requested limit: {value}",
+  desired: "Desired limit",
+  invalid: "Enter a whole number above the current limit and within the allowed maximum.",
+  request: "Request increase",
+  failed: "The increase request could not be submitted. Try again.",
+  sent: "Increase request submitted.",
+} as const;
+
+export const BudgetManager = {
+  title: "Budget manager",
+  period: "Budget period: {start} – {end}",
+  actual: "Actual spend",
+  projected: "Projected spend",
+  limit: "Budget limit",
+  threshold: "Alert threshold (%)",
+  invalidThreshold: "Enter a whole percentage from 1 to 100.",
+  recipients: "Alert recipients",
+  recipientHint: "Separate email addresses with commas.",
+  invalidRecipients: "Enter one or more valid email addresses.",
+  delivery: "Notification delivery",
+  immediate: "When the threshold is reached",
+  daily: "In the daily digest",
+  preview: "Notification preview at {value}",
+  met: "Actual spend has reached this threshold.",
+  forecast: "The forecast reaches this threshold during the budget period.",
+  below: "The forecast stays below this threshold.",
+  dailyPreview: "The host includes the alert in its next daily digest after the threshold is reached.",
+  immediatePreview: "The host sends the alert when actual spend reaches the threshold.",
+  save: "Save alert rule",
+  failed: "The alert rule could not be saved. Try again.",
+  saved: "Alert rule saved.",
 } as const;
