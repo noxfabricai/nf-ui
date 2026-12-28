@@ -13,6 +13,9 @@
 ## Examples
 
 - [Next.js App Router starter](templates/nextjs-app-router-starter/README.md)
+- [Cloud console dashboard](templates/cloud-console-dashboard/README.md)
+- [Collection Explorer](templates/collection-explorer/README.md)
+- [Message Inspector](templates/message-inspector/README.md)
 - [Next.js App Router](apps/next/app/page.tsx)
 - [Next.js Pages Router](apps/next/pages/classic.tsx)
 - [Observability examples](apps/vite/docs/observability.jsx)

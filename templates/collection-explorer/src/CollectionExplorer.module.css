@@ -1,0 +1,22 @@
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-sm);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nf-space-md);
+  min-width: 0;
+}
+
+.stack h2 {
+  margin: 0;
+  font-size: var(--nf-text-lg);
+}
+
+.line {
+  width: 100%;
+  height: 24px;
+}

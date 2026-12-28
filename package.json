@@ -13,8 +13,9 @@
     "test": "npm run build:ui && npm run build:distribution && node --test tests/*.test.mjs",
     "check": "npm test && npm run build && npm run check:bundles",
     "check:bundles": "node scripts/bundle-sizes.mjs",
-    "docs": "npm run build:ui && node scripts/bundle-sizes.mjs --report apps/vite/docs/public/bundle-sizes.html && npm run docs -w demo-vite && npm run build:template",
+    "docs": "npm run build:ui && node scripts/bundle-sizes.mjs --report apps/vite/docs/public/bundle-sizes.html && npm run docs -w demo-vite && npm run build:template && npm run build:template:console",
     "build:template": "npm install --prefix templates/vite-react-starter && npm --prefix templates/vite-react-starter run build -- --outDir ../../apps/vite/dist/docs/starter --emptyOutDir",
+    "build:template:console": "node templates/build-previews.mjs",
     "build:template:next": "npm ci --prefix templates/nextjs-app-router-starter && npm --prefix templates/nextjs-app-router-starter run build",
     "test:browser": "playwright test",
     "build:distribution": "node packages/build-distribution.mjs"

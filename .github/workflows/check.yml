@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,3 +18,19 @@ jobs:
       - run: npm run build:template:next
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test:browser
+  react18:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build:ui
+      - run: npm pack -w @noxfabric/ui --pack-destination "$RUNNER_TEMP"
+      - run: npm ci --ignore-scripts --prefix tests/react18-consumer
+      - run: npm install --no-save --ignore-scripts --prefix tests/react18-consumer "$RUNNER_TEMP"/noxfabric-ui-*.tgz
+      - run: npm --prefix tests/react18-consumer run build
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npx playwright test --config=playwright.react18.config.mjs

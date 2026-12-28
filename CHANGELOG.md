@@ -7,7 +7,11 @@
 ### Added
 
 - **Bundle sizes.** The documentation reports minified and gzip sizes for each runtime export and the stylesheet. CI checks reviewed per-export budgets and verifies that a Button import does not include unrelated component code. [#64](https://github.com/noxfabricai/nf-ui/issues/64)
+- **Compatibility checks.** CI installs the packed UI package in a separate React 18.2 consumer and verifies types, server rendering, hydration, forwarded refs and browser interactions for a form, dialog, table and chart. [#112](https://github.com/noxfabricai/nf-ui/issues/112)
 - **Templates.** The Next.js App Router starter is a standalone Next.js 16 and React 19 console on the published `@noxfabric/ui@0.7.0`. The server renders the resource list and detail pages. Client islands handle the filters, a create dialog and the theme, which is saved in a cookie so that it does not flash. It has a typed server adapter, synthetic, empty and error fixtures, real links and a Content Security Policy with nonces. [#44](https://github.com/noxfabricai/nf-ui/issues/44)
+- **Cloud console dashboard template.** A standalone Vite console with navigation by organization, project, environment and region, usage metrics and quotas, recent activity and incident banners. Each panel loads and fails on its own. [#48](https://github.com/noxfabricai/nf-ui/issues/48)
+- **Collection Explorer template.** A standalone browser for any collection, with filters, saved views, actions on a selection or on every match, server pages and a detail panel that links can open. The sample shows an email log. [#50](https://github.com/noxfabricai/nf-ui/issues/50)
+- **Message Inspector template.** A standalone inspector with a message search, a delivery timeline, headers, payload search, webhook replay and suppression history. Links open one message, tab or event. [#52](https://github.com/noxfabricai/nf-ui/issues/52)
 
 ## 0.7.0
 

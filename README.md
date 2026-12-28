@@ -29,9 +29,9 @@ nf-ui is NoxFabric’s React design system for cloud consoles and developer tool
   <a href="https://vite.dev/"><img src="docs/assets/vite.svg" height="26" alt="Vite logo"></a>&nbsp; Vite
 </p>
 
-The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. The examples run React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
+The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. CI tests React 18.2 with the packed UI package, including types, server rendering, hydration, refs and browser interactions. The examples and main build use React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
 
-**Templates** · The standalone [Vite React starter](templates/vite-react-starter) and [Next.js App Router starter](templates/nextjs-app-router-starter) install the published package and keep their data host-controlled. The Next.js one renders on the server, with client islands for the theme, the filters and a create dialog.
+**Templates** · The standalone [Vite React starter](templates/vite-react-starter) and [Next.js App Router starter](templates/nextjs-app-router-starter) install the published package and keep their data host-controlled. The Next.js one renders on the server, with client islands for the theme, the filters and a create dialog. The [cloud console dashboard](templates/cloud-console-dashboard), [Collection Explorer](templates/collection-explorer) and [Message Inspector](templates/message-inspector) are complete Vite screens with steps for Next.js.
 
 ## Install
 
@@ -153,7 +153,7 @@ Run `npm run dev:next` in another terminal for the Next.js examples. Both comman
 | --- | --- |
 | [UI package](packages/ui) | Inspect the public types and scoped styles |
 | [Vite console](apps/vite) | Filter email logs, preview a row and inspect its timeline |
-| [Next.js](apps/next) | Open `/`, `/theme`, `/forms`, `/tables/invoices` and `/locale/de` for App Router, `/classic`, `/theme-classic`, `/forms-classic`, `/tables-classic/invoices` and `/locale-classic/de` for Pages Router |
+| [Next.js](apps/next) | Open `/`, `/theme`, `/forms`, `/tables/invoices`, `/locale/de` and `/templates/cloud-console-dashboard` for App Router, `/classic`, `/theme-classic`, `/forms-classic`, `/tables-classic/invoices`, `/locale-classic/de` and `/templates-classic/cloud-console-dashboard` for Pages Router |
 
 The console uses synthetic data. Actions and preferences are stored in the browser. The explorer and inspector are reference screens, outside the package API.
 
