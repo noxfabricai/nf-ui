@@ -28,6 +28,42 @@
       "source": "templates/nextjs-app-router-starter",
       "preview": "https://stackblitz.com/github/noxfabricai/nf-ui/tree/main/templates/nextjs-app-router-starter",
       "example": "<Theme theme=\"system\" density=\"comfortable\"><DataTable label=\"Resources\" mode=\"server\" page={2} pageSize={10} total={42} pageHref={{href:\"/?region=us-west-2\"}} rowKey=\"id\" rows={[{id:\"vm-1000\",name:\"billing-api-1\",href:\"/resources/vm-1000\",status:\"running\",updatedAt:\"2026-11-30T12:32:00Z\"}]} columns={[{field:\"name\",label:\"Name\",hrefField:\"href\"},{field:\"status\",label:\"Status\",format:{type:\"status\",values:{running:{label:\"Running\",status:\"success\"}}}},{field:\"updatedAt\",label:\"Updated\",format:{type:\"dateTime\"}}]} /></Theme>"
+    },
+    {
+      "name": "cloud-console-dashboard",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Start a cloud console with a dashboard for each organization, project, environment and region.",
+      "description": "Navigation and ScopeSwitcher around usage metrics, quotas, recent activity and ServiceAnnouncements. App.tsx takes createAdapter and scopes, and reads only the typed DashboardAdapter: getMetrics, listQuotas, listActivity, listAnnouncements and dismissAnnouncement. Each panel loads and fails on its own, forwards an AbortSignal and offers a retry. The scope, page, period and filter are in the URL. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/cloud-console-dashboard/template.json",
+      "source": "templates/cloud-console-dashboard",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/cloud-console-dashboard/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><ScopeSwitcher options={[{organization:\"Acme\",project:\"Storefront\",environment:\"Production\",region:\"us-east-1\"}]} value={{organization:\"Acme\",project:\"Storefront\",environment:\"Production\",region:\"us-east-1\"}} onChange={() => {}}><ServiceAnnouncements announcements={[{id:\"inc-2048\",kind:\"incident\",state:\"identified\",severity:\"major\",title:\"Higher error rates\",services:[\"API gateway\"],updatedAt:\"2026-12-01T09:30:00Z\"}]} onDismiss={async () => {}} /><Metric label=\"Requests\" value=\"1.2M\" detail=\"Up 4%\" /><UsageMeter label=\"Data transfer\" used={4496} limit={5000} unit=\"GB\" /></ScopeSwitcher></LocaleProvider></Theme>"
+    },
+    {
+      "name": "collection-explorer",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Browse any collection with saved filters, selection, pagination and a detail panel.",
+      "description": "DataTable in server mode with FilterBuilder, SavedViews, BulkActionBar and SplitPanel. CollectionExplorer.tsx is generic: a Collection<T> describes the columns, filter fields, actions and detail, and the typed CollectionAdapter<T> reads and changes the records with list, listIds, get and runAction. A StorageAdapter keeps the saved views. The filter, sort, page, columns and open record are in the URL. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/collection-explorer/template.json",
+      "source": "templates/collection-explorer",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/collection-explorer/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><SplitPanel onClose={() => {}} detail={<DescriptionList items={[{term:\"Status\",description:\"Delivered\"}]} />}><DataTable label=\"Email logs\" mode=\"server\" page={1} pageSize={10} total={1} rowKey=\"id\" rows={[{id:\"msg_90148\",recipient:\"james@contoso.example\",attempts:1}]} columns={[{field:\"recipient\",label:\"Recipient\"},{field:\"attempts\",label:\"Attempts\",format:{type:\"number\"}}]} selection={[]} onSelection={() => {}} onPreview={() => {}} /></SplitPanel></LocaleProvider></Theme>"
+    },
+    {
+      "name": "message-inspector",
+      "framework": "Vite 8 and React 19",
+      "boundary": "client",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Investigate the delivery of a message with links that open one event or tab.",
+      "description": "The MessageInspector component with a message search and a suppression history. App.tsx takes createAdapter and reads only the typed MessageAdapter: findMessages, getMessage, replayWebhook, listSuppressionChanges and setSuppressed. The message, tab and event are in the URL. A replay that was not sent and a change that was not saved keep the page and the input. Every module is a client module, and the server renders the loading state in both Next.js routers. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/message-inspector/template.json",
+      "source": "templates/message-inspector",
+      "preview": "https://noxfabricai.github.io/nf-ui/templates/message-inspector/",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><MessageInspector message={{id:\"msg_7036\",subject:\"Your invoice\",from:\"hello@acme.example\",to:\"james@contoso.example\",status:\"Delivered\",tone:\"success\",headers:\"From: hello@acme.example\"}} events={[{id:\"accepted\",correlationId:\"msg_7036\",time:Date.UTC(2026,11,1),label:\"Accepted\",status:\"info\",payload:{type:\"message.accepted\"}}]} attempts={[]} tab=\"Payload\" selected=\"accepted\" onNavigate={() => {}} /></LocaleProvider></Theme>"
     }
   ],
   "components": [
