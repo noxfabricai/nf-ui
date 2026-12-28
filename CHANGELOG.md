@@ -12,6 +12,10 @@
 - **Collection Explorer template.** A standalone browser for any collection, with filters, saved views, actions on a selection or on every match, server pages and a detail panel that links can open. The sample shows an email log. [#50](https://github.com/noxfabricai/nf-ui/issues/50)
 - **Message Inspector template.** A standalone inspector with a message search, a delivery timeline, headers, payload search, webhook replay and suppression history. Links open one message, tab or event. [#52](https://github.com/noxfabricai/nf-ui/issues/52)
 
+### Fixed
+
+- **Form controls.** Text fields and selects keep their 28px height in the compact density when a system font with taller lines, such as Noto Sans, replaces Instrument Sans.
+
 ## 0.7.0
 
 2026-12-28 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.7.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/6)

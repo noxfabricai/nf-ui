@@ -553,7 +553,7 @@
   color: var(--nf-ink);
   background: var(--nf-surface);
   border: 1px solid var(--nf-control-edge);
-  padding: 4px 8px;
+  padding: 0 8px;
   font: inherit;
 }
 .nf-box
@@ -2060,6 +2060,10 @@ div.nf-foot {
   background-color: var(--nf-surface);
   border: 1px solid var(--nf-control-edge);
   border-radius: var(--nf-radius);
+}
+/* The minimum height sets the size, so a taller typeface does not change it. */
+.nf-root .nf-input:is(input, select:not([multiple], [size])) {
+  padding-block: 0;
 }
 .nf-field > .nf-input,
 .nf-root textarea.nf-input {

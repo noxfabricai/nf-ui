@@ -1,7 +1,17 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { installContrast, setTheme } from "./contrast.mjs";
 
 const next = "http://127.0.0.1:3217";
+const tallFont =
+  "data:font/woff2;base64," +
+  readFileSync(
+    new URL(
+      "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
+      import.meta.url,
+    ),
+    "base64",
+  );
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 const preview = async (page, name) => {
@@ -293,10 +303,24 @@ for (const route of ["/forms", "/forms-classic"])
       await page.setViewportSize({ width: 375, height: 800 });
       await page.goto(next + route);
       const height = route === "/forms" ? 32 : 28;
-      for (const control of [
+      const controls = [
         page.getByRole("textbox", { name: "Name", exact: true }),
         page.getByLabel("Region"),
-      ])
+      ];
+      for (const control of controls)
+        expect((await control.boundingBox()).height).toBe(height);
+      // A system font with taller lines, such as Noto Sans, changes nothing.
+      await page.addStyleTag({
+        content: `
+          @font-face { font-family: Tall; src: url(${tallFont}); ascent-override: 107%; descent-override: 30%; line-gap-override: 0%; }
+          .nf-root { --nf-brand-font-ui: Tall; }`,
+      });
+      expect(
+        await page.evaluate(
+          async () => (await document.fonts.load("14px Tall")).length,
+        ),
+      ).toBe(1);
+      for (const control of controls)
         expect((await control.boundingBox()).height).toBe(height);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
