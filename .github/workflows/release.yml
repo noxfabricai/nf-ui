@@ -117,7 +117,8 @@ jobs:
           (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
           node .github/scripts/release-gate.mjs
           # A retry can reuse an existing tag only if it points at this commit.
-          tag_sha=$(git ls-remote origin "refs/tags/v$RELEASE_VERSION" "refs/tags/v$RELEASE_VERSION^{}" | tail -1 | cut -f1)
+          # The checkout keeps no credentials, and a private repository needs them to list tags.
+          tag_sha=$(git -c credential.helper= -c credential.helper='!gh auth git-credential' ls-remote origin "refs/tags/v$RELEASE_VERSION" "refs/tags/v$RELEASE_VERSION^{}" | tail -1 | cut -f1)
           if [ -n "$tag_sha" ] && [ "$tag_sha" != "$RELEASE_SHA" ]; then
             echo "Release tag points at another commit." >&2
             exit 1
