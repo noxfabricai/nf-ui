@@ -1028,10 +1028,23 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               Start from the{" "}
               <a href="./starter/">Vite React starter</a>: theme and density
               controls over a server-paged resource list that keeps its data
-              host-controlled behind a typed adapter. Run the{" "}
+              host-controlled behind a typed adapter. The{" "}
+              <a
+                href={
+                  repo + "/tree/main/templates/nextjs-app-router-starter#readme"
+                }
+              >
+                Next.js App Router starter
+              </a>{" "}
+              renders the list on the server, with a saved theme and a server
+              action.{" "}
+              <a href="https://stackblitz.com/github/noxfabricai/nf-ui/tree/main/templates/nextjs-app-router-starter">
+                Preview it in StackBlitz
+              </a>
+              . Run the{" "}
               <a href="./console/">Vite email console</a> or explore the{" "}
               <a href={repo + "/tree/main/apps/next"}>Next.js examples</a>.
-              Standalone Next.js templates are planned in the{" "}
+              More templates are planned in the{" "}
               <a href={repo + "/milestone/7"}>developer templates milestone</a>.
             </p>
             <a
@@ -1039,6 +1052,13 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               href={repo + "/tree/main/templates/vite-react-starter"}
             >
               <code>vite-react-starter</code>
+              <ArrowUpRight />
+            </a>
+            <a
+              className="spec"
+              href={repo + "/tree/main/templates/nextjs-app-router-starter"}
+            >
+              <code>nextjs-app-router-starter</code>
               <ArrowUpRight />
             </a>
           </section>

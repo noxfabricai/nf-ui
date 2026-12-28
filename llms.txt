@@ -12,6 +12,7 @@
 
 ## Examples
 
+- [Next.js App Router starter](templates/nextjs-app-router-starter/README.md)
 - [Next.js App Router](apps/next/app/page.tsx)
 - [Next.js Pages Router](apps/next/pages/classic.tsx)
 - [Observability examples](apps/vite/docs/observability.jsx)

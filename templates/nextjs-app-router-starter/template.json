@@ -1,0 +1,57 @@
+{
+  "name": "@noxfabric/template-nextjs-app-router",
+  "framework": "Next.js 16 App Router and React 19",
+  "summary": "A standalone Next.js console that renders a resource list on the server, with client islands for the theme, the filters and a create dialog, built on the published @noxfabric/ui.",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "start": "npm run start",
+    "typecheck": "npm run typecheck"
+  },
+  "entryPoints": {
+    "layout": "app/layout.tsx",
+    "page": "app/page.tsx",
+    "detail": "app/resources/[id]/page.tsx",
+    "actions": "app/actions.ts",
+    "error": "app/error.tsx",
+    "notFound": "app/not-found.tsx",
+    "styles": "app/styles.css",
+    "shell": "components/ConsoleShell.tsx",
+    "table": "components/ResourceTable.tsx",
+    "link": "components/AppLink.tsx",
+    "adapter": "lib/adapter.ts",
+    "fixtures": "lib/fixtures.ts",
+    "query": "lib/query.ts",
+    "types": "lib/types.ts",
+    "securityPolicy": "proxy.ts",
+    "nextConfig": "next.config.ts"
+  },
+  "adapter": {
+    "module": "lib/adapter.ts",
+    "type": "ResourceAdapter",
+    "methods": [
+      "listResources(params): Promise<{ rows, total, page }>",
+      "getResource(id): Promise<Resource | null>",
+      "createResource(input): Promise<Resource>"
+    ],
+    "note": "getAdapter is the one place that chooses the backend, and it runs only on the server. Throw ResourceServiceError for a failure that people can retry. Its message is shown to them."
+  },
+  "customization": [
+    "Return your own adapter from getAdapter in lib/adapter.ts. Check the session and permissions there and in app/actions.ts.",
+    "Replace the Resource type in lib/types.ts, the columns in components/ResourceTable.tsx and the details in app/resources/[id]/page.tsx with your own fields.",
+    "Delete components/SampleData.tsx, lib/fixtures.ts and the source parameter in lib/query.ts once the adapter calls a real service.",
+    "Add the origins of your images, fonts and APIs to the Content Security Policy in proxy.ts.",
+    "Brand the console with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
+  ],
+  "preview": "https://stackblitz.com/github/noxfabricai/nf-ui/tree/main/templates/nextjs-app-router-starter",
+  "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/nextjs-app-router-starter"
+}

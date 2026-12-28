@@ -16,6 +16,18 @@
       "source": "templates/vite-react-starter",
       "preview": "https://noxfabricai.github.io/nf-ui/starter/",
       "example": "<Theme theme=\"light\" density=\"comfortable\" className=\"app\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><DataTable label=\"Resources\" mode=\"server\" page={1} pageSize={10} total={1} rowKey=\"id\" rows={[{id:\"vm-1001\",name:\"edge-proxy-1\",status:\"running\",monthlyCost:412.5}]} columns={[{field:\"name\",label:\"Name\"},{field:\"status\",label:\"Status\",format:{type:\"status\",values:{running:{label:\"Running\",status:\"success\"}}}},{field:\"monthlyCost\",label:\"Monthly cost\",format:{type:\"currency\",currency:\"USD\"}}]} /></LocaleProvider></Theme>"
+    },
+    {
+      "name": "nextjs-app-router-starter",
+      "framework": "Next.js 16 App Router and React 19",
+      "boundary": "universal",
+      "dataBoundary": "host-controlled",
+      "useWhen": "Start a standalone Next.js console that renders its data on the server and installs the published @noxfabric/ui.",
+      "description": "A resource list and detail page rendered on the server. ResourceTable.tsx passes DataTable plain data only: columns with field and format, rowKey as a field name, pageHref as a URL and linkComponent from a client module. Client islands hold the one Theme, the filters, which live in the URL, and a create dialog that calls a server action. The theme and density are read from cookies for the first response. getAdapter in lib/adapter.ts is the one place that chooses the backend: listResources returns { rows, total, page }, getResource returns a record or null, createResource returns what the server stored, and ResourceServiceError carries a message that people can see. proxy.ts sends a Content Security Policy with a nonce for each request. The synthetic, empty and error fixtures make each state reachable. template.json lists the dependencies, entry points and customization steps.",
+      "manifest": "templates/nextjs-app-router-starter/template.json",
+      "source": "templates/nextjs-app-router-starter",
+      "preview": "https://stackblitz.com/github/noxfabricai/nf-ui/tree/main/templates/nextjs-app-router-starter",
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><DataTable label=\"Resources\" mode=\"server\" page={2} pageSize={10} total={42} pageHref={{href:\"/?region=us-west-2\"}} rowKey=\"id\" rows={[{id:\"vm-1000\",name:\"billing-api-1\",href:\"/resources/vm-1000\",status:\"running\",updatedAt:\"2026-11-30T12:32:00Z\"}]} columns={[{field:\"name\",label:\"Name\",hrefField:\"href\"},{field:\"status\",label:\"Status\",format:{type:\"status\",values:{running:{label:\"Running\",status:\"success\"}}}},{field:\"updatedAt\",label:\"Updated\",format:{type:\"dateTime\"}}]} /></Theme>"
     }
   ],
   "components": [

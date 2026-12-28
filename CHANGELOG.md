@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Added
+
+- **Templates.** The Next.js App Router starter is a standalone Next.js 16 and React 19 console on the published `@noxfabric/ui@0.7.0`. The server renders the resource list and detail pages. Client islands handle the filters, a create dialog and the theme, which is saved in a cookie so that it does not flash. It has a typed server adapter, synthetic, empty and error fixtures, real links and a Content Security Policy with nonces. [#44](https://github.com/noxfabricai/nf-ui/issues/44)
+
 ## 0.7.0
 
 2026-12-28 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.7.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/6)

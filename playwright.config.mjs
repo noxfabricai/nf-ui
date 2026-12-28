@@ -19,5 +19,11 @@ export default defineConfig({
       command: "npm run start -w demo-next -- -H 127.0.0.1 -p 3217",
       url: "http://127.0.0.1:3217",
     },
+    {
+      // Build it first with npm run build:template:next.
+      command:
+        "npm --prefix templates/nextjs-app-router-starter run start -- -H 127.0.0.1 -p 3218",
+      url: "http://127.0.0.1:3218",
+    },
   ],
 });

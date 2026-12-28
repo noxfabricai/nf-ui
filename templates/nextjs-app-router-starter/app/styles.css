@@ -1,0 +1,77 @@
+/*
+ * Application layout only. Spacing and colors come from the Theme tokens, so
+ * both themes and both densities work without extra rules.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100vh;
+  background: var(--nf-paper);
+  color: var(--nf-ink);
+  font-family: var(--nf-font-ui);
+}
+
+.bar,
+.page {
+  max-width: 1148px;
+  margin: 0 auto;
+  padding: var(--nf-space-lg) var(--nf-space-xl);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nf-space-md);
+}
+
+.brand {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nf-space-lg);
+}
+
+.appearance,
+.filters,
+.actions,
+.sample-data {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nf-space-md);
+}
+
+.filters {
+  margin-bottom: var(--nf-space-lg);
+}
+
+.filters > :not(.actions) {
+  flex: 1 1 180px;
+}
+
+.sample-data {
+  align-items: center;
+  color: var(--nf-sub);
+  font-size: var(--nf-text-sm);
+}
+
+.table-skeleton {
+  width: 100%;
+  height: 24px;
+}

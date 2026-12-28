@@ -4,7 +4,9 @@ Import the package stylesheet through your framework so the browser loads it
 from an allowed stylesheet origin. nf-ui does not inject script or style
 elements. The application owns framework boot scripts and any script or
 stylesheet nonces. For instance, Next.js may need a request nonce for its own
-bootstrap. Use your framework's CSP integration for those scripts.
+bootstrap. Use your framework's CSP integration for those scripts. The
+[Next.js App Router starter](../templates/nextjs-app-router-starter/proxy.ts)
+shows a policy with a nonce for each request.
 
 For an application that serves external assets from its own origin, start
 with `script-src 'self'; style-src 'self'; style-src-attr 'none'`, adjusting
