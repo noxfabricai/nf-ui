@@ -41,9 +41,9 @@ In an existing React project, install the UI package from npm.
 npm install @noxfabric/ui
 ```
 
-For the NF-UI banner during an interactive install, use `npm install @noxfabric/ui --foreground-scripts`.
+See the [customization guide](docs/customization.md) for theme setup and CSS export.
 
-Install `@noxfabric/ui-sdk` for offline component metadata and typed examples. Use the CLI to inspect the same catalog from your terminal.
+Install `@noxfabric/ui-sdk` for offline component metadata and typed examples. Use the CLI to inspect the same catalog or display the NF-UI banner from your terminal.
 
 ```sh
 npx --package=@noxfabric/cli noxfabric show ResourceWizard --json

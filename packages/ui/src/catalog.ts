@@ -735,6 +735,25 @@ export const CostExplorer = {
   retry: "Retry",
 } as const;
 
+export const PricingCalculator = {
+  title: "Pricing calculator",
+  configuration: "Configuration",
+  assumptions: "Estimate assumptions",
+  loading: "Calculating estimate…",
+  failed: "The estimate could not be calculated.",
+  retry: "Retry estimate",
+  unsupported: "Pricing is unavailable for this configuration.",
+  empty: "No pricing configurations are available.",
+  recurring: "Estimated recurring charge",
+  oneTime: "Estimated one-time charge",
+  pricedAt: "Prices checked {date}.",
+  validUntil: "Quote valid until {date}.",
+  rates: "Unit rates",
+  item: "Item",
+  unit: "Unit",
+  rate: "Unit rate",
+} as const;
+
 export const InvoiceExplorer = {
   title: "Invoice explorer",
   period: "Billing period",
