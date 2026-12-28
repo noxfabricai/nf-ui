@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import * as english from "./catalog.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";

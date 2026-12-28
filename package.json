@@ -16,6 +16,7 @@
     "build:template": "npm install --prefix templates/vite-react-starter && npm --prefix templates/vite-react-starter run build -- --outDir ../../apps/vite/dist/docs/starter --emptyOutDir",
     "build:template:next": "npm ci --prefix templates/nextjs-app-router-starter && npm --prefix templates/nextjs-app-router-starter run build",
     "test:browser": "playwright test",
+    "test:registry": "npm run build:ui && node tests/registry/run.mjs",
     "build:distribution": "node packages/build-distribution.mjs"
   },
   "devDependencies": {

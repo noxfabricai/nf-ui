@@ -38,7 +38,7 @@ export type HelpTarget = { topic: string; section?: string };
 
 const segments = (path: string) =>
   path
-    .replace(/[?#].*$/s, "")
+    .replace(/[?#][\s\S]*$/, "")
     .split("/")
     .filter(Boolean);
 

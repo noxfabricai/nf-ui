@@ -13,7 +13,7 @@ import {
   type Fields,
   type Filter,
   type StorageAdapter,
-} from "./models.js";
+} from "./collection-models.js";
 import { conditions } from "./shared-messages.js";
 
 export function PredicateEditor({

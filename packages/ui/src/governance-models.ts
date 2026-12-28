@@ -56,13 +56,18 @@ export function normalizeNetwork(input: string): AddressRange {
     }
   }
   const width = family === 4 ? 8 : 16;
-  const whole = parts.reduce((n, p) => (n << BigInt(width)) | BigInt(p), 0n);
+  // Calls, not literals, so that copies compile for targets before ES2020.
+  const one = BigInt(1);
+  const whole = parts.reduce(
+    (n, p) => (n << BigInt(width)) | BigInt(p),
+    BigInt(0),
+  );
   const hostBits = BigInt(bits - prefix);
   const start = (whole >> hostBits) << hostBits;
-  const end = start + (1n << hostBits) - 1n;
+  const end = start + (one << hostBits) - one;
   const blocks = parts.map((_, i) =>
     Number(
-      (start >> BigInt(bits - width * (i + 1))) & ((1n << BigInt(width)) - 1n),
+      (start >> BigInt(bits - width * (i + 1))) & ((one << BigInt(width)) - one),
     ),
   );
   const network =
