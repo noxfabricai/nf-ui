@@ -2,6 +2,19 @@
 
 `@noxfabric/ui`, `@noxfabric/ui-sdk` and `@noxfabric/cli` share one version, and this file covers all three. The [versioning policy](docs/versioning.md) says what an upgrade can change.
 
+## After 0.8.0
+
+Planned for the version after 0.8.0. Keep these entries out of the 0.8.0 release.
+
+### Added
+
+- **Benchmarks.** The docs show how long the data components take to render and to respond at documented data sizes. `npm run bench` repeats the measurements. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
+
+### Changed
+
+- **ResourceTree** renders 5,000 rows about twice as fast, and moves the focus between them several times faster. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
+- **LiveLogViewer** renders only the new records when a batch arrives. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
+
 ## Unreleased
 
 ### Added

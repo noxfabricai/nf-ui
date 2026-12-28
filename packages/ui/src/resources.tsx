@@ -204,17 +204,21 @@ export function ResourceTree({
       requests.current.clear();
     };
   }, [revision]);
+  // Sets keep each row cheap when a tree has thousands of them.
+  const opened = new Set(expanded),
+    chosen = new Set(value);
   type Entry = TreeNode & { level: number; parent: string };
   const rows: Entry[] = [];
   function flatten(nodes: TreeNode[], level = 1, parent = "") {
     for (const n of nodes) {
       rows.push({ ...n, level, parent });
       const children = branches[n.id];
-      if (expanded.includes(n.id) && Array.isArray(children))
+      if (opened.has(n.id) && Array.isArray(children))
         flatten(children, level + 1, n.id);
     }
   }
   flatten(roots);
+  const tabStop = rows.some((x) => x.id === focus) ? focus : rows[0]?.id;
   function toggle(id: string) {
     if (expanded.includes(id)) {
       const closing = new Set([id]);
@@ -299,20 +303,16 @@ export function ResourceTree({
       aria-multiselectable
     >
       {rows.map((r, i) => {
-        const open = expanded.includes(r.id),
+        const open = opened.has(r.id),
           retry = open && branches[r.id] === null;
         return (
           <div
             key={r.id}
             role="treeitem"
             aria-level={r.level}
-            aria-selected={value.includes(r.id)}
+            aria-selected={chosen.has(r.id)}
             aria-expanded={r.branch ? open : undefined}
-            tabIndex={
-              r.id === (rows.some((x) => x.id === focus) ? focus : rows[0].id)
-                ? 0
-                : -1
-            }
+            tabIndex={r.id === tabStop ? 0 : -1}
             onFocus={() => setFocus(r.id)}
             style={{ paddingInlineStart: r.level * 16 }}
             onKeyDown={(e) => key(e, i)}

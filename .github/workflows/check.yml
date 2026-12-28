@@ -18,6 +18,7 @@ jobs:
       - run: npm run build:template:next
       - run: npx playwright install --with-deps chromium --only-shell
       - run: npm run test:browser
+      - run: npm run bench -- --quick
   react18:
     runs-on: ubuntu-latest
     steps:

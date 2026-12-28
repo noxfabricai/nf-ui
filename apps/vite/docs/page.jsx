@@ -14,6 +14,7 @@ import {
   StatusIndicator,
   EventTimeline,
   LocaleProvider,
+  DataTable,
 } from "@noxfabric/ui";
 import {
   ArrowUpRight,
@@ -37,10 +38,12 @@ import {
   Pause,
   Terminal,
   Box,
+  Gauge,
   BookOpen,
   Check,
   Copy,
 } from "lucide-react";
+import benchmarks from "../../../benchmarks/results.json";
 import data from "./generated.json";
 const { tokens, catalog } = data;
 const repo = "https://github.com/noxfabricai/nf-ui";
@@ -108,6 +111,7 @@ const sections = [
     "Resources",
     [
       ["Templates", BookOpen],
+      ["Performance", Gauge],
       ["Agent tools", Code2],
     ],
   ],
@@ -440,6 +444,11 @@ export function Health() {
     </Theme>
   )
 }`;
+const milliseconds = {
+  type: "number",
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+};
 export function Page() {
   const [systemDark, setSystemDark] = useState(false),
     [overrideDark, setOverrideDark] = useState(null),
@@ -1083,6 +1092,64 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
                 <ArrowUpRight />
               </a>
             ))}
+          </section>
+          <section id="Performance">
+            <small>RESOURCES</small>
+            <h2>Performance</h2>
+            <p>
+              Render and interaction times for the components that show a lot of
+              data. Each number is the median of {benchmarks.runs} runs, from the
+              start of the work to the end of the layout. Painting is not
+              included.
+            </p>
+            <DataTable
+              label="Benchmark results"
+              mode="unpaged"
+              rowKey="id"
+              rows={benchmarks.results.map((result) => ({
+                ...result,
+                id: result.component + " " + result.size,
+              }))}
+              columns={[
+                { field: "component", label: "Component", width: 130 },
+                { field: "size", label: "Data", width: 190 },
+                {
+                  field: "renderMs",
+                  label: "Render (ms)",
+                  width: 110,
+                  format: milliseconds,
+                },
+                { field: "interaction", label: "Interaction", width: 170 },
+                {
+                  field: "interactionMs",
+                  label: "Time (ms)",
+                  width: 100,
+                  format: milliseconds,
+                },
+              ]}
+            />
+            <p>
+              Measured on {benchmarks.measured} with React{" "}
+              {benchmarks.environment.react} and Chromium {benchmarks.environment.chromium} on{" "}
+              {benchmarks.environment.cpu}. Compare numbers only when they come
+              from the same computer. To run the benchmarks on yours, clone the
+              repository and use these commands.
+            </p>
+            <Code
+              text={
+                "npm ci\nnpx playwright install chromium --only-shell\nnpm run bench"
+              }
+            />
+            <h3>Limits</h3>
+            <p>
+              LiveLogViewer, TraceWaterfall, ResourceTree and a DataTable
+              without pages render every row, so their time grows with the data.
+              Keep the capacity of a log close to the default of 500, and use
+              pages or virtual scrolling for long tables. JSONInspector stops at
+              5,000 values. DiffViewer asks for a smaller section when the part
+              between the first and the last change has more than about 2,000
+              lines on both sides.
+            </p>
           </section>
           <section id="Agent-tools">
             <small>RESOURCES</small>
