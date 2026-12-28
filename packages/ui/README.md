@@ -354,3 +354,36 @@ Use `PageOutline` with unique target IDs and depth starting at zero. Set scroll 
 ## Versioning
 
 Exports, props, the tokens in `components.json`, message keys and catalog fields are public API. Class names are not. Before 1.0, a minor release can break the public API, and the [changelog](https://github.com/noxfabricai/nf-ui/blob/main/CHANGELOG.md) says how to upgrade. The [versioning policy](https://github.com/noxfabricai/nf-ui/blob/main/docs/versioning.md) covers deprecations, defaults, cascade layers and accessibility corrections.
+
+## Styling parts and cascade layers
+
+Theme, Button, Panel and DataTable accept `className`, `style`, `testId`,
+native event handlers, ARIA attributes and data attributes on the root. Theme,
+Button and Panel forward refs to their root `div`, `button` and `section`.
+Use host callbacks for DataTable behavior. Its root and scroll container have no
+public refs.
+
+| Component | Stable `data-nf-part` values |
+| --- | --- |
+| Theme | `theme` |
+| Button | `button` |
+| Panel | `panel`, `panel-header`, `panel-footer` |
+| DataTable | `data-table`, `data-table-scroll` |
+
+Use the part selectors for CSS overrides. The catalog and SDK expose the same
+names in each component's `styling` entry.
+
+For a layered app, import `styles.layer.css` in place of `styles.css`. For
+example, declare the following order ahead of your CSS imports so host
+components and utilities can override library defaults.
+
+```css
+@layer theme, base, nf-ui, components, utilities;
+@import "@noxfabric/ui/styles.layer.css";
+
+@layer components {
+  [data-nf-part="panel"] {
+    border-radius: 12px;
+  }
+}
+```
