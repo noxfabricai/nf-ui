@@ -97,6 +97,12 @@ export type ApiKeyManagerProps = {
   keys: ApiKeyRecord[];
   scopes: Choice[];
   environments: Choice[];
+  /** Optional host restrictions. Existing required fields remain required. */
+  creationPolicy?: {
+    requiredScopes?: readonly string[];
+    requireAllowlist?: boolean;
+    maximumExpiryDays?: number;
+  };
   onCreate: (input: ApiKeyDraft) => Promise<{ secret: string }>;
   onRotate: (id: string) => Promise<{ secret: string }>;
   onRevoke: (id: string) => Promise<void>;
@@ -115,6 +121,7 @@ export function ApiKeyManager({
   keys,
   scopes,
   environments,
+  creationPolicy,
   onCreate,
   onRotate,
   onRevoke,
@@ -135,7 +142,7 @@ export function ApiKeyManager({
   const [shown, setShown] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<
-    "" | "incomplete" | "reviewNetworks" | "invalidNetworks" | "failed"
+    "" | "incomplete" | "reviewNetworks" | "invalidNetworks" | "missingAllowlist" | "expiryTooLong" | "failed"
   >("");
   const [revoked, setRevoked] = useState(false);
   const running = useRef(false);
@@ -158,10 +165,18 @@ export function ApiKeyManager({
         !form.name.trim() ||
         !environments.some((e) => e.id === form.environment) ||
         !validIds.length ||
+        creationPolicy?.requiredScopes?.some((scope) => !validIds.includes(scope)) ||
         !Number.isFinite(expiry) ||
         expiry <= Date.now()
       ) {
         setError("incomplete");
+        return;
+      }
+      if (
+        creationPolicy?.maximumExpiryDays !== undefined &&
+        !(expiry - Date.now() <= creationPolicy.maximumExpiryDays * 86400000)
+      ) {
+        setError("expiryTooLong");
         return;
       }
       try {
@@ -171,6 +186,10 @@ export function ApiKeyManager({
             .map((x) => x.trim())
             .filter(Boolean),
         );
+        if (creationPolicy?.requireAllowlist && !result.networks.length) {
+          setError("missingAllowlist");
+          return;
+        }
         if (result.issues.length || result.unrestricted) {
           setError("reviewNetworks");
           return;
@@ -348,7 +367,12 @@ export function ApiKeyManager({
             selected={validIds}
             onChange={setSelected}
           />
-          <Field label={t("networks")} optional hint={t("networksHint")}>
+          <Field
+            label={t("networks")}
+            optional={!creationPolicy?.requireAllowlist}
+            required={creationPolicy?.requireAllowlist}
+            hint={t("networksHint")}
+          >
             <TextArea
               code
               value={form.networks}

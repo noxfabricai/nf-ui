@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as english from "./catalog.js";
 import { Timestamp, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -11,6 +11,7 @@ import {
   writeAuditFilters,
   type AuditFilters,
 } from "./governance-models.js";
+import { Pagination } from "./layout.js";
 import { DiffViewer } from "./configuration.js";
 
 export type NetworkAllowlistEditorProps = {
@@ -152,6 +153,14 @@ export type AuditRecord = {
 export type AuditLogExplorerProps = {
   records: AuditRecord[];
   urlPrefix?: string;
+  filterControls?: readonly (keyof AuditFilters)[];
+  /** Host-filtered rows for the current one-based page. Filter dates are UTC days. */
+  paging?: {
+    page: number;
+    pageCount?: number;
+    hasNext?: boolean;
+    onQuery: (query: { filters: AuditFilters; page: number }) => void;
+  };
   canExport?: boolean;
   onExport?: (filters: AuditFilters) => Promise<void>;
   messages?: MessageOverrides<"AuditLogExplorer">;
@@ -172,9 +181,23 @@ const headings = [
   "outcome",
   "details",
 ] as const;
+function parseUtcDay(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+  const parsed = Date.parse(value + "T00:00:00Z");
+  return Number.isFinite(parsed) && new Date(parsed).toISOString().startsWith(value + "T")
+    ? parsed
+    : NaN;
+}
+function invalidDates({ from, to }: AuditFilters) {
+  const first = parseUtcDay(from);
+  const last = parseUtcDay(to);
+  return (!!from && !Number.isFinite(first)) || (!!to && !Number.isFinite(last)) || first > last;
+}
 export function AuditLogExplorer({
   records,
   urlPrefix = "audit.",
+  filterControls,
+  paging,
   canExport,
   onExport,
   messages,
@@ -184,46 +207,61 @@ export function AuditLogExplorer({
   const [open, setOpen] = useState("");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
+  const controls = filterKeys.filter((key) => !filterControls || filterControls.includes(key));
+  const controlKey = controls.join(",");
+  const sanitized = (next: AuditFilters) => Object.fromEntries(
+    filterKeys.map((key) => [
+      key,
+      controls.includes(key) ? next[key].replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 512) : "",
+    ]),
+  ) as AuditFilters;
+  const onQuery = useRef(paging?.onQuery);
+  const currentPage = useRef(paging?.page ?? 1);
   useEffect(() => {
-    const restore = () => {
-      setFilters(readAuditFilters(location.search, urlPrefix));
+    onQuery.current = paging?.onQuery;
+    currentPage.current = paging?.page ?? 1;
+  }, [paging?.onQuery, paging?.page]);
+  useEffect(() => {
+    const restore = (page: number) => {
+      const next = sanitized(readAuditFilters(location.search, urlPrefix));
+      setFilters(next);
       setOpen("");
+      if (!invalidDates(next)) onQuery.current?.({ filters: next, page });
     };
-    restore();
-    window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
-  }, [urlPrefix]);
-  function change(next: AuditFilters, replace = false) {
+    const popstate = () => restore(1);
+    restore(currentPage.current);
+    window.addEventListener("popstate", popstate);
+    return () => window.removeEventListener("popstate", popstate);
+  }, [urlPrefix, controlKey]);
+  function change(draft: AuditFilters) {
+    const next = sanitized(draft);
     const url = new URL(location.href);
     url.search = writeAuditFilters(url.search, next, urlPrefix);
-    if (replace) history.replaceState(history.state, "", url);
-    else history.pushState(history.state, "", url);
+    history.pushState(history.state, "", url);
     setFilters(next);
     setOpen("");
+    if (!invalidDates(next)) onQuery.current?.({ filters: next, page: 1 });
   }
   const [draft, setDraft] = useState(filters);
   useEffect(() => setDraft(filters), [filters]);
-  const parseDay = (date: string) =>
-    /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
-  const from = parseDay(filters.from),
-    to = parseDay(filters.to);
-  const invalid =
-    (!!filters.from && !Number.isFinite(from)) ||
-    (!!filters.to && !Number.isFinite(to)) ||
-    from > to;
+  const from = parseUtcDay(filters.from);
+  const to = parseUtcDay(filters.to);
+  const invalid = invalidDates(filters);
   const shown = invalid
     ? []
-    : records.filter((record) => {
-        const time = Date.parse(record.time);
-        return (
-          (!Number.isFinite(from) || time >= from) &&
-          (!Number.isFinite(to) || time < to + 86400000) &&
-          (["actor", "operation", "resource", "requestId"] as const).every(
-            (k) =>
-              record[k].toLowerCase().includes(filters[k].trim().toLowerCase()),
-          )
-        );
-      });
+    : paging
+      ? records
+      : records.filter((record) => {
+          const time = Date.parse(record.time);
+          return (
+            (!Number.isFinite(from) || time >= from) &&
+            (!Number.isFinite(to) || time < to + 86400000) &&
+            (["actor", "operation", "resource", "requestId"] as const).every(
+              (k) =>
+                record[k].toLowerCase().includes(filters[k].trim().toLowerCase()),
+            )
+          );
+        });
   const active = shown.find((record) => record.id === open);
   return (
     <div className="nf-box nf-stack nf-life">
@@ -234,7 +272,7 @@ export function AuditLogExplorer({
           change(draft);
         }}
       >
-        {filterKeys.map((key) => (
+        {controls.map((key) => (
           <label key={key}>
             {t(key)}{" "}
             <input
@@ -314,6 +352,17 @@ export function AuditLogExplorer({
           </tbody>
         </table>
       </div>
+      {paging && !invalid && (
+        <Pagination
+          page={paging.page}
+          pageCount={paging.pageCount}
+          hasNext={paging.hasNext}
+          onPage={(page) => {
+            setOpen("");
+            paging.onQuery({ filters, page });
+          }}
+        />
+      )}
       {active && (
         <section aria-label={t("eventDetails")}>
           <p>
