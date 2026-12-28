@@ -355,6 +355,8 @@ Use `PageOutline` with unique target IDs and depth starting at zero. Set scroll 
 
 Exports, props, the tokens in `components.json`, message keys and catalog fields are public API. Class names are not. Before 1.0, a minor release can break the public API, and the [changelog](https://github.com/noxfabricai/nf-ui/blob/main/CHANGELOG.md) says how to upgrade. The [versioning policy](https://github.com/noxfabricai/nf-ui/blob/main/docs/versioning.md) covers deprecations, defaults, cascade layers and accessibility corrections.
 
+See [Content Security Policy](https://github.com/noxfabricai/nf-ui/blob/main/docs/content-security-policy.md) for deployment guidance and fallbacks for dynamic layouts.
+
 ## Styling parts and cascade layers
 
 Theme, Button, Panel and DataTable accept `className`, `style`, `testId`,

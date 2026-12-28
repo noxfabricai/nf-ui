@@ -23,6 +23,7 @@ Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
 
 ### Changed
 
+- Event and trace colors use stylesheet rules. The CSP guide covers strict deployment and fallbacks for dynamic geometry. [#91](https://github.com/noxfabricai/nf-ui/issues/91)
 - `@noxfabric/ui` installs without a lifecycle hook. Use `noxfabric banner` to display the NF-UI banner. [#93](https://github.com/noxfabricai/nf-ui/issues/93)
 
 - Series in MetricsExplorer keep their color when a filter hides others.
