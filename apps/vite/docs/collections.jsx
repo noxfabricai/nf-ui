@@ -19,6 +19,7 @@ import { SessionDemo } from "../../next/SessionDemo.tsx";
 import { DashboardDemo } from "../../next/DashboardDemo.tsx";
 import { NotificationsDemo } from "../../next/NotificationsDemo.tsx";
 import { HelpDemo } from "../../next/HelpDemo.tsx";
+import { ShortcutListenerDemo, ShortcutsDemo } from "../../next/ShortcutsDemo.tsx";
 
 const workers = Array.from({ length: 100 }, (_, i) => "worker-" + (i + 1));
 const scopes = [
@@ -431,6 +432,18 @@ export function CollectionPreview({ name }) {
       return (
         <div className="wide">
           <HelpDemo headerOffset={67} />
+        </div>
+      );
+    case "ShortcutKeys":
+      return (
+        <div className="wide">
+          <ShortcutListenerDemo startListening={false} />
+        </div>
+      );
+    case "ShortcutManager":
+      return (
+        <div className="wide">
+          <ShortcutsDemo startListening={false} />
         </div>
       );
     case "OperationsCenter":

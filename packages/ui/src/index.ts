@@ -59,3 +59,4 @@ export * from "./session.js";
 export * from "./dashboard.js";
 export * from "./notifications.js";
 export * from "./help.js";
+export * from "./shortcuts.js";

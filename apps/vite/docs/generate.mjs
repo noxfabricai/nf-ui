@@ -84,6 +84,8 @@ const types = [
   "notifications",
   "help-models",
   "help",
+  "shortcut-models",
+  "shortcuts",
   "session-models",
   "session",
   "dashboard-models",

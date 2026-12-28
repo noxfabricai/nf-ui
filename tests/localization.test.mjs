@@ -475,6 +475,33 @@ const fixtures = {
     ],
     ...state,
   })),
+  ShortcutManager: [
+    { shortcuts: [], scopes: [] },
+    { shortcuts: [], scopes: [], isLoading: true },
+    ...["apple", "other"].flatMap((platform) =>
+      [{ onSave: async }, { error: host("e"), onRetry: noop }].map((state) => ({
+        platform,
+        scopes: [{ id: "1", label: host("s"), description: host("d") }],
+        shortcuts: ["mod+alt+shift+enter", "arrowup", "f2", "f2"].map(
+          (keys, i) => ({
+            id: String(i),
+            label: host("l"),
+            description: host("d"),
+            scope: "1",
+            keys,
+            fixed: i === 0,
+          }),
+        ),
+        preferences: {
+          version: 1,
+          enabled: false,
+          keys: { 1: "alt+pageup" },
+          disabled: ["1"],
+        },
+        ...state,
+      })),
+    ),
+  ],
   CostExplorer: [
     {
       entries: [
