@@ -2,6 +2,19 @@
 
 `@noxfabric/ui`, `@noxfabric/ui-sdk` and `@noxfabric/cli` share one version, and this file covers all three. The [versioning policy](docs/versioning.md) says what an upgrade can change.
 
+## After 0.8.0
+
+Planned for the version after 0.8.0. Keep these entries out of the 0.8.0 release.
+
+### Added
+
+- **shadcn registry.** Every component can be copied into an app with `npx shadcn add @nf-ui/<name>`, together with the files, the stylesheet and the theme variables it needs. It also works through the shadcn MCP server. [#62](https://github.com/noxfabricai/nf-ui/issues/62)
+- **Playgrounds.** The docs open with live playgrounds for LiveLogViewer, TraceWaterfall and DiffViewer. Change the data, theme and density, then copy the code. [#63](https://github.com/noxfabricai/nf-ui/issues/63)
+
+### Fixed
+
+- **PageOutline** no longer logs an SVG error when its items change.
+
 ## Unreleased
 
 ### Added
