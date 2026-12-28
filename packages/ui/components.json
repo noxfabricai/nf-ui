@@ -1232,6 +1232,25 @@
       "example": "<InvoiceExplorer periods={[{id:\"jan\",label:\"January\"}]} invoices={[{id:\"INV-1\",period:\"jan\",currency:\"USD\",total:6,lines:[{id:\"compute\",label:\"Compute\",amount:6,kind:\"charge\"}]}]} />"
     },
     {
+      "name": "QuotaManager",
+      "file": "quota-manager",
+      "category": "Billing",
+      "boundary": "client",
+      "useWhen": "Review usage and request capacity increases by region.",
+      "description": "Review usage and request capacity increases by region. Data, persistence, and authorization belong to the host.",
+      "props": {
+        "scopes": "readonly QuotaScope[]",
+        "requests": "readonly QuotaIncrease[]",
+        "onRequest": "(request: { scopeId: string; desiredLimit: number }) => Promise<void>",
+        "messages": "MessageOverrides<\"QuotaManager\">"
+      },
+      "required": [
+        "scopes",
+        "requests"
+      ],
+      "example": "<QuotaManager scopes={[{id:\"east\",label:\"US East\",used:7,limit:10,unit:\"instances\",adjustable:true}]} requests={[]} />"
+    },
+    {
       "name": "CostExplorer",
       "file": "costs",
       "category": "Billing",
@@ -1837,6 +1856,7 @@
       "PolicyEditor",
       "PricingCalculator",
       "QuotaAlerts",
+      "QuotaManager",
       "ResourcePicker",
       "ResourceTree",
       "ResourceWizard",

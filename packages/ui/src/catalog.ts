@@ -772,3 +772,21 @@ export const InvoiceExplorer = {
   ready: "Statement download started.",
   failed: "The statement could not be downloaded. Try again.",
 } as const;
+
+export const QuotaManager = {
+  title: "Quota manager",
+  scope: "Region or scope",
+  fixed: "The quota cannot be changed in this scope.",
+  history: "Increase requests",
+  noRequests: "No increase requests for this scope.",
+  empty: "No quota scopes are available.",
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
+  requested: "Requested limit: {value}",
+  desired: "Desired limit",
+  invalid: "Enter a whole number above the current limit and within the allowed maximum.",
+  request: "Request increase",
+  failed: "The increase request could not be submitted. Try again.",
+  sent: "Increase request submitted.",
+} as const;
