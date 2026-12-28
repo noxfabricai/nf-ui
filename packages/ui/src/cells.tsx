@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatDate } from "./format-message.js";
+import { formatDate, isDay } from "./format-message.js";
 import { StatusIndicator, type StatusIndicatorProps } from "./primitives.js";
 import { formatValue, type ValueFormat } from "./value-format.js";
 
@@ -38,9 +38,6 @@ const isNumeric = (format?: CellFormat) =>
 export const cellAlign = (format?: CellFormat, align?: "start" | "end") =>
   align ?? (isNumeric(format) ? "end" : "start");
 
-/** A date without a time names a day, so it stays the same in every zone. */
-export const isDay = (value: unknown) =>
-  typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
 export type CellDefaults = {
   locale: string;
   /** Used by columns that do not set a zone. */

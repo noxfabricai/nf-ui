@@ -8,8 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import * as english from "./catalog.js";
-import { isDay } from "./cells.js";
-import { formatDate } from "./format-message.js";
+import { describeTime } from "./format-message.js";
 import { Notice } from "./layout.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -37,26 +36,8 @@ function useUsageText() {
         { type: "percent", scale: "ratio", maximumFractionDigits: 1 },
         locale,
       ),
-    reset({ resetsAt }: UsageQuota) {
-      const time = resetsAt === undefined ? NaN : new Date(resetsAt).getTime();
-      if (Number.isNaN(time)) return null;
-      const day = isDay(resetsAt);
-      return {
-        exact: day ? String(resetsAt) : new Date(time).toISOString(),
-        date: formatDate(time, locale, {
-          timeZone: day ? "UTC" : timeZone,
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-          ...(!day && {
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23",
-            timeZoneName: "short",
-          }),
-        }),
-      };
-    },
+    reset: ({ resetsAt }: UsageQuota) =>
+      describeTime(resetsAt, locale, timeZone),
   };
 }
 const ResetTime = ({

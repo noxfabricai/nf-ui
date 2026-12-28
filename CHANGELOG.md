@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+Planned as 0.7.0. Props and callbacks from 0.6.0 keep working.
+
+### Added
+
+- **Service announcements.** ServiceAnnouncements shows incidents and planned maintenance with their impact, progress, affected services and regions, window, time zone, last update and status link. Copies from several feeds become one banner, and a dismissal expires when the severity changes. `mergeAnnouncements`, `applyDismissals` and `announcementStates` are new in `@noxfabric/ui/models`. [#55](https://github.com/noxfabricai/nf-ui/issues/55)
+
 ## 0.6.0
 
 2026-12-28 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.6.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/5)

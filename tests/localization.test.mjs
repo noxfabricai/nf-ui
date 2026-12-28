@@ -365,6 +365,38 @@ const fixtures = {
   ],
   QuotaManager: [{ scopes: [], requests: [] }, { scopes: [{ id: "a", label: host("scope"), used: 7, limit: 10, unit: host("unit"), adjustable: true }], requests: [], onRequest: async }],
   BudgetManager: [{ currency: "USD", limit: 1000, actual: 510, projected: 930, period: { start: 0, end: 86400000 }, onSave: async }],
+  ServiceAnnouncements: [
+    {
+      onDismiss: noop,
+      error: host("e"),
+      onRetry: noop,
+      announcements: [
+        ...["investigating", "resolved"].map((state) => ({
+          kind: "incident",
+          state,
+          severity: "critical",
+          startsAt: time,
+          endsAt: time,
+        })),
+        ...["scheduled", "active", "completed"].map((state, i) => ({
+          kind: "maintenance",
+          state,
+          severity: i ? "major" : "minor",
+          startsAt: i ? time : null,
+          endsAt: null,
+        })),
+      ].map((item) => ({
+        ...item,
+        id: item.state,
+        title: host("t"),
+        message: host("m"),
+        services: [host("s")],
+        regions: [host("r")],
+        updatedAt: item.startsAt ?? "",
+        href: "/status",
+      })),
+    },
+  ],
   CostExplorer: [
     {
       entries: [

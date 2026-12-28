@@ -82,3 +82,36 @@ export const formatDate = (
     [locale, options],
     () => new Intl.DateTimeFormat(locale, options),
   ).format(value);
+
+/** A date without a time names a day, so it stays the same in every zone. */
+export const isDay = (value: unknown) =>
+  typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
+/** An ISO time with a zone. Without one, it would depend on the machine. */
+export const isInstant = (value: string) =>
+  /^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:?\d\d)$/i.test(value);
+
+/** A time as people read it, and the exact value to show on hover. */
+export function describeTime(
+  value: number | string | undefined,
+  locale: string,
+  timeZone: string,
+) {
+  const time = value === undefined ? NaN : new Date(value).getTime();
+  if (Number.isNaN(time)) return null;
+  const day = isDay(value);
+  return {
+    exact: day ? String(value) : new Date(time).toISOString(),
+    date: formatDate(time, locale, {
+      timeZone: day ? "UTC" : timeZone,
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      ...(!day && {
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+        timeZoneName: "short",
+      }),
+    }),
+  };
+}

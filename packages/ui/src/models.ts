@@ -245,3 +245,11 @@ export * from "./lifecycle-models.js";
 export * from "./governance-models.js";
 export * from "./usage-models.js";
 export * from "./cost-models.js";
+export {
+  announcementStates,
+  mergeAnnouncements,
+  applyDismissals,
+  type AnnouncementDismissal,
+  type AnnouncementSeverity,
+  type ServiceAnnouncement,
+} from "./announcement-models.js";

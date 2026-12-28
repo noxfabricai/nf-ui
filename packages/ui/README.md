@@ -328,6 +328,31 @@ ChartPanel and MetricsExplorer draw bars, lines or areas. All of these props are
 
 The Next.js examples are at `/costs` and `/costs-classic`.
 
+## Service announcements
+
+ServiceAnnouncements shows incidents and planned maintenance above the content of a console. Your app loads the announcements and saves what each user dismissed:
+
+```tsx
+<ServiceAnnouncements
+  announcements={[...globalFeed, ...regionalFeed]}
+  dismissals={dismissals}
+  onDismiss={async (dismissal) => {
+    await saveDismissal(dismissal)
+    setDismissals((saved) => [...saved, dismissal])
+  }}
+  onExpire={deleteDismissals}
+  error={refreshFailed && 'Service status could not be refreshed.'}
+  onRetry={refresh}
+/>
+```
+
+- **Copies.** Announcements with the same `id` become one banner. The latest `updatedAt` wins. Copies of the same update add up their services and regions, and the more severe copy supplies the rest.
+- **Dismissals.** A dismissal holds the `id` and `severity`. It hides the banner until the severity changes, up or down. `onExpire` then returns the dismissals to delete. Without it, a return to the old severity hides the banner again. When `onDismiss` rejects, the banner stays and shows an error.
+- **Times.** Pass epoch milliseconds or ISO times with a zone. They show in UTC, or in the `timeZone` of [LocaleProvider](#localization), with the zone beside them. A maintenance window without a valid time reads "To be confirmed".
+- **Announcements to screen readers.** Banners that are there at first are read in place. New ones, and changes of severity or state, are announced politely. Keep the component mounted while there is nothing to show.
+
+`mergeAnnouncements` and `applyDismissals` from `@noxfabric/ui/models` apply the same rules without the banners, for example on a server or for a count.
+
 ## Resource lifecycle
 
 Version 0.4 adds ResourceWizard, KeyValueEditor, ConfigurationEditor, DiffViewer, ChangePreview, DeploymentManager, DeleteDialog, UnsavedChangesGuard, DependencyGraph and RulesEditor. Data, evaluation and every mutation stay in your host.

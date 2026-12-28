@@ -874,6 +874,28 @@
       }
     },
     {
+      "name": "ServiceAnnouncements",
+      "file": "announcements",
+      "boundary": "client",
+      "useWhen": "Show incidents and planned maintenance above the content of a console.",
+      "description": "Pass the announcements of every feed. Copies with the same ID become one banner: the latest update wins, and copies of the same update add up their services and regions. The most severe come first and finished ones last. Each banner shows its impact, progress, window and last update. Times are in UTC, or in the time zone of LocaleProvider, and always name the zone. A window without a valid time reads \"To be confirmed\". Unsafe status links are left out. onDismiss adds a dismiss button. Save its value in the host and pass it back in dismissals. A rejected promise keeps the banner and shows an error. A dismissal expires when the severity changes, and onExpire returns the ones to delete. Banners that are there at first are read in place, and later changes are announced politely. Keep it mounted while there is nothing to show.",
+      "example": "<ServiceAnnouncements announcements={[{id:\"inc_204\",kind:\"incident\",title:\"Delayed webhook deliveries\",severity:\"major\",state:\"identified\",services:[\"Webhooks\"],regions:[\"US East\"],startsAt:\"2026-12-28T09:10:00Z\",updatedAt:\"2026-12-28T10:05:00Z\",href:\"https://status.example.com/inc_204\"}]} />",
+      "required": [
+        "announcements"
+      ],
+      "props": {
+        "announcements": "readonly ServiceAnnouncement[]",
+        "dismissals": "readonly AnnouncementDismissal[]",
+        "onDismiss": "({ id, severity }) → void or Promise",
+        "onExpire": "(dismissals: AnnouncementDismissal[]) → void",
+        "error": "ReactNode",
+        "onRetry": "retry callback",
+        "linkComponent": "component that renders href as a native anchor",
+        "label": "string",
+        "messages": "MessageOverrides<\"ServiceAnnouncements\">"
+      }
+    },
+    {
       "name": "TimeRangePicker",
       "file": "time-range",
       "category": "Observability",
@@ -1824,7 +1846,10 @@
       "costValue",
       "matchCost",
       "summarizeCosts",
-      "costCsv"
+      "costCsv",
+      "announcementStates",
+      "mergeAnnouncements",
+      "applyDismissals"
     ]
   },
   "localization": {
@@ -1904,6 +1929,7 @@
       "ScopePicker",
       "ScopeSwitcher",
       "SecretManager",
+      "ServiceAnnouncements",
       "ServiceTopology",
       "SplitPanel",
       "TimeRangePicker",

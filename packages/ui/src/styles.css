@@ -1543,6 +1543,69 @@ div.nf-foot {
   }
 }
 
+/* Service announcements */
+.nf-announcements,
+.nf-announcement-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-sm);
+  min-width: 0;
+}
+.nf-announcements:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+}
+.nf-root .nf-announcement.nf-notice {
+  align-items: flex-start;
+}
+/* The link and the button beside it have the same height. */
+.nf-announcement .nf-button {
+  box-sizing: border-box;
+}
+.nf-announcement-head,
+.nf-announcement-states,
+.nf-announcement-facts,
+.nf-announcement-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+}
+.nf-announcement-states {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--nf-sub);
+}
+.nf-announcement-states > li + li::before {
+  content: "›";
+  content: "›" / "";
+  margin-inline-end: var(--nf-space-sm);
+  font-weight: 400;
+}
+.nf-announcement-states > [data-done] {
+  color: var(--nf-ink);
+}
+.nf-announcement-states > [aria-current="step"] {
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+.nf-announcement-facts {
+  gap: var(--nf-space-xs) var(--nf-space-lg);
+  margin: 0;
+}
+.nf-announcement-facts > div {
+  flex-wrap: nowrap;
+}
+.nf-announcement-facts dt {
+  flex: none;
+  color: var(--nf-sub);
+}
+.nf-announcement-facts dd {
+  min-width: 0;
+  margin: 0;
+}
+
 /* Form controls */
 .nf-field {
   display: grid;
