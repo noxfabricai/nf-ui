@@ -14,6 +14,9 @@
 - **Observability workspace template.** A standalone workspace where metrics, requests, a trace waterfall and live logs share a time range, a service and a correlation ID. Links open one range or one request, and each span links to its logs. [#54](https://github.com/noxfabricai/nf-ui/issues/54)
 - **Deployment and rollback console template.** A standalone console with live deployment progress, a comparison of revisions, the services that a change can affect and a rollback that starts after its plan is reviewed. [#59](https://github.com/noxfabricai/nf-ui/issues/59)
 - **Topology explorer template.** A standalone explorer where a resource tree, a dependency graph and an inspector share one selection. It can mark everything that a change would affect. [#61](https://github.com/noxfabricai/nf-ui/issues/61)
+- **Resource provisioning wizard template.** A standalone wizard for services and databases. Its steps follow the answers, the review shows the settings with an estimated cost, and the creation runs in stages that people can follow and retry. A draft never holds the password. [#56](https://github.com/noxfabricai/nf-ui/issues/56)
+- **Identity and access console template.** A standalone console to change roles after a review, see why somebody can or cannot do something, manage API keys with scopes, and search and export the audit history. A saved role changes the next answer. [#58](https://github.com/noxfabricai/nf-ui/issues/58)
+- **Billing and usage portal template.** A standalone portal with a cost breakdown, quotas with requests for more, budget alerts and invoices. The sample accounts are billed in US dollars, euros and Japanese yen, and amounts in two currencies are never added up. [#60](https://github.com/noxfabricai/nf-ui/issues/60)
 
 ### Fixed
 

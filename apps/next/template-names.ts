@@ -6,4 +6,7 @@ export const templateNames = [
   "observability-workspace",
   "deployment-console",
   "topology-explorer",
+  "provisioning-wizard",
+  "identity-access-console",
+  "billing-usage-portal",
 ];

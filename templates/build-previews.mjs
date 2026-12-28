@@ -12,6 +12,9 @@ const names = [
   "observability-workspace",
   "deployment-console",
   "topology-explorer",
+  "provisioning-wizard",
+  "identity-access-console",
+  "billing-usage-portal",
 ];
 const run = (cwd, ...args) =>
   new Promise((resolve, reject) => {

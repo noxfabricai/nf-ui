@@ -1,0 +1,59 @@
+{
+  "name": "@noxfabric/template-provisioning-wizard",
+  "framework": "Vite 8 and React 19",
+  "summary": "A standalone provisioning wizard with conditional steps, a configuration review, cost estimates and asynchronous creation, built on the published @noxfabric/ui.",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "preview": "npm run preview",
+    "typecheck": "npm run typecheck"
+  },
+  "entryPoints": {
+    "html": "index.html",
+    "client": "src/main.tsx",
+    "app": "src/App.tsx",
+    "screen": "src/Provisioning.tsx",
+    "list": "src/ResourceList.tsx",
+    "create": "src/CreatePage.tsx",
+    "steps": "src/steps.ts",
+    "estimate": "src/Estimate.tsx",
+    "resource": "src/ResourcePage.tsx",
+    "adapter": "src/adapter.ts",
+    "fixtures": "src/fixtures.ts",
+    "types": "src/types.ts",
+    "shell": "src/shell/Frame.tsx",
+    "url": "src/shell/url.tsx",
+    "viteConfig": "vite.config.ts"
+  },
+  "adapter": {
+    "module": "src/adapter.ts",
+    "type": "ProvisioningAdapter",
+    "methods": [
+      "listResources(options): Promise<ResourceSummary[]>",
+      "getOptions(options): Promise<ProvisioningOptions>",
+      "estimateCost(values, options): Promise<CostEstimate>",
+      "createResource({ values, estimateId, requestId }): Promise<{ id }>",
+      "getResource(id, options): Promise<ResourceDetail | null>",
+      "subscribeToStage(id, update): () => void",
+      "retryStage(id): Promise<void>"
+    ],
+    "note": "The host supplies the adapter through the createAdapter prop of App, or the adapter prop of Provisioning. Forward options.signal to fetch, and throw an Error to show its message with a way to try again."
+  },
+  "customization": [
+    "Return your own adapter from createAdapter in src/main.tsx, and validate the values again on the server.",
+    "Change the steps in src/steps.ts. Set when to show a step only for some answers, and persist to keep a field in the draft.",
+    "Raise the version of the draft in src/CreatePage.tsx when the meaning of a field changes.",
+    "Delete src/fixtures.ts, src/shell/sample.ts and the sample data links in src/shell/Frame.tsx once the adapter calls a real service.",
+    "Brand the wizard with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
+  ],
+  "preview": "https://noxfabricai.github.io/nf-ui/templates/provisioning-wizard/",
+  "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/provisioning-wizard"
+}
