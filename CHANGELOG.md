@@ -4,7 +4,11 @@
 
 ## Unreleased
 
-Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
+## 0.6.0
+
+2026-12-28 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.6.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/5)
+
+Props and callbacks from 0.5.0 keep working.
 
 ### Added
 
