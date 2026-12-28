@@ -14,7 +14,7 @@ test("controls are labelled and the theme and density selections apply", async (
   await open(page);
   for (const name of ["Data source", "Search", "Region", "Theme", "Density"])
     await expect(page.getByLabel(name)).toBeVisible();
-  await expect(page.locator('[data-theme="light"]')).toBeVisible();
+  await expect(page.locator('[data-theme="system"]')).toBeVisible();
   await expect(page.locator('[data-density="comfortable"]')).toBeVisible();
   await page.getByLabel("Theme").selectOption("dark");
   await expect(page.locator('[data-theme="dark"]')).toBeVisible();
@@ -62,4 +62,33 @@ test("the failure path recovers, and the empty and synthetic fixtures render", a
   await expect(page.getByText("No resources to show")).toBeVisible();
   await source.selectOption("synthetic");
   await expect(page.getByText("edge-proxy-1")).toBeVisible();
+});
+
+test("a resource created from the empty or error fixture stays in the list", async ({
+  page,
+}) => {
+  await open(page);
+  const source = page.getByLabel("Data source");
+  const dialog = page.locator("dialog.nf-dialog");
+  const table = page.getByTestId("resource-table");
+
+  await source.selectOption("empty");
+  await expect(page.getByText("No resources to show")).toBeVisible();
+  await page.getByRole("button", { name: "Create resource" }).click();
+  await page.getByLabel("Name").fill("empty-created");
+  await dialog.getByRole("button", { name: "Create resource" }).click();
+  await expect(
+    page.getByText("Created empty-created in us-east-1."),
+  ).toBeVisible();
+  await expect(table.getByText("empty-created", { exact: true })).toBeVisible();
+
+  await source.selectOption("error");
+  await expect(page.getByRole("alert")).toContainText("Could not load resources");
+  await page.getByRole("button", { name: "Create resource" }).click();
+  await page.getByLabel("Name").fill("error-created");
+  await dialog.getByRole("button", { name: "Create resource" }).click();
+  await expect(
+    page.getByText("Created error-created in us-east-1."),
+  ).toBeVisible();
+  await expect(table.getByText("error-created", { exact: true })).toBeVisible();
 });
