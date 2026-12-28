@@ -17,8 +17,11 @@
   },
   "description": "Offline component catalog SDK for NoxFabric UI",
   "exports": {
-    "types": "./index.d.ts",
-    "default": "./index.js"
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./components.json": "./components.json"
   },
   "types": "./index.d.ts",
   "files": [
