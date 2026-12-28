@@ -790,3 +790,28 @@ export const QuotaManager = {
   failed: "The increase request could not be submitted. Try again.",
   sent: "Increase request submitted.",
 } as const;
+
+export const BudgetManager = {
+  title: "Budget manager",
+  period: "Budget period: {start} – {end}",
+  actual: "Actual spend",
+  projected: "Projected spend",
+  limit: "Budget limit",
+  threshold: "Alert threshold (%)",
+  invalidThreshold: "Enter a whole percentage from 1 to 100.",
+  recipients: "Alert recipients",
+  recipientHint: "Separate email addresses with commas.",
+  invalidRecipients: "Enter one or more valid email addresses.",
+  delivery: "Notification delivery",
+  immediate: "When the threshold is reached",
+  daily: "In the daily digest",
+  preview: "Notification preview at {value}",
+  met: "Actual spend has reached this threshold.",
+  forecast: "The forecast reaches this threshold during the budget period.",
+  below: "The forecast stays below this threshold.",
+  dailyPreview: "The host includes the alert in its next daily digest after the threshold is reached.",
+  immediatePreview: "The host sends the alert when actual spend reaches the threshold.",
+  save: "Save alert rule",
+  failed: "The alert rule could not be saved. Try again.",
+  saved: "Alert rule saved.",
+} as const;

@@ -364,6 +364,7 @@ const fixtures = {
     },
   ],
   QuotaManager: [{ scopes: [], requests: [] }, { scopes: [{ id: "a", label: host("scope"), used: 7, limit: 10, unit: host("unit"), adjustable: true }], requests: [], onRequest: async }],
+  BudgetManager: [{ currency: "USD", limit: 1000, actual: 510, projected: 930, period: { start: 0, end: 86400000 }, onSave: async }],
   CostExplorer: [
     {
       entries: [
