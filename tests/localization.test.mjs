@@ -349,6 +349,7 @@ const fixtures = {
       })),
     },
   ],
+  QuotaManager: [{ scopes: [], requests: [] }, { scopes: [{ id: "a", label: host("scope"), used: 7, limit: 10, unit: host("unit"), adjustable: true }], requests: [], onRequest: async }],
   CostExplorer: [
     {
       entries: [

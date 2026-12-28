@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Button, Panel, UsageMeter } from "@noxfabric/ui";
+import { QuotaDemo } from "../../next/QuotaDemo";
 import { Alerts, Costs } from "../../next/Costs.tsx";
 import { costsFor, quotas } from "../../next/billing-data.ts";
 
@@ -39,6 +40,7 @@ function Meters() {
   );
 }
 export function BillingPreview({ name }) {
+  if (name === "QuotaManager") return <QuotaDemo />;
   if (name === "UsageMeter") return <Meters />;
   return (
     <div className="wide">
