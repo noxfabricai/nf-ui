@@ -1,0 +1,57 @@
+{
+  "name": "@noxfabric/template-deployment-console",
+  "framework": "Vite 8 and React 19",
+  "summary": "A standalone deployment and rollback console with live progress, revision comparison, dependency impact and a reviewed rollback, built on the published @noxfabric/ui.",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "preview": "npm run preview",
+    "typecheck": "npm run typecheck"
+  },
+  "entryPoints": {
+    "html": "index.html",
+    "client": "src/main.tsx",
+    "app": "src/App.tsx",
+    "screen": "src/Deployments.tsx",
+    "services": "src/ServiceList.tsx",
+    "service": "src/ServicePage.tsx",
+    "rollback": "src/Rollback.tsx",
+    "impact": "src/Impact.tsx",
+    "adapter": "src/adapter.ts",
+    "fixtures": "src/fixtures.ts",
+    "types": "src/types.ts",
+    "shell": "src/shell/Frame.tsx",
+    "url": "src/shell/url.tsx",
+    "viteConfig": "vite.config.ts"
+  },
+  "adapter": {
+    "module": "src/adapter.ts",
+    "type": "DeploymentAdapter",
+    "methods": [
+      "listServices(options): Promise<ServiceSummary[]>",
+      "getDeployment(service, options): Promise<Deployment | null>",
+      "subscribeToStage(id, update): () => void",
+      "listDependencies(options): Promise<ResourceNode[]>",
+      "previewRollback({ service, from, to }, options): Promise<ChangePlan>",
+      "rollBack({ service, from, to, planId }): Promise<void>"
+    ],
+    "note": "The host supplies the adapter through the createAdapter prop of App, or the adapter prop of Deployments. Forward options.signal to fetch, and throw an Error to show its message. The server must check the plan ID and the revisions again in rollBack."
+  },
+  "customization": [
+    "Return your own adapter from createAdapter in src/main.tsx.",
+    "Change the states in src/types.ts, and the columns in src/ServiceList.tsx and src/ServicePage.tsx.",
+    "Ask for more before a rollback, such as a reason or an approval, in src/Rollback.tsx.",
+    "Delete src/fixtures.ts, src/shell/sample.ts and the sample data links in src/shell/Frame.tsx once the adapter calls a real service.",
+    "Brand the console with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
+  ],
+  "preview": "https://noxfabricai.github.io/nf-ui/templates/deployment-console/",
+  "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/deployment-console"
+}

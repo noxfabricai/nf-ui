@@ -9,6 +9,9 @@ const names = [
   "cloud-console-dashboard",
   "collection-explorer",
   "message-inspector",
+  "observability-workspace",
+  "deployment-console",
+  "topology-explorer",
 ];
 const run = (cwd, ...args) =>
   new Promise((resolve, reject) => {

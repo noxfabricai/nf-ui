@@ -1,0 +1,57 @@
+{
+  "name": "@noxfabric/template-observability-workspace",
+  "framework": "Vite 8 and React 19",
+  "summary": "A standalone observability workspace where metrics, live logs and traces share a time range and a correlation ID, built on the published @noxfabric/ui.",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "preview": "npm run preview",
+    "typecheck": "npm run typecheck"
+  },
+  "entryPoints": {
+    "html": "index.html",
+    "client": "src/main.tsx",
+    "app": "src/App.tsx",
+    "screen": "src/Workspace.tsx",
+    "filters": "src/Filters.tsx",
+    "metrics": "src/MetricsPanel.tsx",
+    "requests": "src/RequestsPanel.tsx",
+    "trace": "src/TracePanel.tsx",
+    "logs": "src/LogsPanel.tsx",
+    "range": "src/query.ts",
+    "adapter": "src/adapter.ts",
+    "fixtures": "src/fixtures.ts",
+    "types": "src/types.ts",
+    "shell": "src/shell/Frame.tsx",
+    "url": "src/shell/url.tsx",
+    "viteConfig": "vite.config.ts"
+  },
+  "adapter": {
+    "module": "src/adapter.ts",
+    "type": "ObservabilityAdapter",
+    "methods": [
+      "getMetrics({ service, range }, options): Promise<Metrics | null>",
+      "listRequests({ service, range, limit }, options): Promise<RequestSummary[]>",
+      "getTrace(correlationId, options): Promise<Trace | null>",
+      "subscribeToLogs({ service, range, correlationId, isLive }, sink): () => void"
+    ],
+    "note": "The host supplies the adapter through the createAdapter prop of App, or the adapter prop of Workspace. Forward options.signal to fetch, and throw an Error to show its message with a Retry button. A log stream reports a lost connection with sink.disconnected()."
+  },
+  "customization": [
+    "Return your own adapter from createAdapter, and pass the services of the session to App in src/main.tsx.",
+    "Change the measures in src/types.ts and src/MetricsPanel.tsx, and the request columns in src/RequestsPanel.tsx.",
+    "Set the time zones and the periods with the zones and presets props of TimeRangePicker in src/Workspace.tsx.",
+    "Delete src/fixtures.ts, src/shell/sample.ts and the sample data links in src/shell/Frame.tsx once the adapter calls a real service.",
+    "Brand the console with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
+  ],
+  "preview": "https://noxfabricai.github.io/nf-ui/templates/observability-workspace/",
+  "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/observability-workspace"
+}

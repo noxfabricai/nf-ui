@@ -1,0 +1,53 @@
+{
+  "name": "@noxfabric/template-topology-explorer",
+  "framework": "Vite 8 and React 19",
+  "summary": "A standalone topology explorer with a resource tree, a dependency graph and an inspector that share one selection, built on the published @noxfabric/ui.",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "preview": "npm run preview",
+    "typecheck": "npm run typecheck"
+  },
+  "entryPoints": {
+    "html": "index.html",
+    "client": "src/main.tsx",
+    "app": "src/App.tsx",
+    "screen": "src/Explorer.tsx",
+    "tree": "src/ResourceList.tsx",
+    "inspector": "src/Inspector.tsx",
+    "adapter": "src/adapter.ts",
+    "fixtures": "src/fixtures.ts",
+    "types": "src/types.ts",
+    "shell": "src/shell/Frame.tsx",
+    "url": "src/shell/url.tsx",
+    "viteConfig": "vite.config.ts"
+  },
+  "adapter": {
+    "module": "src/adapter.ts",
+    "type": "TopologyAdapter",
+    "methods": [
+      "listGroups({ environment }, options): Promise<Group[]>",
+      "listResources({ environment, group }, options): Promise<{ id, label }[]>",
+      "getGraph({ environment }, options): Promise<ResourceNode[]>",
+      "getResource({ environment, id }, options): Promise<Resource | null>"
+    ],
+    "note": "The host supplies the adapter through the createAdapter prop of App, or the adapter prop of Explorer. Use the same resource IDs in every method. Forward options.signal to fetch, and throw an Error to show its message with a Retry button."
+  },
+  "customization": [
+    "Return your own adapter from createAdapter, and pass the environments of the session to App in src/main.tsx.",
+    "Group the tree by region, team or account in listGroups and listResources.",
+    "Change the details in src/types.ts and src/Inspector.tsx.",
+    "Delete src/fixtures.ts, src/shell/sample.ts and the sample data links in src/shell/Frame.tsx once the adapter calls a real service.",
+    "Brand the console with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
+  ],
+  "preview": "https://noxfabricai.github.io/nf-ui/templates/topology-explorer/",
+  "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/topology-explorer"
+}
