@@ -1,0 +1,55 @@
+{
+  "name": "@noxfabric/template-collection-explorer",
+  "framework": "Vite 8 and React 19",
+  "summary": "A standalone resource browser with saved filters, selection, pagination and contextual detail for any collection, built on the published @noxfabric/ui.",
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.7.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "commands": {
+    "install": "npm ci",
+    "dev": "npm run dev",
+    "build": "npm run build",
+    "preview": "npm run preview",
+    "typecheck": "npm run typecheck"
+  },
+  "entryPoints": {
+    "html": "index.html",
+    "client": "src/main.tsx",
+    "app": "src/App.tsx",
+    "screen": "src/CollectionExplorer.tsx",
+    "collection": "src/collection.tsx",
+    "toolbar": "src/Toolbar.tsx",
+    "detail": "src/RecordDetail.tsx",
+    "view": "src/view.ts",
+    "adapter": "src/adapter.ts",
+    "fixtures": "src/fixtures.ts",
+    "types": "src/types.ts",
+    "shell": "src/shell/Frame.tsx",
+    "url": "src/shell/url.tsx",
+    "viteConfig": "vite.config.ts"
+  },
+  "adapter": {
+    "module": "src/adapter.ts",
+    "type": "CollectionAdapter",
+    "methods": [
+      "list({ query, sort, ascending, page, pageSize }, options): Promise<{ rows, total, page }>",
+      "listIds({ query }, options): Promise<string[]>",
+      "get(id, options): Promise<T | null>",
+      "runAction(action, id): Promise<void>"
+    ],
+    "note": "The host supplies the adapter through the createAdapter prop of App, or the adapter prop of CollectionExplorer. Forward options.signal to fetch, and throw an Error to show its message with a Retry button."
+  },
+  "customization": [
+    "Return your own adapter from createAdapter in src/main.tsx. Check the filter and sort fields on the server.",
+    "Describe your record in src/types.ts and src/collection.tsx: columns, filter fields, actions and detail.",
+    "Replace the views everyone starts with in src/App.tsx, or pass a StorageAdapter that saves to your service.",
+    "Delete src/fixtures.ts, src/shell/sample.ts and the sample data links in src/shell/Frame.tsx once the adapter calls a real service.",
+    "Brand the explorer with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
+  ],
+  "preview": "https://noxfabricai.github.io/nf-ui/templates/collection-explorer/",
+  "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/collection-explorer"
+}
