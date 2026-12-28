@@ -6,7 +6,7 @@ import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { PredicateEditor } from "./filter.js";
 import { ruleConflicts, type Rule, type RuleSet } from "./lifecycle-models.js";
-import type { Fields } from "./models.js";
+import type { Fields } from "./collection-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
 
 export type RuleResult = { matched: string[]; action: string };

@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import catalog from "@noxfabric/ui/components.json" with { type: "json" };
+import { writeRegistry } from "../../../packages/registry.mjs";
 import { tokens as defaults } from "../../../packages/theme-tokens.mjs";
 const pkg = JSON.parse(readFileSync("../../packages/ui/package.json"));
 const typography = {
@@ -27,6 +28,7 @@ for (const [file, data] of Object.entries({
 })) {
   writeFileSync(out + file, JSON.stringify(data, null, 2) + "\n");
 }
+writeRegistry(out + "r");
 const links = [
   "# nf-ui " + pkg.version,
   "",
@@ -39,6 +41,7 @@ const links = [
   ),
   "- [Instructions](https://github.com/noxfabricai/nf-ui/blob/main/AGENTS.md)",
   "- [Interactive console](" + base + "console/)",
+  "- [shadcn registry](" + base + "r/registry.json): " + base + "r/{name}.json",
   "",
   "## Collection and observability models",
   "",
@@ -71,6 +74,7 @@ const types = [
   "dialog",
   "tabs",
   "toast",
+  "collection-models",
   "models",
   "table",
   "filter",

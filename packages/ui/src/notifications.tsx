@@ -8,7 +8,7 @@ import { EmptyState, Notice, Panel } from "./layout.js";
 import type { LinkComponent } from "./links.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { safeHref } from "./models.js";
+import { safeHref } from "./collection-models.js";
 import {
   groupNotifications,
   mergeNotifications,

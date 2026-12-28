@@ -13,7 +13,7 @@ import {
   type ResourceField,
   type ResourceValues,
 } from "./lifecycle-models.js";
-import type { StorageAdapter } from "./models.js";
+import type { StorageAdapter } from "./collection-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
 
 export function FieldInputs({
