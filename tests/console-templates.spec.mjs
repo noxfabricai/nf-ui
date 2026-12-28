@@ -51,11 +51,13 @@ for (const name of names) {
     // The sample service fails until the page allows it.
     await page.goto(vite(name) + "?source=error");
     const retry = page.getByRole("button", { name: "Retry" }).last();
-    await retry.focus();
-    await page.keyboard.press("Enter");
-    await expect(
-      page.getByRole("main").getByRole("alert").last(),
-    ).toBeVisible();
+    // The panels of the dashboard fail one after the other.
+    await expect(page.getByRole("main").getByRole("alert")).toHaveCount(
+      name === "cloud-console-dashboard" ? 4 : 1,
+    );
+    await retry.press("Enter");
+    await expect(retry).toHaveAttribute("aria-busy", "true");
+    await expect(retry).not.toHaveAttribute("aria-busy");
     await expect(retry).toBeFocused();
     await page.getByRole("link", { name: "Synthetic data" }).click();
     await expect(page.locator("tbody tr").first()).toBeVisible();
