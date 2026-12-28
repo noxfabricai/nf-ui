@@ -58,6 +58,7 @@ export function StatusIndicator({
     <span
       data-testid={testId}
       {...rest}
+      data-nf-part="status-indicator"
       className={`nf-status ${className}`}
       data-status={status}
       data-size={size}
@@ -148,6 +149,7 @@ export function Skeleton({
         data-testid={testId}
         {...rest}
         aria-hidden="true"
+        data-nf-part="skeleton"
         className={`nf-skeleton ${className}`}
       />
       {label && <span className="nf-visually-hidden">{label}</span>}
@@ -186,8 +188,9 @@ export function Metric({
   return (
     <div
       data-testid={testId}
-      aria-busy={isLoading || undefined}
       {...rest}
+      aria-busy={isLoading || rest["aria-busy"]}
+      data-nf-part="metric"
       className={`nf-metric ${className}`}
     >
       <span className="nf-label">{label}</span>

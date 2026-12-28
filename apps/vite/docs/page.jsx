@@ -4,7 +4,7 @@ import { ObservabilityPreview } from "./observability.jsx";
 import { BillingPreview } from "./billing.jsx";
 import { CollectionPreview } from "./collections.jsx";
 import { PrimitivePreview } from "./primitives.jsx";
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, { Fragment, useEffect, useState, useRef, useMemo } from "react";
 import {
   Theme,
   PageOutline,
@@ -1011,8 +1011,22 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
                   <p>Required children provide the status label.</p>
                 )}
                 <p>
-                  {(!c.file || ["Forms", "Console"].includes(c.category)) &&
-                    "Supports testId and applicable native attributes. "}
+                  {c.styling ? (
+                    <>
+                      The root accepts <code>className</code>,{" "}
+                      <code>style</code>, <code>id</code>, <code>testId</code>,
+                      ARIA attributes and data attributes. For CSS, select{" "}
+                      {c.styling.parts.map((part, i) => (
+                        <Fragment key={part}>
+                          {i > 0 && ", "}
+                          <code>{`[data-nf-part="${part}"]`}</code>
+                        </Fragment>
+                      ))}
+                      .{" "}
+                    </>
+                  ) : (
+                    catalog.root.exceptions[c.name] + " It has no root element. "
+                  )}
                   <a
                     href={
                       repo +

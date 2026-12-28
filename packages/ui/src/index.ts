@@ -1,4 +1,5 @@
 export * from "./primitives.js";
+export type { RootProps } from "./root.js";
 export {
   LinkButton,
   Breadcrumbs,

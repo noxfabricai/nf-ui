@@ -69,9 +69,10 @@ export function Dialog({
       tabIndex={-1}
       aria-labelledby={id + "-title"}
       aria-describedby={description != null ? id + "-description" : undefined}
-      aria-busy={isBusy || undefined}
       {...rest}
+      aria-busy={isBusy || rest["aria-busy"]}
       ref={dialog}
+      data-nf-part="dialog"
       className={`nf-box nf-dialog nf-life ${className}`}
       onCancel={(event) => {
         // A file input inside the dialog also fires cancel.

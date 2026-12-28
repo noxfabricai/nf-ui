@@ -8,6 +8,7 @@ import { DescriptionList, Notice, Panel } from "./layout.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, Metric } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import { DataTable, type Column } from "./table.js";
 import { formatValue } from "./value-format.js";
 
@@ -38,7 +39,7 @@ export type PricingQuote =
       rates: readonly PricingRate[];
     };
 
-export type PricingCalculatorProps = {
+export type PricingCalculatorProps = RootProps & {
   configurations: readonly PricingConfiguration[];
   /** The host validates configuration IDs and owns the price source. */
   onQuote: (id: string, signal: AbortSignal) => Promise<PricingQuote>;
@@ -55,6 +56,7 @@ export function PricingCalculator({
   onQuote,
   defaultConfiguration,
   messages,
+  ...host
 }: PricingCalculatorProps) {
   const { t, locale } = useCopy("PricingCalculator", english.PricingCalculator, messages);
   const { timeZone } = useLocale();
@@ -94,7 +96,7 @@ export function PricingCalculator({
   ];
 
   return (
-    <Panel title={t("title")}>
+    <Panel {...rootAttributes(host, "panel")} title={t("title")}>
       {config ? (
         <div className="nf-stack">
           <Field label={t("configuration")}>

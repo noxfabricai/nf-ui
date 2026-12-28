@@ -6,6 +6,7 @@ import { Timestamp, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { DiffViewer } from "./configuration.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
 export type ApprovalDecision = {
   reviewer: string;
@@ -24,7 +25,7 @@ export type ApprovalRequest = {
   before?: Record<string, unknown>;
   after?: Record<string, unknown>;
 };
-export type ApprovalPanelProps = {
+export type ApprovalPanelProps = RootProps & {
   request: ApprovalRequest;
   canDecide?: boolean;
   requireReason?: boolean;
@@ -56,6 +57,7 @@ function ApprovalReview({
   onDecide,
   onRefresh,
   messages,
+  ...host
 }: ApprovalPanelProps) {
   const { t } = useCopy("ApprovalPanel", english.ApprovalPanel, messages);
   const [fresh, setFresh] = useState<ApprovalRequest>();
@@ -114,7 +116,7 @@ function ApprovalReview({
     }
   }
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div {...rootAttributes(host, "approval-panel", "nf-box nf-stack nf-life")}>
       <div className="nf-row">
         <strong>{current.title}</strong>
         <code>{current.revision}</code>

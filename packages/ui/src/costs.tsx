@@ -18,6 +18,7 @@ import type { MessageOverrides } from "./messages.js";
 import { ChartPanel, type ChartMode } from "./metrics.js";
 import type { Granularity, MetricSeries, TimeRange } from "./observability.js";
 import { Button, Metric, StatusIndicator } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import { DataTable, type Column } from "./table.js";
 import { formatValue, type ValueFormat } from "./value-format.js";
 export type { CostEntry, CostRow, CostView } from "./cost-models.js";
@@ -30,7 +31,7 @@ export type CostExport = {
   /** The filtered costs by group and bucket. See costCsv in the models. */
   rows: CostRow[];
 };
-export type CostExplorerProps = {
+export type CostExplorerProps = RootProps & {
   title?: ReactNode;
   /** Costs of the period and of its comparison, already authorized. */
   entries: readonly CostEntry[];
@@ -85,6 +86,7 @@ export function CostExplorer({
   error,
   onRetry,
   messages,
+  ...host
 }: CostExplorerProps) {
   const { t, locale = "en-US" } = useCopy(
     "CostExplorer",
@@ -281,7 +283,10 @@ export function CostExplorer({
     }
   }
   return (
-    <div className="nf-stack" aria-busy={isLoading || undefined}>
+    <div
+      {...rootAttributes(host, "cost-explorer", "nf-stack")}
+      aria-busy={isLoading || host["aria-busy"]}
+    >
       <Panel
         title={title ?? t("title")}
         description={

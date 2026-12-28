@@ -10,7 +10,8 @@ import {
   encodeTimeRange,
   type TimeRange,
 } from "./observability.js";
-export type TimeRangePickerProps = {
+import { rootAttributes, type RootProps } from "./root.js";
+export type TimeRangePickerProps = RootProps & {
   value: TimeRange;
   onChange: (range: TimeRange) => void;
   zones?: string[];
@@ -38,6 +39,7 @@ export function TimeRangePicker({
   now = Date.now,
   presets: suppliedPresets,
   messages,
+  ...host
 }: TimeRangePickerProps) {
   const { t, describe } = useCopy(
     "TimeRangePicker",
@@ -92,7 +94,13 @@ export function TimeRangePicker({
     onChange(range);
   }
   return (
-    <div className="nf-box nf-stack nf-observe">
+    <div
+      {...rootAttributes(
+        host,
+        "time-range-picker",
+        "nf-box nf-stack nf-observe",
+      )}
+    >
       <div className="nf-row">
         <label>
           {t("period")}{" "}

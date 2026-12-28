@@ -5,8 +5,9 @@ import { Clock, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
+import { rootAttributes, type RootProps } from "./root.js";
 type Redactor = (value: unknown) => unknown;
-export type JSONInspectorProps = {
+export type JSONInspectorProps = RootProps & {
   value: unknown;
   parseText?: boolean;
   redact?: Redactor;
@@ -74,6 +75,7 @@ export function JSONInspector({
   redact,
   maxBytes,
   messages,
+  ...host
 }: JSONInspectorProps) {
   const { t, number } = useCopy(
     "JSONInspector",
@@ -103,7 +105,11 @@ export function JSONInspector({
     if (hit) chosen.current?.scrollIntoView({ block: "nearest" });
   }, [hit?.path, query]);
   if (typeof prepared === "string")
-    return <div role="alert">{t(prepared)}</div>;
+    return (
+      <div {...rootAttributes(host, "json-inspector")} role="alert">
+        {t(prepared)}
+      </div>
+    );
   function download() {
     if (typeof prepared === "string") return;
     const link = document.createElement("a");
@@ -115,7 +121,9 @@ export function JSONInspector({
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
   return (
-    <div className="nf-box nf-stack nf-observe">
+    <div
+      {...rootAttributes(host, "json-inspector", "nf-box nf-stack nf-observe")}
+    >
       <div className="nf-row">
         <input
           type="search"
@@ -225,7 +233,7 @@ export type LogSink = {
   disconnected: () => void;
   dropped: (count: number) => void;
 };
-export type LiveLogViewerProps = {
+export type LiveLogViewerProps = RootProps & {
   subscribe: (sink: LogSink) => () => void;
   capacity?: number;
   redact?: Redactor;
@@ -291,6 +299,7 @@ export function LiveLogViewer({
   capacity = 500,
   redact,
   messages,
+  ...host
 }: LiveLogViewerProps) {
   const { t } = useCopy("LiveLogViewer", english.LiveLogViewer, messages);
   const [rows, setRows] = useState<LogEntry[]>([]),
@@ -379,7 +388,9 @@ export function LiveLogViewer({
     (r.level + " " + r.message).toLowerCase().includes(query.toLowerCase()),
   );
   return (
-    <div className="nf-box nf-stack nf-observe">
+    <div
+      {...rootAttributes(host, "live-log-viewer", "nf-box nf-stack nf-observe")}
+    >
       <div className="nf-row">
         <strong>
           {t(error ? "disconnected" : paused ? "paused" : "live")}

@@ -16,6 +16,7 @@ import {
   type NotificationItem,
 } from "./notification-models.js";
 import { Button, Skeleton, StatusIndicator } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 export type {
   NotificationGrouping,
   NotificationItem,
@@ -23,7 +24,7 @@ export type {
   NotificationSeverity,
 } from "./notification-models.js";
 
-export type NotificationCenterProps = {
+export type NotificationCenterProps = RootProps & {
   /** From every feed. Copies of one event are joined by ID. */
   notifications: readonly NotificationItem[];
   /**
@@ -68,6 +69,7 @@ export function NotificationCenter({
   title,
   headingLevel = 2,
   messages,
+  ...host
 }: NotificationCenterProps) {
   const { t } = useCopy(
     "NotificationCenter",
@@ -281,9 +283,9 @@ export function NotificationCenter({
     <Panel
       ref={root}
       tabIndex={-1}
-      className="nf-notifications"
       aria-label={name}
-      aria-busy={isLoading || undefined}
+      {...rootAttributes(host, "panel", "nf-notifications")}
+      aria-busy={isLoading || host["aria-busy"]}
       title={name}
       headingLevel={headingLevel}
       description={

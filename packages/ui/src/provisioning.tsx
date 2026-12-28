@@ -14,6 +14,7 @@ import {
   type ResourceValues,
 } from "./lifecycle-models.js";
 import type { StorageAdapter } from "./models.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
 export function FieldInputs({
   fields,
@@ -91,7 +92,7 @@ export type WizardStep = {
   fields: ResourceField[];
   when?: (values: ResourceValues) => boolean;
 };
-export type ResourceWizardProps = {
+export type ResourceWizardProps = RootProps & {
   steps: WizardStep[];
   initial?: ResourceValues;
   draft?: { storage: StorageAdapter; key: string; version: number };
@@ -123,6 +124,7 @@ function Wizard({
   estimate,
   onCreate,
   messages,
+  ...host
 }: ResourceWizardProps) {
   const { t } = useCopy("ResourceWizard", english.ResourceWizard, messages);
   const [values, setValues] = useState(initial),
@@ -213,9 +215,14 @@ function Wizard({
       setBusy(false);
     }
   }
-  if (!visible.length) return <div role="status">{t("noSteps")}</div>;
+  if (!visible.length)
+    return (
+      <div {...rootAttributes(host, "resource-wizard")} role="status">
+        {t("noSteps")}
+      </div>
+    );
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div {...rootAttributes(host, "resource-wizard", "nf-box nf-stack nf-life")}>
       <ol className="nf-row nf-steps">
         {[...visible.map((s) => s.title), t("review")].map((name, i) => (
           <li key={i} aria-current={i === index ? "step" : undefined}>
@@ -287,7 +294,7 @@ export type KeyValueEntry = {
   value: string;
   masked?: boolean;
 };
-export type KeyValueEditorProps = {
+export type KeyValueEditorProps = RootProps & {
   rows: KeyValueEntry[];
   onChange: (rows: KeyValueEntry[]) => void;
   newRow: () => KeyValueEntry;
@@ -302,6 +309,7 @@ export function KeyValueEditor({
   duplicates = "exact",
   validate,
   messages,
+  ...host
 }: KeyValueEditorProps) {
   const { t } = useCopy("KeyValueEditor", english.KeyValueEditor, messages);
   const root = useRef<HTMLDivElement>(null),
@@ -321,7 +329,10 @@ export function KeyValueEditor({
   for (const row of rows)
     counts.set(normalize(row.key), (counts.get(normalize(row.key)) || 0) + 1);
   return (
-    <div ref={root} className="nf-box nf-stack nf-life">
+    <div
+      ref={root}
+      {...rootAttributes(host, "key-value-editor", "nf-box nf-stack nf-life")}
+    >
       {rows.map((r, i) => {
         const error =
           validate?.(r) ||

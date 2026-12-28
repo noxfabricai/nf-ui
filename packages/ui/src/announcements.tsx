@@ -17,13 +17,14 @@ import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { safeHref } from "./models.js";
 import { Button, StatusIndicator } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 export type {
   AnnouncementDismissal,
   AnnouncementSeverity,
   ServiceAnnouncement,
 } from "./announcement-models.js";
 
-export type ServiceAnnouncementsProps = {
+export type ServiceAnnouncementsProps = RootProps & {
   /** From every feed. Copies of one event are joined by ID. */
   announcements: readonly ServiceAnnouncement[];
   /** What this user dismissed, from your storage. */
@@ -57,6 +58,7 @@ export function ServiceAnnouncements({
   linkComponent,
   label,
   messages,
+  ...host
 }: ServiceAnnouncementsProps) {
   const { t } = useCopy(
     "ServiceAnnouncements",
@@ -148,8 +150,8 @@ export function ServiceAnnouncements({
       ref={root}
       role="region"
       tabIndex={-1}
-      className="nf-announcements"
       aria-label={label ?? t("label")}
+      {...rootAttributes(host, "service-announcements", "nf-announcements")}
     >
       <div role="status" className="nf-visually-hidden">
         {news}

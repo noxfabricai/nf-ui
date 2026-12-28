@@ -58,6 +58,9 @@ commit generated build output, package tarballs or credentials.
 - Preserve native HTML attributes, text labels, keyboard use and visible
   focus. Check light and dark themes and comfortable and compact densities.
   Style with scoped `--nf-*` variables rather than fixed application colors.
+- Accept `RootProps` in each component that renders a root element, and spread
+  `rootAttributes` from `packages/ui/src/root.ts` on it with a part name. List
+  the part under `styling` in the catalog. A test rejects components without it.
 - Put user-facing text, including accessible names, in
   `packages/ui/src/catalog.ts`. Use `useCopy` or `CopyText` in components.
   Format visible numbers and dates through the locale helpers.

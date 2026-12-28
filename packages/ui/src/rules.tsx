@@ -7,9 +7,10 @@ import { Button, StatusIndicator } from "./primitives.js";
 import { PredicateEditor } from "./filter.js";
 import { ruleConflicts, type Rule, type RuleSet } from "./lifecycle-models.js";
 import type { Fields } from "./models.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
 export type RuleResult = { matched: string[]; action: string };
-export type RulesEditorProps = {
+export type RulesEditorProps = RootProps & {
   fields: Fields;
   actions: string[];
   value: RuleSet;
@@ -30,6 +31,7 @@ export function RulesEditor({
   newRule,
   evaluate,
   messages,
+  ...host
 }: RulesEditorProps) {
   const { t, describe } = useCopy("RulesEditor", english.RulesEditor, messages);
   const root = useRef<HTMLDivElement>(null),
@@ -72,7 +74,10 @@ export function RulesEditor({
   const update = (rules: Rule[]) => onChange({ ...value, rules });
   const options = actions.map((a) => <option key={a}>{a}</option>);
   return (
-    <div ref={root} className="nf-box nf-stack nf-life">
+    <div
+      ref={root}
+      {...rootAttributes(host, "rules-editor", "nf-box nf-stack nf-life")}
+    >
       <ol className="nf-stack nf-rules">
         {value.rules.map((rule, i) => {
           const set = (patch: Partial<Rule>) =>

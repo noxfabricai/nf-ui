@@ -9,8 +9,9 @@ import {
   dependencyLevels,
   type ResourceNode,
 } from "./lifecycle-models.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
-export type DependencyGraphProps = {
+export type DependencyGraphProps = RootProps & {
   resources: ResourceNode[];
   selected?: string;
   onSelect?: (resource: ResourceNode) => void;
@@ -26,6 +27,7 @@ export function DependencyGraph({
   onSelect,
   proposed = [],
   messages,
+  ...host
 }: DependencyGraphProps) {
   const { t, number } = useCopy(
     "DependencyGraph",
@@ -67,7 +69,8 @@ export function DependencyGraph({
   }, [resources, key]);
   const changed = new Set(proposed);
   const active = layout.nodes.get(selected ?? own) ?? resources[0];
-  if (!active) return <div>{t("empty")}</div>;
+  if (!active)
+    return <div {...rootAttributes(host, "dependency-graph")}>{t("empty")}</div>;
   const label = (id: string) => layout.nodes.get(id)?.label ?? id;
   const names = (ids: string[]) => ids.map(label).join(", ") || t("nothing");
   const state = (id: string) =>
@@ -82,7 +85,13 @@ export function DependencyGraph({
   }
   const scale = zooms[zoom];
   return (
-    <div className="nf-box nf-stack nf-observe nf-graph">
+    <div
+      {...rootAttributes(
+        host,
+        "dependency-graph",
+        "nf-box nf-stack nf-observe nf-graph",
+      )}
+    >
       <div className="nf-row" role="group" aria-label={t("zoom")}>
         <Button
           aria-label={t("zoomOut")}

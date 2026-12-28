@@ -5,6 +5,7 @@ import * as english from "./catalog.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 export type PolicyStatement = {
   effect: "allow" | "deny";
   actions: string[];
@@ -15,7 +16,7 @@ export type PolicyDocument = {
   statements: PolicyStatement[];
   [key: string]: unknown;
 };
-export type PolicyEditorProps = {
+export type PolicyEditorProps = RootProps & {
   value: PolicyDocument;
   onChange: (value: PolicyDocument) => void;
   validate?: (value: PolicyDocument) => string[];
@@ -53,6 +54,7 @@ export function PolicyEditor({
   onChange,
   validate,
   messages,
+  ...host
 }: PolicyEditorProps) {
   const { t } = useCopy("PolicyEditor", english.PolicyEditor, messages);
   const [source, setSource] = useState<string | null>(null);
@@ -110,7 +112,7 @@ export function PolicyEditor({
     setReview(false);
   }
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div {...rootAttributes(host, "policy-editor", "nf-box nf-stack nf-life")}>
       <div className="nf-row">
         <Button
           aria-pressed={source === null}

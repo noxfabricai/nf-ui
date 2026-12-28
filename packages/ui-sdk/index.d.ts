@@ -7,6 +7,7 @@ export interface ComponentEntry {
   example: string;
   props: Record<string, string | string[]>;
   required: string[];
+  /** Stable data-nf-part names, with the root first. Absent without a root. */
   styling?: { parts: string[]; ref?: string };
 }
 
