@@ -1,0 +1,27 @@
+{
+  "name": "@noxfabric/template-vite-react",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Standalone Vite + React starter for @noxfabric/ui with theme and density controls and a sample resource list.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^6",
+    "@fontsource/commit-mono": "^6",
+    "@noxfabric/ui": "0.6.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^5.9.3",
+    "vite": "^8"
+  }
+}

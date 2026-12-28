@@ -1,0 +1,43 @@
+/*
+ * Application styles only. The one spacing scale is 4, 8, 12, 16 and 24px,
+ * exposed as --nf-space-xs/sm/md/lg/xl. Colors come from the Theme tokens, so
+ * the layout follows both themes and both densities without extra rules.
+ */
+html,
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100vh;
+  background: var(--nf-paper);
+  color: var(--nf-ink);
+  font-family: var(--nf-font-ui);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nf-space-lg);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--nf-space-xl);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--nf-space-md);
+}
+
+.controls .nf-field {
+  flex: 1 1 180px;
+  min-width: 160px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nf-space-md);
+}
