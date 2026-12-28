@@ -1041,7 +1041,15 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               <a href="https://stackblitz.com/github/noxfabricai/nf-ui/tree/main/templates/nextjs-app-router-starter">
                 Preview it in StackBlitz
               </a>
-              . Run the{" "}
+              . Three complete screens show more: the{" "}
+              <a href="./templates/cloud-console-dashboard/">
+                cloud console dashboard
+              </a>
+              , the{" "}
+              <a href="./templates/collection-explorer/">Collection Explorer</a>{" "}
+              and the{" "}
+              <a href="./templates/message-inspector/">Message Inspector</a>.
+              Each has steps for Vite and Next.js. Run the{" "}
               <a href="./console/">Vite email console</a> or explore the{" "}
               <a href={repo + "/tree/main/apps/next"}>Next.js examples</a>.
               More templates are planned in the{" "}
@@ -1061,6 +1069,20 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               <code>nextjs-app-router-starter</code>
               <ArrowUpRight />
             </a>
+            {[
+              "cloud-console-dashboard",
+              "collection-explorer",
+              "message-inspector",
+            ].map((name) => (
+              <a
+                className="spec"
+                key={name}
+                href={repo + "/tree/main/templates/" + name}
+              >
+                <code>{name}</code>
+                <ArrowUpRight />
+              </a>
+            ))}
           </section>
           <section id="Agent-tools">
             <small>RESOURCES</small>
