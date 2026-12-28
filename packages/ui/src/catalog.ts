@@ -734,3 +734,22 @@ export const CostExplorer = {
   clear: "Clear filters",
   retry: "Retry",
 } as const;
+
+export const InvoiceExplorer = {
+  title: "Invoice explorer",
+  period: "Billing period",
+  allPeriods: "All billing periods",
+  empty: "No invoices for this period",
+  invoice: "Invoice {id}",
+  total: "Billed total",
+  breakdown: "Charge breakdown",
+  charge: "Charges",
+  credit: "Credits",
+  tax: "Taxes",
+  noLines: "No line items are available.",
+  download: "Download statement",
+  downloadInvoice: "Download statement for invoice {id}",
+  documentUnavailable: "The statement is unavailable.",
+  ready: "Statement download started.",
+  failed: "The statement could not be downloaded. Try again.",
+} as const;
