@@ -95,7 +95,7 @@ export type ResourceWizardProps = {
   steps: WizardStep[];
   initial?: ResourceValues;
   draft?: { storage: StorageAdapter; key: string; version: number };
-  estimate: (values: ResourceValues) => ReactNode;
+  estimate?: (values: ResourceValues) => ReactNode;
   onCreate: (values: ResourceValues) => Promise<void>;
   messages?: MessageOverrides<"ResourceWizard">;
 };
@@ -249,9 +249,9 @@ function Wizard({
                     : String(active[f.key] ?? "—"),
                 }))}
               />
-              <strong>
-                {t("estimatedCost")} · {estimate(active)}
-              </strong>
+              {estimate && (
+                <strong>{t("estimatedCost")} · {estimate(active)}</strong>
+              )}
             </>
           )}
           <div className="nf-row">

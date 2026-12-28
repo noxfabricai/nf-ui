@@ -424,6 +424,7 @@ export const DeploymentManager = {
   rollBack: "Roll back",
 } as const;
 export const DeleteDialog = {
+  reason: "Reason for deletion",
   title: "Delete {resource}?",
   description: "This action cannot be undone. Affected dependencies · {count}",
   confirm: "Delete resource",
@@ -584,6 +585,8 @@ export const AuditLogExplorer = {
 
 export const ScopePicker = { label: "Scopes" } as const;
 export const ApiKeyManager = {
+  missingAllowlist: "Add at least one allowed network.",
+  expiryTooLong: "Choose an expiry within the allowed lifetime.",
   ...secretDialog,
   label: "API keys",
   key: "Key",

@@ -813,17 +813,18 @@
         "workspace"
       ],
       "props": {
-        "items": "NavItem[]",
-        "active": "string",
-        "onNavigate": "ID callback",
-        "workspace": "string",
-        "storage": "StorageAdapter",
-        "collapsed": "boolean",
-        "mobile": "boolean",
-        "onDismiss": "close callback",
-        "breadcrumbs": "boolean",
-        "linkComponent": "component that renders href as a native anchor",
-        "messages": "MessageOverrides<\"Navigation\">"
+          "items": "NavItem[]",
+          "active": "string",
+          "onNavigate": "ID callback",
+          "workspace": "string",
+          "storage": "StorageAdapter",
+          "collapsed": "boolean",
+          "mobile": "boolean",
+          "onDismiss": "close callback",
+          "breadcrumbs": "boolean",
+          "linkComponent": "component that renders href as a native anchor",
+          "messages": "MessageOverrides<\"Navigation\">",
+          "preferences": "{ showShortcuts?: boolean }"
       }
     },
     {
@@ -858,11 +859,12 @@
         "onChange"
       ],
       "props": {
-        "value": "TimeRange",
-        "onChange": "TimeRange callback",
-        "zones": "IANA zone names",
-        "now": "clock returning epoch milliseconds",
-        "messages": "MessageOverrides<\"TimeRangePicker\">"
+          "value": "TimeRange",
+          "onChange": "TimeRange callback",
+          "zones": "IANA zone names",
+          "now": "clock returning epoch milliseconds",
+          "messages": "MessageOverrides<\"TimeRangePicker\">",
+          "presets": "readonly { minutes: number; label: string }[]"
       }
     },
     {
@@ -1034,13 +1036,15 @@
         "events"
       ],
       "props": {
-        "events": "TimelineEvent[]",
-        "selected": "event ID",
-        "onSelect": "event callback",
-        "urlKey": "search parameter",
-        "redact": "payload transform",
-        "hidePayload": "boolean",
-        "messages": "MessageOverrides<\"EventTimeline\">"
+          "events": "TimelineEvent[]",
+          "selected": "event ID",
+          "onSelect": "event callback",
+          "urlKey": "search parameter",
+          "redact": "payload transform",
+          "hidePayload": "boolean",
+          "messages": "MessageOverrides<\"EventTimeline\">",
+          "groupBy": "(event: TimelineEvent) => string",
+          "eventDetail": "(eventId: string) => ReactNode"
       }
     },
     {
@@ -1057,17 +1061,19 @@
         "attempts"
       ],
       "props": {
-        "message": "DeliveryMessage",
-        "events": "TimelineEvent[]",
-        "attempts": "WebhookAttempt[]",
-        "selected": "event ID",
-        "tab": "MessageTab",
-        "onNavigate": "tab and event ID callback",
-        "urlKey": "search parameter",
-        "onReplay": "message ID → Promise<WebhookAttempt>",
-        "onSuppression": "recipient callback",
-        "redact": "payload transform",
-        "messages": "MessageOverrides<\"MessageInspector\">"
+          "message": "DeliveryMessage",
+          "events": "TimelineEvent[]",
+          "attempts": "WebhookAttempt[]",
+          "selected": "event ID",
+          "tab": "MessageTab",
+          "onNavigate": "tab and event ID callback",
+          "urlKey": "search parameter",
+          "onReplay": "message ID \u2192 Promise<WebhookAttempt>",
+          "onSuppression": "recipient callback",
+          "redact": "payload transform",
+          "messages": "MessageOverrides<\"MessageInspector\">",
+          "tabs": "readonly MessageTab[]",
+          "tabFooter": "(tab: MessageTab) => ReactNode"
       }
     },
     {
@@ -1222,7 +1228,6 @@
       "example": "<ResourceWizard steps={[{id:\"basics\",title:\"Basics\",fields:[{key:\"name\",label:\"Name\",required:true,persist:true}]}]} estimate={()=>\"$10/month\"} onCreate={async values=>console.log(values)} />",
       "required": [
         "steps",
-        "estimate",
         "onCreate"
       ],
       "props": {
@@ -1358,12 +1363,14 @@
         "onCancel"
       ],
       "props": {
-        "resource": "string",
-        "dependencies": "string[]",
-        "severity": "standard or high",
-        "onDelete": "() → Promise<void>",
-        "onCancel": "callback",
-        "messages": "MessageOverrides<\"DeleteDialog\">"
+          "resource": "string",
+          "dependencies": "string[]",
+          "severity": "standard or high",
+          "onDelete": "(reason?: string) => Promise<void>",
+          "onCancel": "callback",
+          "messages": "MessageOverrides<\"DeleteDialog\">",
+          "reason": "{ required?: boolean }",
+          "reauthenticate": "() => Promise<boolean>"
       }
     },
     {
@@ -1553,11 +1560,13 @@
       "description": "Supply authorized and already sanitized records. Export requires both canExport and a host callback. The date bounds are UTC.",
       "example": "<AuditLogExplorer records={[]} />",
       "props": {
-        "records": "AuditRecord[]",
-        "urlPrefix": "string",
-        "canExport": "boolean",
-        "onExport": "Authorized export callback",
-        "messages": "MessageOverrides<\"AuditLogExplorer\">"
+          "records": "AuditRecord[]",
+          "urlPrefix": "string",
+          "canExport": "boolean",
+          "onExport": "Authorized export callback",
+          "messages": "MessageOverrides<\"AuditLogExplorer\">",
+          "filterControls": "readonly (keyof AuditFilters)[]",
+          "paging": "{ page: number; pageCount?: number; hasNext?: boolean; onQuery: ({ filters, page }) => void }"
       },
       "required": [
         "records"
@@ -1593,13 +1602,14 @@
       "description": "Supply sanitized metadata and perform writes in the host. Creation and rotation return a one-time value displayed only until dismissed.",
       "example": "<ApiKeyManager keys={[]} environments={[]} scopes={[]} onCreate={async()=>({secret:\"demo\"})} onRotate={async()=>({secret:\"demo\"})} onRevoke={async()=>{}} />",
       "props": {
-        "keys": "ApiKeyRecord[]",
-        "scopes": "Choice[]",
-        "environments": "Choice[]",
-        "onCreate": "Host creation callback",
-        "onRotate": "Host rotation callback",
-        "onRevoke": "Host revocation callback",
-        "messages": "MessageOverrides<\"ApiKeyManager\">"
+          "keys": "ApiKeyRecord[]",
+          "scopes": "Choice[]",
+          "environments": "Choice[]",
+          "onCreate": "Host creation callback",
+          "onRotate": "Host rotation callback",
+          "onRevoke": "Host revocation callback",
+          "messages": "MessageOverrides<\"ApiKeyManager\">",
+          "creationPolicy": "{ requiredScopes?: readonly string[]; requireAllowlist?: boolean; maximumExpiryDays?: number }"
       },
       "required": [
         "keys",

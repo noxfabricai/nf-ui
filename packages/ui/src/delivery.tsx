@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import * as english from "./catalog.js";
 import { Clock, useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -26,6 +26,9 @@ export type EventTimelineProps = {
   urlKey?: string;
   redact?: JSONInspectorProps["redact"];
   hidePayload?: boolean;
+  groupBy?: (event: TimelineEvent) => string;
+  /** Slot beside the active event. Receives no event payload. */
+  eventDetail?: (eventId: string) => ReactNode;
   messages?: MessageOverrides<"EventTimeline">;
 };
 function useEventSelection(key: string | undefined, selected?: string) {
@@ -56,6 +59,8 @@ export function EventTimeline({
   urlKey,
   redact,
   hidePayload,
+  groupBy,
+  eventDetail,
   messages,
 }: EventTimelineProps) {
   const { t } = useCopy("EventTimeline", english.EventTimeline, messages);
@@ -66,8 +71,9 @@ export function EventTimeline({
   );
   const groups = new Map<string, TimelineEvent[]>();
   for (const event of ordered) {
-    if (!groups.has(event.correlationId)) groups.set(event.correlationId, []);
-    groups.get(event.correlationId)!.push(event);
+    const key = groupBy?.(event) ?? event.correlationId;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(event);
   }
   const active = ordered.find((e) => e.id === id) ?? ordered[0];
   return (
@@ -98,6 +104,7 @@ export function EventTimeline({
           ))}
         </div>
       ))}
+      {active && eventDetail?.(active.id)}
       {!hidePayload && active && (
         <JSONInspector key={active.id} value={active.payload} redact={redact} />
       )}
@@ -135,6 +142,9 @@ export type MessageInspectorProps = {
   onSuppression?: (recipient: string) => void;
   selected?: string;
   tab?: MessageTab;
+  tabs?: readonly MessageTab[];
+  /** Slot after the active tab. Receives no message content. */
+  tabFooter?: (tab: MessageTab) => ReactNode;
   onNavigate?: (tab: MessageTab, eventId: string) => void;
   urlKey?: string;
   redact?: JSONInspectorProps["redact"];
@@ -157,6 +167,8 @@ function Delivery({
   onSuppression,
   selected,
   tab,
+  tabs = ["Overview", "Headers", "Payload", "Webhooks"],
+  tabFooter,
   onNavigate,
   urlKey,
   redact,
@@ -188,8 +200,10 @@ function Delivery({
     combined.find((e) => e.id === id) ??
     events[events.length - 1] ??
     combined[0];
-  const visible = tab ?? (id ? "Payload" : localTab);
+  const requested = tab ?? (id ? "Payload" : localTab);
+  const visible = tabs.includes(requested) ? requested : tabs[0];
   function navigate(next: MessageTab, eventId: string) {
+    if (!tabs.includes(next)) return;
     setTab(next);
     choose(urlKey && next !== "Payload" ? "" : eventId);
     onNavigate?.(next, eventId);
@@ -257,9 +271,11 @@ function Delivery({
             </summary>
             <div className="nf-row">
               <CopyButton text={a.requestId} label={t("copyRequestId")} />
-              <Button onClick={() => navigate("Payload", "webhook:" + a.id)}>
-                {t("inspectPayload")}
-              </Button>
+              {tabs.includes("Payload") && (
+                <Button onClick={() => navigate("Payload", "webhook:" + a.id)}>
+                  {t("inspectPayload")}
+                </Button>
+              )}
             </div>
             <JSONInspector value={a.response} redact={redact} />
           </details>
@@ -275,7 +291,10 @@ function Delivery({
           <EventTimeline
             events={combined}
             selected={active?.id}
-            onSelect={(e) => navigate("Payload", e.id)}
+            onSelect={(e) => {
+              if (tabs.includes("Payload")) navigate("Payload", e.id);
+              else choose(e.id);
+            }}
             hidePayload
           />
         </div>
@@ -288,7 +307,7 @@ function Delivery({
             {t("from", { address: m.from })} · {t("to", { address: m.to })}
           </div>
           <div className="nf-row">
-            {(["Overview", "Headers", "Payload", "Webhooks"] as const).map(
+            {[...new Set(tabs)].map(
               (name) => (
                 <Button
                   key={name}
@@ -325,7 +344,7 @@ function Delivery({
                   </Button>
                 )}
               </div>
-              {webhook}
+              {tabs.includes("Webhooks") && webhook}
             </>
           ) : visible === "Webhooks" ? (
             webhook
@@ -334,7 +353,7 @@ function Delivery({
               <CopyButton text={m.headers} label={t("copyHeaders")} />
               <pre>{m.headers}</pre>
             </>
-          ) : active ? (
+          ) : visible === "Payload" && active ? (
             <>
               <strong>{active.label}</strong>
               <JSONInspector
@@ -344,8 +363,9 @@ function Delivery({
               />
             </>
           ) : (
-            t("noPayload")
+            visible === "Payload" && t("noPayload")
           )}
+          {visible && tabFooter?.(visible)}
         </div>
       </div>
     </div>

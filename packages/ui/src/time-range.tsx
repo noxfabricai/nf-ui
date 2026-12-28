@@ -15,6 +15,7 @@ export type TimeRangePickerProps = {
   onChange: (range: TimeRange) => void;
   zones?: string[];
   now?: () => number;
+  presets?: readonly { minutes: number; label: string }[];
   messages?: MessageOverrides<"TimeRangePicker">;
 };
 const presets = {
@@ -35,6 +36,7 @@ export function TimeRangePicker({
   onChange,
   zones = ["America/New_York", "Europe/London", "Asia/Kolkata", "Asia/Tokyo"],
   now = Date.now,
+  presets: suppliedPresets,
   messages,
 }: TimeRangePickerProps) {
   const { t, describe } = useCopy(
@@ -56,6 +58,10 @@ export function TimeRangePicker({
     setBounds([]);
     setError(null);
   }, [signature]);
+  const choices = suppliedPresets
+    ? suppliedPresets.filter(({ minutes }) => Number.isSafeInteger(minutes) && minutes > 0)
+    : Object.entries(presets).map(([minutes, key]) => ({ minutes: Number(minutes), label: t(key) }));
+  const chosen = choices.find(({ minutes }) => String(minutes) === preset);
   const span = value.end - value.start;
   const times = [
     value.start,
@@ -69,9 +75,9 @@ export function TimeRangePicker({
     try {
       const read = (i: number) =>
         bounds[i] === undefined ? times[i] : resolveTime(inputs[i], zone, fold);
-      const end = preset === "custom" ? read(1) : now();
+      const end = chosen ? now() : read(1);
       const start =
-        preset === "custom" ? read(0) : end - Number(preset) * 60000;
+        chosen ? end - chosen.minutes * 60000 : read(0);
       range = { start, end, zone };
       if (compare === "previous")
         range.comparison = { start: start - (end - start), end: start };
@@ -90,10 +96,10 @@ export function TimeRangePicker({
       <div className="nf-row">
         <label>
           {t("period")}{" "}
-          <select value={preset} onChange={(e) => setPreset(e.target.value)}>
-            {Object.entries(presets).map(([minutes, key]) => (
+          <select value={chosen ? preset : "custom"} onChange={(e) => setPreset(e.target.value)}>
+            {choices.map(({ minutes, label }) => (
               <option key={minutes} value={minutes}>
-                {t(key)}
+                {label}
               </option>
             ))}
             <option value="custom">{t("absolute")}</option>
@@ -125,7 +131,7 @@ export function TimeRangePicker({
       <div className="nf-row">
         {boundLabels.map(
           (name, i) =>
-            (i < 2 ? preset : compare) === "custom" && (
+            (i < 2 ? !chosen : compare === "custom") && (
               <label key={name}>
                 {t(name)}{" "}
                 <input
