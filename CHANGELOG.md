@@ -21,6 +21,8 @@ Planned as 0.6.0. Props and callbacks from 0.5.0 keep working.
 
 ### Changed
 
+- Event and trace colors use stylesheet rules. The CSP guide covers strict deployment and fallbacks for dynamic geometry. [#91](https://github.com/noxfabricai/nf-ui/issues/91)
+
 - Series in MetricsExplorer keep their color when a filter hides others.
 - Chart legends use square samples in place of dots. With more than three series, one sample explains the comparison.
 - A Metric without a value shows "No data" instead of a blank.
