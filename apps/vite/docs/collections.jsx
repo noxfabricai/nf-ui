@@ -14,6 +14,7 @@ import {
   OperationsCenter,
   Button,
 } from "@noxfabric/ui";
+import { AnnouncementsDemo } from "../../next/AnnouncementsDemo.tsx";
 
 const workers = Array.from({ length: 100 }, (_, i) => "worker-" + (i + 1));
 const scopes = [
@@ -397,6 +398,12 @@ export function CollectionPreview({ name }) {
           active={text || "logs"}
           onNavigate={setText}
         />
+      );
+    case "ServiceAnnouncements":
+      return (
+        <div className="wide">
+          <AnnouncementsDemo />
+        </div>
       );
     case "OperationsCenter":
       return (

@@ -78,6 +78,8 @@ const types = [
   "workspace",
   "observability",
   "usage-models",
+  "announcement-models",
+  "announcements",
   "cost-models",
   "time-range",
   "chart-marks",

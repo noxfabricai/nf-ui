@@ -10,6 +10,7 @@ import {
   formatDate,
   formatMessage,
   formatNumber,
+  isInstant,
   type Message,
   type MessageArgs,
   type MessageGroup,
@@ -131,12 +132,10 @@ export function CopyNav({
   return <nav aria-label={useOne(copy)} {...rest} />;
 }
 
-/** Date-only text names a day, so it never moves to another zone. */
-const instantPattern = /^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:?\d\d)$/i;
 /** A timestamp from the host. It is shown as given until a time zone is set. */
 export function Timestamp({ value }: { value: string }) {
   const { locale = "en-US", timeZone } = useLocale();
-  const time = timeZone && instantPattern.test(value) ? Date.parse(value) : NaN;
+  const time = timeZone && isInstant(value) ? Date.parse(value) : NaN;
   if (Number.isNaN(time)) return <>{value}</>;
   return (
     <time dateTime={value} title={value}>
