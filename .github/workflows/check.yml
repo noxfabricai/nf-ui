@@ -22,7 +22,8 @@ jobs:
       - name: Install Chromium on self-hosted runners
         if: ${{ vars.CI_RUNNER != '' }}
         run: npx playwright install chromium --only-shell
-      - run: npm run test:browser
+      # The tests use fixed ports, and self-hosted runners can share one computer. The lock makes jobs take turns.
+      - run: flock /tmp/nf-ui-browser-tests.lock npm run test:browser
   react18:
     runs-on: ubuntu-latest
     steps:
