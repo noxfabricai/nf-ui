@@ -25,5 +25,9 @@ test("docs stay navigable and component previews render with strict CSP", async 
   await expect(page.locator(".nf-chart svg").first()).toBeVisible();
   await expect(page.getByRole("tree").first()).toBeVisible();
   await expect(page.locator(".nf-track").first()).toBeVisible();
+  // The grid takes its sizes from the stylesheet, so they apply here too.
+  await expect(
+    page.locator('#DashboardBuilder [data-widget="storage"]'),
+  ).toHaveCSS("grid-column", "span 6");
   expect(errors).toEqual([]);
 });

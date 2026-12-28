@@ -204,6 +204,7 @@ export function AuditLogExplorer({
 }: AuditLogExplorerProps) {
   const { t } = useCopy("AuditLogExplorer", english.AuditLogExplorer, messages);
   const [filters, setFilters] = useState(() => readAuditFilters(""));
+  const [draft, setDraft] = useState(filters);
   const [open, setOpen] = useState("");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
@@ -222,14 +223,18 @@ export function AuditLogExplorer({
     currentPage.current = paging?.page ?? 1;
   }, [paging?.onQuery, paging?.page]);
   useEffect(() => {
-    const restore = (page: number) => {
+    const restore = (page: number, starting = false) => {
       const next = sanitized(readAuditFilters(location.search, urlPrefix));
-      setFilters(next);
+      // People can type before this runs for the first time. Keep that text.
+      if (!starting || filterKeys.some((key) => next[key] !== filters[key])) {
+        setFilters(next);
+        setDraft(next);
+      }
       setOpen("");
       if (!invalidDates(next)) onQuery.current?.({ filters: next, page });
     };
     const popstate = () => restore(1);
-    restore(currentPage.current);
+    restore(currentPage.current, true);
     window.addEventListener("popstate", popstate);
     return () => window.removeEventListener("popstate", popstate);
   }, [urlPrefix, controlKey]);
@@ -239,11 +244,10 @@ export function AuditLogExplorer({
     url.search = writeAuditFilters(url.search, next, urlPrefix);
     history.pushState(history.state, "", url);
     setFilters(next);
+    setDraft(next);
     setOpen("");
     if (!invalidDates(next)) onQuery.current?.({ filters: next, page: 1 });
   }
-  const [draft, setDraft] = useState(filters);
-  useEffect(() => setDraft(filters), [filters]);
   const from = parseUtcDay(filters.from);
   const to = parseUtcDay(filters.to);
   const invalid = invalidDates(filters);

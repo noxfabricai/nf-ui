@@ -2124,3 +2124,291 @@ a.nf-button[href]:hover {
     border-bottom-color: Highlight;
   }
 }
+
+/* Dashboard */
+.nf-dashboard,
+.nf-dashboard-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-md);
+  min-width: 0;
+}
+.nf-dashboard-editor {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.nf-dashboard-editor > :nth-child(n + 3) {
+  flex: 1 0 100%;
+}
+.nf-dashboard-widget > .nf-panel-head {
+  flex-wrap: nowrap;
+}
+.nf-dashboard :is([role="group"], .nf-dashboard-widget):focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+}
+/* The dashboard and the frame have the same width without a preview. */
+.nf-dashboard-frame {
+  container: nf-dashboard / inline-size;
+  min-width: 0;
+}
+.nf-dashboard-frame[data-preview] {
+  box-sizing: content-box;
+  width: 100%;
+  margin-inline: auto;
+  padding: var(--nf-space-sm);
+  border: 1px dashed var(--nf-control-edge);
+  border-radius: var(--nf-radius);
+}
+.nf-dashboard-frame[data-preview="medium"] {
+  max-width: 640px;
+}
+.nf-dashboard-frame[data-preview="narrow"] {
+  max-width: 343px;
+}
+.nf-dashboard-grid {
+  --nf-dashboard-row: 96px;
+  display: grid;
+  grid-template-columns: repeat(var(--nf-dashboard-columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(var(--nf-dashboard-row), auto);
+  gap: var(--nf-space-md);
+  --nf-dashboard-columns: 2;
+}
+.nf-root[data-density="compact"] .nf-dashboard-grid {
+  --nf-dashboard-row: 80px;
+}
+/* Rows are a minimum, so enlarged text and long content are never cut off. */
+.nf-dashboard-widget {
+  position: relative;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-column: span var(--nf-dashboard-width);
+  grid-row: span var(--nf-dashboard-height);
+}
+.nf-dashboard[data-editing] .nf-dashboard-widget {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.nf-dashboard-body {
+  min-width: 0;
+  overflow-x: auto;
+}
+.nf-dashboard-body > .nf-box {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.nf-dashboard-loading {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 32px;
+}
+.nf-root .nf-dashboard-controls .nf-select {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: var(--nf-control-small);
+  padding-block: 0;
+  font-size: var(--nf-text-xs);
+}
+.nf-dashboard-arrow:dir(rtl) {
+  transform: scaleX(-1);
+}
+.nf-dashboard-handle,
+.nf-dashboard-resize {
+  touch-action: none;
+  user-select: none;
+}
+.nf-dashboard-handle {
+  width: 24px;
+  height: 24px;
+  cursor: grab;
+  background: radial-gradient(
+      circle,
+      var(--nf-control-edge) 1.5px,
+      transparent 2px
+    )
+    0 0 / 6px 6px content-box;
+  padding: 3px 6px;
+  box-sizing: border-box;
+}
+.nf-dashboard[data-gesture] {
+  user-select: none;
+}
+.nf-dashboard[data-gesture="move"] .nf-dashboard-handle {
+  cursor: grabbing;
+}
+.nf-dashboard-resize {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  width: 24px;
+  height: 24px;
+  cursor: nwse-resize;
+}
+.nf-dashboard-resize:dir(rtl) {
+  cursor: nesw-resize;
+}
+.nf-dashboard-resize::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 5px;
+  inset-inline-end: 5px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--nf-control-edge);
+  border-width: 0;
+  border-block-end-width: 2px;
+  border-inline-end-width: 2px;
+}
+.nf-dashboard-widget[data-moving] {
+  border-color: var(--nf-control-edge);
+}
+.nf-dashboard[data-gesture="move"] .nf-dashboard-widget[data-moving] {
+  opacity: 0.6;
+}
+.nf-dashboard-widget[data-drop] {
+  border-color: var(--nf-accent-ink);
+}
+.nf-dashboard-widget[data-drop="before"] {
+  border-inline-start-width: 4px;
+}
+.nf-dashboard-widget[data-drop="after"] {
+  border-inline-end-width: 4px;
+}
+@media (pointer: coarse) {
+  .nf-dashboard-handle,
+  .nf-dashboard-resize {
+    width: 44px;
+    height: 44px;
+  }
+  .nf-dashboard-handle {
+    padding: 13px 16px;
+  }
+}
+@media (forced-colors: active) {
+  .nf-dashboard-handle {
+    forced-color-adjust: none;
+    --nf-control-edge: ButtonText;
+  }
+  .nf-dashboard-widget[data-drop] {
+    border-color: Highlight;
+  }
+}
+/* Attributes in place of inline styles, which a strict policy would block. */
+[data-narrow-width="1"] {
+  --nf-dashboard-width: 1;
+}
+[data-narrow-width="2"] {
+  --nf-dashboard-width: 2;
+}
+[data-narrow-height="1"] {
+  --nf-dashboard-height: 1;
+}
+[data-narrow-height="2"] {
+  --nf-dashboard-height: 2;
+}
+[data-narrow-height="3"] {
+  --nf-dashboard-height: 3;
+}
+[data-narrow-height="4"] {
+  --nf-dashboard-height: 4;
+}
+[data-narrow-height="5"] {
+  --nf-dashboard-height: 5;
+}
+[data-narrow-height="6"] {
+  --nf-dashboard-height: 6;
+}
+/* Keep both widths in step with dashboardGrid in dashboard-models.ts. */
+@container nf-dashboard (min-width: 480px) {
+  .nf-dashboard-grid {
+    --nf-dashboard-columns: 6;
+  }
+  [data-medium-width="2"] {
+    --nf-dashboard-width: 2;
+  }
+  [data-medium-width="3"] {
+    --nf-dashboard-width: 3;
+  }
+  [data-medium-width="4"] {
+    --nf-dashboard-width: 4;
+  }
+  [data-medium-width="5"] {
+    --nf-dashboard-width: 5;
+  }
+  [data-medium-width="6"] {
+    --nf-dashboard-width: 6;
+  }
+  [data-medium-height="1"] {
+    --nf-dashboard-height: 1;
+  }
+  [data-medium-height="2"] {
+    --nf-dashboard-height: 2;
+  }
+  [data-medium-height="3"] {
+    --nf-dashboard-height: 3;
+  }
+  [data-medium-height="4"] {
+    --nf-dashboard-height: 4;
+  }
+  [data-medium-height="5"] {
+    --nf-dashboard-height: 5;
+  }
+  [data-medium-height="6"] {
+    --nf-dashboard-height: 6;
+  }
+}
+@container nf-dashboard (min-width: 800px) {
+  .nf-dashboard-grid {
+    --nf-dashboard-columns: 12;
+  }
+  [data-wide-width="3"] {
+    --nf-dashboard-width: 3;
+  }
+  [data-wide-width="4"] {
+    --nf-dashboard-width: 4;
+  }
+  [data-wide-width="5"] {
+    --nf-dashboard-width: 5;
+  }
+  [data-wide-width="6"] {
+    --nf-dashboard-width: 6;
+  }
+  [data-wide-width="7"] {
+    --nf-dashboard-width: 7;
+  }
+  [data-wide-width="8"] {
+    --nf-dashboard-width: 8;
+  }
+  [data-wide-width="9"] {
+    --nf-dashboard-width: 9;
+  }
+  [data-wide-width="10"] {
+    --nf-dashboard-width: 10;
+  }
+  [data-wide-width="11"] {
+    --nf-dashboard-width: 11;
+  }
+  [data-wide-width="12"] {
+    --nf-dashboard-width: 12;
+  }
+  [data-wide-height="1"] {
+    --nf-dashboard-height: 1;
+  }
+  [data-wide-height="2"] {
+    --nf-dashboard-height: 2;
+  }
+  [data-wide-height="3"] {
+    --nf-dashboard-height: 3;
+  }
+  [data-wide-height="4"] {
+    --nf-dashboard-height: 4;
+  }
+  [data-wide-height="5"] {
+    --nf-dashboard-height: 5;
+  }
+  [data-wide-height="6"] {
+    --nf-dashboard-height: 6;
+  }
+}

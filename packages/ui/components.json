@@ -921,6 +921,38 @@
       }
     },
     {
+      "name": "DashboardBuilder",
+      "file": "dashboard",
+      "boundary": "client",
+      "styling": {
+        "parts": [
+          "dashboard",
+          "dashboard-grid"
+        ]
+      },
+      "useWhen": "Let people arrange reusable widgets into a responsive dashboard and save the layout.",
+      "description": "Give each widget an id, a title and a render function that takes the shared filters. The grid follows the width of the dashboard: 12 columns from 800px, 6 from 480px and 2 below. Each of the three has its own order and sizes. Heights are a minimum, so content is never cut off. onSave adds the editor. People move and resize widgets with buttons and lists or by dragging, hide and add widgets, edit the smaller layouts from a large screen, and reset one layout or all of them. Store the value of onSave as JSON and pass it back in layout before the promise resolves. A rejected promise keeps the changes and shows an error. revision goes up by one with each save, so your server can reject a stale one. Saved layouts are repaired when widgets come and go. A widget that throws or suspends does not affect the others, and new filters or Retry try it again. For a failed request, set error and onRetry on its widget. The component loads and stores nothing. Your app owns the filters, the data and the layout.",
+      "example": "<DashboardBuilder title=\"Production overview\" filters={{region:\"eu-west\"}} widgets={[{id:\"requests\",title:\"Requests\",sizes:{wide:{width:6,height:2}},render:(filters)=><Metric label={filters.region} value=\"1.2M\" />},{id:\"errors\",title:\"Failed requests\",error:\"The error rate could not be loaded.\",onRetry:()=>{},render:()=>null}]} onSave={async(layout)=>{console.log(layout.revision)}} />",
+      "required": [
+        "title",
+        "widgets",
+        "filters"
+      ],
+      "props": {
+        "title": "string",
+        "description": "ReactNode",
+        "widgets": "readonly DashboardWidget<F>[]",
+        "layout": "DashboardLayout or null",
+        "onSave": "(layout: DashboardLayout) → void or Promise",
+        "onDirtyChange": "(dirty: boolean) → void",
+        "filters": "F, passed to every widget",
+        "filterControls": "ReactNode",
+        "onWidgetError": "(error: unknown, widgetId: string) → void",
+        "headingLevel": "1 to 5",
+        "messages": "MessageOverrides<\"DashboardBuilder\">"
+      }
+    },
+    {
       "name": "TimeRangePicker",
       "file": "time-range",
       "category": "Observability",
@@ -1875,7 +1907,8 @@
       "announcementStates",
       "mergeAnnouncements",
       "applyDismissals",
-      "sessionPhase"
+      "sessionPhase",
+      "readDashboardLayout"
     ]
   },
   "localization": {
@@ -1920,6 +1953,7 @@
       "ConfirmDialog",
       "CopyButton",
       "CostExplorer",
+      "DashboardBuilder",
       "DataTable",
       "DeleteDialog",
       "DependencyGraph",
