@@ -16,7 +16,12 @@ jobs:
       - run: npm pack --dry-run --workspace @noxfabric/ui
       - run: npm run docs
       - run: npm run build:template:next
-      - run: npx playwright install --with-deps chromium --only-shell
+      - name: Install Chromium and system dependencies on GitHub-hosted runners
+        if: ${{ vars.CI_RUNNER == '' }}
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Install Chromium on self-hosted runners
+        if: ${{ vars.CI_RUNNER != '' }}
+        run: npx playwright install chromium --only-shell
       - run: npm run test:browser
   react18:
     runs-on: ubuntu-latest
