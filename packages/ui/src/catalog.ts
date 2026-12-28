@@ -968,3 +968,24 @@ export const NotificationCenter = {
   caughtUpHint: "Turn off Unread only to see earlier notifications.",
   retry: "Retry",
 } as const;
+
+export const HelpPanel = {
+  title: "Help",
+  close: "Close help",
+  openDocs: "Open documentation",
+  newTab: "(opens in a new tab)",
+  ownTopic: "Help for this page",
+  readMore: "Read more",
+  readMoreOf: "Read more: {title} (opens in a new tab)",
+  copy: "Copy: {label}",
+  related: "Related topics",
+  changed: "The help now shows: {title}",
+  loading: "Loading help",
+  none: "There is no help for this page yet",
+  missing: "This help topic is not available",
+  noneHint: "The documentation may have what you are looking for.",
+  sectionMissing:
+    "The linked section is not available. The whole topic is shown.",
+  failed: "This help could not be shown. Open the documentation to read it.",
+  retry: "Retry",
+} as const;

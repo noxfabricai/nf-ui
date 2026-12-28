@@ -448,6 +448,33 @@ const fixtures = {
       })),
     })),
   ],
+  HelpPanel: [
+    {},
+    { isLoading: true },
+    { error: host("e"), onRetry: noop },
+    { target: { topic: "x" }, route: "/a" },
+    { target: { topic: "2", section: "x" }, route: "/a" },
+    { route: "/a" },
+  ].map((state) => ({
+    open: true,
+    onClose: noop,
+    route: "/",
+    fallbackHref: "/docs",
+    children: host("p"),
+    topics: [
+      {
+        id: "1",
+        title: host("t"),
+        routes: ["/a"],
+        content: host("c"),
+        examples: [{ id: "1", label: host("l"), code: host("x") }],
+        sections: [{ id: "1", title: host("s"), href: "/docs/s" }],
+        related: ["2"],
+      },
+      { id: "2", title: host("o") },
+    ],
+    ...state,
+  })),
   CostExplorer: [
     {
       entries: [
