@@ -33,7 +33,11 @@ export function WorkflowOptionsDemo() {
             setApproved(true);
             return false;
           } : undefined}
-          onDelete={async (reason) => { setDeleted(reason ?? "Deleted"); setMode(undefined); }}
+          onDelete={async (reason) => {
+            if (reason === "Cleanup") throw new Error("Two running jobs still use demo.");
+            setDeleted(reason ?? "Deleted");
+            setMode(undefined);
+          }}
           onCancel={() => setMode(undefined)}
         />
       )}

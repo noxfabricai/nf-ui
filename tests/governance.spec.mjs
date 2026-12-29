@@ -97,10 +97,18 @@ test("approval requires a reason and refreshes stale decisions", async ({
 }) => {
   const el = await preview(page, "ApprovalPanel");
   await expect(button(el, "Approve")).toBeDisabled();
+  await expect(el.getByLabel("Decision reason")).toHaveAccessibleDescription(
+    "Enter a reason to approve or reject.",
+  );
+  await expect(
+    el.getByRole("list", { name: "Decision history" }),
+  ).toContainText("Dec 27, 2026, 08:00 UTC");
   await el.getByLabel("Decision reason").fill("Reviewed scope");
   await button(el, "Approve").click();
   await expect(el.getByRole("alert")).toContainText("Refresh");
+  await expect(button(el, "Refresh request")).toBeFocused();
   await button(el, "Refresh request").click();
+  await expect(el.getByLabel("Decision reason")).toBeFocused();
   await expect(el.getByText("r2", { exact: true })).toBeVisible();
   await el.getByLabel("Decision reason").fill("Reviewed latest revision");
   await button(el, "Approve").click();

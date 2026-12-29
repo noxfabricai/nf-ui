@@ -222,6 +222,12 @@ const approval = {
   reviewers: ["Avery", "Jordan"],
   requiredApprovals: 2,
   history: [
+    {
+      reviewer: "Avery",
+      decision: "rejected",
+      time: "2026-12-26T15:20:00Z",
+      reason: "The office range is too wide. Limit it to one /24.",
+    },
     { reviewer: "Avery", decision: "approved", time: "2026-12-27T08:00:00Z" },
   ],
   before: { ranges: 1 },

@@ -55,6 +55,7 @@ const plan = (revision) => ({
   changes: [
     { resource: "api", action: "update" },
     { resource: "worker", action: "replace" },
+    { resource: "worker-cache", action: "create" },
   ],
   downtimeMinutes: 1,
   monthlyDelta: 18.5,

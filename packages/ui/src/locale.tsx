@@ -29,7 +29,7 @@ export type LocaleProviderProps = {
   locale?: string;
   /**
    * IANA zone for timestamps, such as "Europe/Berlin". Without it, components
-   * show UTC or the text they were given.
+   * show UTC.
    */
   timeZone?: string;
   /** Translated text by component. Missing keys fall back to English. */
@@ -134,10 +134,10 @@ export function CopyNav({
   return <nav aria-label={useOne(copy)} {...rest} />;
 }
 
-/** A timestamp from the host. It is shown as given until a time zone is set. */
+/** A timestamp from the host. Text that is not an ISO time is shown as given. */
 export function Timestamp({ value }: { value: string }) {
-  const { locale = "en-US", timeZone } = useLocale();
-  const time = timeZone && isInstant(value) ? Date.parse(value) : NaN;
+  const { locale = "en-US", timeZone = "UTC" } = useLocale();
+  const time = isInstant(value) ? Date.parse(value) : NaN;
   if (Number.isNaN(time)) return <>{value}</>;
   return (
     <time dateTime={value} title={value}>

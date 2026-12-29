@@ -1,5 +1,13 @@
 "use client";
-import { useState, useRef, useMemo, useId } from "react";
+import {
+  memo,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import * as english from "./catalog.js";
 import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
@@ -11,6 +19,7 @@ import { FieldInputs } from "./provisioning.js";
 import {
   configurationDiff,
   validateFields,
+  type DiffRow,
   type ResourceField,
   type ResourceValues,
 } from "./lifecycle-models.js";
@@ -185,23 +194,169 @@ export function ConfigurationEditor({
   );
 }
 
+type DiffLine = {
+  before?: DiffRow;
+  after?: DiffRow;
+  /** Position among the changes. Unset for a line that is the same. */
+  change?: number;
+};
+/** The indentation and the key, which stay when only a value changes. */
+const lineKey = (text: string) => text.match(/^\s*("(?:[^"\\]|\\.)*": )?/)![0];
+/** Puts the old and the new version of a changed line beside each other. */
+function alignRows(rows: DiffRow[]) {
+  const lines: DiffLine[] = [];
+  let changes = 0;
+  for (let i = 0; i < rows.length;) {
+    if (rows[i].kind === "same") {
+      lines.push({ before: rows[i], after: rows[i] });
+      i++;
+      continue;
+    }
+    const removed: DiffRow[] = [],
+      added: DiffRow[] = [];
+    for (; i < rows.length && rows[i].kind !== "same"; i++)
+      (rows[i].kind === "remove" ? removed : added).push(rows[i]);
+    const byKey = new Map<string, number[]>();
+    for (let at = added.length - 1; at >= 0; at--) {
+      const key = lineKey(added[at].text);
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key)!.push(at);
+    }
+    let next = 0;
+    const push = (before?: DiffRow, after?: DiffRow) =>
+      lines.push({ before, after, change: changes++ });
+    for (const row of removed) {
+      const matches = byKey.get(lineKey(row.text));
+      while (matches?.length && matches[matches.length - 1] < next)
+        matches.pop();
+      const match = matches?.pop();
+      if (match === undefined) {
+        push(row);
+        continue;
+      }
+      while (next < match) push(undefined, added[next++]);
+      push(row, added[next++]);
+    }
+    while (next < added.length) push(undefined, added[next++]);
+  }
+  return { lines, changes };
+}
+const inWord = (char: string | undefined) =>
+  char !== undefined && /[\p{L}\p{N}\p{Cs}_.]/u.test(char);
+/** Lengths of the shared start and end of two lines, cut between words. */
+function sharedEnds(a: string, b: string) {
+  const shortest = Math.min(a.length, b.length);
+  let start = 0,
+    end = 0;
+  while (start < shortest && a[start] === b[start]) start++;
+  while (start && inWord(a[start - 1])) start--;
+  while (
+    end < shortest - start &&
+    a[a.length - 1 - end] === b[b.length - 1 - end]
+  )
+    end++;
+  while (end && inWord(a[a.length - end])) end--;
+  return [start, end] as const;
+}
+/** One side of a line. The changed part is marked when there is another side. */
+function diffText(row: DiffRow, other?: DiffRow) {
+  const { kind, text } = row;
+  let content: ReactNode = text;
+  if (other && other !== row) {
+    const [start, end] = sharedEnds(text, other.text);
+    const stop = text.length - end;
+    if (stop > start)
+      content = (
+        <>
+          {text.slice(0, start)}
+          <mark>{text.slice(start, stop)}</mark>
+          {text.slice(stop)}
+        </>
+      );
+  }
+  return (
+    <code>
+      {kind === "add" ? "+ " : kind === "remove" ? "- " : "  "}
+      {content}
+    </code>
+  );
+}
+/** Only the two lines that change render when people go to another change. */
+const Line = /* @__PURE__ */ memo(function Line({
+  line: { before: old, after: now, change },
+  split,
+  isCurrent,
+}: {
+  line: DiffLine;
+  split: boolean;
+  isCurrent: boolean;
+}) {
+  const state = {
+    "data-change": change,
+    "aria-current": isCurrent || undefined,
+  };
+  if (split)
+    return (
+      <tr {...state}>
+        <td data-kind={old?.kind}>{old?.before}</td>
+        <td data-kind={old?.kind}>{old && diffText(old, now)}</td>
+        <td data-kind={now?.kind}>{now?.after}</td>
+        <td data-kind={now?.kind}>{now && diffText(now, old)}</td>
+      </tr>
+    );
+  return [old, now === old ? undefined : now].map(
+    (row, side) =>
+      row && (
+        <tr key={side} {...state} data-kind={row.kind}>
+          <td>{row.before}</td>
+          <td>{row.after}</td>
+          <td>{diffText(row, side ? old : now)}</td>
+        </tr>
+      ),
+  );
+});
+const arrows = { previous: "m4 10 4-4 4 4", next: "m4 6 4 4 4-4" };
+function Arrow({ name }: { name: keyof typeof arrows }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={arrows[name]} />
+    </svg>
+  );
+}
+
 export type DiffViewerProps = RootProps & {
   before: Config;
   after: Config;
   mask?: string[];
   messages?: MessageOverrides<"DiffViewer">;
 };
-export function DiffViewer({ before, after, mask, messages, ...host }: DiffViewerProps) {
+/** Two columns of configuration need about this much room. */
+const splitWidth = 560;
+export function DiffViewer({
+  before,
+  after,
+  mask,
+  messages,
+  ...host
+}: DiffViewerProps) {
   const { t } = useCopy("DiffViewer", english.DiffViewer, messages);
-  const [split, setSplit] = useState(true),
-    [index, setIndex] = useState(0),
-    root = useRef<HTMLTableSectionElement>(null);
+  const [wantsSplit, setWantsSplit] = useState(true),
+    [narrow, setNarrow] = useState(false),
+    [index, setIndex] = useState(0);
+  const root = useRef<HTMLDivElement>(null),
+    body = useRef<HTMLTableSectionElement>(null);
   const diff = useMemo(() => {
     try {
       const rows = configurationDiff(before, after, mask);
       return {
-        rows,
-        hits: rows.flatMap((r, i) => (r.kind === "same" ? [] : [i])),
+        ...alignRows(rows),
         patch: rows
           .map(
             (r) =>
@@ -213,42 +368,67 @@ export function DiffViewer({ before, after, mask, messages, ...host }: DiffViewe
       return null;
     }
   }, [before, after, mask]);
+  const available = !!diff;
+  useEffect(() => {
+    if (!root.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      // A hidden view has no width.
+      if (contentRect.width) setNarrow(contentRect.width < splitWidth);
+    });
+    observer.observe(root.current);
+    return () => observer.disconnect();
+  }, [available]);
   if (!diff)
     return (
       <p {...rootAttributes(host, "diff-viewer")} role="alert">
         {t("unavailable")}
       </p>
     );
-  const { rows, hits, patch } = diff;
-  const selected = index % hits.length;
+  const { lines, changes, patch } = diff;
+  const split = wantsSplit && !narrow;
+  const selected = index % changes;
   function jump(delta: number) {
-    const next = (selected + delta + hits.length) % hits.length;
+    const next = (selected + delta + changes) % changes;
     setIndex(next);
-    root.current
-      ?.querySelectorAll("tr")
-      [hits[next]]?.scrollIntoView({ block: "nearest" });
+    body.current
+      ?.querySelector(`[data-change="${next}"]`)
+      ?.scrollIntoView({ block: "nearest" });
   }
   return (
-    <div {...rootAttributes(host, "diff-viewer", "nf-box nf-stack nf-life")}>
-      <div className="nf-row">
-        <Button onClick={() => setSplit(!split)}>
-          {t(split ? "inline" : "sideBySide")}
-        </Button>
-        <Button disabled={!hits.length} onClick={() => jump(-1)}>
-          {t("previousChange")}
-        </Button>
-        <Button disabled={!hits.length} onClick={() => jump(1)}>
-          {t("nextChange")}
-        </Button>
+    <div
+      {...rootAttributes(host, "diff-viewer", "nf-box nf-stack nf-life")}
+      ref={root}
+    >
+      <div className="nf-diff-toolbar">
         <output>
-          {hits.length
-            ? t("changeOf", { position: selected + 1, count: hits.length })
+          {changes
+            ? t("changeOf", { position: selected + 1, count: changes })
             : t("noChanges")}
         </output>
-        <CopyButton text={patch} label={t("copy")} />
+        {(["previous", "next"] as const).map((name) => {
+          const label = t(`${name}Change`);
+          return (
+            <Button
+              key={name}
+              size="small"
+              icon={<Arrow name={name} />}
+              aria-label={label}
+              title={label}
+              disabled={!changes}
+              onClick={() => jump(name === "next" ? 1 : -1)}
+            />
+          );
+        })}
+        <span className="nf-spacer" />
+        {!narrow && (
+          <Button size="small" onClick={() => setWantsSplit(!split)}>
+            {t(split ? "inline" : "sideBySide")}
+          </Button>
+        )}
+        <CopyButton size="small" text={patch} label={t("copy")} />
       </div>
       <div className="nf-overflow nf-patch" tabIndex={0}>
-        <table aria-label={t("label")}>
+        <table aria-label={t("label")} data-split={split || undefined}>
           <thead>
             <tr>
               {(split
@@ -261,38 +441,14 @@ export function DiffViewer({ before, after, mask, messages, ...host }: DiffViewe
               ))}
             </tr>
           </thead>
-          <tbody ref={root}>
-            {rows.map((r, i) => (
-              <tr
-                key={String(r.before) + "-" + r.after}
-                aria-current={hits[selected] === i}
-                data-kind={r.kind}
-              >
-                <td>{r.before}</td>
-                {split && (
-                  <td>
-                    {r.before && (
-                      <code>
-                        {r.kind === "remove" ? "- " : ""}
-                        {r.text}
-                      </code>
-                    )}
-                  </td>
-                )}
-                <td>{r.after}</td>
-                <td>
-                  {(!split || r.after) && (
-                    <code>
-                      {r.kind === "add"
-                        ? "+ "
-                        : r.kind === "remove"
-                          ? "- "
-                          : ""}
-                      {r.text}
-                    </code>
-                  )}
-                </td>
-              </tr>
+          <tbody ref={body}>
+            {lines.map((line) => (
+              <Line
+                key={`${line.before?.before}-${line.after?.after}`}
+                line={line}
+                split={split}
+                isCurrent={line.change === selected}
+              />
             ))}
           </tbody>
         </table>

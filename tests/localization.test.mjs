@@ -826,7 +826,11 @@ const formatNames = /\b(JSON|YAML|UTC|HTTP|USD|Asia\/Tokyo)\b/g;
 /** Visible text and accessible attributes that no catalog or host supplied. */
 function untranslated(html) {
   const texts = [
-    ...html.replace(/<[^>]+>/g, "\n").split("\n"),
+    // A name in monospace is part of its sentence.
+    ...html
+      .replace(/<\/?code>/g, "")
+      .replace(/<[^>]+>/g, "\n")
+      .split("\n"),
     ...[
       ...html.matchAll(
         / (?:aria-label|aria-valuetext|title|placeholder|alt)="([^"]*)"/g,
@@ -894,10 +898,13 @@ test("timestamps stay in UTC until a time zone is set", () => {
       },
     ],
   });
-  assert.match(render(audit), new RegExp(`<td>${iso}</td>`));
+  assert.match(
+    render(audit),
+    new RegExp(`title="${iso}">Jan 31, 2026, 23:30 UTC</time>`),
+  );
   assert.match(
     localized({ locale: "de-DE" }, audit),
-    new RegExp(`<td>${iso}</td>`),
+    new RegExp(`title="${iso}">31\\. Jan\\. 2026, 23:30 UTC</time>`),
   );
   const berlin = localized(
     { locale: "de-DE", timeZone: "Europe/Berlin" },

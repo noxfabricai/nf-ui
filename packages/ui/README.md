@@ -141,14 +141,14 @@ The host validates, authorizes and saves. Browser validation is a convenience, s
 | Component | Used inside nf-ui by | Next to adopt it |
 | --- | --- | --- |
 | Dialog, ConfirmDialog | DeleteDialog, UnsavedChangesGuard, ApiKeyManager, SecretManager | CommandPalette |
-| Notice | ApiKeyManager, RoleEditor | ApprovalPanel, NetworkAllowlistEditor |
+| Notice | ApiKeyManager, RoleEditor | NetworkAllowlistEditor |
 | EmptyState | OperationsCenter, PermissionsMatrix | DataTable, KeyValueEditor |
 | Pagination | DataTable | ResourcePicker |
 | DescriptionList | ResourceWizard | AuditLogExplorer |
 | Skeleton | Metric | DataTable |
 | Breadcrumbs, LinkButton | Next.js examples, CommandPalette | Navigation, Vite console |
 | Tabs, NavTabs | Next.js examples | MessageInspector, Navigation |
-| Toast, Panel, PageHeader | Next.js examples | Vite console, ApprovalPanel |
+| Toast, Panel, PageHeader | Next.js examples | Vite console |
 
 The last column is the rollout order. Each component moves over in the release that reworks it, and a new variant is added only when two of these consumers need it.
 
@@ -255,7 +255,7 @@ const german: Messages = {
 - **Placeholders and plurals.** Keep the placeholders of the English text, such as `{count}`, in any order. A counted message has one form for each [plural category](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/PluralRules) of the language, and `other` is required.
 - **One component.** Pass `messages` to a component to change only its text. Text props such as `label` win, then `messages`, then the nearest provider, then English. A component inside another one, such as the pager of DataTable, takes its text from the provider. Checkbox, Switch and RadioGroup share the `Field` messages.
 - **Numbers.** `locale` sets the format of numbers, currency and dates. The `locale` prop of DataTable still wins.
-- **Time zones.** Without `timeZone`, timestamps show UTC or the text you pass. With it, they show local time and keep the exact time in the title. Dates without a time stay on their day. Charts use the zone of their range, and a column can set its own zone.
+- **Time zones.** Without `timeZone`, timestamps show UTC. With it, they show local time and keep the exact time in the title. Dates without a time stay on their day. Charts use the zone of their range, and a column can set its own zone.
 - **What stays in UTC.** Audit filters, URLs, exports and values in callbacks do not change with the locale or the time zone.
 - **Server rendering.** nf-ui does not read the language or zone of the browser. Pass the same values on the server and the client. Server components can render LocaleProvider.
 - **Errors.** Errors that `@noxfabric/ui/models` throws for people to read keep their English `message` and add a `messageKey` and `messageParams`. Pass them to `formatMessage` to translate them yourself.
