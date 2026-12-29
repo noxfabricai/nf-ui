@@ -14,7 +14,7 @@ import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { EmptyState } from "./layout.js";
-import type { StorageAdapter } from "./models.js";
+import type { StorageAdapter } from "./collection-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
 type Action = { label: string; run: (id: string) => Promise<void> };
 export type BulkActionBarProps = RootProps & {

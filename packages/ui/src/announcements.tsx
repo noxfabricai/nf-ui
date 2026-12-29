@@ -15,7 +15,7 @@ import { Notice } from "./layout.js";
 import { LinkButton, type LinkComponent } from "./links.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { safeHref } from "./models.js";
+import { safeHref } from "./collection-models.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { rootAttributes, type RootProps } from "./root.js";
 export type {

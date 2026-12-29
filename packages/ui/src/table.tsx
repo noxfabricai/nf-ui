@@ -21,7 +21,7 @@ import { Pagination } from "./layout.js";
 import { intercept, type LinkComponent } from "./links.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { pageHref as pageUrl, safeHref, type PageLink } from "./models.js";
+import { pageHref as pageUrl, safeHref, type PageLink } from "./collection-models.js";
 import { Button } from "./primitives.js";
 import { rootAttributes, type RootProps } from "./root.js";
 export type Column<T> = {

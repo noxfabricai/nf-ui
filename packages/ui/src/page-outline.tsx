@@ -94,6 +94,8 @@ export function PageOutline({
       lastPrimary = primary;
     }
     function measure() {
+      // New items replace the links before this observer is disconnected.
+      if (anchors.some((anchor) => !anchor.isConnected)) return;
       const box = list.getBoundingClientRect();
       geometry = anchors.map((anchor, i) => {
         const row = anchor.getBoundingClientRect();

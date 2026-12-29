@@ -18,6 +18,7 @@
     "build:template:next": "npm ci --prefix templates/nextjs-app-router-starter && npm --prefix templates/nextjs-app-router-starter run build",
     "test:browser": "playwright test",
     "bench": "npm run build:ui && node benchmarks/run.mjs",
+    "test:registry": "npm run build:ui && node tests/registry/run.mjs",
     "build:distribution": "node packages/build-distribution.mjs"
   },
   "devDependencies": {

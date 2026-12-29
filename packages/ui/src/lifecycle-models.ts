@@ -1,5 +1,5 @@
 import { fieldErrors, inEnglish, type Translate } from "./model-messages.js";
-import type { Filter } from "./models.js";
+import type { Filter } from "./collection-models.js";
 export type ResourceValue = string | number | boolean;
 export type ResourceValues = Record<string, ResourceValue>;
 export type ResourceField = {
