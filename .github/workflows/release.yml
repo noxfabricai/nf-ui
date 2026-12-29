@@ -28,7 +28,7 @@ jobs:
         github.event.workflow_run.head_repository.full_name == github.repository) ||
        ((github.event_name == 'workflow_dispatch' || github.event.issue.milestone != null) &&
          github.ref == 'refs/heads/main'))
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     outputs:
       ready: ${{ steps.gate.outputs.ready }}
       sha: ${{ steps.gate.outputs.sha }}
@@ -50,7 +50,7 @@ jobs:
   pack:
     needs: gate
     if: needs.gate.outputs.ready == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +59,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --global npm@11.19.1 --ignore-scripts
+      # Self-hosted runners keep their tools between jobs, so this npm version stays in the job's temporary folder.
+      - run: |
+          npm install --global --prefix "$RUNNER_TEMP/npm" npm@11.19.1 --ignore-scripts
+          echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
       - run: npm ci --ignore-scripts
       - run: npm run build:ui && npm run build:distribution
       - name: Pack the release artifacts
@@ -79,6 +82,7 @@ jobs:
   publish:
     needs: [gate, pack]
     if: needs.gate.outputs.ready == 'true'
+    # npm trusted publishing does not support self-hosted runners.
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: npm-release

@@ -50,18 +50,23 @@ export function evaluateRelease({
   return null;
 }
 
-function gh(...args) {
-  return JSON.parse(
-    execFileSync("gh", ["api", ...args], {
-      encoding: "utf8",
-      maxBuffer: 10 * 1024 * 1024,
-    }),
-  );
+async function github(endpoint) {
+  const response = await fetch("https://api.github.com/" + endpoint, {
+    headers: {
+      accept: "application/vnd.github+json",
+      authorization: "Bearer " + process.env.GH_TOKEN,
+      "x-github-api-version": "2022-11-28",
+    },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok)
+    throw new Error(`GitHub answered ${response.status} for ${endpoint}.`);
+  return response.json();
 }
 
-function* pages(endpoint) {
+async function* pages(endpoint) {
   for (let page = 1; ; page++) {
-    const items = gh(
+    const items = await github(
       endpoint +
         (endpoint.includes("?") ? "&" : "?") +
         "per_page=100&page=" +
@@ -72,7 +77,7 @@ function* pages(endpoint) {
   }
 }
 
-function main() {
+async function main() {
   const plan = JSON.parse(readFileSync("release-plan.json", "utf8"));
   const repository = process.env.GITHUB_REPOSITORY;
   if (repository !== "noxfabricai/nf-ui")
@@ -82,12 +87,15 @@ function main() {
   const sha = execFileSync("git", ["rev-parse", "HEAD"], {
     encoding: "utf8",
   }).trim();
-  const remote = gh(`repos/${repository}/git/ref/heads/main`).object.sha;
+  const remote = (await github(`repos/${repository}/git/ref/heads/main`)).object
+    .sha;
   const expected = process.env.EXPECTED_RELEASE_SHA;
-  const issues = Array.from(
-    pages(`repos/${repository}/issues?milestone=${plan.milestone}&state=all`),
+  const issues = (
+    await Array.fromAsync(
+      pages(`repos/${repository}/issues?milestone=${plan.milestone}&state=all`),
+    )
   ).filter((issue) => !issue.pull_request);
-  const { workflow_runs: runs } = gh(
+  const { workflow_runs: runs } = await github(
     `repos/${repository}/actions/workflows/check.yml/runs?branch=main&event=push&head_sha=${sha}&per_page=1`,
   );
   const packageVersions = Object.fromEntries(
@@ -96,7 +104,9 @@ function main() {
       JSON.parse(readFileSync(`packages/${name}/package.json`, "utf8")).version,
     ]),
   );
-  const released = Array.from(pages(`repos/${repository}/releases`)).some(
+  const released = (
+    await Array.fromAsync(pages(`repos/${repository}/releases`))
+  ).some(
     (release) => release.tag_name === "v" + plan.version && !release.draft,
   );
   const candidateChanged =
@@ -129,4 +139,4 @@ function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  main();
+  await main();
