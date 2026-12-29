@@ -80,13 +80,16 @@ async function open(page) {
   await page.addScriptTag({ path: axePath });
 }
 
+// Slower runners set TEST_TIMEOUT_FACTOR to give these long tests more time.
+const slow = Number(process.env.TEST_TIMEOUT_FACTOR || 1);
+
 test.describe.configure({ mode: "parallel" });
 
 for (const mode of modes)
   test(`every component passes the automated rules in ${mode.theme} ${mode.density}`, async ({
     page,
   }) => {
-    test.setTimeout(60000);
+    test.setTimeout(60000 * slow);
     await open(page);
     await setMode(page, mode);
     for (const name of names)
@@ -101,7 +104,7 @@ for (const [group, components] of groups.entries())
   test(`components pass after their buttons are used, group ${group + 1}`, async ({
     page,
   }) => {
-    test.setTimeout(90000);
+    test.setTimeout(90000 * slow);
     await open(page);
     // Loading can take longer on a busy computer, so the short limit starts here.
     page.setDefaultTimeout(1500);
@@ -141,7 +144,7 @@ for (const [group, components] of groups.entries())
 test("Tab reaches every control, shows the focus and leaves each component", async ({
   page,
 }) => {
-  test.setTimeout(90000);
+  test.setTimeout(90000 * slow);
   await open(page);
   const problems = [];
   for (const name of names) {
