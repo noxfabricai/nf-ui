@@ -10,14 +10,21 @@ const positions = (log) =>
     .evaluateAll((nodes) => nodes.map((node) => Number(node.dataset.row)));
 const record = (log, position) =>
   log.locator(`> [data-row="${position}"] > button`);
-/** The record at the top edge and its distance from it. */
+/**
+ * The record at the top edge and its distance from it. After a long way the
+ * records appear a frame later, so this waits for one that is in view.
+ */
 const reading = (log) =>
-  log.evaluate((el) => {
-    const top = el.getBoundingClientRect().top + el.clientTop;
-    for (const node of el.querySelectorAll(":scope > [data-row]")) {
-      const box = node.getBoundingClientRect();
-      if (box.bottom > top + 1)
-        return { row: Number(node.dataset.row), y: Math.round(box.top - top) };
+  log.evaluate(async (el) => {
+    for (;;) {
+      const box = el.getBoundingClientRect(),
+        top = box.top + el.clientTop;
+      for (const node of el.querySelectorAll(":scope > [data-row]")) {
+        const row = node.getBoundingClientRect();
+        if (row.bottom > top + 1 && row.top < top + 5)
+          return { row: Number(node.dataset.row), y: Math.round(row.top - top) };
+      }
+      await new Promise(requestAnimationFrame);
     }
   });
 const atEnd = (log) =>
