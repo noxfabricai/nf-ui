@@ -562,7 +562,7 @@ export function Page() {
           >
             {open ? <X /> : <Menu />}
           </button>
-          <a href="#Overview" className="logo">
+          <a href="./" className="logo" aria-label="NF-UI home">
             <svg viewBox="0 0 36 28" fill="currentColor">
               {[0, 10, 20].map((n) => (
                 <path
@@ -657,7 +657,7 @@ export function Page() {
             <div className="hero">
               <div>
                 <small>NOXFABRIC / UI</small>
-                <h1>Design system</h1>
+                <h1>Component reference</h1>
                 <p>
                   React components and design tokens for cloud consoles,
                   developer tools, and operational dashboards.

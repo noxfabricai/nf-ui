@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("docs stay navigable and component previews render with strict CSP", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.route("**/docs/", async (route) => {
+  await page.route("**/docs/reference.html", async (route) => {
     const response = await route.fetch();
     await route.fulfill({
       response,
@@ -15,7 +15,7 @@ test("docs stay navigable and component previews render with strict CSP", async 
     });
   });
 
-  const response = await page.goto("/docs/");
+  const response = await page.goto("/docs/reference.html");
   expect(response.headers()["content-security-policy"]).toContain("style-src-attr 'none'");
   for (const name of ["DataTable", "ChartPanel", "ResourceTree", "TraceWaterfall"]) {
     const section = page.locator(`[id="${name}"]`);

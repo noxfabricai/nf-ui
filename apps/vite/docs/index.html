@@ -3,15 +3,43 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>nf-ui · Design system</title>
+    <script>
+      /*
+       * The component reference was at this address before, so old links to one
+       * of its sections or saved views continue there. Its section ids start
+       * with a capital letter, except shadcn-registry. Ids on this page must
+       * stay in lower case.
+       */
+      (function () {
+        var query = new URLSearchParams(location.search);
+        var view =
+          ["deliveryEvent", "timelineEvent", "compareFrom"].some(function (key) {
+            return query.has(key);
+          }) ||
+          (query.has("from") && query.has("to") && query.has("zone"));
+        if (view || /^#([A-Z]|shadcn-registry)/.test(location.hash))
+          location.replace(
+            "./reference.html" + location.search + location.hash,
+          );
+      })();
+    </script>
+    <title>NF-UI · React components for cloud consoles</title>
     <meta
       name="description"
-      content="React components, tokens and integration guides for cloud consoles and developer tools from NoxFabric."
+      content="React components for cloud consoles, developer tools and operational dashboards. Logs, traces, deployments, access and billing, for Vite and Next.js."
     />
+    <link rel="canonical" href="https://noxfabricai.github.io/nf-ui/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NF-UI · Build the control plane" />
+    <meta
+      property="og:description"
+      content="React components for cloud consoles, developer tools and operational dashboards."
+    />
+    <meta property="og:url" content="https://noxfabricai.github.io/nf-ui/" />
     <link rel="alternate" type="text/plain" href="./llms.txt" />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="./client.jsx"></script>
+    <script type="module" src="./landing/client.jsx"></script>
   </body>
 </html>

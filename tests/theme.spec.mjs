@@ -23,7 +23,7 @@ for (const [name, inputs] of Object.entries(palettes))
     test(`${name} colors resolve and keep their contrast in ${mode}`, async ({
       page,
     }) => {
-      await page.goto("/docs/");
+      await page.goto("/docs/reference.html");
       await installContrast(page);
       await setTheme(page, mode, inputs);
       const expected = resolveColors(mode, inputs);
@@ -126,7 +126,7 @@ for (const [name, inputs] of Object.entries(palettes))
     });
 
     test(`${name} chart series stay visible in ${mode}`, async ({ page }) => {
-      await page.goto("/docs/#ChartPanel");
+      await page.goto("/docs/reference.html#ChartPanel");
       await installContrast(page);
       await setTheme(page, mode, inputs);
       const series = await page
@@ -153,7 +153,7 @@ for (const [name, inputs] of Object.entries(palettes))
 test("brand inputs reach nested themes, tokens stay on their own theme", async ({
   page,
 }) => {
-  await page.goto("/docs/");
+  await page.goto("/docs/reference.html");
   const result = await page.evaluate(() => {
     const host = document.createElement("div");
     const sheet = document.createElement("style");
@@ -212,7 +212,7 @@ test("brand inputs reach nested themes, tokens stay on their own theme", async (
 test("font, type, radius, chart and overlay inputs reach components", async ({
   page,
 }) => {
-  await page.goto("/docs/#ChartPanel");
+  await page.goto("/docs/reference.html#ChartPanel");
   await setTheme(page, "light", {
     "--nf-brand-font-ui": "__Generated_a1b2c3, __Generated_Fallback_a1b2c3",
     "--nf-brand-font-heading": "Display",
@@ -316,7 +316,7 @@ test("system and inherited themes follow a device change after hydration", async
 test("a host script applies a saved preference under a strict policy", async ({
   page,
 }) => {
-  await page.goto("/docs/");
+  await page.goto("/docs/reference.html");
   const stylesheet = await page
     .locator('link[rel="stylesheet"]')
     .first()

@@ -32,11 +32,11 @@
 
 ## Hosted reference
 
-- [Docs](https://noxfabricai.github.io/nf-ui/)
+- [Docs](https://noxfabricai.github.io/nf-ui/reference.html)
 - [Full reference](https://noxfabricai.github.io/nf-ui/llms-full.txt)
 - [Tokens](https://noxfabricai.github.io/nf-ui/tokens.json)
 
 ## Identity and governance
 
 - [Permission review and role editing examples](apps/next/identity-demos.jsx)
-- [Governance components and PageOutline](https://noxfabricai.github.io/nf-ui/#PolicyEditor)
+- [Governance components and PageOutline](https://noxfabricai.github.io/nf-ui/reference.html#PolicyEditor)

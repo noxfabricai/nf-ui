@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "docs": "node docs/generate.mjs && vite build docs --base ./ --outDir ../dist/docs --emptyOutDir && vite build --base ./ --outDir dist/docs/console && vite build docs --ssr page.jsx --outDir ../dist/server --emptyOutDir && node docs/prerender.mjs"
+    "docs": "node docs/generate.mjs && vite build docs --base ./ --outDir ../dist/docs --emptyOutDir && vite build --base ./ --outDir dist/docs/console && vite build docs --ssr server.jsx --outDir ../dist/server --emptyOutDir && node docs/prerender.mjs"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6",

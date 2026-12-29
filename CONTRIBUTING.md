@@ -31,7 +31,7 @@ npm run check
 
 The workspace contains the UI package, SDK, CLI, a Vite demo and a Next.js
 demo. `npm run check` runs unit tests and builds the package and both demo apps.
-`npm run docs` builds the static reference. For browser checks, install Chromium
+`npm run docs` builds the landing page and the static reference (`reference.html`). For browser checks, install Chromium
 with `npx playwright install chromium --only-shell` and run
 `npm run test:browser`. Inspect the [Vite](apps/vite) and [Next.js](apps/next)
 examples when changing a rendered component.

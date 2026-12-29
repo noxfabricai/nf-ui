@@ -82,7 +82,7 @@ for (const [route, zone] of [
 for (const theme of ["light", "dark"])
   test(`banners stay readable at 375px in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/docs/#ServiceAnnouncements");
+    await page.goto("/docs/reference.html#ServiceAnnouncements");
     const preview = page.locator("#ServiceAnnouncements .preview");
     await preview.scrollIntoViewIfNeeded();
     await setTheme(page, theme);

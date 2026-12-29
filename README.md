@@ -17,15 +17,15 @@ Engineered by [NoxFabric](https://noxfabric.com/?ref=github)
 
 nf-ui is NoxFabric’s React design system for cloud consoles and developer tools. It pairs typed components with scoped CSS variables so a dense log table and a resource detail view can share the same typography, colors and spacing.
 
-[Documentation](https://noxfabricai.github.io/nf-ui/) · [Playgrounds](#playgrounds) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Changelog](CHANGELOG.md)
+[Website](https://noxfabricai.github.io/nf-ui/) · [Documentation](https://noxfabricai.github.io/nf-ui/reference.html) · [Playgrounds](#playgrounds) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Changelog](CHANGELOG.md)
 
 ## Playgrounds
 
 Change the data, theme and density of these components in your browser, then copy the code.
 
-- [Log playground](https://noxfabricai.github.io/nf-ui/#Log-playground): follow a stream, search it and open a record.
-- [Trace playground](https://noxfabricai.github.io/nf-ui/#Trace-playground): see nested and failed spans on one time scale.
-- [Diff playground](https://noxfabricai.github.io/nf-ui/#Diff-playground): compare two configurations with secrets masked.
+- [Log playground](https://noxfabricai.github.io/nf-ui/reference.html#Log-playground): follow a stream, search it and open a record.
+- [Trace playground](https://noxfabricai.github.io/nf-ui/reference.html#Trace-playground): see nested and failed spans on one time scale.
+- [Diff playground](https://noxfabricai.github.io/nf-ui/reference.html#Diff-playground): compare two configurations with secrets masked.
 
 ## Compatibility
 
@@ -96,11 +96,11 @@ To add the source of a component without installing the package, add the registr
 npx shadcn@latest add @nf-ui/data-table
 ```
 
-The files go to `components/nf-ui`. Import `styles.css` from there once and wrap your console in `Theme`. The copies are yours to change, and later releases do not update them. The shadcn MCP server reads the same configuration, so a coding agent can find and add components. See the [registry guide](https://noxfabricai.github.io/nf-ui/#shadcn-registry).
+The files go to `components/nf-ui`. Import `styles.css` from there once and wrap your console in `Theme`. The copies are yours to change, and later releases do not update them. The shadcn MCP server reads the same configuration, so a coding agent can find and add components. See the [registry guide](https://noxfabricai.github.io/nf-ui/reference.html#shadcn-registry).
 
 ## Forms and console primitives
 
-Native [form controls](https://noxfabricai.github.io/nf-ui/#Field) work with HTML forms, server actions and form libraries. [Dialogs, notices, tabs, pagination and page structure](https://noxfabricai.github.io/nf-ui/#Dialog) are shared by the workflow components and available on their own. See the [package guide](packages/ui/README.md#forms).
+Native [form controls](https://noxfabricai.github.io/nf-ui/reference.html#Field) work with HTML forms, server actions and form libraries. [Dialogs, notices, tabs, pagination and page structure](https://noxfabricai.github.io/nf-ui/reference.html#Dialog) are shared by the workflow components and available on their own. See the [package guide](packages/ui/README.md#forms).
 
 ## Links and server tables
 
@@ -112,26 +112,26 @@ Translate library text, including accessible names, and show numbers and timesta
 
 ## Cost and usage
 
-Explain consumption with [UsageMeter and QuotaAlerts](https://noxfabricai.github.io/nf-ui/#UsageMeter), and investigate spend by service, region and project with [CostExplorer](https://noxfabricai.github.io/nf-ui/#CostExplorer). The host supplies the entries, enforces the limits and creates the exports. See the [package guide](packages/ui/README.md#cost-and-usage).
+Explain consumption with [UsageMeter and QuotaAlerts](https://noxfabricai.github.io/nf-ui/reference.html#UsageMeter), and investigate spend by service, region and project with [CostExplorer](https://noxfabricai.github.io/nf-ui/reference.html#CostExplorer). The host supplies the entries, enforces the limits and creates the exports. See the [package guide](packages/ui/README.md#cost-and-usage).
 
 ## Identity and governance
 
 Review privilege changes, inspect host authorization decisions, and manage policy, credentials, approval requests, and audit events. The host authorizes all writes, validates revisions, and supplies sanitized metadata.
 
-- [Permissions and roles](https://noxfabricai.github.io/nf-ui/#RoleEditor)
-- [Policy editing](https://noxfabricai.github.io/nf-ui/#PolicyEditor)
-- [Network allowlists](https://noxfabricai.github.io/nf-ui/#NetworkAllowlistEditor)
-- [API keys and secret history](https://noxfabricai.github.io/nf-ui/#ApiKeyManager)
-- [Audit and approval review](https://noxfabricai.github.io/nf-ui/#AuditLogExplorer)
+- [Permissions and roles](https://noxfabricai.github.io/nf-ui/reference.html#RoleEditor)
+- [Policy editing](https://noxfabricai.github.io/nf-ui/reference.html#PolicyEditor)
+- [Network allowlists](https://noxfabricai.github.io/nf-ui/reference.html#NetworkAllowlistEditor)
+- [API keys and secret history](https://noxfabricai.github.io/nf-ui/reference.html#ApiKeyManager)
+- [Audit and approval review](https://noxfabricai.github.io/nf-ui/reference.html#AuditLogExplorer)
 
 ## Observability and debugging
 
 | Workflow | Components |
 | --- | --- |
-| [Compare metric windows](https://noxfabricai.github.io/nf-ui/#TimeRangePicker) | TimeRangePicker, ChartPanel, MetricsExplorer |
-| [Investigate a service](https://noxfabricai.github.io/nf-ui/#ServiceTopology) | ServiceTopology, TraceWaterfall, LiveLogViewer |
-| [Inspect a delivery](https://noxfabricai.github.io/nf-ui/#MessageInspector) | EventTimeline, JSONInspector, MessageInspector |
-| [Evaluate notifications](https://noxfabricai.github.io/nf-ui/#AlertRuleEditor) | AlertRuleEditor |
+| [Compare metric windows](https://noxfabricai.github.io/nf-ui/reference.html#TimeRangePicker) | TimeRangePicker, ChartPanel, MetricsExplorer |
+| [Investigate a service](https://noxfabricai.github.io/nf-ui/reference.html#ServiceTopology) | ServiceTopology, TraceWaterfall, LiveLogViewer |
+| [Inspect a delivery](https://noxfabricai.github.io/nf-ui/reference.html#MessageInspector) | EventTimeline, JSONInspector, MessageInspector |
+| [Evaluate notifications](https://noxfabricai.github.io/nf-ui/reference.html#AlertRuleEditor) | AlertRuleEditor |
 
 The same window can drive a chart, a log subscription and a trace query. Use epoch milliseconds with an inclusive start and exclusive end. Persist resolved boundaries so a shared link opens the original window.
 
@@ -147,7 +147,7 @@ Use stable IDs for events, spans and log entries. Keep authorization and sensiti
 
 ## Collections and workspaces
 
-The [interactive reference](https://noxfabricai.github.io/nf-ui/#DataTable) includes prop contracts, working controls and typed examples for all 73 components.
+The [interactive reference](https://noxfabricai.github.io/nf-ui/reference.html#DataTable) includes prop contracts, working controls and typed examples for all 73 components.
 
 | Workflow | Components |
 | --- | --- |
@@ -194,11 +194,11 @@ Use the [agent index](https://noxfabricai.github.io/nf-ui/llms.txt) for discover
 
 Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds. Then run `npm run docs`, `npx playwright install chromium --only-shell` and `npm run test:browser` to exercise the production console, docs and Next.js examples in Chromium. `npm run test:registry` installs the shadcn registry into a clean Vite app and a clean Next.js app.
 
-Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
+Run `npm run docs` to build the landing page, the static reference (`reference.html`) and the console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
 
-Run `npm run bench` to measure the data components at documented sizes. It saves the medians for the [performance page](https://noxfabricai.github.io/nf-ui/#Performance), so commit the result only when you mean to publish it.
+Run `npm run bench` to measure the data components at documented sizes. It saves the medians for the [performance page](https://noxfabricai.github.io/nf-ui/reference.html#Performance), so commit the result only when you mean to publish it.
 
-Run `npm run sizes` to see the [bundle size](https://noxfabricai.github.io/nf-ui/#Bundle-size) of every export. `npm run check` fails when one is over its budget in `packages/bundle-budgets.json`. Import less first. If the growth is worth it, run `npm run sizes -- --write` and explain the new budget in the pull request.
+Run `npm run sizes` to see the [bundle size](https://noxfabricai.github.io/nf-ui/reference.html#Bundle-size) of every export. `npm run check` fails when one is over its budget in `packages/bundle-budgets.json`. Import less first. If the growth is worth it, run `npm run sizes -- --write` and explain the new budget in the pull request.
 
 ## Upgrades
 

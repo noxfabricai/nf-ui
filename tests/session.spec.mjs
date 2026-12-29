@@ -178,7 +178,7 @@ for (const theme of ["light", "dark"])
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/docs/#SessionGuard");
+    await page.goto("/docs/reference.html#SessionGuard");
     const preview = page.locator("#SessionGuard .preview");
     await setTheme(page, theme);
     await installContrast(page);

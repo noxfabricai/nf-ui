@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("role edits preserve inherited and unavailable cells and require privilege review", async ({
   page,
 }) => {
-  await page.goto("/docs/#RoleEditor");
+  await page.goto("/docs/reference.html#RoleEditor");
   const example = page.locator("#RoleEditor .preview");
   await expect(
     example.getByText("Inherited grant", { exact: true }),
@@ -38,7 +38,7 @@ test("role edits preserve inherited and unavailable cells and require privilege 
 test("access inspector distinguishes a host deny from an unknown decision", async ({
   page,
 }) => {
-  await page.goto("/docs/#EffectiveAccessInspector");
+  await page.goto("/docs/reference.html#EffectiveAccessInspector");
   const example = page.locator("#EffectiveAccessInspector .preview");
   const inspector = example.getByRole("region", { name: "Effective access" });
   await expect(inspector.getByText("Denied", { exact: true })).toBeVisible();
@@ -72,7 +72,7 @@ for (const route of ["/", "/classic"]) {
 test("the matrix example edits permissions and can be read-only", async ({
   page,
 }) => {
-  await page.goto("/docs/#PermissionsMatrix");
+  await page.goto("/docs/reference.html#PermissionsMatrix");
   const example = page.locator("#PermissionsMatrix .preview");
   const write = example.getByLabel("Webhooks · Write");
   await write.selectOption("granted");

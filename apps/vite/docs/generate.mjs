@@ -11,13 +11,14 @@ const typography = {
 };
 const tokens = { ...defaults, typography };
 const base = "https://noxfabricai.github.io/nf-ui/";
+const reference = base + "reference.html";
 const catalogData = {
   ...catalog,
   version: pkg.version,
   tokens: base + "tokens.json",
   components: catalog.components.map((c) => ({
     ...c,
-    url: base + "#" + c.name,
+    url: reference + "#" + c.name,
     propsType: c.name + "Props",
   })),
 };
@@ -40,6 +41,7 @@ const links = [
   ...["components.json", "tokens.json", "llms-full.txt"].map(
     (f) => "- [" + f + "](" + base + f + ")",
   ),
+  "- [Component reference](" + reference + ")",
   "- [Instructions](https://github.com/noxfabricai/nf-ui/blob/main/AGENTS.md)",
   "- [Interactive console](" + base + "console/)",
   "- [shadcn registry](" + base + "r/registry.json): " + base + "r/{name}.json",
@@ -139,6 +141,37 @@ writeFileSync(
 writeFileSync(
   "docs/generated.json",
   JSON.stringify({ tokens, catalog: catalogData, sizes: await measure() }),
+);
+// The landing page needs little of the catalog, so it gets its own small file.
+const names = (category) =>
+  catalog.components.filter((c) => c.category === category).map((c) => c.name);
+const collections = [
+  "DataTable",
+  "FilterBuilder",
+  "SavedViews",
+  "ResourceTree",
+  "ResourcePicker",
+  "ComparisonTable",
+  "BulkActionBar",
+  "CommandPalette",
+];
+const unknown = collections.filter(
+  (name) => !catalog.components.some((c) => c.name === name),
+);
+if (unknown.length) throw Error("Not in the catalog: " + unknown.join(", "));
+writeFileSync(
+  "docs/landing/site.json",
+  JSON.stringify({
+    version: pkg.version,
+    components: catalog.components.length,
+    groups: {
+      Observability: names("Observability"),
+      Collections: collections,
+      Lifecycle: names("Lifecycle"),
+      Identity: names("Identity"),
+      Billing: names("Billing"),
+    },
+  }),
 );
 for (const [family, file] of [
   ["instrument-sans", "@fontsource-variable/instrument-sans"],

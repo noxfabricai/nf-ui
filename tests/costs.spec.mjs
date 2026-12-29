@@ -8,7 +8,7 @@ const button = (scope, name) =>
 const select = (scope, name) =>
   scope.getByRole("combobox", { name, exact: true });
 const preview = async (page, name) => {
-  await page.goto("/docs/#" + name);
+  await page.goto("/docs/reference.html#" + name);
   const el = page.locator("#" + name + " .preview");
   await el.scrollIntoViewIfNeeded();
   return el;

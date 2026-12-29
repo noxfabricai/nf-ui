@@ -4,12 +4,12 @@ const open = async (page, id) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto("/docs/#" + id);
+  await page.goto("/docs/reference.html#" + id);
   return { section: page.locator("#" + id), errors };
 };
 
 test("the landing section links to every playground", async ({ page }) => {
-  await page.goto("/docs/");
+  await page.goto("/docs/reference.html");
   const overview = page.locator("#Overview");
   for (const [name, id] of [
     ["Log playground", "Log-playground"],

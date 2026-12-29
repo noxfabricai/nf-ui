@@ -288,7 +288,7 @@ for (const theme of ["light", "dark"])
       page,
     }) => {
       await page.setViewportSize({ width: 375, height: 800 });
-      await page.goto("/docs/#ShortcutManager");
+      await page.goto("/docs/reference.html#ShortcutManager");
       await setTheme(page, theme);
       await page.evaluate((value) => {
         document.querySelector(".site").dataset.density = value;
