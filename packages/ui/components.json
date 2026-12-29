@@ -2094,10 +2094,10 @@
       "category": "Identity",
       "boundary": "client",
       "useWhen": "Select named API credential scopes.",
-      "description": "Provide authorized scope choices and manage the selection in the host.",
-      "example": "<ScopePicker scopes={[{id:\"read\",label:\"Read events\"}]} selected={[]} onChange={()=>{}} />",
+      "description": "Provide authorized scope choices and manage the selection in the host. A scope can have a description, and scopes with the same group are listed together. Select all leaves selected IDs that are not among the choices as they are.",
+      "example": "<ScopePicker scopes={[{id:\"read\",label:\"Read events\",description:\"See messages and attempts.\",group:\"Events\"}]} selected={[]} onChange={()=>{}} />",
       "props": {
-        "scopes": "Choice[]",
+        "scopes": "ScopeChoice[]",
         "selected": "string[]",
         "onChange": "Selection callback",
         "disabled": "boolean",
@@ -2120,7 +2120,7 @@
       "example": "<ApiKeyManager keys={[]} environments={[]} scopes={[]} onCreate={async()=>({secret:\"demo\"})} onRotate={async()=>({secret:\"demo\"})} onRevoke={async()=>{}} />",
       "props": {
           "keys": "ApiKeyRecord[]",
-          "scopes": "Choice[]",
+          "scopes": "ScopeChoice[]",
           "environments": "Choice[]",
           "onCreate": "Host creation callback",
           "onRotate": "Host rotation callback",

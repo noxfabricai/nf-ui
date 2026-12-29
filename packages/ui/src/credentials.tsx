@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import * as english from "./catalog.js";
+import { LiveMessage } from "./live-message.js";
 import { Timestamp, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
@@ -13,8 +14,14 @@ import { rootAttributes, type RootProps } from "./root.js";
 import { secretDialog } from "./shared-messages.js";
 
 type Choice = { id: string; label: string };
+export type ScopeChoice = Choice & {
+  /** One short sentence on what the scope allows. */
+  description?: string;
+  /** Scopes with the same group are listed together under this heading. */
+  group?: string;
+};
 export type ScopePickerProps = RootProps & {
-  scopes: Choice[];
+  scopes: ScopeChoice[];
   selected: string[];
   onChange: (scopes: string[]) => void;
   disabled?: boolean;
@@ -29,26 +36,78 @@ export function ScopePicker({
   ...host
 }: ScopePickerProps) {
   const { t } = useCopy("ScopePicker", english.ScopePicker, messages);
+  const id = useId();
+  const all = useRef<HTMLInputElement>(null);
+  const chosen = scopes.filter((s) => selected.includes(s.id)).length;
+  const some = chosen > 0 && chosen < scopes.length;
+  useEffect(() => {
+    if (all.current) all.current.indeterminate = some;
+  }, [some]);
+  const groups = new Map<string, ScopeChoice[]>();
+  for (const scope of scopes) {
+    const group = scope.group ?? "";
+    groups.set(group, [...(groups.get(group) ?? []), scope]);
+  }
   return (
     <fieldset
       disabled={disabled}
-      {...rootAttributes(host, "scope-picker", "nf-row")}
+      {...rootAttributes(host, "scope-picker", "nf-scopes")}
     >
-      <legend>{t("label")}</legend>
-      {scopes.map((scope) => (
-        <Checkbox
-          key={scope.id}
-          label={scope.label}
-          checked={selected.includes(scope.id)}
-          onChange={(e) =>
-            onChange(
-              e.target.checked
-                ? [...selected, scope.id]
-                : selected.filter((id) => id !== scope.id),
-            )
-          }
-        />
-      ))}
+      <legend className="nf-field-label">{t("label")}</legend>
+      <div className="nf-scopes-box">
+        {scopes.length ? (
+          <div className="nf-scopes-head">
+            <Checkbox
+              ref={all}
+              label={t("selectAll")}
+              checked={chosen === scopes.length}
+              onChange={() => {
+                // The host can keep scopes that are not among the choices.
+                const others = selected.filter(
+                  (id) => !scopes.some((s) => s.id === id),
+                );
+                onChange(
+                  chosen === scopes.length
+                    ? others
+                    : [...others, ...scopes.map((s) => s.id)],
+                );
+              }}
+            />
+            <LiveMessage className="nf-supporting">
+              {t("selected", { count: chosen, total: scopes.length })}
+            </LiveMessage>
+          </div>
+        ) : (
+          <div className="nf-supporting">{t("empty")}</div>
+        )}
+        {[...groups].map(([group, choices], i) => (
+          <div
+            key={group}
+            role={group ? "group" : undefined}
+            aria-labelledby={group ? id + "-" + i : undefined}
+            className="nf-scope-group"
+          >
+            {group && <strong id={id + "-" + i}>{group}</strong>}
+            <div>
+              {choices.map((scope) => (
+                <Checkbox
+                  key={scope.id}
+                  label={scope.label}
+                  hint={scope.description}
+                  checked={selected.includes(scope.id)}
+                  onChange={(e) =>
+                    onChange(
+                      e.target.checked
+                        ? [...selected, scope.id]
+                        : selected.filter((id) => id !== scope.id),
+                    )
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </fieldset>
   );
 }
@@ -100,7 +159,7 @@ export type ApiKeyDraft = {
 };
 export type ApiKeyManagerProps = RootProps & {
   keys: ApiKeyRecord[];
-  scopes: Choice[];
+  scopes: ScopeChoice[];
   environments: Choice[];
   /** Optional host restrictions. Existing required fields remain required. */
   creationPolicy?: {

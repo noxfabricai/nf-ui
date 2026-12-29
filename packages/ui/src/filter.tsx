@@ -3,6 +3,8 @@ import { useId, useState, useEffect } from "react";
 import * as english from "./catalog.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
+import { IconButton } from "./editor-parts.js";
+import { Select, TextInput } from "./forms.js";
 import { Button } from "./primitives.js";
 import {
   formatFilter,
@@ -35,10 +37,10 @@ export function PredicateEditor({
   const blank: Filter = { field: "", operator: ":", value: "" };
   if ("children" in node)
     return (
-      <fieldset className="nf-stack">
+      <fieldset className="nf-conditions">
         <legend>
           {t("match")}{" "}
-          <select
+          <Select
             aria-label={t("groupOperator")}
             value={node.join}
             onChange={(e) =>
@@ -47,10 +49,10 @@ export function PredicateEditor({
           >
             <option value="AND">{t("and")}</option>
             <option value="OR">{t("or")}</option>
-          </select>
+          </Select>
         </legend>
         {node.children.map((c, i) => (
-          <div className="nf-row" key={i}>
+          <div className="nf-condition" key={i}>
             <PredicateEditor
               node={c}
               fields={fields}
@@ -63,21 +65,22 @@ export function PredicateEditor({
                 })
               }
             />
-            <Button
-              aria-label={t("removeCondition", { number: i + 1 })}
+            <IconButton
+              icon="remove"
+              tip={t("removeCondition", { number: i + 1 })}
+              label={t("removeCondition", { number: i + 1 })}
               onClick={() =>
                 change({
                   ...node,
                   children: node.children.filter((_, j) => j !== i),
                 })
               }
-            >
-              ×
-            </Button>
+            />
           </div>
         ))}
         <div className="nf-row">
           <Button
+            size="small"
             onClick={() =>
               change({ ...node, children: [...node.children, blank] })
             }
@@ -85,6 +88,7 @@ export function PredicateEditor({
             {t("addCondition")}
           </Button>
           <Button
+            size="small"
             onClick={() =>
               change({
                 ...node,
@@ -98,8 +102,8 @@ export function PredicateEditor({
       </fieldset>
     );
   return (
-    <>
-      <select
+    <div className="nf-condition-fields">
+      <Select
         aria-label={t("field")}
         value={node.field}
         onChange={(e) =>
@@ -110,8 +114,8 @@ export function PredicateEditor({
         {Object.keys(fields).map((k) => (
           <option key={k}>{k}</option>
         ))}
-      </select>
-      <select
+      </Select>
+      <Select
         aria-label={t("operator")}
         value={node.operator}
         onChange={(e) =>
@@ -126,13 +130,13 @@ export function PredicateEditor({
         ).map((o) => (
           <option key={o}>{o}</option>
         ))}
-      </select>
-      <input
+      </Select>
+      <TextInput
         aria-label={t("value")}
         value={node.value}
         onChange={(e) => change({ ...node, value: e.target.value })}
       />
-    </>
+    </div>
   );
 }
 export type FilterBuilderProps = RootProps & {

@@ -26,6 +26,54 @@ test("policy keeps unsupported clauses in JSON and confirms wildcard grants", as
   await expect(el.getByRole("alert")).toContainText("syntax");
 });
 
+test("policy values are chips that keep typed text and point to empty fields", async ({
+  page,
+}) => {
+  const el = await preview(page, "PolicyEditor");
+  const first = el.getByRole("group", { name: "Statement 1" });
+  const actions = first.getByRole("textbox", { name: "Actions" });
+  await actions.fill("logs:read, logs:write,");
+  await button(first, "Remove events:read").click();
+  await expect(actions).toBeFocused();
+  await actions.press("Backspace");
+  await expect(button(first, "Remove logs:write")).toHaveCount(0);
+  // Text without Enter is kept, and the click still reaches the button.
+  await actions.fill("metrics:read");
+  await button(el, "Add statement").click();
+  await expect(button(first, "Remove metrics:read")).toBeVisible();
+  const third = el.getByRole("group", { name: "Statement 3" });
+  await expect(third.getByLabel("Effect")).toBeFocused();
+  await button(el, "Apply policy").click();
+  const empty = third.getByRole("textbox", { name: "Actions" });
+  await expect(empty).toBeFocused();
+  await expect(empty).toHaveAccessibleDescription(/Add at least one value/);
+  await button(third, "Remove statement").click();
+  await expect(
+    button(el.getByRole("group", { name: "Statement 2" }), "Remove statement"),
+  ).toBeFocused();
+  await button(el, "Apply policy").click();
+  await button(el, "JSON").click();
+  await expect(el.getByLabel("Policy JSON")).toHaveValue(
+    /"events:replay",\s+"logs:read",\s+"metrics:read"/,
+  );
+});
+
+test("scopes are grouped, described and selected together", async ({ page }) => {
+  const el = await preview(page, "ScopePicker");
+  const all = el.getByRole("checkbox", { name: "Select all" });
+  await expect(el).toContainText("1 of 4 selected");
+  await expect(all).toBeChecked({ indeterminate: true });
+  await expect(
+    el
+      .getByRole("group", { name: "Endpoints" })
+      .getByRole("checkbox", { name: "Read endpoints" }),
+  ).toHaveAccessibleDescription("List endpoints and their health.");
+  await all.press("Space");
+  await expect(el).toContainText("4 of 4 selected");
+  await all.press("Space");
+  await expect(el).toContainText("0 of 4 selected");
+});
+
 test("allowlist normalizes prefixes and blocks overlaps before confirmation", async ({
   page,
 }) => {
@@ -34,6 +82,19 @@ test("allowlist normalizes prefixes and blocks overlaps before confirmation", as
   await ranges.fill("192.0.2.5/24\n192.0.2.0/25");
   await button(el, "Preview ranges").click();
   await expect(el.getByRole("alert")).toContainText("Overlapping");
+  await expect(button(el, "Confirm allowlist")).toBeDisabled();
+  await ranges.fill("192.0.2.0/24\n300.1.1.1\n10.0.0.0/99");
+  await button(el, "Preview ranges").click();
+  await expect(ranges).toHaveAccessibleDescription(
+    /Line 2 · IPv4 octets must be.*Line 3 · Prefix is out of range/,
+  );
+  const list = el.getByRole("list", { name: "IPv4 and IPv6 ranges" });
+  await expect(list.getByRole("listitem")).toHaveText([
+    "192.0.2.0/24Unchanged",
+    /^300\.1\.1\.1.*Error$/,
+    /^10\.0\.0\.0\/99.*Error$/,
+    "2001:db8::/48Removed",
+  ]);
   await expect(button(el, "Confirm allowlist")).toBeDisabled();
   await ranges.fill("2001:0db8::42/64\n0.0.0.0/0");
   await button(el, "Preview ranges").click();

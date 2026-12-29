@@ -34,6 +34,25 @@ test("wizard validates, keeps values, drops secrets from drafts and creates once
   await expect(el).toContainText("$24 / month");
   await button(el, "Create resource").click();
   await expect(el).toContainText("Resource created");
+  await expect(el.getByRole("group", { name: "Resource created" })).toBeFocused();
+});
+
+test("wizard marks its steps, continues on Enter and moves the focus", async ({
+  page,
+}) => {
+  const el = await demo(page, "ResourceWizard");
+  const steps = el.getByRole("listitem");
+  await expect(steps).toHaveText(["1Basics", "2Review not started"]);
+  await el.getByLabel("Name").press("Enter");
+  await expect(el.getByLabel("Name")).toBeFocused();
+  await expect(el.getByLabel("Name")).toHaveAttribute("aria-invalid", "true");
+  await el.getByLabel("Name").fill("api");
+  await el.getByLabel("Name").press("Enter");
+  await expect(el.getByRole("group", { name: "Review" })).toBeFocused();
+  await expect(steps).toHaveText(["Basics done", "2Review"]);
+  await expect(steps.nth(1)).toHaveAttribute("aria-current", "step");
+  await button(el, "Back").click();
+  await expect(el.getByRole("group", { name: "Basics" })).toBeFocused();
 });
 
 test("key-value rows keep focus when reordered", async ({ page }) => {
@@ -43,6 +62,10 @@ test("key-value rows keep focus when reordered", async ({ page }) => {
   await expect(el.getByLabel("Key 2")).toHaveValue("REGION");
   await button(el, "Add entry").press("Enter");
   await expect(el.getByLabel("Key 3")).toBeFocused();
+  await expect(el.getByTitle("Remove")).toHaveCount(3);
+  for (let row = 3; row; row--) await button(el, "Remove row 1").press("Enter");
+  await expect(el.getByText("No entries")).toBeVisible();
+  await expect(button(el, "Add entry")).toBeFocused();
 });
 
 test("configuration keeps unknown fields and reports the parse position", async ({
@@ -56,6 +79,24 @@ test("configuration keeps unknown fields and reports the parse position", async 
   await source.fill("a: 1\na: 2");
   await expect(el.getByRole("alert")).toContainText("line 2");
   await expect(button(el, "Form")).toBeDisabled();
+  await expect(el.locator(".nf-code-gutter mark")).toHaveText("2");
+  await source.fill("a: 1");
+  await button(el, "JSON").click();
+  const json = el.getByLabel("JSON configuration");
+  const lines = Array.from({ length: 40 }, (_, i) => `  "k${i}": ${i},`);
+  lines[30] = "  k30: 30,";
+  await json.fill("{\n" + lines.join("\n") + "\n}");
+  await expect(el.getByRole("alert")).toHaveText(
+    "JSON syntax error at line 32, column 3",
+  );
+  await expect(el.locator(".nf-code-gutter mark")).toHaveText("32");
+  // The numbers follow the text.
+  await json.evaluate((node) => (node.scrollTop = 300));
+  await expect
+    .poll(() =>
+      el.locator(".nf-code-gutter").evaluate((node) => node.scrollTop),
+    )
+    .toBe(300);
 });
 
 test("diff masks secrets and rollback requires a reviewed plan", async ({
@@ -165,12 +206,14 @@ test("dependency graph zooms and rules report matches, in dark compact", async (
   await button(page, "Switch to compact").click();
   el = await demo(page, "RulesEditor");
   await button(el, "Add rule").click();
-  await expect(el.getByLabel("Rule 2 name")).toBeFocused();
+  await expect(el.getByLabel("Rule 3 name")).toBeFocused();
   const sample = el.getByLabel("Sample input");
   await sample.fill('{"to":"a@example.com","size":2000}');
   await button(el, "Evaluate sample").click();
   await expect(el).toContainText("Action · hold");
   await expect(el.getByText("Overlapping match")).toHaveCount(2);
+  await expect(el).toContainText("Matched rules · Large message, Rule 3");
+  await expect(button(el, "Evaluate sample")).toBeFocused();
   await sample.fill("nope");
   await button(el, "Evaluate sample").click();
   await expect(el.getByRole("alert")).toBeVisible();

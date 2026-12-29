@@ -379,6 +379,10 @@ export const ResourceWizard = /* @__PURE__ */ (() =>
     draftFailed: "Draft could not be saved.",
     draftNotCleared: "Created, but the stored draft could not be cleared.",
     failed: "Creation failed. Review your settings and retry.",
+    done: "done",
+    upcoming: "not started",
+    yes: "Yes",
+    no: "No",
   }) as const)();
 export const KeyValueEditor = {
   duplicate: "Duplicate key",
@@ -393,6 +397,12 @@ export const KeyValueEditor = {
   removeRow: "Remove row {number}",
   remove: "Remove",
   add: "Add entry",
+  keyHeading: "Key",
+  valueHeading: "Value",
+  up: "Move up",
+  down: "Move down",
+  empty: "No entries",
+  emptyHint: "Add an entry to set the first key and value.",
 } as const;
 export const ConfigurationEditor = /* @__PURE__ */ (() =>
   ({
@@ -522,6 +532,15 @@ export const RulesEditor = /* @__PURE__ */ (() =>
     evaluate: "Evaluate sample",
     result: "Action · {action}",
     failed: "Could not evaluate the input.",
+    if: "If",
+    up: "Move up",
+    down: "Move down",
+    empty: "No rules",
+    emptyHint: "The default action applies to every input.",
+    resultLabel: "Result",
+    resultHint: "Evaluate a sample to see the action and the rules that match.",
+    matchedRules: "Matched rules · {rules}",
+    noMatch: "No rule matched, so the default action applies.",
   }) as const)();
 
 export const PermissionsMatrix = /* @__PURE__ */ (() =>
@@ -570,21 +589,25 @@ export const PolicyEditor = {
   effect: "Effect",
   allow: "allow",
   deny: "deny",
-  actions: "Actions (comma separated)",
-  resources: "Resources (comma separated)",
+  actions: "Actions",
+  resources: "Resources",
   remove: "Remove statement",
   add: "Add statement",
   openJson: "Open JSON to edit clauses that require JSON mode.",
   incomplete: "Each statement requires an effect, actions and resources.",
-  syntax: "Check JSON syntax.",
+  syntax: "Check the JSON syntax at line {line}.",
   unsupported: "This policy contains clauses that require JSON mode.",
-  emptyValues: "Actions and resources cannot be empty.",
+  emptyValues: "Add at least one value.",
   wildcard:
     "Wildcard grant · Review the actions and resources this rule can match.",
   wildcardReview:
     "This policy contains wildcard grants. Review their scope before applying.",
   confirmWildcard: "Confirm wildcard grants",
   apply: "Apply policy",
+  addHint: "Press Enter or comma to add a value.",
+  removeValue: "Remove {value}",
+  empty: "No statements",
+  emptyHint: "Add a statement to allow or deny actions on resources.",
 } as const;
 export const NetworkAllowlistEditor = /* @__PURE__ */ (() =>
   ({
@@ -597,11 +620,17 @@ export const NetworkAllowlistEditor = /* @__PURE__ */ (() =>
       "Unrestricted access · A /0 range allows every address in its IP family.",
     added: "Added · {ranges}",
     removed: "Removed · {ranges}",
-    normalized: "Normalized ranges · {ranges}",
-    none: "None",
+    normalized: "Saved as {ranges}",
+    none: "No ranges",
     confirm: "Confirm allowlist",
     confirmed: "Allowlist confirmed.",
     failed: "Could not save the allowlist. Try again.",
+    hint: "One address or CIDR range per line, such as 192.0.2.0/24 or 2001:db8::/48.",
+    lineError: "Line {line} · {error}",
+    rangeAdded: "Added",
+    rangeKept: "Unchanged",
+    rangeRemoved: "Removed",
+    rangeError: "Error",
   }) as const)();
 export const AuditLogExplorer = {
   actor: "Actor",
@@ -630,7 +659,12 @@ export const AuditLogExplorer = {
   sourceUnavailable: "Unavailable",
 } as const;
 
-export const ScopePicker = { label: "Scopes" } as const;
+export const ScopePicker = {
+  label: "Scopes",
+  selectAll: "Select all",
+  selected: "{count} of {total} selected",
+  empty: "No scopes available",
+} as const;
 export const ApiKeyManager = /* @__PURE__ */ (() =>
   ({
     missingAllowlist: "Add at least one allowed network.",

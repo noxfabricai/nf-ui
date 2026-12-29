@@ -12,6 +12,7 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **ConfirmDialog** accepts `submitOnEnter`, so that Enter in a field confirms, and `errorMessage` can be a function of the error. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **ChartPanel and MetricsExplorer** accept `isLoading`, and have a designed empty state. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **ServiceTopology** marks degraded and unhealthy services, from 1% and 5% failures. Set `health` on a service to decide it yourself. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **ScopePicker** shows a `description` for each scope and lists scopes with the same `group` together. It also shows how many are selected, and selects all of them at once. ApiKeyManager accepts the same scopes. `ScopeChoice` is a new type. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 
 ### Changed
 
@@ -31,11 +32,19 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **ServiceTopology** no longer repeats the services as buttons under the graph. Select them in the graph. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **DependencyGraph** fits the panel by default and runs down when it is narrow. "Reset zoom" returns to this size. Lines of a cycle are dashed and stay inside the canvas, and a legend explains the marks. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **New message keys** to translate are also in TimeRangePicker, ChartPanel, AlertRuleEditor, ServiceTopology and DependencyGraph. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **ResourceWizard** shows which steps are done, current and not started. Back is on the left, and Save draft and Continue are on the right. Enter in a field continues. The review shows Yes or No in place of true or false. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **ConfigurationEditor** has one control for Form, JSON and YAML, with the status at its right. The code view has line numbers and marks the line with the error. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **KeyValueEditor** has column headers, icon buttons with tooltips and an empty state. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **RulesEditor** reads as "If" conditions, "Then" action, and shows nested groups with a line. The sample and the result have labels, and the result names the rules that match. FilterBuilder shows groups of conditions in the same way. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **PolicyEditor** edits actions and resources as separate values instead of comma text. An empty field has its own error, and a JSON syntax error marks its line. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **NetworkAllowlistEditor** has a hint and line numbers, and says which lines are not valid. The preview lists each range as added, unchanged, removed or with its error. It now also appears when a range is not valid, and Confirm is not available then. The field is labelled "Network ranges". [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **More new message keys** are in all seven components. `added` and `removed` of NetworkAllowlistEditor now receive a number of ranges in `{ranges}`, and `normalized` receives one range. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **New message keys** to translate are in ChangePreview, DeploymentManager, DeleteDialog and ApprovalPanel. The `description` of DeleteDialog also receives `{resource}`. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **Website.** The [home page](https://noxfabricai.github.io/nf-ui/) now shows what the components do, with a walkthrough of a failed webhook. The component reference moved to [`reference.html`](https://noxfabricai.github.io/nf-ui/reference.html), and old links to its sections still work. The packages do not change. [#153](https://github.com/noxfabricai/nf-ui/issues/153)
 
 ### Accessibility corrections
 
+- **ResourceWizard** moves the focus to the new step, or to the first field with an error. **PolicyEditor** keeps the focus in the editor when a statement is removed, and moves it to an empty field. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **ChangePreview and ApprovalPanel** keep the focus when the button in use is disabled or removed after a failed or finished request. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **AlertRuleEditor** links each error to its field and moves the focus to the first one. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 
@@ -45,6 +54,7 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 
 ### Fixed
 
+- **ConfigurationEditor** reported the last line for some JSON syntax errors in Chrome and Firefox. It now reports the line and column of the error in every browser. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **ChartPanel** legends no longer look like keyboard keys. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 
 ## 0.9.0

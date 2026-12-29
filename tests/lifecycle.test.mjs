@@ -13,6 +13,10 @@ import {
   validateFields,
 } from "@noxfabric/ui/models";
 import { yamlCodec } from "@noxfabric/ui/yaml";
+import {
+  jsonErrorPosition,
+  lineAndColumn,
+} from "../packages/ui/dist/json-position.js";
 
 const node = (id, ...dependsOn) => ({ id, label: id, dependsOn });
 
@@ -87,6 +91,35 @@ test("identical predicates with different actions conflict", () => {
     [...ruleConflicts([rule("1", "x"), rule("2", "y"), rule("3", "x", "b")])],
     ["1", "2"],
   );
+});
+
+test("a JSON syntax error is found where the text stops being valid", () => {
+  for (const [text, line, column] of [
+    ["{", 1, 2],
+    ['{\n  "a": 1,\n  b: 2\n}', 3, 3],
+    ['{\n  "a": 1,\n}', 3, 1],
+    ['{\n  "a": 1\n  "b": 2\n}', 3, 3],
+    ['{"a": [1, 2}', 1, 12],
+    ['{"a": "x\ny"}', 1, 7],
+    ['{"a": 01}', 1, 8],
+    ["{} x", 1, 4],
+    ['{"a": 1\n\n\n', 1, 8],
+    ["", 1, 1],
+  ]) {
+    assert.throws(() => JSON.parse(text));
+    assert.deepEqual(
+      lineAndColumn(text, jsonErrorPosition(text)),
+      { line, column },
+      text,
+    );
+  }
+  // Every cut of a valid document is reported at its end.
+  const whole = '{"a":[true,null,{"b":-1.5e3}],"c":"\\u00e9\\n"}';
+  for (let end = 1; end < whole.length; end++) {
+    const at = jsonErrorPosition(whole.slice(0, end));
+    assert.ok(at > 0 && at <= end, whole.slice(0, end));
+  }
+  assert.equal(jsonErrorPosition("[".repeat(100000)), 100000);
 });
 
 test("yaml stays optional and reports the source position", () => {

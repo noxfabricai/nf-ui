@@ -12,9 +12,10 @@ import * as english from "./catalog.js";
 import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { Button } from "./primitives.js";
+import { Button, StatusIndicator } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
-import { TextArea } from "./forms.js";
+import { CodeArea, Segmented } from "./editor-parts.js";
+import { jsonErrorPosition, lineAndColumn } from "./json-position.js";
 import { FieldInputs } from "./provisioning.js";
 import {
   configurationDiff,
@@ -23,7 +24,11 @@ import {
   type ResourceField,
   type ResourceValues,
 } from "./lifecycle-models.js";
-import { configErrors, modelError } from "./model-messages.js";
+import {
+  configErrors,
+  modelError,
+  type LocalizableError,
+} from "./model-messages.js";
 import { rootAttributes, type RootProps } from "./root.js";
 
 type Config = Record<string, unknown>;
@@ -51,16 +56,13 @@ function parse(text: string, mode: Mode, yaml?: ConfigCodec): Config {
   if (mode === "JSON") {
     try {
       parsed = JSON.parse(text);
-    } catch (e) {
-      const message = (e as Error).message;
-      const position = Number(
-        message.match(/position (\d+)/)?.[1] ?? text.length,
+    } catch {
+      throw modelError(
+        Error,
+        configErrors,
+        "jsonSyntax",
+        lineAndColumn(text, jsonErrorPosition(text)),
       );
-      const lines = text.slice(0, position).split("\n");
-      throw modelError(Error, configErrors, "jsonSyntax", {
-        line: lines.length,
-        column: lines[lines.length - 1].length + 1,
-      });
     }
   } else parsed = yaml!.parse(text);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
@@ -128,31 +130,35 @@ export function ConfigurationEditor({
     );
     setMode(next);
   }
+  const invalid = !!problem || Object.keys(errors).length > 0;
+  const line = (problem as Partial<LocalizableError> | null)?.messageParams
+    ?.line;
+  const modes: Mode[] = yaml ? ["Form", "JSON", "YAML"] : ["Form", "JSON"];
   return (
     <div
       {...rootAttributes(
         host,
         "configuration-editor",
-        "nf-box nf-stack nf-life",
+        "nf-box nf-editor nf-life",
       )}
     >
-      <div className="nf-row">
-        {(yaml
-          ? (["Form", "JSON", "YAML"] as const)
-          : (["Form", "JSON"] as const)
-        ).map((name) => (
-          <Button
-            key={name}
-            aria-pressed={name === mode}
-            disabled={!!problem && name !== mode}
-            onClick={() => switchMode(name)}
-          >
-            {name === "Form" ? t("form") : name}
-          </Button>
-        ))}
-        <LiveMessage>
-          {t(dirty ? "modified" : "unchanged")} ·{" "}
-          {t(problem || Object.keys(errors).length ? "invalid" : "valid")}
+      <div className="nf-editor-head">
+        <Segmented
+          value={mode}
+          options={modes.map((name) => ({
+            value: name,
+            label: name === "Form" ? t("form") : name,
+            disabled: !!problem && name !== mode,
+          }))}
+          onChange={switchMode}
+        />
+        <LiveMessage className="nf-row">
+          <StatusIndicator status={dirty ? "info" : "neutral"}>
+            {t(dirty ? "modified" : "unchanged")}
+          </StatusIndicator>{" "}
+          <StatusIndicator status={invalid ? "danger" : "success"}>
+            {t(invalid ? "invalid" : "valid")}
+          </StatusIndicator>
         </LiveMessage>
       </div>
       {mode === "Form" ? (
@@ -164,31 +170,29 @@ export function ConfigurationEditor({
           choose={t("choose")}
         />
       ) : (
-        <>
-          <TextArea
-            code
+        <div className="nf-field">
+          <CodeArea
             aria-label={t("source", { format: mode })}
             value={source}
-            rows={10}
-            spellCheck={false}
+            errorLines={typeof line === "number" ? [line] : undefined}
             aria-invalid={!!problem}
-            aria-describedby={
-              problem || Object.keys(errors).length ? errorId : undefined
-            }
+            aria-describedby={invalid ? errorId : undefined}
             onChange={(e) => edit(e.target.value)}
           />
-          <div className="nf-stack" id={errorId}>
+          <div id={errorId}>
             {problem ? (
-              <span role="alert">{describe(problem)}</span>
+              <div role="alert" className="nf-field-error">
+                {describe(problem)}
+              </div>
             ) : (
               Object.entries(errors).map(([key, v]) => (
-                <span role="alert" key={key}>
+                <div role="alert" className="nf-field-error" key={key}>
                   {key} · {v}
-                </span>
+                </div>
               ))
             )}
           </div>
-        </>
+        </div>
       )}
     </div>
   );
