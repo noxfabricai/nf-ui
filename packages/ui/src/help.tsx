@@ -20,6 +20,7 @@ import {
 } from "./help-models.js";
 import { EmptyState, Notice, Panel } from "./layout.js";
 import { LinkButton, intercept } from "./links.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { safeHref } from "./collection-models.js";
@@ -247,9 +248,7 @@ export function HelpPanel({
         <div ref={page} className="nf-help-page">
           {children}
         </div>
-        <div role="status" className="nf-visually-hidden">
-          {news}
-        </div>
+        <LiveMessage className="nf-visually-hidden">{news}</LiveMessage>
         {open && (
           <Panel
             ref={panel}

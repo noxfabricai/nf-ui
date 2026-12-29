@@ -135,7 +135,13 @@ export function TraceWaterfall({
                   }}
                 />
               </span>
-              <code>{t("duration", { value: span.durationMs })}</code>
+              <code>
+                {t("duration", { value: span.durationMs })}
+                <span className="nf-visually-hidden">
+                  {" "}
+                  {t("offset", { value: +(span.start - start).toFixed(2) })}
+                </span>
+              </code>
             </button>
           ))}
         </div>

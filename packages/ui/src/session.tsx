@@ -13,6 +13,7 @@ import { Dialog } from "./dialog.js";
 import { formatDate } from "./format-message.js";
 import { Notice } from "./layout.js";
 import { LinkButton } from "./links.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { safeHref } from "./collection-models.js";
@@ -348,9 +349,7 @@ export function SessionGuard({
       {...rootAttributes(host, "session-guard", "nf-session")}
       onFocus={rememberWork}
     >
-      <div role="status" className="nf-visually-hidden">
-        {news}
-      </div>
+      <LiveMessage className="nf-visually-hidden">{news}</LiveMessage>
       {prompt}
     </div>
   );

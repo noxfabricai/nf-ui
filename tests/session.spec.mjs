@@ -14,7 +14,7 @@ const parts = (page) => {
   const region = page.getByRole("region", { name: "Session", exact: true });
   return {
     region,
-    news: region.locator(":scope > [role=status]"),
+    news: region.locator(":scope > [aria-live]"),
     banner: region.getByRole("group"),
     dialog: page.getByRole("dialog"),
     draft: page.getByRole("textbox", { name: "Description" }),

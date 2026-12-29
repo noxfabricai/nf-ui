@@ -10,6 +10,7 @@ import {
 import * as english from "./catalog.js";
 import { formatNumber } from "./format-message.js";
 import { isPlainClick, type LinkComponent } from "./links.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
@@ -629,12 +630,12 @@ function Operation({
   return (
     <div className="nf-box nf-row">
       <b>{job?.label || id}</b>
-      <span role="status">
+      <LiveMessage>
         {t(state ?? "connecting")}{" "}
         {state === "running" && job?.progress != null
           ? percent(Math.floor(job.progress / 10) * 10)
           : ""}
-      </span>
+      </LiveMessage>
       {state === "running" && (
         <progress aria-label={job?.label} value={job?.progress} max={100} />
       )}

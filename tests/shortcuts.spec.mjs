@@ -17,7 +17,7 @@ const parts = (page) => {
     region,
     ran: page.getByText(/^(Ran: |No shortcut was used)/),
     search: page.getByRole("textbox", { name: "Search" }),
-    news: region.locator(":scope > [role=status]"),
+    news: region.locator(":scope > [aria-live]"),
     row: (name) => region.getByRole("listitem", { name, exact: true }),
     change: (name) => button(region, "Change keys: " + name),
     reset: (name) => button(region, "Reset: " + name),

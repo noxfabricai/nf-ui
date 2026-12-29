@@ -110,7 +110,7 @@ test("native validation, FormData and reset work in the Pages Router", async ({
   await button(page, "Pause all").click();
   await button(page.getByRole("dialog"), "Pause endpoints").click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Endpoints paused" }),
+    page.locator("[aria-live]", { hasText: "Endpoints paused" }),
   ).toBeVisible();
   await expect(button(page, "Pause all")).toBeFocused();
 });
@@ -226,7 +226,7 @@ test("a toast waits while focused, then dismisses and restores focus", async ({
 }) => {
   await page.clock.install();
   const el = await preview(page, "Toast");
-  const status = el.getByRole("status");
+  const status = el.locator(".nf-toast [aria-live]");
   const pause = button(el, "Pause endpoint");
   await pause.click();
   await expect(status).toHaveText("Endpoint paused");
@@ -327,3 +327,23 @@ for (const route of ["/forms", "/forms-classic"])
       ).toBe(375);
     },
   );
+
+test("the form example sends the focus to the first error, then saves", async ({
+  page,
+}) => {
+  const el = await preview(page, "Field");
+  const url = el.getByRole("textbox", { name: "Endpoint URL" });
+  const save = button(el, "Save endpoint");
+  await save.press("Enter");
+  await expect(url).toBeFocused();
+  await url.fill("https://hooks.example.com");
+  await save.press("Enter");
+  await expect(el.getByRole("radio", { name: "All events" })).toBeFocused();
+  await expect(
+    el.getByRole("radiogroup", { name: "Events" }),
+  ).toHaveAccessibleDescription("Choose which events to send");
+  await page.keyboard.press("Space");
+  await el.getByRole("checkbox").check();
+  await save.press("Enter");
+  await expect(el.locator(".nf-toast")).toContainText("Order events saved");
+});

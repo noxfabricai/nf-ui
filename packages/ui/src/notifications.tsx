@@ -6,6 +6,7 @@ import { describeTime } from "./format-message.js";
 import { Checkbox, Select } from "./forms.js";
 import { EmptyState, Notice, Panel } from "./layout.js";
 import type { LinkComponent } from "./links.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { safeHref } from "./collection-models.js";
@@ -311,9 +312,7 @@ export function NotificationCenter({
       }
       footer={footer}
     >
-      <div role="status" className="nf-visually-hidden">
-        {news}
-      </div>
+      <LiveMessage className="nf-visually-hidden">{news}</LiveMessage>
       <div className="nf-notification-tools">
         <label htmlFor={id + "-group"}>{t("groupBy")}</label>
         <Select

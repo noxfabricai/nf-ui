@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createElement as h, createRef } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import * as ui from "@noxfabric/ui";
@@ -178,6 +180,16 @@ test("static primitives keep native attributes and hide decoration", () => {
   );
   assert.match(
     render(h(ui.Toast, { onDismiss() {} })),
-    /<span role="status"><\/span><\/div>$/,
+    /<div aria-live="polite" aria-atomic="true"><\/div><\/div>$/,
   );
+});
+
+test("announcements use the live region that screen readers do not skip", () => {
+  const source = fileURLToPath(new URL("../packages/ui/src/", import.meta.url));
+  for (const file of readdirSync(source).filter((f) => f.endsWith(".tsx")))
+    assert.doesNotMatch(
+      readFileSync(source + file, "utf8"),
+      /<div role="status" className="nf-visually-hidden"/,
+      file + " should use LiveMessage",
+    );
 });

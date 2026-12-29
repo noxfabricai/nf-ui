@@ -13,7 +13,7 @@ const parts = (page) => ({
   help: page.getByRole("complementary", { name: "Help", exact: true }),
   toggle: button(page, "Help"),
   timeout: page.getByRole("textbox", { name: "Statement timeout" }),
-  news: page.locator(".nf-help-layout > [role=status]"),
+  news: page.locator(".nf-help-layout > [aria-live]"),
   title: (name) => page.getByRole("heading", { name, exact: true }),
   tab: (name) => page.getByRole("tab", { name, exact: true }),
 });

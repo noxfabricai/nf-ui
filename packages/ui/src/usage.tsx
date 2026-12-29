@@ -10,6 +10,7 @@ import {
 import * as english from "./catalog.js";
 import { describeTime } from "./format-message.js";
 import { Notice } from "./layout.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, Skeleton, StatusIndicator } from "./primitives.js";
@@ -306,9 +307,7 @@ export function QuotaAlerts({
       aria-label={label ?? t("label")}
       {...rootAttributes(host, "quota-alerts", "nf-quota-alerts")}
     >
-      <div role="status" className="nf-visually-hidden">
-        {news}
-      </div>
+      <LiveMessage className="nf-visually-hidden">{news}</LiveMessage>
       {alerts.map(({ quota, status, title, remaining, overage }) => {
         const reset = text.reset(quota);
         return (

@@ -68,3 +68,20 @@ for (const route of ["/", "/classic"]) {
     ).toContainText("Explicit deny");
   });
 }
+
+test("the matrix example edits permissions and can be read-only", async ({
+  page,
+}) => {
+  await page.goto("/docs/#PermissionsMatrix");
+  const example = page.locator("#PermissionsMatrix .preview");
+  const write = example.getByLabel("Webhooks · Write");
+  await write.selectOption("granted");
+  await expect(write).toHaveValue("granted");
+  await write.press("Alt+ArrowDown");
+  await expect(example.getByLabel("Domains · Write")).toBeFocused();
+  await example.getByRole("switch", { name: "Read only" }).check();
+  await expect(example.getByRole("combobox")).toHaveCount(0);
+  await expect(
+    example.getByRole("row", { name: /^Webhooks/ }),
+  ).toContainText(/Explicit grant.*Explicit grant/);
+});

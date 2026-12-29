@@ -24,6 +24,13 @@
 
 - **DataTable** pin and resize controls are at least 24 by 24 pixels. They were 15 and 8 pixels wide. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
 - **DependencyGraph** includes the visible zoom level in the name of the button that resets it, so that speech input finds it. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+- **Announcements.** Orca did not read the messages of Toast, NotificationCenter and other components when more content appeared at the same time. They are now in an element with `aria-live="polite"` that has no `status` role. Tests that find a message with `getByRole("status")` need another query, such as its text. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+- **CommandPalette** announces its search field on opening, and the number of results. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+- **DataTable** announces a new sort order. The arrow in the header is no longer part of the name of the button. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+- **LiveLogViewer** announces that it paused when opening a record or scrolling pauses it. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+- **MetricsExplorer and ChartPanel** no longer announce the inspected values twice. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+- **ResourceTree** gives the position of each item among its siblings. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
+- **TraceWaterfall** includes the start of each span in its name, next to the duration. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
 
 ### Fixed
 

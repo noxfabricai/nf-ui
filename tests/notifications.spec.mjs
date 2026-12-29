@@ -16,7 +16,7 @@ const open = async (page, route = "/notifications") => {
   const region = page.getByRole("region", { name: "Notifications" });
   return {
     region,
-    news: region.locator(":scope > [role=status]"),
+    news: region.locator(":scope > [aria-live]"),
     items: region.getByRole("listitem"),
     fail: box(page, "Simulate save failure"),
     lag: box(region, "Read: Replication is behind"),

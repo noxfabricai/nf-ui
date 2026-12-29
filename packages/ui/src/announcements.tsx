@@ -13,6 +13,7 @@ import * as english from "./catalog.js";
 import { describeTime } from "./format-message.js";
 import { Notice } from "./layout.js";
 import { LinkButton, type LinkComponent } from "./links.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { safeHref } from "./collection-models.js";
@@ -153,9 +154,7 @@ export function ServiceAnnouncements({
       aria-label={label ?? t("label")}
       {...rootAttributes(host, "service-announcements", "nf-announcements")}
     >
-      <div role="status" className="nf-visually-hidden">
-        {news}
-      </div>
+      <LiveMessage className="nf-visually-hidden">{news}</LiveMessage>
       {visible.map((item, index) => {
         const { kind, state, severity } = item;
         const finished = isFinished(item);

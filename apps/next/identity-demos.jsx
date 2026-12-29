@@ -13,6 +13,7 @@ import {
   EffectiveAccessInspector,
   PermissionsMatrix,
   RoleEditor,
+  Switch,
 } from "@noxfabric/ui";
 
 const actions = [
@@ -39,6 +40,44 @@ const initial = [
   { id: "domains", label: "Domains", permissions: {} },
 ];
 
+/** The resources with the edited cells. */
+function withEdits(resources, edits) {
+  return resources.map((row) => ({
+    ...row,
+    permissions: {
+      ...row.permissions,
+      ...Object.fromEntries(
+        edits
+          .filter((edit) => edit.resourceId === row.id)
+          .map((edit) => [edit.actionId, { state: edit.state }]),
+      ),
+    },
+  }));
+}
+
+function MatrixDemo() {
+  const [resources, setResources] = useState(initial);
+  const [readOnly, setReadOnly] = useState(false);
+  return (
+    <div className="nf-stack">
+      <Switch
+        label="Read only"
+        checked={readOnly}
+        onChange={(event) => setReadOnly(event.target.checked)}
+      />
+      <PermissionsMatrix
+        actions={actions}
+        resources={resources}
+        onEdit={
+          readOnly
+            ? undefined
+            : (edit) => setResources((rows) => withEdits(rows, [edit]))
+        }
+      />
+    </div>
+  );
+}
+
 function RoleDemo() {
   const [resources, setResources] = useState(initial);
   const [revision, setRevision] = useState(1);
@@ -49,19 +88,7 @@ function RoleDemo() {
       resources={resources}
       actions={actions}
       onSave={async (edits) => {
-        setResources((previous) =>
-          previous.map((row) => ({
-            ...row,
-            permissions: {
-              ...row.permissions,
-              ...Object.fromEntries(
-                edits
-                  .filter((edit) => edit.resourceId === row.id)
-                  .map((edit) => [edit.actionId, { state: edit.state }]),
-              ),
-            },
-          })),
-        );
+        setResources((previous) => withEdits(previous, edits));
         setRevision((value) => value + 1);
       }}
     />
@@ -120,7 +147,7 @@ export function IdentityPreview({ name }) {
       ) : name === "EffectiveAccessInspector" ? (
         <InspectorDemo />
       ) : name === "PermissionsMatrix" ? (
-        <PermissionsMatrix actions={actions} resources={initial} />
+        <MatrixDemo />
       ) : (
         <GovernancePreview name={name} />
       )}
