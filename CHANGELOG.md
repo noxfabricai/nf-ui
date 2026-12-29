@@ -11,11 +11,13 @@
 - **Accessibility audit.** CI checks every component against the automated WCAG 2.2 A and AA rules of axe in both themes and densities, and checks that Tab reaches every control. [Accessibility](docs/accessibility.md) lists what was tested, how, and the known gaps. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
 - **shadcn registry.** Every component can be copied into an app with `npx shadcn add @nf-ui/<name>`, together with the files, the stylesheet and the theme variables it needs. It also works through the shadcn MCP server. [#62](https://github.com/noxfabricai/nf-ui/issues/62)
 - **Playgrounds.** The docs open with live playgrounds for LiveLogViewer, TraceWaterfall and DiffViewer. Change the data, theme and density, then copy the code. [#63](https://github.com/noxfabricai/nf-ui/issues/63)
+- **Bundle sizes.** The docs show what each component, each helper and the stylesheet add to an app. CI fails when one grows past its budget. [#64](https://github.com/noxfabricai/nf-ui/issues/64)
 
 ### Changed
 
 - **ResourceTree** renders 5,000 rows about twice as fast, and moves the focus between them several times faster. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
 - **LiveLogViewer** renders only the new records when a batch arrives. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
+- **Smaller imports.** Importing one component no longer brings code and text of unrelated ones. Button is 16% smaller with gzip, and DataTable is 19% smaller. [#64](https://github.com/noxfabricai/nf-ui/issues/64)
 
 ### Accessibility corrections
 

@@ -74,15 +74,16 @@ export const ComparisonTable = {
   unknown: "Unknown",
 } as const;
 
-export const FilterBuilder = {
-  ...conditions,
-  ...filterErrors,
-  query: "Query",
-  visual: "Visual",
-  filterQuery: "Filter query",
-  apply: "Apply filter",
-  clear: "Clear filters",
-} as const;
+export const FilterBuilder = /* @__PURE__ */ (() =>
+  ({
+    ...conditions,
+    ...filterErrors,
+    query: "Query",
+    visual: "Visual",
+    filterQuery: "Filter query",
+    apply: "Apply filter",
+    clear: "Clear filters",
+  }) as const)();
 export const SavedViews = {
   label: "Saved views",
   newView: "New view",
@@ -96,34 +97,36 @@ export const SavedViews = {
   saveFailed: "Unable to save views. Check storage access.",
 } as const;
 
-export const ResourcePicker = {
-  ...search,
-  find: "Find resources",
-  placeholder: "Search {scope}",
-  outsideScope: "Outside current scope:",
-  removeInvalid: "Remove invalid",
-  empty: "No matches",
-  previous: "Previous",
-  next: "Next",
-} as const;
+export const ResourcePicker = /* @__PURE__ */ (() =>
+  ({
+    ...search,
+    find: "Find resources",
+    placeholder: "Search {scope}",
+    outsideScope: "Outside current scope:",
+    removeInvalid: "Remove invalid",
+    empty: "No matches",
+    previous: "Previous",
+    next: "Next",
+  }) as const)();
 export const ResourceTree = {
   label: "Resources",
   failed: "Failed · Retry",
   loading: "Loading…",
   empty: "Empty",
 } as const;
-export const CommandPalette = {
-  ...search,
-  commands: "Commands",
-  recent: "Recent",
-  confirmTitle: "Confirm {command}?",
-  confirm: "Confirm action",
-  cancel: "Cancel",
-  searchCommands: "Search commands",
-  empty: "No commands found",
-  failed: "Command failed. Try again.",
-  close: "Close",
-} as const;
+export const CommandPalette = /* @__PURE__ */ (() =>
+  ({
+    ...search,
+    commands: "Commands",
+    recent: "Recent",
+    confirmTitle: "Confirm {command}?",
+    confirm: "Confirm action",
+    cancel: "Cancel",
+    searchCommands: "Search commands",
+    empty: "No commands found",
+    failed: "Command failed. Try again.",
+    close: "Close",
+  }) as const)();
 
 export const BulkActionBar = {
   confirmTitle: {
@@ -179,52 +182,55 @@ export const OperationsCenter = {
 } as const;
 export const PageOutline = { label: "On this page" } as const;
 
-export const TimeRangePicker = {
-  ...timeErrors,
-  period: "Period",
-  last15Minutes: "Last 15 minutes",
-  lastHour: "Last hour",
-  last6Hours: "Last 6 hours",
-  lastDay: "Last day",
-  last7Days: "Last 7 days",
-  absolute: "Absolute",
-  timeZone: "Time zone",
-  comparison: "Comparison",
-  none: "None",
-  previousPeriod: "Previous period",
-  custom: "Custom",
-  start: "Start",
-  end: "End",
-  comparisonStart: "Comparison start",
-  comparisonEnd: "Comparison end",
-  repeatedTimes: "Repeated local times",
-  firstOccurrence: "First occurrence",
-  secondOccurrence: "Second occurrence",
-  apply: "Apply range",
-} as const;
+export const TimeRangePicker = /* @__PURE__ */ (() =>
+  ({
+    ...timeErrors,
+    period: "Period",
+    last15Minutes: "Last 15 minutes",
+    lastHour: "Last hour",
+    last6Hours: "Last 6 hours",
+    lastDay: "Last day",
+    last7Days: "Last 7 days",
+    absolute: "Absolute",
+    timeZone: "Time zone",
+    comparison: "Comparison",
+    none: "None",
+    previousPeriod: "Previous period",
+    custom: "Custom",
+    start: "Start",
+    end: "End",
+    comparisonStart: "Comparison start",
+    comparisonEnd: "Comparison end",
+    repeatedTimes: "Repeated local times",
+    firstOccurrence: "First occurrence",
+    secondOccurrence: "Second occurrence",
+    apply: "Apply range",
+  }) as const)();
 
-export const ChartPanel = {
-  ...aggregations,
-  noSample: "No sample",
-  noSamples: "No samples in this period",
-  noSeries: "No matching series",
-  comparisonSeries: "{series} · comparison",
-  comparison: "Comparison",
-  showTable: "Show table",
-  /** @deprecated The button keeps the text of showTable in both states. */
-  hideTable: "Hide table",
-  inspect: "Inspect {chart}",
-  time: "Time",
-  comparisonTime: "Comparison time",
-  annotation: "Annotation",
-  partial: "Partial period",
-  outsidePeriod: "Outside this period",
-} as const;
-export const MetricsExplorer = {
-  ...aggregations,
-  aggregation: "Aggregation",
-  all: "All",
-} as const;
+export const ChartPanel = /* @__PURE__ */ (() =>
+  ({
+    ...aggregations,
+    noSample: "No sample",
+    noSamples: "No samples in this period",
+    noSeries: "No matching series",
+    comparisonSeries: "{series} · comparison",
+    comparison: "Comparison",
+    showTable: "Show table",
+    /** @deprecated The button keeps the text of showTable in both states. */
+    hideTable: "Hide table",
+    inspect: "Inspect {chart}",
+    time: "Time",
+    comparisonTime: "Comparison time",
+    annotation: "Annotation",
+    partial: "Partial period",
+    outsidePeriod: "Outside this period",
+  }) as const)();
+export const MetricsExplorer = /* @__PURE__ */ (() =>
+  ({
+    ...aggregations,
+    aggregation: "Aggregation",
+    all: "All",
+  }) as const)();
 export const AlertRuleEditor = {
   evaluation: "Evaluation",
   direction: "Direction",
@@ -337,24 +343,25 @@ export const ServiceTopology = {
   viewTraces: "View filtered traces",
 } as const;
 
-export const ResourceWizard = {
-  ...resourceFields,
-  noSteps: "No available steps",
-  review: "Review",
-  created: "Resource created",
-  estimatedCost: "Estimated cost",
-  back: "Back",
-  saveDraft: "Save draft",
-  continue: "Continue",
-  create: "Create resource",
-  draftVersion: "Draft version changed. Starting a new draft.",
-  draftRestored: "Draft restored. Re-enter sensitive fields.",
-  draftUnreadable: "Could not restore draft.",
-  draftSaved: "Draft saved without sensitive fields.",
-  draftFailed: "Draft could not be saved.",
-  draftNotCleared: "Created, but the stored draft could not be cleared.",
-  failed: "Creation failed. Review your settings and retry.",
-} as const;
+export const ResourceWizard = /* @__PURE__ */ (() =>
+  ({
+    ...resourceFields,
+    noSteps: "No available steps",
+    review: "Review",
+    created: "Resource created",
+    estimatedCost: "Estimated cost",
+    back: "Back",
+    saveDraft: "Save draft",
+    continue: "Continue",
+    create: "Create resource",
+    draftVersion: "Draft version changed. Starting a new draft.",
+    draftRestored: "Draft restored. Re-enter sensitive fields.",
+    draftUnreadable: "Could not restore draft.",
+    draftSaved: "Draft saved without sensitive fields.",
+    draftFailed: "Draft could not be saved.",
+    draftNotCleared: "Created, but the stored draft could not be cleared.",
+    failed: "Creation failed. Review your settings and retry.",
+  }) as const)();
 export const KeyValueEditor = {
   duplicate: "Duplicate key",
   key: "Key {number}",
@@ -369,16 +376,17 @@ export const KeyValueEditor = {
   remove: "Remove",
   add: "Add entry",
 } as const;
-export const ConfigurationEditor = {
-  ...resourceFields,
-  ...configErrors,
-  form: "Form",
-  modified: "Modified",
-  unchanged: "Unchanged",
-  valid: "Valid",
-  invalid: "Invalid",
-  source: "{format} configuration",
-} as const;
+export const ConfigurationEditor = /* @__PURE__ */ (() =>
+  ({
+    ...resourceFields,
+    ...configErrors,
+    form: "Form",
+    modified: "Modified",
+    unchanged: "Unchanged",
+    valid: "Valid",
+    invalid: "Invalid",
+    source: "{format} configuration",
+  }) as const)();
 export const DiffViewer = {
   unavailable:
     "Cannot compare this input. Supply smaller JSON objects without cycles.",
@@ -457,52 +465,55 @@ export const DependencyGraph = {
   textView: "Text view · {count} resources",
   relations: "depends on {dependencies}; used by {dependents}",
 } as const;
-export const RulesEditor = {
-  ...conditions,
-  rule: "Rule {number}",
-  ruleName: "Rule {number} name",
-  moveUp: "Move up {rule}",
-  moveDown: "Move down {rule}",
-  removeRule: "Remove {rule}",
-  remove: "Remove",
-  conflict: "Conflict",
-  overlapping: "Overlapping match",
-  matched: "Matched",
-  groupConditions: "Group conditions",
-  then: "Then",
-  actionFor: "Action for {rule}",
-  add: "Add rule",
-  otherwise: "Otherwise",
-  defaultAction: "Default action",
-  sample: "Sample input",
-  evaluate: "Evaluate sample",
-  result: "Action · {action}",
-  failed: "Could not evaluate the input.",
-} as const;
+export const RulesEditor = /* @__PURE__ */ (() =>
+  ({
+    ...conditions,
+    rule: "Rule {number}",
+    ruleName: "Rule {number} name",
+    moveUp: "Move up {rule}",
+    moveDown: "Move down {rule}",
+    removeRule: "Remove {rule}",
+    remove: "Remove",
+    conflict: "Conflict",
+    overlapping: "Overlapping match",
+    matched: "Matched",
+    groupConditions: "Group conditions",
+    then: "Then",
+    actionFor: "Action for {rule}",
+    add: "Add rule",
+    otherwise: "Otherwise",
+    defaultAction: "Default action",
+    sample: "Sample input",
+    evaluate: "Evaluate sample",
+    result: "Action · {action}",
+    failed: "Could not evaluate the input.",
+  }) as const)();
 
-export const PermissionsMatrix = {
-  ...permissionStates,
-  empty: "No permissions to display.",
-  keyboardHint: "Use Alt and the arrow keys to move between editable cells.",
-  scrollArea: "Permissions table scroll area",
-  label: "Permissions matrix",
-  resource: "Resource",
-} as const;
-export const RoleEditor = {
-  ...permissionStates,
-  bulkEdit: "Bulk edit across resources",
-  action: "Action",
-  chooseAction: "Choose an action",
-  permission: "Permission",
-  stage: "Stage bulk edit",
-  privilegeChanges: "Privilege changes",
-  review: "Review changes ({count})",
-  save: "Save changes",
-  discard: "Discard edits",
-  saved: "Changes saved.",
-  saveFailed:
-    "Changes could not be saved. Review the current revision and retry.",
-} as const;
+export const PermissionsMatrix = /* @__PURE__ */ (() =>
+  ({
+    ...permissionStates,
+    empty: "No permissions to display.",
+    keyboardHint: "Use Alt and the arrow keys to move between editable cells.",
+    scrollArea: "Permissions table scroll area",
+    label: "Permissions matrix",
+    resource: "Resource",
+  }) as const)();
+export const RoleEditor = /* @__PURE__ */ (() =>
+  ({
+    ...permissionStates,
+    bulkEdit: "Bulk edit across resources",
+    action: "Action",
+    chooseAction: "Choose an action",
+    permission: "Permission",
+    stage: "Stage bulk edit",
+    privilegeChanges: "Privilege changes",
+    review: "Review changes ({count})",
+    save: "Save changes",
+    discard: "Discard edits",
+    saved: "Changes saved.",
+    saveFailed:
+      "Changes could not be saved. Review the current revision and retry.",
+  }) as const)();
 export const EffectiveAccessInspector = {
   label: "Effective access",
   allowed: "Allowed",
@@ -540,22 +551,23 @@ export const PolicyEditor = {
   confirmWildcard: "Confirm wildcard grants",
   apply: "Apply policy",
 } as const;
-export const NetworkAllowlistEditor = {
-  ...networkErrors,
-  ...networkIssues,
-  ranges: "IPv4 and IPv6 ranges",
-  label: "Network ranges",
-  preview: "Preview ranges",
-  unrestricted:
-    "Unrestricted access · A /0 range allows every address in its IP family.",
-  added: "Added · {ranges}",
-  removed: "Removed · {ranges}",
-  normalized: "Normalized ranges · {ranges}",
-  none: "None",
-  confirm: "Confirm allowlist",
-  confirmed: "Allowlist confirmed.",
-  failed: "Could not save the allowlist. Try again.",
-} as const;
+export const NetworkAllowlistEditor = /* @__PURE__ */ (() =>
+  ({
+    ...networkErrors,
+    ...networkIssues,
+    ranges: "IPv4 and IPv6 ranges",
+    label: "Network ranges",
+    preview: "Preview ranges",
+    unrestricted:
+      "Unrestricted access · A /0 range allows every address in its IP family.",
+    added: "Added · {ranges}",
+    removed: "Removed · {ranges}",
+    normalized: "Normalized ranges · {ranges}",
+    none: "None",
+    confirm: "Confirm allowlist",
+    confirmed: "Allowlist confirmed.",
+    failed: "Could not save the allowlist. Try again.",
+  }) as const)();
 export const AuditLogExplorer = {
   actor: "Actor",
   from: "From (UTC)",
@@ -584,65 +596,67 @@ export const AuditLogExplorer = {
 } as const;
 
 export const ScopePicker = { label: "Scopes" } as const;
-export const ApiKeyManager = {
-  missingAllowlist: "Add at least one allowed network.",
-  expiryTooLong: "Choose an expiry within the allowed lifetime.",
-  ...secretDialog,
-  label: "API keys",
-  key: "Key",
-  environment: "Environment",
-  scopes: "Scopes",
-  expiry: "Expiry",
-  lastUsed: "Last used",
-  rotation: "Rotation",
-  actions: "Actions",
-  noExpiry: "No expiry supplied",
-  never: "Never",
-  current: "current",
-  due: "due",
-  revoked: "revoked",
-  rotate: "Rotate {name}",
-  revoke: "Revoke {name}",
-  rotateTitle: "Confirm rotate for {name}?",
-  revokeTitle: "Confirm revoke for {name}?",
-  rotateDescription: "A new value is created and shown once.",
-  revokeDescription: "Clients that use this key will lose access.",
-  confirmRotate: "Confirm rotate",
-  confirmRevoke: "Confirm revoke",
-  keyUnavailable: "The key is no longer available for this action.",
-  create: "Create an API key",
-  name: "Key name",
-  chooseEnvironment: "Choose an environment",
-  expiryDate: "Expiry date (UTC)",
-  networks: "Network restrictions",
-  networksHint: "One IPv4 or IPv6 range per line.",
-  submit: "Create key",
-  incomplete:
-    "Enter a name, environment, at least one scope and a future UTC expiry.",
-  reviewNetworks: "Review overlapping or unrestricted network entries.",
-  invalidNetworks: "Enter valid IPv4 or IPv6 ranges.",
-  keyRevoked: "Key revoked.",
-  failed:
-    "Could not complete the credential operation. Refresh key metadata before retrying.",
-} as const;
-export const SecretManager = {
-  ...secretDialog,
-  label: "Secret versions",
-  version: "Version",
-  created: "Created",
-  expiry: "Expiry",
-  state: "State",
-  rotationHealth: "Rotation health",
-  value: "Value",
-  noExpiry: "No expiry supplied",
-  active: "Active",
-  previous: "Previous",
-  healthy: "healthy",
-  due: "due",
-  expired: "expired",
-  reveal: "Reveal {version}",
-  failed: "The value could not be retrieved.",
-} as const;
+export const ApiKeyManager = /* @__PURE__ */ (() =>
+  ({
+    missingAllowlist: "Add at least one allowed network.",
+    expiryTooLong: "Choose an expiry within the allowed lifetime.",
+    ...secretDialog,
+    label: "API keys",
+    key: "Key",
+    environment: "Environment",
+    scopes: "Scopes",
+    expiry: "Expiry",
+    lastUsed: "Last used",
+    rotation: "Rotation",
+    actions: "Actions",
+    noExpiry: "No expiry supplied",
+    never: "Never",
+    current: "current",
+    due: "due",
+    revoked: "revoked",
+    rotate: "Rotate {name}",
+    revoke: "Revoke {name}",
+    rotateTitle: "Confirm rotate for {name}?",
+    revokeTitle: "Confirm revoke for {name}?",
+    rotateDescription: "A new value is created and shown once.",
+    revokeDescription: "Clients that use this key will lose access.",
+    confirmRotate: "Confirm rotate",
+    confirmRevoke: "Confirm revoke",
+    keyUnavailable: "The key is no longer available for this action.",
+    create: "Create an API key",
+    name: "Key name",
+    chooseEnvironment: "Choose an environment",
+    expiryDate: "Expiry date (UTC)",
+    networks: "Network restrictions",
+    networksHint: "One IPv4 or IPv6 range per line.",
+    submit: "Create key",
+    incomplete:
+      "Enter a name, environment, at least one scope and a future UTC expiry.",
+    reviewNetworks: "Review overlapping or unrestricted network entries.",
+    invalidNetworks: "Enter valid IPv4 or IPv6 ranges.",
+    keyRevoked: "Key revoked.",
+    failed:
+      "Could not complete the credential operation. Refresh key metadata before retrying.",
+  }) as const)();
+export const SecretManager = /* @__PURE__ */ (() =>
+  ({
+    ...secretDialog,
+    label: "Secret versions",
+    version: "Version",
+    created: "Created",
+    expiry: "Expiry",
+    state: "State",
+    rotationHealth: "Rotation health",
+    value: "Value",
+    noExpiry: "No expiry supplied",
+    active: "Active",
+    previous: "Previous",
+    healthy: "healthy",
+    due: "due",
+    expired: "expired",
+    reveal: "Reveal {version}",
+    failed: "The value could not be retrieved.",
+  }) as const)();
 export const ApprovalPanel = {
   pending: "pending",
   approved: "approved",
@@ -660,42 +674,44 @@ export const ApprovalPanel = {
   refreshFailed: "Could not refresh this request.",
 } as const;
 
-export const UsageMeter = {
-  ...usageAmounts,
-  loading: "Loading usage",
-  normal: "Within limit",
-  threshold: "Near limit",
-  exhausted: "Limit reached",
-  over: "Over limit",
-  unlimited: "Unlimited",
-  unknown: "Unknown",
-  used: "{used} used",
-  usedOfLimit: "{used} of {limit} used",
-  unknownUsed: "Usage is not available",
-  unknownOfLimit: "Usage is not available. The limit is {limit}",
-  unknownLimit: "The limit is not available",
-  noLimit: "No limit applies",
-  share: "{share} used",
-  hour: "Hourly",
-  day: "Daily",
-  week: "Weekly",
-  month: "Monthly",
-  year: "Yearly",
-  never: "Does not reset",
-  thresholds: "Alerts at {thresholds}",
-  thresholdAt: "{share} ({amount})",
-  retry: "Retry",
-} as const;
-export const QuotaAlerts = {
-  ...usageAmounts,
-  label: "Quota alerts",
-  threshold: "{label} reached {share} of the limit",
-  exhausted: "{label} reached the limit",
-  over: "{label} is over the limit",
-  dismiss: "Dismiss",
-  dismissAlert: "Dismiss alert for {label}",
-  dismissFailed: "The alert could not be dismissed. Try again.",
-} as const;
+export const UsageMeter = /* @__PURE__ */ (() =>
+  ({
+    ...usageAmounts,
+    loading: "Loading usage",
+    normal: "Within limit",
+    threshold: "Near limit",
+    exhausted: "Limit reached",
+    over: "Over limit",
+    unlimited: "Unlimited",
+    unknown: "Unknown",
+    used: "{used} used",
+    usedOfLimit: "{used} of {limit} used",
+    unknownUsed: "Usage is not available",
+    unknownOfLimit: "Usage is not available. The limit is {limit}",
+    unknownLimit: "The limit is not available",
+    noLimit: "No limit applies",
+    share: "{share} used",
+    hour: "Hourly",
+    day: "Daily",
+    week: "Weekly",
+    month: "Monthly",
+    year: "Yearly",
+    never: "Does not reset",
+    thresholds: "Alerts at {thresholds}",
+    thresholdAt: "{share} ({amount})",
+    retry: "Retry",
+  }) as const)();
+export const QuotaAlerts = /* @__PURE__ */ (() =>
+  ({
+    ...usageAmounts,
+    label: "Quota alerts",
+    threshold: "{label} reached {share} of the limit",
+    exhausted: "{label} reached the limit",
+    over: "{label} is over the limit",
+    dismiss: "Dismiss",
+    dismissAlert: "Dismiss alert for {label}",
+    dismissFailed: "The alert could not be dismissed. Try again.",
+  }) as const)();
 export const CostExplorer = {
   title: "Cost explorer",
   service: "Service",
@@ -788,7 +804,8 @@ export const QuotaManager = {
   rejected: "Rejected",
   requested: "Requested limit: {value}",
   desired: "Desired limit",
-  invalid: "Enter a whole number above the current limit and within the allowed maximum.",
+  invalid:
+    "Enter a whole number above the current limit and within the allowed maximum.",
   request: "Request increase",
   failed: "The increase request could not be submitted. Try again.",
   sent: "Increase request submitted.",
@@ -812,8 +829,10 @@ export const BudgetManager = {
   met: "Actual spend has reached this threshold.",
   forecast: "The forecast reaches this threshold during the budget period.",
   below: "The forecast stays below this threshold.",
-  dailyPreview: "The host includes the alert in its next daily digest after the threshold is reached.",
-  immediatePreview: "The host sends the alert when actual spend reaches the threshold.",
+  dailyPreview:
+    "The host includes the alert in its next daily digest after the threshold is reached.",
+  immediatePreview:
+    "The host sends the alert when actual spend reaches the threshold.",
   save: "Save alert rule",
   failed: "The alert rule could not be saved. Try again.",
   saved: "Alert rule saved.",

@@ -32,7 +32,8 @@ export const aggregations = {
 } as const;
 
 /** Resource fields inside ResourceWizard and ConfigurationEditor. */
-export const resourceFields = { ...fieldErrors, choose: "Choose…" } as const;
+export const resourceFields = /* @__PURE__ */ (() =>
+  ({ ...fieldErrors, choose: "Choose…" }) as const)();
 
 /** Permission states in PermissionsMatrix and RoleEditor. */
 export const permissionStates = {

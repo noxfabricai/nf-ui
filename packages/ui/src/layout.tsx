@@ -1,4 +1,8 @@
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from "react";
 import * as english from "./catalog.js";
 import type { MessageParams } from "./format-message.js";
 import { intercept, type LinkComponent } from "./links.js";
@@ -89,47 +93,49 @@ export type PanelProps = Box<"section"> & {
   headingLevel?: HeadingLevel;
   children?: ReactNode;
 };
-export const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
-  {
-    title,
-    description,
-    actions,
-    footer,
-    headingLevel = 2,
-    children,
-    testId,
-    className = "",
-    ...rest
+export const Panel = /* @__PURE__ */ forwardRef<HTMLElement, PanelProps>(
+  function Panel(
+    {
+      title,
+      description,
+      actions,
+      footer,
+      headingLevel = 2,
+      children,
+      testId,
+      className = "",
+      ...rest
+    },
+    ref,
+  ) {
+    const Heading = `h${headingLevel}` as HeadingTag;
+    return (
+      <section
+        data-testid={testId}
+        {...rest}
+        ref={ref}
+        data-nf-part="panel"
+        className={`nf-box nf-panel ${className}`}
+      >
+        <div className="nf-panel-head" data-nf-part="panel-header">
+          <div>
+            <Heading className="nf-panel-title">{title}</Heading>
+            {description != null && (
+              <div className="nf-supporting">{description}</div>
+            )}
+          </div>
+          {actions != null && <div className="nf-row">{actions}</div>}
+        </div>
+        {children}
+        {footer != null && (
+          <div className="nf-panel-foot" data-nf-part="panel-footer">
+            {footer}
+          </div>
+        )}
+      </section>
+    );
   },
-  ref,
-) {
-  const Heading = `h${headingLevel}` as HeadingTag;
-  return (
-    <section
-      data-testid={testId}
-      {...rest}
-      ref={ref}
-      data-nf-part="panel"
-      className={`nf-box nf-panel ${className}`}
-    >
-      <div className="nf-panel-head" data-nf-part="panel-header">
-        <div>
-          <Heading className="nf-panel-title">{title}</Heading>
-          {description != null && (
-            <div className="nf-supporting">{description}</div>
-          )}
-        </div>
-        {actions != null && <div className="nf-row">{actions}</div>}
-      </div>
-      {children}
-      {footer != null && (
-        <div className="nf-panel-foot" data-nf-part="panel-footer">
-          {footer}
-        </div>
-      )}
-    </section>
-  );
-});
+);
 
 export type DescriptionItem = {
   /** Stable key. Defaults to the position. */

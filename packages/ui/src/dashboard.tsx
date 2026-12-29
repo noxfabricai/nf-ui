@@ -118,7 +118,7 @@ class WidgetBoundary extends Component<BoundaryProps, { failed: boolean }> {
   }
 }
 /** Rendered as a component, so that an error reaches the boundary around it. */
-const WidgetContent = memo(function WidgetContent({
+const WidgetContent = /* @__PURE__ */ memo(function WidgetContent({
   render,
   filters,
 }: {
@@ -177,7 +177,9 @@ export function DashboardBuilder<F>({
     [editing, draft, widgets, current],
   );
   const breakpoint =
-    editing && preview && breakpoints.indexOf(preview) >= breakpoints.indexOf(available)
+    editing &&
+    preview &&
+    breakpoints.indexOf(preview) >= breakpoints.indexOf(available)
       ? preview
       : available;
   const { columns, minWidth } = dashboardGrid[breakpoint];

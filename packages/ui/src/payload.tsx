@@ -262,7 +262,7 @@ function highlight(text: string, query: string) {
   );
 }
 /** Memoized, so that a batch renders the new records and not the whole log. */
-const LogRow = memo(function LogRow({
+const LogRow = /* @__PURE__ */ memo(function LogRow({
   row,
   query,
   open,

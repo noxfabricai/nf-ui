@@ -20,7 +20,7 @@ type FieldState = {
   required?: boolean;
   disabled?: boolean;
 };
-const FieldContext = createContext<FieldState | null>(null);
+const FieldContext = /* @__PURE__ */ createContext<FieldState | null>(null);
 
 type Messages = {
   /** Supporting text, linked with aria-describedby. */
@@ -178,67 +178,70 @@ export function Field({
 export type TextInputProps = ComponentPropsWithoutRef<"input"> & {
   testId?: string;
 };
-export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
-  function TextInput({ testId, className = "", type = "text", ...rest }, ref) {
-    const control = useControl(rest);
-    return (
-      <input
-        data-testid={testId}
-        {...rest}
-        {...control}
-        ref={ref}
-        type={type}
-        data-nf-part="text-input"
-        className={`nf-input ${className}`}
-      />
-    );
-  },
-);
+export const TextInput = /* @__PURE__ */ forwardRef<
+  HTMLInputElement,
+  TextInputProps
+>(function TextInput({ testId, className = "", type = "text", ...rest }, ref) {
+  const control = useControl(rest);
+  return (
+    <input
+      data-testid={testId}
+      {...rest}
+      {...control}
+      ref={ref}
+      type={type}
+      data-nf-part="text-input"
+      className={`nf-input ${className}`}
+    />
+  );
+});
 
 export type TextAreaProps = ComponentPropsWithoutRef<"textarea"> & {
   /** Monospace text for code, configuration and address lists. */
   code?: boolean;
   testId?: string;
 };
-export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
-  function TextArea(
-    { testId, className = "", rows = 3, code = false, ...rest },
-    ref,
-  ) {
-    const control = useControl(rest);
-    return (
-      <textarea
-        data-testid={testId}
-        {...rest}
-        {...control}
-        ref={ref}
-        rows={rows}
-        data-code={code || undefined}
-        data-nf-part="text-area"
-        className={`nf-input ${className}`}
-      />
-    );
-  },
-);
+export const TextArea = /* @__PURE__ */ forwardRef<
+  HTMLTextAreaElement,
+  TextAreaProps
+>(function TextArea(
+  { testId, className = "", rows = 3, code = false, ...rest },
+  ref,
+) {
+  const control = useControl(rest);
+  return (
+    <textarea
+      data-testid={testId}
+      {...rest}
+      {...control}
+      ref={ref}
+      rows={rows}
+      data-code={code || undefined}
+      data-nf-part="text-area"
+      className={`nf-input ${className}`}
+    />
+  );
+});
 
 export type SelectProps = ComponentPropsWithoutRef<"select"> & {
   testId?: string;
 };
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  function Select({ testId, className = "", ...rest }, ref) {
-    const control = useControl(rest);
-    return (
-      <select
-        data-testid={testId}
-        {...rest}
-        {...control}
-        ref={ref}
-        data-nf-part="select"
-        className={`nf-input nf-select ${className}`}
-      />
-    );
-  },
-);
+export const Select = /* @__PURE__ */ forwardRef<
+  HTMLSelectElement,
+  SelectProps
+>(function Select({ testId, className = "", ...rest }, ref) {
+  const control = useControl(rest);
+  return (
+    <select
+      data-testid={testId}
+      {...rest}
+      {...control}
+      ref={ref}
+      data-nf-part="select"
+      className={`nf-input nf-select ${className}`}
+    />
+  );
+});
 
 type ToggleProps = Omit<ComponentPropsWithoutRef<"input">, "type"> &
   Messages &
@@ -249,76 +252,78 @@ type ToggleProps = Omit<ComponentPropsWithoutRef<"input">, "type"> &
     optional?: boolean;
     testId?: string;
   };
-const Toggle = forwardRef<HTMLInputElement, ToggleProps & { kind: string }>(
-  function Toggle(
-    {
-      kind,
-      label,
-      hint,
-      error,
-      optional,
-      messages,
-      testId,
-      className = "",
-      ...rest
-    },
-    ref,
-  ) {
-    const generated = useId();
-    const control = useControl(rest);
-    const id = control.id ?? generated;
-    const isOptional = optional && !control.required;
-    const input = (
-      <input
-        data-testid={testId}
-        {...rest}
-        {...control}
-        id={id}
-        aria-describedby={join(
-          control["aria-describedby"],
-          present(label) && describe(id, { hint, error }, isOptional),
-        )}
-        aria-invalid={
-          control["aria-invalid"] ??
-          (present(label) && present(error) ? true : undefined)
-        }
-        ref={ref}
-        type="checkbox"
-        role={kind === "switch" ? "switch" : rest.role}
-        data-nf-part={kind}
-        className={`nf-${kind} ${className}`}
-      />
-    );
-    if (!present(label)) return input;
-    return (
-      <div className="nf-choice" data-nf-part="choice">
-        {input}
-        <div>
-          <label className="nf-choice-label" htmlFor={id}>
-            <LabelText
-              id={id + "-optional"}
-              required={control.required}
-              optional={isOptional}
-              messages={messages}
-            >
-              {label}
-            </LabelText>
-          </label>
-          <FieldMessages id={id} hint={hint} error={error} />
-        </div>
-      </div>
-    );
+const Toggle = /* @__PURE__ */ forwardRef<
+  HTMLInputElement,
+  ToggleProps & { kind: string }
+>(function Toggle(
+  {
+    kind,
+    label,
+    hint,
+    error,
+    optional,
+    messages,
+    testId,
+    className = "",
+    ...rest
   },
-);
+  ref,
+) {
+  const generated = useId();
+  const control = useControl(rest);
+  const id = control.id ?? generated;
+  const isOptional = optional && !control.required;
+  const input = (
+    <input
+      data-testid={testId}
+      {...rest}
+      {...control}
+      id={id}
+      aria-describedby={join(
+        control["aria-describedby"],
+        present(label) && describe(id, { hint, error }, isOptional),
+      )}
+      aria-invalid={
+        control["aria-invalid"] ??
+        (present(label) && present(error) ? true : undefined)
+      }
+      ref={ref}
+      type="checkbox"
+      role={kind === "switch" ? "switch" : rest.role}
+      data-nf-part={kind}
+      className={`nf-${kind} ${className}`}
+    />
+  );
+  if (!present(label)) return input;
+  return (
+    <div className="nf-choice" data-nf-part="choice">
+      {input}
+      <div>
+        <label className="nf-choice-label" htmlFor={id}>
+          <LabelText
+            id={id + "-optional"}
+            required={control.required}
+            optional={isOptional}
+            messages={messages}
+          >
+            {label}
+          </LabelText>
+        </label>
+        <FieldMessages id={id} hint={hint} error={error} />
+      </div>
+    </div>
+  );
+});
 
 export type CheckboxProps = ToggleProps;
-export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
-  function Checkbox(props, ref) {
-    return <Toggle {...props} ref={ref} kind="checkbox" />;
-  },
-);
+export const Checkbox = /* @__PURE__ */ forwardRef<
+  HTMLInputElement,
+  CheckboxProps
+>(function Checkbox(props, ref) {
+  return <Toggle {...props} ref={ref} kind="checkbox" />;
+});
 export type SwitchProps = ToggleProps;
-export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
+export const Switch = /* @__PURE__ */ forwardRef<HTMLInputElement, SwitchProps>(
   function Switch(props, ref) {
     return <Toggle {...props} ref={ref} kind="switch" />;
   },
@@ -347,85 +352,86 @@ export type RadioGroupProps = Omit<
     optional?: boolean;
     testId?: string;
   };
-export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
-  function RadioGroup(
-    {
-      label,
-      name,
-      options,
-      value,
-      defaultValue,
-      onChange,
-      hint,
-      error,
-      required,
-      optional = false,
-      messages,
-      testId,
-      className = "",
-      ...rest
-    },
-    ref,
-  ) {
-    const generated = useId();
-    const id = rest.id ?? generated;
-    const isOptional = optional && !required;
-    return (
-      <fieldset
-        data-testid={testId}
-        aria-labelledby={id + "-label"}
-        {...rest}
-        ref={ref}
-        role="radiogroup"
-        aria-required={required || undefined}
-        aria-invalid={rest["aria-invalid"] ?? (present(error) || undefined)}
-        aria-describedby={join(
-          rest["aria-describedby"],
-          describe(id, { hint, error }, isOptional),
-        )}
-        data-nf-part="radio-group"
-        className={`nf-radio-group ${className}`}
-      >
-        <legend className="nf-field-label" id={id + "-label"}>
-          <LabelText
-            id={id + "-optional"}
-            required={required}
-            optional={isOptional}
-            messages={messages}
-          >
-            {label}
-          </LabelText>
-        </legend>
-        <FieldMessages id={id} hint={hint} />
-        {options.map((option, index) => {
-          const optionId = id + "-" + index;
-          return (
-            <div className="nf-choice" key={option.value}>
-              <input
-                type="radio"
-                className="nf-radio"
-                id={optionId}
-                name={name}
-                value={option.value}
-                required={required}
-                disabled={option.disabled}
-                aria-describedby={describe(optionId, option)}
-                onChange={onChange}
-                {...(value !== undefined
-                  ? { checked: value === option.value }
-                  : { defaultChecked: defaultValue === option.value })}
-              />
-              <div>
-                <label className="nf-choice-label" htmlFor={optionId}>
-                  {option.label}
-                </label>
-                <FieldMessages id={optionId} hint={option.hint} />
-              </div>
-            </div>
-          );
-        })}
-        <FieldMessages id={id} error={error} />
-      </fieldset>
-    );
+export const RadioGroup = /* @__PURE__ */ forwardRef<
+  HTMLFieldSetElement,
+  RadioGroupProps
+>(function RadioGroup(
+  {
+    label,
+    name,
+    options,
+    value,
+    defaultValue,
+    onChange,
+    hint,
+    error,
+    required,
+    optional = false,
+    messages,
+    testId,
+    className = "",
+    ...rest
   },
-);
+  ref,
+) {
+  const generated = useId();
+  const id = rest.id ?? generated;
+  const isOptional = optional && !required;
+  return (
+    <fieldset
+      data-testid={testId}
+      aria-labelledby={id + "-label"}
+      {...rest}
+      ref={ref}
+      role="radiogroup"
+      aria-required={required || undefined}
+      aria-invalid={rest["aria-invalid"] ?? (present(error) || undefined)}
+      aria-describedby={join(
+        rest["aria-describedby"],
+        describe(id, { hint, error }, isOptional),
+      )}
+      data-nf-part="radio-group"
+      className={`nf-radio-group ${className}`}
+    >
+      <legend className="nf-field-label" id={id + "-label"}>
+        <LabelText
+          id={id + "-optional"}
+          required={required}
+          optional={isOptional}
+          messages={messages}
+        >
+          {label}
+        </LabelText>
+      </legend>
+      <FieldMessages id={id} hint={hint} />
+      {options.map((option, index) => {
+        const optionId = id + "-" + index;
+        return (
+          <div className="nf-choice" key={option.value}>
+            <input
+              type="radio"
+              className="nf-radio"
+              id={optionId}
+              name={name}
+              value={option.value}
+              required={required}
+              disabled={option.disabled}
+              aria-describedby={describe(optionId, option)}
+              onChange={onChange}
+              {...(value !== undefined
+                ? { checked: value === option.value }
+                : { defaultChecked: defaultValue === option.value })}
+            />
+            <div>
+              <label className="nf-choice-label" htmlFor={optionId}>
+                {option.label}
+              </label>
+              <FieldMessages id={optionId} hint={option.hint} />
+            </div>
+          </div>
+        );
+      })}
+      <FieldMessages id={id} error={error} />
+    </fieldset>
+  );
+});

@@ -197,6 +197,8 @@ Run `npm run docs` to build the static reference and console in `apps/vite/dist/
 
 Run `npm run bench` to measure the data components at documented sizes. It saves the medians for the [performance page](https://noxfabricai.github.io/nf-ui/#Performance), so commit the result only when you mean to publish it.
 
+Run `npm run sizes` to see the [bundle size](https://noxfabricai.github.io/nf-ui/#Bundle-size) of every export. `npm run check` fails when one is over its budget in `packages/bundle-budgets.json`. Import less first. If the growth is worth it, run `npm run sizes -- --write` and explain the new budget in the pull request.
+
 ## Upgrades
 
 The [changelog](CHANGELOG.md) covers every release. The [versioning policy](docs/versioning.md) says which parts are public API, what a release can change and how deprecations work.

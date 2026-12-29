@@ -146,12 +146,13 @@ export function pressedKeys(event: KeyPress, apple: boolean): string | null {
  * Keys that people cannot choose: the browser never gives up the first ones,
  * and copying, undoing and zooming have to keep working. A default can use them.
  */
-const reserved = new Set(
-  ["n", "t", "w", "q", "shift+n", "shift+t", "shift+w", "shift+q"]
-    .concat(["a", "c", "v", "x", "z", "shift+z", "plus", "-", "=", "0"])
-    .map((keys) => "mod+" + keys),
-);
-export const isReserved = (keys: string) => reserved.has(keys);
+// prettier-ignore
+const reserved = [
+  "n", "t", "w", "q", "shift+n", "shift+t", "shift+w", "shift+q",
+  "a", "c", "v", "x", "z", "shift+z", "plus", "-", "=", "0",
+];
+export const isReserved = (keys: string) =>
+  keys.startsWith("mod+") && reserved.includes(keys.slice(4));
 
 /** Saved data that is missing, broken or in a newer format gives the defaults. */
 export function readPreferences(saved: unknown): ShortcutPreferences {
@@ -238,7 +239,9 @@ export function matchShortcut(
       shortcut.enabled &&
       shortcut.keys === keys &&
       (shortcut.scope === activeScope ||
-        !scopes.some(({ id, exclusive }) => exclusive && id === shortcut.scope)),
+        !scopes.some(
+          ({ id, exclusive }) => exclusive && id === shortcut.scope,
+        )),
   );
   return (
     found.find(({ fixed }) => fixed) ??

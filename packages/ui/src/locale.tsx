@@ -20,7 +20,9 @@ import type { LocalizedComponent, Messages } from "./messages.js";
 import type { LocalizableError, Translate } from "./model-messages.js";
 
 type LocaleState = { locale?: string; timeZone?: string; messages: Messages };
-const LocaleContext = createContext<LocaleState>({ messages: {} });
+const LocaleContext = /* @__PURE__ */ createContext<LocaleState>({
+  messages: {},
+});
 
 export type LocaleProviderProps = {
   /** BCP 47 tag for numbers, dates and plural forms, such as "de-DE". */
