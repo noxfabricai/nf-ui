@@ -3,7 +3,7 @@ import { useState, useRef, useEffect, useId, type ReactNode } from "react";
 import * as english from "./catalog.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { Icon, IconButton } from "./editor-parts.js";
+import { Icon, IconButton } from "./icon-button.js";
 import { keepFocus } from "./focus.js";
 import { LiveMessage } from "./live-message.js";
 import { Button } from "./primitives.js";

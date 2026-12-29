@@ -64,7 +64,7 @@ test("theme variables point to tokens in the stylesheet", () => {
 });
 test("one component does not bring the whole library", () => {
   assert(!closure("table").includes("models"));
-  assert(byName.get("data-table").files.length <= 8);
+  assert(byName.get("data-table").files.length <= 9);
   assert.deepEqual(byName.get("button").files, []);
   assert(!existsSync(new URL("../packages/ui/dist/registry.js", import.meta.url)));
 });

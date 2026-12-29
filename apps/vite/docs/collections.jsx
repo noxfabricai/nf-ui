@@ -13,6 +13,9 @@ import {
   Navigation,
   OperationsCenter,
   Button,
+  DescriptionList,
+  Metric,
+  StatusIndicator,
 } from "@noxfabric/ui";
 import { AnnouncementsDemo } from "../../next/AnnouncementsDemo.tsx";
 import { SessionDemo } from "../../next/SessionDemo.tsx";
@@ -101,6 +104,71 @@ function ServerInvoices() {
     />
   );
 }
+const regions = [
+  { id: "East", workers: 4, state: "Healthy", cpu: 62, p95: 84, queue: 12 },
+  { id: "West", workers: 6, state: "Degraded", cpu: 91, p95: 412, queue: 1840 },
+  { id: "North", workers: 2, state: "Healthy", cpu: 38, p95: 71, queue: 0 },
+  { id: "South", workers: 3, state: "Healthy", cpu: 55, p95: 96, queue: 31 },
+];
+const health = {
+  Healthy: { label: "Healthy", status: "success" },
+  Degraded: { label: "Degraded", status: "warning" },
+};
+/** A list of regions with the selected one beside it. */
+function Regions() {
+  const [id, setId] = useState("West");
+  const region = regions.find((r) => r.id === id);
+  return (
+    <SplitPanel
+      storageKey="nf-docs-width"
+      title={region && region.id + " region"}
+      onClose={() => setId("")}
+      detail={
+        region && (
+          <div className="nf-stack">
+            <div className="metrics">
+              <Metric label="p95 latency" value={region.p95 + " ms"} />
+              <Metric label="Queued jobs" value={region.queue.toLocaleString("en-US")} />
+            </div>
+            <DescriptionList
+              items={[
+                {
+                  term: "State",
+                  description: (
+                    <StatusIndicator status={health[region.state].status}>
+                      {region.state}
+                    </StatusIndicator>
+                  ),
+                },
+                { term: "Workers", description: region.workers },
+                { term: "CPU", description: region.cpu + "%" },
+                { term: "Last deploy", description: "Dec 28, 2026, 14:05 UTC" },
+              ]}
+            />
+          </div>
+        )
+      }
+    >
+      <DataTable
+        label="Regions"
+        mode="unpaged"
+        rows={regions}
+        rowKey="id"
+        activeKey={id}
+        onPreview={(r) => setId(r.id)}
+        columns={[
+          { field: "id", label: "Region", width: 80 },
+          {
+            field: "state",
+            label: "State",
+            format: { type: "status", values: health },
+            width: 120,
+          },
+        ]}
+      />
+    </SplitPanel>
+  );
+}
 export function CollectionPreview({ name }) {
   const [value, setValue] = useState([]),
     [text, setText] = useState(
@@ -131,7 +199,7 @@ export function CollectionPreview({ name }) {
       return (
         <div className="nf-stack wide">
           <div className="nf-row">
-            {["Ready", "Loading", "Error", "Empty"].map((mode) => (
+            {["Ready", "Loading", "First load", "Error", "Empty"].map((mode) => (
               <Button key={mode} onClick={() => setText(mode)}>
                 {mode}
               </Button>
@@ -146,10 +214,33 @@ export function CollectionPreview({ name }) {
                 id: "region",
                 label: "Region",
                 render: (r) => (Number(r.split("-")[1]) % 2 ? "East" : "West"),
+                width: 120,
+              },
+              {
+                id: "state",
+                label: "State",
+                sortable: false,
+                width: 130,
+                render: (r) => {
+                  const isBusy = Number(r.slice(7)) % 9 === 4;
+                  return (
+                    <StatusIndicator status={isBusy ? "warning" : "success"}>
+                      {isBusy ? "Draining" : "Running"}
+                    </StatusIndicator>
+                  );
+                },
+              },
+              {
+                id: "cpu",
+                label: "CPU",
+                align: "end",
+                sortable: false,
+                width: 110,
+                render: (r) => ((Number(r.slice(7)) * 37) % 90) + 5 + "%",
               },
             ]}
             rows={
-              text === "Empty"
+              text === "Empty" || text === "First load"
                 ? []
                 : sort === "region"
                   ? [...workers].sort(
@@ -173,7 +264,7 @@ export function CollectionPreview({ name }) {
             pageSize={5}
             selection={value}
             onSelection={setValue}
-            loading={text === "Loading"}
+            loading={text === "Loading" || text === "First load"}
             error={
               text === "Error"
                 ? "Refresh failed. Showing previous data."
@@ -243,13 +334,7 @@ export function CollectionPreview({ name }) {
     case "SplitPanel":
       return (
         <div className="wide">
-          <SplitPanel
-            detail={show && <strong>East · 4 workers</strong>}
-            onClose={() => setShow(false)}
-            storageKey="nf-docs-width"
-          >
-            <Button onClick={() => setShow(true)}>Inspect East</Button>
-          </SplitPanel>
+          <Regions />
         </div>
       );
     case "CommandPalette":
@@ -309,26 +394,39 @@ export function CollectionPreview({ name }) {
       );
     case "ComparisonTable":
       return (
-        <ComparisonTable
-          fields={{ zone: "Region", cpu: "CPU", disk: "Disk" }}
-          items={[
-            {
-              id: "a",
-              label: "Basic",
-              values: { zone: "East", cpu: 1, disk: 0 },
-            },
-            {
-              id: "b",
-              label: "Pro",
-              values: { zone: "East", cpu: 4, disk: null },
-            },
-            { id: "c", label: "Custom", values: { zone: "East", cpu: 8 } },
-          ]}
-        />
+        <div className="wide">
+          <ComparisonTable
+            fields={{
+              zone: "Region",
+              image: "Image",
+              cpu: "CPU",
+              memory: "Memory",
+              disk: "Attached disks",
+            }}
+            items={[
+              {
+                id: "a",
+                label: "worker-1",
+                values: { zone: "East", image: "node:24.2", cpu: 2, memory: "4 GB", disk: 0 },
+              },
+              {
+                id: "b",
+                label: "worker-2",
+                values: { zone: "East", image: "node:24.2", cpu: 4, memory: "4 GB", disk: null },
+              },
+              {
+                id: "c",
+                label: "worker-3",
+                values: { zone: "East", image: "node:22.9", cpu: 8, memory: "4 GB" },
+              },
+            ]}
+          />
+        </div>
       );
     case "BulkActionBar":
       return show ? (
         <BulkActionBar
+          className="wide"
           selected={workers.slice(0, 2)}
           matching={workers.slice(0, 5)}
           actions={[
@@ -341,6 +439,7 @@ export function CollectionPreview({ name }) {
                 }
               },
             },
+            { label: "Delete", destructive: true, run: async () => {} },
           ]}
           onClear={() => setShow(false)}
         />

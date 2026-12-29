@@ -767,7 +767,7 @@
       "file": "table",
       "boundary": "client",
       "useWhen": "Display a sorted collection, or one page of it from a server, with stable row keys.",
-      "description": "mode defaults to \"client\": pass the full filtered and sorted array and supply onPage for controlled, one-based paging. With \"server\", pass the rows of one page with page, pageSize and either total or hasNext. With \"unpaged\", all supplied rows show without a pager. pageHref makes the pager use links, and rowHref adds an Open link to each row. Columns with field and format are plain data, so a server component can pass them. Columns with render need a client module. locale and the zone of dates default to the ones of LocaleProvider, or \"en-US\" and UTC. columnFeatures defaults to pin and resize in client mode and to none in the other modes. Resize with the handle or arrow keys. Virtual mode needs client mode, assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus. Narrow screens scroll the table sideways.",
+      "description": "mode defaults to \"client\": pass the full filtered and sorted array and supply onPage for controlled, one-based paging. With \"server\", pass the rows of one page with page, pageSize and either total or hasNext. With \"unpaged\", all supplied rows show without a pager. pageHref makes the pager use links, and rowHref adds an Open link to each row. Columns with field and format are plain data, so a server component can pass them. Columns with render need a client module. locale and the zone of dates default to the ones of LocaleProvider, or \"en-US\" and UTC. columnFeatures defaults to pin and resize in client mode and to none in the other modes. Resize with the handle or arrow keys. Virtual mode needs client mode, assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus. Without rows, loading shows placeholder rows. Narrow screens scroll the table sideways.",
       "example": "<DataTable label=\"Invoices\" mode=\"server\" page={2} pageSize={25} total={61} pageHref={{href:\"/invoices\"}} rows={[{id:\"INV-2048\",amount:1284.6}]} rowKey=\"id\" columns={[{field:\"id\",label:\"Invoice\"},{field:\"amount\",label:\"Amount\",format:{type:\"currency\",currency:\"USD\"}}]} />",
       "required": [
         "rows",
@@ -819,7 +819,7 @@
       "file": "filter",
       "boundary": "client",
       "useWhen": "Build nested AND/OR conditions visually or as a query.",
-      "description": "Use a colon for contains, equals for exact matches and comparison operators for numbers. Quote multiword values. Import parseFilter, formatFilter and matchFilter from @noxfabric/ui/models. Invalid edits stay local until corrected.",
+      "description": "Use a colon for contains, equals for exact matches and comparison operators for numbers. Quote multiword values. The filters in query show as chips, and removing one calls onApply. Import parseFilter, formatFilter and matchFilter from @noxfabric/ui/models. Invalid edits stay local until corrected.",
       "example": "<FilterBuilder fields={{region:\"text\",count:\"number\"}} query=\"count>=10\" onApply={(query,tree)=>console.log(query,tree)} />",
       "required": [
         "fields",
@@ -839,7 +839,7 @@
       "file": "filter",
       "boundary": "client",
       "useWhen": "Store and restore named collection views.",
-      "description": "Supply a synchronous storage adapter scoped to the account. Use encodeView and decodeView from @noxfabric/ui/models with your router to persist query, sorting, columns, range and page. Keep secrets out of URLs.",
+      "description": "A menu for the toolbar of a collection. Supply a synchronous storage adapter scoped to the account. Use encodeView and decodeView from @noxfabric/ui/models with your router to persist query, sorting, columns, range and page. Keep secrets out of URLs.",
       "example": "<SavedViews storage={{getItem:()=>null,setItem:()=>{}}} storageKey=\"regions\" available={[\"name\"]} current={{query:\"\",sort:\"name\",ascending:true,page:1,columns:[\"name\"]}} onApply={console.log} />",
       "required": [
         "storage",
@@ -863,7 +863,7 @@
       "file": "table",
       "boundary": "client",
       "useWhen": "Inspect a selection without leaving its collection.",
-      "description": "Provide detail to open the second pane. Drag the separator or use arrow keys to resize. Set storageKey to persist width. Below 760px the detail stacks above the list.",
+      "description": "Provide detail to open the second pane. Drag the separator or use arrow keys to resize. Set storageKey to persist width. Home and End set the narrowest and the widest pane. title names the detail pane in its header. Below 640px the detail stacks above the list.",
       "example": "<SplitPanel detail=\"Region details\" onClose={()=>{}}>Regions</SplitPanel>",
       "required": [
         "children",
@@ -872,6 +872,7 @@
       "props": {
         "children": "ReactNode",
         "detail": "ReactNode",
+        "title": "ReactNode",
         "storageKey": "string",
         "onClose": "close callback",
         "messages": "MessageOverrides<\"SplitPanel\">"
@@ -947,7 +948,7 @@
       "file": "table",
       "boundary": "client",
       "useWhen": "Compare resources by field rather than row order.",
-      "description": "Omit a key for absent values and pass null for unknown values. Numeric zero stays visible. Toggle differences to hide identical rows.",
+      "description": "Omit a key for absent values and pass null for unknown values. Numeric zero stays visible. Values that differ from most of the row are highlighted. Toggle differences to hide identical rows.",
       "example": "<ComparisonTable fields={{cpu:\"CPU\"}} items={[{id:\"a\",label:\"Small\",values:{cpu:1}},{id:\"b\",label:\"Large\",values:{cpu:4}}]} />",
       "required": [
         "fields",
@@ -965,7 +966,7 @@
       "file": "workspace",
       "boundary": "client",
       "useWhen": "Confirm a selection or all matching records and follow per-item outcomes.",
-      "description": "Supply all matching IDs and a promise per action. Reject on failure. Confirmed targets are frozen and retries skip successes. The demo fails once on worker-2.",
+      "description": "Supply all matching IDs and a promise per action. Reject on failure. Set destructive on an action that deletes or stops something. Confirmed targets are frozen and retries skip successes. The demo fails once on worker-2.",
       "example": "<BulkActionBar selected={[\"a\"]} matching={[\"a\",\"b\"]} actions={[{label:\"Restart\",run:async id=>console.log(id)}]} onClear={()=>{}} />",
       "required": [
         "selected",
@@ -976,7 +977,7 @@
       "props": {
         "selected": "string[]",
         "matching": "string[]",
-        "actions": "Action[]",
+        "actions": "array of label, run and optional destructive",
         "onClear": "clear callback",
         "onComplete": "label and successful IDs callback",
         "messages": "MessageOverrides<\"BulkActionBar\">"

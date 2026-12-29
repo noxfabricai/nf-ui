@@ -609,8 +609,76 @@
   padding: 0;
   overflow: hidden;
 }
-.nf-grid > [aria-live]:not(:empty, .nf-visually-hidden) {
-  padding: 14px;
+.nf-grid
+  > [aria-live]:not(
+    :empty,
+    .nf-visually-hidden,
+    :has(> .nf-visually-hidden:only-child)
+  ) {
+  padding: var(--nf-space-md);
+  border-bottom: 1px solid var(--nf-line);
+}
+/* A host can also give plain text. */
+.nf-grid > .nf-grid-blank.nf-grid-blank:not(:empty) {
+  padding: var(--nf-space-xl) var(--nf-space-lg);
+  color: var(--nf-sub);
+  text-align: center;
+  border-bottom: 0;
+}
+.nf-grid-blank > .nf-empty {
+  padding: 0;
+}
+.nf-grid:has(> .nf-grid-blank:not(:empty)) tbody > tr:last-child > * {
+  border-bottom: 0;
+}
+.nf-grid-error {
+  display: flex;
+  gap: var(--nf-space-sm);
+  align-items: center;
+  font-size: var(--nf-text-sm);
+  line-height: 20px;
+  color: var(--nf-ink);
+}
+.nf-grid-blank > .nf-grid-error {
+  justify-content: center;
+}
+.nf-grid-error > span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: var(--nf-text-xs);
+  font-weight: 700;
+  color: var(--nf-on-danger);
+  background: var(--nf-danger-fill);
+  border-radius: 50%;
+}
+.nf-grid-skeleton {
+  width: min(100%, 120px);
+  height: 12px;
+}
+td:first-child > .nf-grid-skeleton {
+  max-width: 80px;
+}
+/* The rows stay in view during a refresh, with a line above them. */
+.nf-grid[aria-busy="true"] {
+  position: relative;
+}
+.nf-grid[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 4;
+  height: 2px;
+  background: var(--nf-accent-ink);
+  animation: nf-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-grid[aria-busy="true"]::after {
+    animation: none;
+  }
 }
 .nf-overflow {
   overflow: auto;
@@ -762,13 +830,60 @@
 .nf-nested {
   margin-inline-start: 12px;
 }
-.nf-head button[aria-pressed] {
-  margin-left: auto;
-  min-width: 24px;
+.nf-head-label,
+.nf-sort > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nf-box .nf-head > .nf-sort:not(.nf-button) {
+  display: flex;
+  align-items: center;
+  gap: var(--nf-space-xs);
+  min-width: 0;
+  margin-inline-start: -4px;
+  border-radius: var(--nf-radius-sm);
+}
+.nf-head[data-align="end"] > .nf-sort {
+  flex-direction: row-reverse;
+}
+.nf-box .nf-head[data-align="end"] > .nf-pin:not(.nf-button) {
+  order: -1;
+  margin-inline: 0 auto;
+}
+.nf-head svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.nf-sort:not([data-sorted], :hover) > svg {
   color: var(--nf-sub);
 }
-.nf-head button[aria-pressed="false"]:not(:hover, :focus-visible) {
-  opacity: 0.75;
+.nf-sort:hover {
+  background: var(--nf-hover);
+}
+.nf-box .nf-head > .nf-pin:not(.nf-button) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  min-height: 24px;
+  margin-inline-start: auto;
+  padding: 0;
+  color: var(--nf-sub);
+  border-radius: var(--nf-radius-sm);
+}
+.nf-box .nf-head > .nf-pin:is(:hover, [aria-pressed="true"]) {
+  color: var(--nf-ink);
+  background: var(--nf-tint);
+}
+/* These two show with the pointer on the header, and when they have the focus. */
+@media (hover: hover) {
+  th:not(:hover)
+    > .nf-head
+    > :is(.nf-pin[aria-pressed="false"], .nf-width):not(:focus-visible) {
+    opacity: 0;
+  }
 }
 .nf-box .nf-width[type="range"] {
   /* The line is thin, but the target is not. */
@@ -779,10 +894,19 @@
   appearance: none;
   cursor: col-resize;
   background: linear-gradient(var(--nf-control-edge), var(--nf-control-edge))
-    right 3px center/1px 16px no-repeat;
+    right center/1px 16px no-repeat;
   border: 0;
   padding: 0;
+  /* Puts the line on the edge of the column. */
   margin: 0;
+  margin-inline-end: -10px;
+}
+.nf-head > .nf-width:first-of-type:not(.nf-pin + .nf-width) {
+  margin-inline-start: auto;
+}
+.nf-box .nf-width[type="range"]:is(:hover, :active) {
+  background-image: linear-gradient(var(--nf-accent-ink), var(--nf-accent-ink));
+  background-size: 2px 100%;
 }
 .nf-width::-webkit-slider-thumb {
   appearance: none;
@@ -817,6 +941,76 @@
   padding: var(--nf-space-sm) var(--nf-space-md);
   border-bottom: 1px solid var(--nf-line);
 }
+.nf-toolbar-end {
+  margin-inline-start: auto;
+}
+.nf-toolbar-check {
+  display: flex;
+  gap: var(--nf-space-sm);
+  align-items: center;
+  min-height: 24px;
+}
+/* Comparison */
+.nf-overflow > .nf-compare :is(th, td) {
+  height: auto;
+  min-height: var(--nf-row);
+  padding-block: calc((var(--nf-row) - 21px) / 2);
+  line-height: 20px;
+}
+.nf-overflow > .nf-compare thead th {
+  z-index: 1;
+}
+.nf-overflow > .nf-compare tr > th:first-child {
+  left: 0;
+  z-index: 1;
+  min-width: 96px;
+  max-width: 180px;
+  white-space: normal;
+  border-inline-end: 1px solid var(--nf-line);
+}
+.nf-overflow > .nf-compare thead th:first-child {
+  z-index: 2;
+}
+.nf-compare td {
+  font-variant-numeric: tabular-nums;
+}
+.nf-compare [data-different] {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--nf-warning) 14%, var(--nf-surface));
+}
+.nf-compare .nf-muted {
+  font-weight: 400;
+}
+/* Bulk actions */
+.nf-bulk,
+.nf-bulk-scope,
+.nf-bulk-actions,
+.nf-bulk-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-sm);
+  align-items: center;
+}
+.nf-bulk {
+  gap: var(--nf-space-sm) var(--nf-space-md);
+}
+.nf-bulk-scope {
+  min-height: var(--nf-control);
+}
+@media (min-width: 640px) {
+  .nf-bulk-actions:not(:empty) {
+    padding-inline-start: var(--nf-space-md);
+    border-inline-start: 1px solid var(--nf-line);
+  }
+}
+.nf-bulk-end,
+.nf-bulk-clear {
+  margin-inline-start: auto;
+}
+.nf-button[data-destructive]:enabled {
+  --nf-button-ink: color-mix(in srgb, var(--nf-danger) 45%, var(--nf-ink));
+  border-color: color-mix(in srgb, var(--nf-danger) 45%, var(--nf-edge));
+}
 .nf-foot {
   padding: 8px 12px;
   color: var(--nf-sub);
@@ -836,26 +1030,70 @@ div.nf-foot {
   align-items: start;
 }
 .nf-panes > [role="separator"] {
+  position: relative;
   align-self: stretch;
   cursor: col-resize;
   touch-action: none;
-  background: linear-gradient(var(--nf-control-edge), var(--nf-control-edge))
-    center/2px 36px no-repeat;
 }
-.nf-panes > [role="separator"]:hover {
-  background-color: var(--nf-quiet);
+/* The line shows what moves, and the handle where to take it. */
+.nf-panes > [role="separator"]::before,
+.nf-panes > [role="separator"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  margin-inline: auto;
+}
+.nf-panes > [role="separator"]::before {
+  inset-block: 0;
+  width: 1px;
+}
+.nf-panes > [role="separator"]::after {
+  top: max(0px, 50% - 18px);
+  box-sizing: border-box;
+  width: 8px;
+  height: 36px;
+  max-height: 100%;
+  background: linear-gradient(var(--nf-control-edge), var(--nf-control-edge))
+    center/2px 16px no-repeat var(--nf-surface);
+  border: 1px solid var(--nf-control-edge);
+  border-radius: var(--nf-radius-sm);
+}
+.nf-panes > [role="separator"]:is(:hover, :active)::before {
+  width: 2px;
+  background: var(--nf-accent-ink);
+}
+.nf-panes > [role="separator"]:is(:hover, :active, :focus-visible)::after {
+  background-image: linear-gradient(var(--nf-on-accent), var(--nf-on-accent));
+  background-color: var(--nf-accent);
+  border-color: var(--nf-accent);
 }
 .nf-detail {
   position: sticky;
   top: 8px;
   max-height: 85vh;
+  padding: 0;
   overflow: auto;
 }
-.nf-detail > button:first-child {
-  float: right;
-  margin-left: 4px;
+.nf-detail-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  gap: var(--nf-space-sm);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--nf-space-sm) var(--nf-space-sm) var(--nf-space-sm)
+    var(--nf-space-lg);
+  background: var(--nf-surface);
+  border-bottom: 1px solid var(--nf-line);
 }
-@container (max-width:759px) {
+.nf-root .nf-detail-head > .nf-button:not(:hover) {
+  border-color: transparent;
+}
+.nf-detail-body {
+  padding: var(--nf-space-lg);
+}
+@container (max-width:639px) {
   .nf-panes {
     display: flex;
     flex-direction: column-reverse;
@@ -896,12 +1134,6 @@ div.nf-foot {
   .nf-dialog {
     padding: var(--nf-space-lg);
   }
-}
-.nf-results {
-  margin: calc(-1 * var(--nf-space-xs));
-  padding: var(--nf-space-xs);
-  max-height: 200px;
-  overflow: auto;
 }
 @media (pointer: coarse) {
   .nf-box :is(select, input:not([type="checkbox"], [type="radio"]), button),
@@ -2499,6 +2731,22 @@ div.nf-foot {
   width: 12px;
   height: 12px;
 }
+.nf-filter {
+  gap: var(--nf-space-md);
+}
+.nf-filter > .nf-segments {
+  justify-self: start;
+}
+.nf-root .nf-input.nf-filter-query {
+  font-family: var(--nf-font-mono);
+  font-size: var(--nf-text-sm);
+}
+.nf-applied {
+  display: flex;
+  flex: 1 1 200px;
+  flex-wrap: wrap;
+  gap: var(--nf-space-xs);
+}
 .nf-line-errors {
   margin: 0;
   padding: 0;
@@ -2681,7 +2929,8 @@ div.nf-foot {
 }
 
 /* Time range */
-.nf-range {
+.nf-range,
+.nf-views {
   position: relative;
   justify-self: start;
   width: fit-content;
@@ -2699,17 +2948,97 @@ div.nf-foot {
   font-weight: 400;
   color: var(--nf-sub);
 }
-.nf-box.nf-range-panel {
+.nf-box:is(.nf-range-panel, .nf-views-panel) {
   position: absolute;
   z-index: 5;
   top: calc(100% + 4px);
   left: 0;
-  gap: var(--nf-space-lg);
-  width: min(100vw - 16px, 440px);
   max-width: none;
-  padding: var(--nf-space-lg);
   border-color: var(--nf-edge);
   box-shadow: var(--nf-shadow-overlay);
+}
+.nf-box.nf-range-panel {
+  gap: var(--nf-space-lg);
+  width: min(100vw - 16px, 440px);
+  padding: var(--nf-space-lg);
+}
+.nf-box.nf-views-panel {
+  width: min(100vw - 16px, 300px);
+  padding: 0;
+}
+.nf-views-current {
+  font-weight: 400;
+  color: var(--nf-sub);
+}
+.nf-views-list {
+  max-height: 264px;
+  margin: 0;
+  padding: var(--nf-space-xs);
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.nf-views-list > li {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  border-radius: var(--nf-radius-sm);
+}
+.nf-views-list > li:hover {
+  background: var(--nf-quiet);
+}
+.nf-box .nf-views-list > li > button:not(.nf-button) {
+  display: flex;
+  flex: 1;
+  gap: var(--nf-space-sm);
+  align-items: center;
+  min-width: 0;
+  height: auto;
+  padding: var(--nf-space-xs) var(--nf-space-sm);
+  font-size: var(--nf-text-sm);
+  text-align: start;
+  white-space: normal;
+}
+.nf-views-list > [data-current] > button:first-child {
+  font-weight: 600;
+}
+.nf-views-list > li > button > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.nf-root .nf-views-list .nf-button {
+  color: var(--nf-sub);
+  background: none;
+  border-color: transparent;
+}
+.nf-root .nf-views-list .nf-button:hover {
+  color: var(--nf-ink);
+}
+.nf-views-panel > [role="alert"] {
+  margin: var(--nf-space-md) var(--nf-space-md) 0;
+}
+.nf-views-none {
+  margin: 0;
+  padding: var(--nf-space-md);
+  font-size: var(--nf-text-sm);
+  color: var(--nf-sub);
+}
+.nf-views-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-sm);
+  padding: var(--nf-space-md);
+  font-size: var(--nf-text-sm);
+}
+.nf-views-panel > :is(.nf-views-list, .nf-views-none) + .nf-views-form {
+  border-top: 1px solid var(--nf-line);
+}
+.nf-views-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-sm);
+  justify-content: flex-end;
 }
 .nf-root .nf-range-presets,
 .nf-range-fields {

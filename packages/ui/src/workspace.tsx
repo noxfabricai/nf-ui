@@ -13,11 +13,17 @@ import { isPlainClick, type LinkComponent } from "./links.js";
 import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { Button } from "./primitives.js";
+import { keepFocus } from "./focus.js";
+import { Button, StatusIndicator } from "./primitives.js";
 import { EmptyState } from "./layout.js";
 import type { StorageAdapter } from "./collection-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
-type Action = { label: string; run: (id: string) => Promise<void> };
+type Action = {
+  label: string;
+  run: (id: string) => Promise<void>;
+  /** Marks an action that deletes or stops something. */
+  destructive?: boolean;
+};
 export type BulkActionBarProps = RootProps & {
   selected: string[];
   matching: string[];
@@ -66,96 +72,137 @@ export function BulkActionBar({
       ids.filter((id) => next.get(id) === "succeeded"),
     );
   }
-  const ids = Array.from(new Set(all ? matching : selected));
+  const chosen = new Set(selected);
+  const ids = Array.from(all ? new Set(matching) : chosen);
   const failed = [...results].filter(([, v]) => v === "failed").map(([k]) => k);
-  const last = useRef<Action | null>(null);
+  const last = useRef<Action | null>(null),
+    root = useRef<HTMLDivElement>(null);
   const [limit, setLimit] = useState(25);
+  /** Each step replaces the buttons, so the focus goes to the first new one. */
+  const step = (work: () => void | Promise<void>) =>
+    void keepFocus(
+      root.current,
+      async () => work(),
+      () => root.current?.querySelector("button"),
+    );
   return (
-    <div {...rootAttributes(host, "bulk-action-bar", "nf-box nf-stack")}>
+    <div
+      {...rootAttributes(host, "bulk-action-bar", "nf-box nf-stack")}
+      ref={root}
+    >
+      {/* With keys, a button never turns into another one that has the focus. */}
       {plan ? (
-        <div className="nf-row">
+        <div className="nf-bulk" key="plan">
           <strong>
             {t("confirmTitle", {
               action: plan.action.label,
               count: plan.ids.length,
             })}
           </strong>
-          <Button
-            isLoading={busy}
-            onClick={() => {
-              last.current = plan.action;
-              void run(plan.ids, plan.action);
-            }}
-          >
-            {t("confirm")}
-          </Button>
-          <Button disabled={busy} onClick={() => setPlan(undefined)}>
-            {t("cancel")}
-          </Button>
+          <div className="nf-bulk-end">
+            <Button
+              disabled={busy}
+              onClick={() => step(() => setPlan(undefined))}
+            >
+              {t("cancel")}
+            </Button>
+            <Button
+              tone={plan.action.destructive ? "danger" : "primary"}
+              isLoading={busy}
+              onClick={() => {
+                last.current = plan.action;
+                step(() => run(plan.ids, plan.action));
+              }}
+            >
+              {t("confirm")}
+            </Button>
+          </div>
         </div>
       ) : results.size ? (
         <>
-          <div className="nf-row" role="status">
-            {t("succeededCount", { count: results.size - failed.length })} ·{" "}
-            {t("failedCount", { count: failed.length })}
-            {!!failed.length && (
+          <div className="nf-bulk" key="results">
+            <strong role="status">
+              {t("succeededCount", { count: results.size - failed.length })} ·{" "}
+              {t("failedCount", { count: failed.length })}
+            </strong>
+            <div className="nf-bulk-end">
+              {!!failed.length && (
+                <Button
+                  onClick={() =>
+                    step(() => setPlan({ ids: failed, action: last.current! }))
+                  }
+                >
+                  {t("retryFailed")}
+                </Button>
+              )}
               <Button
-                onClick={() => setPlan({ ids: failed, action: last.current! })}
+                onClick={() => {
+                  setResults(new Map());
+                  setAll(false);
+                  setLimit(25);
+                  onClear();
+                }}
               >
-                {t("retryFailed")}
+                {t("done")}
               </Button>
-            )}
-            <Button
-              onClick={() => {
-                setResults(new Map());
-                setAll(false);
-                setLimit(25);
-                onClear();
-              }}
-            >
-              {t("done")}
-            </Button>
+            </div>
           </div>
-          <div className="nf-results">
+          <ul className="nf-ranges">
             {[...results]
               .sort((a, b) => a[1].localeCompare(b[1]))
               .slice(0, limit)
               .map(([id, status]) => (
-                <div key={id}>
-                  {id} · {t(status)}
-                </div>
+                <li key={id}>
+                  <span>{id}</span>
+                  <StatusIndicator
+                    size="small"
+                    status={status === "failed" ? "danger" : "success"}
+                  >
+                    {t(status)}
+                  </StatusIndicator>
+                </li>
               ))}
-            {limit < results.size && (
-              <Button onClick={() => setLimit(limit + 25)}>
+          </ul>
+          {limit < results.size && (
+            <div>
+              <Button size="small" onClick={() => setLimit(limit + 25)}>
                 {t("showMore")}
+              </Button>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="nf-bulk" key="actions">
+          <div role="group" aria-label={t("scope")} className="nf-bulk-scope">
+            <LiveMessage>
+              <strong>
+                {all
+                  ? t("allMatching", { count: matching.length })
+                  : t("selected", { count: selected.length })}
+              </strong>
+            </LiveMessage>
+            {(all || matching.some((id) => !chosen.has(id))) && (
+              <Button size="small" onClick={() => setAll(!all)}>
+                {all
+                  ? t("selectOnly", { count: selected.length })
+                  : t("selectMatching", { count: matching.length })}
               </Button>
             )}
           </div>
-        </>
-      ) : (
-        <div className="nf-row">
-          <select
-            aria-label={t("scope")}
-            value={all ? "all" : "selected"}
-            onChange={(e) => setAll(e.target.value === "all")}
-          >
-            <option value="selected">
-              {t("selected", { count: selected.length })}
-            </option>
-            <option value="all">
-              {t("allMatching", { count: matching.length })}
-            </option>
-          </select>
-          {actions.map((a) => (
-            <Button
-              key={a.label}
-              disabled={!ids.length}
-              onClick={() => setPlan({ ids, action: a })}
-            >
-              {a.label}
-            </Button>
-          ))}
+          <div className="nf-bulk-actions">
+            {actions.map((a) => (
+              <Button
+                key={a.label}
+                data-destructive={a.destructive || undefined}
+                disabled={!ids.length}
+                onClick={() => step(() => setPlan({ ids, action: a }))}
+              >
+                {a.label}
+              </Button>
+            ))}
+          </div>
           <Button
+            className="nf-bulk-clear"
             onClick={() => {
               setAll(false);
               onClear();

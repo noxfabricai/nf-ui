@@ -25,7 +25,6 @@ import {
   Mail,
   ScanLine,
   Bookmark,
-  Plus,
   Settings2,
   PanelLeftClose,
   PanelLeftOpen,
@@ -231,6 +230,14 @@ function AppLink({ onClick, ...props }) {
 function App() {
   const [, draw] = useState(0),
     update = () => draw((x) => x + 1);
+  // Shows a saved view in the sidebar as well.
+  const [viewStorage] = useState({
+    getItem: (key) => localStorage.getItem(key),
+    setItem(key, value) {
+      localStorage.setItem(key, value);
+      update();
+    },
+  });
   const p = Object.fromEntries(new URLSearchParams(location.search));
   function urlFor(obj) {
     const params = new URLSearchParams({
@@ -611,9 +618,7 @@ function App() {
           mobile={mobile}
           onDismiss={() => setMobile(false)}
         />
-        <small>
-          Saved views {btn("Save view", Plus, () => M("Save view"), "plain")}
-        </small>
+        <small>Saved views</small>
         {Object.entries(legacy).map(([name, v]) =>
           nav(
             name,
@@ -763,10 +768,13 @@ function App() {
                   <Columns3 />
                   Columns
                 </button>
-                <button onClick={() => M("Save view")}>
-                  <Bookmark />
-                  Save view
-                </button>
+                <SavedViews
+                  storage={viewStorage}
+                  storageKey={savedKey}
+                  current={current}
+                  available={allColumns}
+                  onApply={applyView}
+                />
               </div>
               {(draftError || problem) && (
                 <p role="alert">{draftError || problem}</p>
@@ -809,6 +817,7 @@ function App() {
               <SplitPanel
                 storageKey="nf-ui:preview"
                 onClose={() => go({ peek: "" })}
+                title="Message"
                 detail={
                   detail && (
                     <section className="preview">
@@ -953,14 +962,6 @@ function App() {
                 {f}
               </label>
             ))
-          ) : modal === "Save view" ? (
-            <SavedViews
-              storage={localStorage}
-              storageKey={savedKey}
-              current={current}
-              available={allColumns}
-              onApply={applyView}
-            />
           ) : modal === "Filters" ? (
             <FilterBuilder
               fields={schema}
