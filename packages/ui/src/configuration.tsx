@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useMemo, useId } from "react";
 import * as english from "./catalog.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
@@ -140,10 +141,10 @@ export function ConfigurationEditor({
             {name === "Form" ? t("form") : name}
           </Button>
         ))}
-        <span role="status">
+        <LiveMessage>
           {t(dirty ? "modified" : "unchanged")} ·{" "}
           {t(problem || Object.keys(errors).length ? "invalid" : "valid")}
-        </span>
+        </LiveMessage>
       </div>
       {mode === "Form" ? (
         <FieldInputs

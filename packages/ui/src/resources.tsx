@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef, type KeyboardEvent } from "react";
 import * as english from "./catalog.js";
 import { isPlainClick, LinkButton, type LinkComponent } from "./links.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
@@ -210,11 +211,22 @@ export function ResourceTree({
   // Sets keep each row cheap when a tree has thousands of them.
   const opened = new Set(expanded),
     chosen = new Set(value);
-  type Entry = TreeNode & { level: number; parent: string };
+  type Entry = TreeNode & {
+    level: number;
+    parent: string;
+    position: number;
+    siblings: number;
+  };
   const rows: Entry[] = [];
   function flatten(nodes: TreeNode[], level = 1, parent = "") {
-    for (const n of nodes) {
-      rows.push({ ...n, level, parent });
+    for (const [i, n] of nodes.entries()) {
+      rows.push({
+        ...n,
+        level,
+        parent,
+        position: i + 1,
+        siblings: nodes.length,
+      });
       const children = branches[n.id];
       if (opened.has(n.id) && Array.isArray(children))
         flatten(children, level + 1, n.id);
@@ -313,6 +325,8 @@ export function ResourceTree({
             key={r.id}
             role="treeitem"
             aria-level={r.level}
+            aria-posinset={r.position}
+            aria-setsize={r.siblings}
             aria-selected={chosen.has(r.id)}
             aria-expanded={r.branch ? open : undefined}
             tabIndex={r.id === tabStop ? 0 : -1}
@@ -387,8 +401,14 @@ export function CommandPalette({
   function show() {
     if (dialog.current?.open) return;
     previous.current = document.activeElement as HTMLElement;
-    setOpen(true);
     dialog.current?.showModal();
+    // Orca stays silent when the field gets the focus while the browser still
+    // hides the page behind the dialog, so the content follows the dialog.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (dialog.current?.open) setOpen(true);
+      }),
+    );
   }
   useEffect(() => {
     const key = (e: globalThis.KeyboardEvent) => {
@@ -543,7 +563,14 @@ function Results({
             }}
           />
           {notice}
-          {data && !list.length && t("empty")}
+          <LiveMessage
+            className={data && !list.length ? undefined : "nf-visually-hidden"}
+          >
+            {data &&
+              (list.length
+                ? q && t("results", { count: list.length })
+                : t("empty"))}
+          </LiveMessage>
           {[...blocks].map(([group, items]) =>
             items.length ? (
               <div className="nf-stack" key={group}>

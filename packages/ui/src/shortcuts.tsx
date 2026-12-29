@@ -11,6 +11,7 @@ import * as english from "./catalog.js";
 import { ConfirmDialog } from "./dialog.js";
 import { Switch, TextInput } from "./forms.js";
 import { EmptyState, Notice, Panel } from "./layout.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, Skeleton } from "./primitives.js";
@@ -574,9 +575,7 @@ export function ShortcutManager({
         )
       }
     >
-      <div role="status" className="nf-visually-hidden">
-        {news}
-      </div>
+      <LiveMessage className="nf-visually-hidden">{news}</LiveMessage>
       {!!error && !isLoading && (
         <Notice
           tone="danger"

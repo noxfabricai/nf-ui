@@ -11,7 +11,7 @@ const parts = (page) => {
   const board = page.getByRole("region", { name: "Production overview" });
   return {
     board,
-    news: board.locator(":scope > [role=status]"),
+    news: board.locator(":scope > [aria-live]"),
     editor: board.getByRole("group", {
       name: "Layout options for Production overview",
     }),

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Breadcrumbs,
   Button,
@@ -132,28 +132,96 @@ function PagedRecords() {
     </div>
   );
 }
-const demos = {
-  Field: () => (
-    <div className="nf-box nf-stack form-sample">
-      <Field label="Endpoint name" required>
-        <TextInput defaultValue="Order events" />
+const checkEndpoint = ({ name, url, events, test }) => ({
+  name: name.trim() ? undefined : "Enter a name",
+  url: /^https:\/\/\S+\.\S+$/.test(url)
+    ? undefined
+    : "Use an address that starts with https://",
+  events: events ? undefined : "Choose which events to send",
+  test: test ? undefined : "Confirm this to continue",
+});
+/** Shows every error at once and moves the focus to the first one. */
+function EndpointForm() {
+  const form = useRef(null);
+  const [errors, setErrors] = useState({
+      url: "Use an address that starts with https://",
+    }),
+    [failures, setFailures] = useState(0),
+    [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!failures) return;
+    const invalid = form.current.querySelector("[aria-invalid=true]");
+    // A radio group is not focusable, its radios are.
+    (invalid?.querySelector("input") ?? invalid)?.focus();
+  }, [failures]);
+  return (
+    <form
+      ref={form}
+      noValidate
+      className="nf-box nf-stack form-sample"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const values = Object.fromEntries(new FormData(event.currentTarget));
+        const found = checkEndpoint(values);
+        setErrors(found);
+        if (Object.values(found).some(Boolean)) setFailures(failures + 1);
+        else setMessage(`${values.name} saved`);
+      }}
+    >
+      <Field label="Endpoint name" error={errors.name} required>
+        <TextInput name="name" defaultValue="Order events" />
       </Field>
       <Field
         label="Endpoint URL"
         hint="Events are sent here as POST requests."
-        error="Use an address that starts with https://"
+        error={errors.url}
         required
       >
-        <TextInput type="url" defaultValue="http://hooks.example.com" />
+        <TextInput
+          name="url"
+          type="url"
+          defaultValue="http://hooks.example.com"
+        />
       </Field>
       <Field label="Description" optional>
-        <TextArea placeholder="What does this endpoint handle?" />
+        <TextArea
+          name="description"
+          placeholder="What does this endpoint handle?"
+        />
       </Field>
       <Field label="Signing key" hint="Managed by your organization." disabled>
         <TextInput defaultValue="whsec_••••4f2a" />
       </Field>
-    </div>
-  ),
+      <RadioGroup
+        label="Events"
+        name="events"
+        error={errors.events}
+        required
+        options={[
+          { value: "all", label: "All events" },
+          { value: "failed", label: "Failed deliveries only" },
+        ]}
+      />
+      <Switch label="Retry failed deliveries" name="retries" defaultChecked />
+      <Checkbox
+        label="This endpoint can receive a test event"
+        name="test"
+        error={errors.test}
+        required
+      />
+      <Button type="submit" tone="primary">
+        Save endpoint
+      </Button>
+      <Toast
+        message={message}
+        tone="success"
+        onDismiss={() => setMessage("")}
+      />
+    </form>
+  );
+}
+const demos = {
+  Field: EndpointForm,
   TextInput: () => (
     <div className="nf-box nf-stack form-sample">
       <Field label="Project name">

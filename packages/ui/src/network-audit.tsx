@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as english from "./catalog.js";
+import { LiveMessage } from "./live-message.js";
 import { Timestamp, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
@@ -304,7 +305,7 @@ export function AuditLogExplorer({
         </Button>
       </form>
       {invalid && <p role="alert">{t("invalidRange")}</p>}
-      <p role="status">{t("matching", { count: shown.length })}</p>
+      <LiveMessage>{t("matching", { count: shown.length })}</LiveMessage>
       {canExport && onExport && (
         <div>
           <Button

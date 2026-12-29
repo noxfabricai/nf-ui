@@ -1306,8 +1306,9 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               that Tab reaches every control and shows the focus.
             </p>
             <p>
-              Automated rules find only some problems. The check with a screen
-              reader has not been done yet.
+              Automated rules find only some problems, so the interactive
+              components were also checked with Orca and Firefox. Other screen
+              readers were not checked.
             </p>
             <a href={repo + "/blob/main/docs/accessibility.md"}>
               What was tested, and the known gaps ↗

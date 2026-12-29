@@ -63,7 +63,7 @@ test("audit filters are shareable and no export is offered without permission", 
   await button(el, "Apply filters").click();
   await expect(page).toHaveURL(/audit.actor=Avery/);
   await page.reload();
-  await expect(el.getByRole("status")).toHaveText("1 matching events");
+  await expect(el.locator("[aria-live]")).toHaveText("1 matching events");
   await expect(button(el, "Export audit events")).toHaveCount(0);
   await button(el, "Inspect req_role").click();
   await expect(

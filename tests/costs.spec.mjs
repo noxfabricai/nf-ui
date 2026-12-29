@@ -124,7 +124,7 @@ test("group, filter, compare and sort costs, then export the filtered rows", asy
   await select(el, "Service").selectOption("Database");
   await expect(table.getByRole("row")).toHaveCount(2);
   expect(await colorOf("Database")).toBe(before);
-  await expect(el.getByRole("status").first()).toContainText("1 group");
+  await expect(el.locator(".nf-supporting[aria-live]").first()).toContainText("1 group");
 
   await select(el, "Service").selectOption("");
   await select(el, "Region").selectOption("eu-west");

@@ -1951,7 +1951,7 @@
       "styling": { "parts": ["permissions-matrix"] },
       "useWhen": "Compare explicit grants, inherited grants and denies across resource actions.",
       "description": "Supply effective display states from the host. Inherited and unavailable cells are read-only. Alt and arrow keys move between editable cells.",
-      "example": "<PermissionsMatrix resources={[{id:\"logs\",label:\"Delivery logs\",permissions:{read:{state:\"inherited\",source:\"Operators\"}}}]} actions={[{id:\"read\",label:\"Read\"}]} />",
+      "example": "<PermissionsMatrix resources={[{id:\"logs\",label:\"Delivery logs\",permissions:{read:{state:\"inherited\",source:\"Operators\"},write:{state:\"denied\"}}}]} actions={[{id:\"read\",label:\"Read\"},{id:\"write\",label:\"Write\"}]} onEdit={({resourceId,actionId,state})=>{console.log(resourceId,actionId,state)}} />",
       "props": {
         "resources": "PermissionResource[]",
         "actions": "PermissionAction[]",

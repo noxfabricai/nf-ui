@@ -10,6 +10,7 @@ import {
   type ChartMode,
 } from "./chart-marks.js";
 import { formatDate } from "./format-message.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
@@ -442,7 +443,8 @@ function Chart({
         aria-valuetext={readout(selected)}
         onChange={(e) => setCursor(+e.target.value)}
       />
-      <output>{readout(selected)}</output>
+      {/* The slider speaks the same values. */}
+      <output aria-live="off">{readout(selected)}</output>
       {legend === "bottom" && key}
       {table && (
         <div className="nf-overflow" tabIndex={0}>
@@ -723,7 +725,7 @@ export function AlertRuleEditor({
           {t("save")}
         </Button>
       </div>
-      <span role="status">{status && t(status)}</span>
+      <LiveMessage>{status && t(status)}</LiveMessage>
     </div>
   );
 }

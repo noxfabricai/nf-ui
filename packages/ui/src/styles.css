@@ -609,7 +609,7 @@
   padding: 0;
   overflow: hidden;
 }
-.nf-grid > [role="status"]:not(:empty) {
+.nf-grid > [aria-live]:not(:empty, .nf-visually-hidden) {
   padding: 14px;
 }
 .nf-overflow {
@@ -1164,6 +1164,8 @@ div.nf-foot {
   background: var(--nf-quiet);
 }
 .nf-span code {
+  /* Holds the hidden start of the span inside the scroll area. */
+  position: relative;
   text-align: right;
 }
 .nf-track {

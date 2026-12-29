@@ -60,8 +60,12 @@ test("bounded logs pause through overflow, highlight search and recover after di
   await expect(el.locator(".nf-log>div")).toHaveCount(6);
   await button(el, "Resume").click();
   await expect(el.locator(".nf-log>div")).toHaveCount(20);
+  // The button says it, so only a pause without the button is announced.
+  const news = el.locator(".nf-visually-hidden[aria-live]");
+  await expect(news).toHaveText("");
   await el.getByLabel("Search logs").fill("Retry");
   await el.locator("mark").first().click();
+  await expect(news).toHaveText("Paused");
   await expect(el.locator(".nf-json")).toContainText("request");
   await button(el, "Disconnect").click();
   await button(el, "Reconnect").click();
@@ -89,6 +93,9 @@ test("waterfall zoom, failed spans and orphan details", async ({ page }) => {
   const el = await demo(page, "TraceWaterfall");
   await el.getByLabel("Zoom").selectOption("4");
   await expect(el).toContainText("detached");
+  await expect(el.locator("button.nf-span").nth(1)).toHaveAccessibleName(
+    /Storage.* 98 ms starts at 12 ms$/,
+  );
   await el.getByText("Delivery · failed", { exact: false }).first().click();
   await expect(el.locator(".nf-json")).toContainText("timeout");
   await expect(el.getByText("View logs")).toHaveAttribute(
@@ -177,10 +184,10 @@ test("alert preview and destination validation", async ({ page }) => {
   await expect(el).toContainText("284 · pending");
   await el.getByLabel("Destination").fill("invalid");
   await button(el, "Save rule").click();
-  await expect(el.getByRole("status")).toContainText("valid threshold");
+  await expect(el.locator("[aria-live]")).toContainText("valid threshold");
   await el.getByLabel("Destination").fill("ops@example.org");
   await button(el, "Save rule").click();
-  await expect(el.getByRole("status")).toHaveText("Rule saved");
+  await expect(el.locator("[aria-live]")).toHaveText("Rule saved");
 });
 for (const route of ["/", "/classic"])
   test("Next.js chart and JSON hydrate on " + route, async ({ page }) => {

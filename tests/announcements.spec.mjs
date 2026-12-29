@@ -22,7 +22,7 @@ for (const [route, zone] of [
         name: "Service announcements",
       });
       const banners = region.getByRole("group");
-      const news = region.getByRole("status");
+      const news = region.locator(":scope > [aria-live]");
       const incident = region.getByRole("group", {
         name: "Delayed webhook deliveries",
       });

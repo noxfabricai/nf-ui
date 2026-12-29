@@ -19,6 +19,7 @@ import {
 import { formatNumber } from "./format-message.js";
 import { Pagination } from "./layout.js";
 import { intercept, type LinkComponent } from "./links.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { pageHref as pageUrl, safeHref, type PageLink } from "./collection-models.js";
@@ -276,6 +277,20 @@ export function DataTable<T>({
     if (scroll.current) scroll.current.scrollTop = 0;
     setOffset(0);
   }, [page, sort, ascending, windowed]);
+  // The order at first is read with the header. Later changes are announced.
+  const order = sort + (ascending ? " up" : " down"),
+    announced = useRef(order);
+  const [sorted, setSorted] = useState("");
+  useEffect(() => {
+    if (announced.current === order) return;
+    announced.current = order;
+    const column = columns.find((c) => c.id === sort)?.label;
+    setSorted(
+      column
+        ? t(ascending ? "sortedAscending" : "sortedDescending", { column })
+        : "",
+    );
+  }, [order]);
   return (
     <div
       data-testid={testId}
@@ -290,11 +305,12 @@ export function DataTable<T>({
           {windowed ? t("usePaged") : t("useVirtual")}
         </Button>
       )}
-      <div role="status">
+      <LiveMessage>
         {loading
           ? (loadingContent ?? t("loading"))
           : error || (!count ? (empty ?? t("empty")) : null)}
-      </div>
+      </LiveMessage>
+      <LiveMessage className="nf-visually-hidden">{sorted}</LiveMessage>
       <div
         ref={scroll}
         className="nf-overflow"
@@ -368,7 +384,11 @@ export function DataTable<T>({
                         }
                       >
                         {c.label}
-                        {sort === c.id ? (ascending ? " ↑" : " ↓") : ""}
+                        {sort === c.id && (
+                          <span aria-hidden="true">
+                            {ascending ? " ↑" : " ↓"}
+                          </span>
+                        )}
                       </button>
                     ) : (
                       c.label

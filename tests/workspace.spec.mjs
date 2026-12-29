@@ -103,15 +103,26 @@ test("virtualized offsets, fallback, empty and error states", async ({
   await expect(el.getByText("worker-100", { exact: true })).toBeVisible();
   await button(el, "Use paged table").click();
   await expect(grid.locator("tbody tr")).toHaveCount(5);
+  const sort = grid.getByRole("button", { name: "Worker", exact: true });
+  await sort.click();
+  await sort.click();
+  await expect(sort).toHaveAccessibleName("Worker");
+  await expect(
+    grid.getByText("Sorted by Worker, descending", { exact: true }),
+  ).toBeAttached();
   await button(el, "Error").click();
-  await expect(grid.getByRole("status")).toContainText("failed");
+  await expect(grid.locator("[aria-live]").first()).toContainText("failed");
   await button(el, "Empty").click();
-  await expect(grid.getByRole("status")).toHaveText("No records");
+  await expect(grid.locator("[aria-live]").first()).toHaveText("No records");
 });
 test("tree keyboard range, picker scoping and comparison", async ({ page }) => {
   const tree = await docs(page, "ResourceTree");
   await tree.getByRole("treeitem").first().press("ArrowRight");
   const worker = tree.getByText("worker-1");
+  await expect(worker).toHaveAttribute("aria-posinset", "1");
+  expect(+(await worker.getAttribute("aria-setsize"))).toBe(
+    await tree.locator("[aria-level='2']").count(),
+  );
   await worker.press("Space");
   await worker.press("Shift+ArrowDown");
   await expect(tree.locator("[aria-selected=true]")).toHaveCount(2);
@@ -136,6 +147,11 @@ test("command confirmation, recent actions and Escape restore focus", async ({
   const trigger = button(el, "Commands");
   await trigger.focus();
   await page.keyboard.press("Control+j");
+  const input = el.getByLabel("Search commands");
+  await expect(input).toBeFocused();
+  await input.fill("Delete");
+  await expect(el.getByText("1 command", { exact: true })).toBeAttached();
+  await input.fill("");
   await button(el, "Delete sandbox").click();
   await button(el, "Cancel").click();
   await button(el, "Inspect API").click();
@@ -162,9 +178,9 @@ test("bulk retry never replays successes, scope changes and operation controls",
   await expect(scope).toContainText("Atlas / Test");
   const jobs = page.locator("#OperationsCenter");
   await button(jobs, "Cancel").click();
-  await expect(jobs.getByRole("status")).toHaveText("canceled");
+  await expect(jobs.locator("[aria-live]").first()).toHaveText("canceled");
   await button(jobs, "Retry").click();
-  await expect(jobs.getByRole("status")).toContainText("running");
+  await expect(jobs.locator("[aria-live]").first()).toContainText("running");
 });
 test("navigation remembers pins, dark compact mobile layout fits", async ({
   page,

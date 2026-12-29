@@ -27,6 +27,7 @@ import {
 } from "./dashboard-models.js";
 import { Select } from "./forms.js";
 import { EmptyState, Notice, Panel } from "./layout.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, Skeleton } from "./primitives.js";
@@ -414,9 +415,7 @@ export function DashboardBuilder<F>({
       data-editing={editing || undefined}
       data-gesture={gesture?.kind}
     >
-      <div role="status" className="nf-visually-hidden">
-        {news}
-      </div>
+      <LiveMessage className="nf-visually-hidden">{news}</LiveMessage>
       <div className="nf-panel-head">
         <div>
           <Heading className="nf-panel-title">{title}</Heading>

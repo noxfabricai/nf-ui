@@ -13,6 +13,7 @@ import {
 import { Checkbox, Field, Select } from "./forms.js";
 import { formatDate } from "./format-message.js";
 import { EmptyState, Notice, Panel } from "./layout.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { ChartPanel, type ChartMode } from "./metrics.js";
@@ -428,7 +429,7 @@ export function CostExplorer({
             </>
           )}
         </div>
-        <div role="status" className="nf-supporting">
+        <LiveMessage className="nf-supporting">
           {isLoading
             ? t("loading")
             : exporting === "done"
@@ -437,7 +438,7 @@ export function CostExplorer({
                   total: amount(total.current.net),
                   count: groups.length,
                 })}
-        </div>
+        </LiveMessage>
         {exporting === "failed" && (
           <Notice tone="danger" role="alert">
             {t("exportFailed")}

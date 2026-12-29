@@ -1,6 +1,6 @@
 # Accessibility
 
-This page says what was tested, how, and what was not. nf-ui does not claim a WCAG conformance level. Automated rules find only some problems, and the check with a screen reader has not been done yet.
+This page says what was tested, how, and what was not. nf-ui does not claim a WCAG conformance level. Automated rules find only some problems, so the interactive components were also checked with a screen reader.
 
 ## What CI checks
 
@@ -34,29 +34,34 @@ npm run test:browser -- accessibility
 
 ## Check with a screen reader
 
-**Not done yet.** A person has to do this part. The table lists what to check and what to expect. Use the [component reference](https://noxfabricai.github.io/nf-ui/), without a mouse. Test at least one pair, such as NVDA with Firefox or VoiceOver with Safari, and record the versions and the date.
+**29 December 2026, nf-ui 0.8.0.** Orca 49.4 and Firefox 162.0.2 on Pop!_OS, with the [component reference](https://noxfabricai.github.io/nf-ui/), keyboard input only. The results come from the speech transcript of Orca. Nobody listened to the audio.
 
-| Component | Steps | Expected | Result |
+The check found problems, which are fixed after 0.8.0. The last column says what Orca speaks now. That second check used the same versions and sent the keys from a script, so a person has not repeated it yet.
+
+| Component | Expected | Found in 0.8.0 | After the fixes |
 | --- | --- | --- | --- |
-| Dialog, ConfirmDialog | Open it, press Tab until the focus returns to the start, then press Escape | The title and description are read on opening. The page behind is not reachable. The focus returns to the button that opened it | Pending |
-| CommandPalette | Press its button, type, move with the arrow keys, press Enter | The results are read. The focus returns after closing | Pending |
-| ResourceTree | Move with the arrow keys, open and close a branch, select with Space | The level, position, and open and selected states are read | Pending |
-| DataTable | Move by cell with the table keys of the screen reader, sort a column, select a row | Headers are read with each cell. The sort order and the selection are read | Pending |
-| PermissionsMatrix | Move by cell and change a permission | The resource and the action are read with each control | Pending |
-| DependencyGraph, ServiceTopology | Move through the graph, then read the text view | Each item is read with its relations. The text view has the same content | Pending |
-| ChartPanel, MetricsExplorer | Focus the chart and use the arrow keys, then open the table | Each step reads the time and the values. The table has the same values | Pending |
-| TraceWaterfall | Move through the spans and select one | The name, start and duration are read | Pending |
-| LiveLogViewer | Let records arrive, pause, then expand one | New records do not interrupt reading. The paused state is read | Pending |
-| Tabs, NavTabs | Move with the arrow keys in Tabs, and with Tab in NavTabs | Tabs are read as tabs, and NavTabs as links with the current page | Pending |
-| Toast, NotificationCenter | Cause a message, then mark a notification as read | The message is read once and does not move the focus | Pending |
-| Field, RadioGroup, Checkbox, Switch | Submit a form with an error | The label, hint, error and required state are read with the control | Pending |
+| Dialog, ConfirmDialog | The title and description are read on opening. The focus returns to the button that opened it | ConfirmDialog passed. Dialog read only its first field, without the title. The focus returned in both | Unchanged, see the known gaps |
+| CommandPalette | The search field and the results are read. The focus returns after closing | The results were read and the focus returned. The search field was not | The dialog, the field, and the number of results are read |
+| ResourceTree | The level, position, and open and selected states are read | All but the position | The position among siblings is available. Orca reads it only on request |
+| DataTable | Headers are read with each cell. The sort order and the selection are read | Passed, but only an arrow in the header showed the sort order | A new order is read, such as "Sorted by Worker, ascending" |
+| PermissionsMatrix | The resource and the action are read with each control | Not checked, because the example was read-only | The example is editable. The row, the column and the permission are read |
+| DependencyGraph, ServiceTopology | Each item is read with its relations. The text view has the same content | Passed for a sample of the relations | Not changed |
+| ChartPanel, MetricsExplorer | Each step reads the time and the values. The table has the same values | Passed, but the values were read twice | Each step is read once |
+| TraceWaterfall | The name, start and duration are read | All but the start | "Storage 98 ms starts at 12 ms" |
+| LiveLogViewer | New records do not interrupt reading. The paused state is read | Pause, resume and the expanded state were read | "Paused" is also read when opening a record or scrolling pauses the log |
+| Tabs, NavTabs | Tabs are read as tabs, and NavTabs as links with the current page | Passed for a sample of the keys | Not changed |
+| Toast, NotificationCenter | The message is read once and does not move the focus | Failed. The messages were not read | The messages are read once |
+| Field, RadioGroup, Checkbox, Switch | The label, hint, error and required state are read with the control | Passed, but no example could be submitted | The Field example is a form. After an error the focus moves to the first wrong field, and its error is read |
+
+Not checked: other screen readers and browsers, such as NVDA, JAWS and VoiceOver.
 
 ## Known gaps
 
 - **Automated rules** cannot judge whether a name makes sense or whether an announcement comes at the right time. They also leave some color contrast undecided, for example where elements overlap.
 - **Examples** use the sample data and props of the component reference. Other props can lead to markup that was not checked.
 - **DataTable with virtual rows** adds rows while Tab moves through them. Leaving a long table with Tab can take many steps. The "Use paged table" button before the table avoids that.
-- **Browsers.** The audit runs only in Chromium.
+- **Dialog title in Orca.** On a large page in Firefox, Orca can skip the title when the focus starts in a field. It does the same with a plain HTML `dialog` on that page. The title and description are set on the dialog, and Orca reads them when the focus starts on a button.
+- **Browsers.** The automated audit runs only in Chromium.
 - **Not tested for every component:** forced colors, 400% zoom, changed text spacing, touch with a screen reader, and speech input.
 
 ## Report a barrier

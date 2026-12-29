@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as english from "./catalog.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
@@ -204,9 +205,9 @@ export function RulesEditor({
       />
       <div className="nf-row">
         <Button onClick={test}>{t("evaluate")}</Button>
-        <span role="status">
+        <LiveMessage>
           {result && t("result", { action: result.action })}
-        </span>
+        </LiveMessage>
       </div>
       {!!error && (
         <span role="alert">

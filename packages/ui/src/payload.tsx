@@ -1,6 +1,7 @@
 "use client";
 import { memo, useCallback, useMemo, useState, useRef, useEffect } from "react";
 import * as english from "./catalog.js";
+import { LiveMessage } from "./live-message.js";
 import { Clock, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
@@ -308,6 +309,8 @@ export function LiveLogViewer({
     [error, setError] = useState(false),
     [attempt, reconnect] = useState(0),
     [lost, setLost] = useState(0),
+    // Paused by reading and not with the button, whose new name says it.
+    [held, setHeld] = useState(false),
     [expanded, expand] = useState("");
   const limit = Math.min(10000, Math.max(1, Math.floor(capacity) || 500));
   const list = useRef<HTMLDivElement>(null),
@@ -373,15 +376,20 @@ export function LiveLogViewer({
   function pause(next: boolean) {
     stopped.current = next;
     setPaused(next);
+    setHeld(false);
     if (!next) {
       follow.current = true;
       expand("");
       setRows(buffer.current.slice());
     }
   }
-  const toggle = useCallback((id: string) => {
+  function hold() {
     stopped.current = true;
     setPaused(true);
+    setHeld(true);
+  }
+  const toggle = useCallback((id: string) => {
+    if (!stopped.current) hold();
     expand((open) => (open === id ? "" : id));
   }, []);
   const filtered = rows.filter((r) =>
@@ -411,6 +419,9 @@ export function LiveLogViewer({
           {t("reconnects", { count: attempt })}
         </span>
       </div>
+      <LiveMessage className="nf-visually-hidden">
+        {held && t("paused")}
+      </LiveMessage>
       {error && (
         <div role="alert">
           {t("interrupted")}{" "}
@@ -428,7 +439,7 @@ export function LiveLogViewer({
         onScroll={(e) => {
           const el = e.currentTarget;
           follow.current = el.scrollHeight - el.clientHeight - el.scrollTop < 8;
-          if (!follow.current && !stopped.current) pause(true);
+          if (!follow.current && !stopped.current) hold();
         }}
       >
         {!filtered.length && t(rows.length ? "noMatches" : "waiting")}

@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import * as english from "./catalog.js";
+import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import type { StatusIndicatorProps } from "./primitives.js";
@@ -82,7 +83,7 @@ export function Toast({
         rest.onBlur?.(event);
       }}
     >
-      <span role="status">{message}</span>
+      <LiveMessage>{message}</LiveMessage>
       {message && (
         <>
           {action}

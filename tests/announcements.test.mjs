@@ -154,6 +154,6 @@ test("the current state is marked and the live region is there without news", ()
   assert.match(html([incident]), /<li aria-current="step">Identified</);
   assert.match(
     html([]),
-    /role="status" class="nf-visually-hidden"><\/div><\/div>$/,
+    /<div aria-live="polite" aria-atomic="true" class="nf-visually-hidden"><\/div><\/div>$/,
   );
 });
