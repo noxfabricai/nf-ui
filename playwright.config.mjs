@@ -1,9 +1,13 @@
 import { defineConfig } from "@playwright/test";
+// Slower runners raise these with environment variables. Unset keeps the usual values.
+const slow = Number(process.env.TEST_TIMEOUT_FACTOR || 1);
+
 export default defineConfig({
   testMatch: "**/tests/*.spec.mjs",
-  timeout: 20000,
-  expect: { timeout: 4000 },
-  workers: 2,
+  timeout: 20000 * slow,
+  expect: { timeout: 4000 * slow },
+  workers: Number(process.env.TEST_WORKERS || 2),
+  retries: Number(process.env.TEST_RETRIES || 0),
   use: {
     baseURL: "http://127.0.0.1:4217",
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
