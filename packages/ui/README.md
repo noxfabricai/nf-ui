@@ -276,6 +276,7 @@ Import query and URL helpers from `@noxfabric/ui/models`. Pass stable resource I
 Version 0.3 includes TimeRangePicker, ChartPanel, MetricsExplorer, LiveLogViewer, TraceWaterfall, ServiceTopology, JSONInspector, EventTimeline, MessageInspector and AlertRuleEditor. These components share the existing Theme wrapper and stylesheet.
 
 - Model time ranges as half-open UTC millisecond intervals. Supply IANA time zones for display. Encode and restore ranges through `@noxfabric/ui/models`.
+- ServiceTopology marks a service as degraded from 1% failures and as unhealthy from 5%. Set `health` on a service to decide it yourself.
 - Use null for missing observations. The chart groups series by unit, and alerts evaluate ordered samples.
 - Keep log subscriptions stable and return cleanup. Supply unique IDs, sanitized log messages and safe headers. Use a synchronous JSON redactor for payloads, responses and span metadata. Never deliver secrets to browser clients.
 - For replay, return a confirmed attempt with a unique ID, request ID, response, payload, HTTP code, timestamp and duration. Reject failures and persist confirmed results in your host.
@@ -298,11 +299,12 @@ ChartPanel and MetricsExplorer draw bars, lines or areas. All of these props are
 | `differentiate` | `true` | A pattern, or a dash and marker, for every series after the first |
 | `legend` | `"top"` | `"bottom"` or `"none"` |
 | `height` | `150` | Height of the plot in pixels |
+| `isLoading` | `false` | A placeholder until there are values. A refresh keeps the old ones |
 
 - **Granularity.** A local day has 23 or 25 hours when the clocks change, and weeks start on Monday. Buckets that the range cuts off are marked as partial. When the comparison period is longer or shorter, the missing days read "Outside this period". `timeBuckets` in the models returns the same windows for your queries.
 - **Value formats.** Set `format` on a series: `{ type: "currency", currency: "USD" }`, `{ type: "number", unit: "megabyte" }` or `{ type: "percent", scale: "ratio" }`. DataTable columns take the same formats.
 - **Percent.** `scale` is required, because 0.42 and 42 can both mean 42%. Use `"ratio"` for shares of one and `"points"` for shares of a hundred.
-- **Exact values.** The slider, the text under the plot and the table have every value. The unformatted number is in the title of each table cell. Hiding the legend does not hide them.
+- **Exact values.** Hover, tap or focus the plot for the values of one bucket, and move with the arrow keys. Escape hides them. The table has every value. The unformatted number is in the title of each table cell. Hiding the legend does not hide them.
 - **Stable series.** Colors follow the position of a series. Set `slot` to keep one when you filter the list yourself.
 
 ## Cost and usage

@@ -35,7 +35,8 @@ for (const path of ["/workflow-options", "/workflow-options-classic"]) {
     await expect(page.getByLabel("Audit query")).toContainText('"actor":"Billing"');
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(page.getByLabel("Audit query")).toContainText('"page":2');
-    await page.getByRole("combobox", { name: "Period" }).selectOption("5");
+    await page.getByRole("button", { name: /^Time range/ }).click();
+    await page.getByRole("radio", { name: "Last five minutes" }).check();
     await page.getByRole("button", { name: "Apply range", exact: true }).click();
     await expect(page.getByLabel("Range start")).toHaveText("600000");
   });

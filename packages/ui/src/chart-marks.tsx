@@ -28,6 +28,15 @@ const patterns: (ComponentProps<"path"> | null)[] = [
   { d: "M0 3h6M3 0v6" },
 ];
 const dashes = [undefined, "7 4", "2 3", "11 3 2 3", "4 3", "11 3 2 3 2 3"];
+/** The comparison period has thin dots, next to the marker of its series. */
+const strokeOf = ({ prior, variant }: Mark) =>
+  prior
+    ? {
+        strokeWidth: 1.5,
+        strokeDasharray: "0 4",
+        strokeLinecap: "round" as const,
+      }
+    : { strokeWidth: 2, strokeDasharray: dashes[variant] };
 const markers = [
   "M-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0Z",
   "M-3-3h6v6h-6Z",
@@ -74,8 +83,10 @@ function Bar({
 }) {
   return (
     <>
-      <rect {...box} fill={color} opacity={prior ? 0.45 : 1} />
-      {variant > 0 && <rect {...box} fill={`url(#${id}${variant})`} />}
+      <rect {...box} fill={color} opacity={prior ? 0.15 : 1} />
+      {variant > 0 && !prior && (
+        <rect {...box} fill={`url(#${id}${variant})`} />
+      )}
       {prior && <rect {...box} fill="none" stroke={color} />}
     </>
   );
@@ -93,12 +104,13 @@ export function Bars({
   y,
   stacked,
 }: PlotProps & { stacked: boolean }) {
-  // Stacks keep the comparison period in a column of its own.
+  // Stacks keep the comparison period in a column of its own. Other bars have
+  // it behind them, wider than the bar of the current period.
+  const current = marks.filter((mark) => !mark.prior),
+    prior = marks.filter((mark) => mark.prior);
   const columns = stacked
-    ? [false, true]
-        .map((prior) => marks.filter((mark) => mark.prior === prior))
-        .filter((column) => column.length)
-    : marks.map((mark) => [mark]);
+    ? [current, prior].filter((column) => column.length)
+    : current.map((mark, i) => (prior[i] ? [prior[i], mark] : [mark]));
   const width = 1 / count / (columns.length + 0.25);
   return columns.map((column, j) =>
     Array.from({ length: count }, (_, i) => {
@@ -107,21 +119,22 @@ export function Bars({
       return column.map((mark, k) => {
         const value = mark.values[i];
         if (value === null) return null;
-        const from = value < 0 ? below : above;
+        const from = !stacked ? 0 : value < 0 ? below : above;
         if (value < 0) below += value;
         else above += value;
         const top = Math.min(y(from), y(from + value));
         const size = Math.abs(y(from) - y(from + value));
         // A stacked zero adds nothing, but a single zero keeps its mark.
         if (stacked && size < 0.5) return null;
+        const inset = !stacked && prior.length && !mark.prior ? 0.22 : 0;
         return (
           <Bar
             key={j + "-" + i + "-" + k}
             id={id}
             mark={mark}
-            x={percent(i / count + width * (j + 0.12))}
+            x={percent(i / count + width * (j + 0.16 + inset))}
             y={top}
-            width={percent(width * 0.88)}
+            width={percent(width * (0.92 - 2 * inset))}
             height={Math.max(stacked ? 1 : 2, size - (stacked ? 1 : 0))}
           />
         );
@@ -183,8 +196,7 @@ export function Lines({
                   d={"M" + line}
                   fill="none"
                   stroke={mark.color}
-                  strokeWidth={mark.prior ? 1.25 : 2}
-                  strokeDasharray={dashes[mark.variant]}
+                  {...strokeOf(mark)}
                   vectorEffect="non-scaling-stroke"
                 />
               </g>
@@ -238,12 +250,12 @@ export function Swatch({
       <i
         style={{
           background: mark.prior
-            ? `color-mix(in srgb, ${mark.color} 45%, transparent)`
+            ? `color-mix(in srgb, ${mark.color} 15%, transparent)`
             : mark.color,
           outline: mark.prior ? "1px solid " + mark.color : undefined,
         }}
       >
-        {mark.variant > 0 && (
+        {mark.variant > 0 && !mark.prior && (
           <svg aria-hidden="true">
             <rect
               width="100%"
@@ -256,12 +268,7 @@ export function Swatch({
     );
   return (
     <svg aria-hidden="true" className="nf-line-key" viewBox="-13 -6 26 12">
-      <path
-        d="M-13 0h26"
-        stroke={mark.color}
-        strokeWidth={mark.prior ? 1.25 : 2}
-        strokeDasharray={dashes[mark.variant]}
-      />
+      <path d="M-13 0h26" stroke={mark.color} {...strokeOf(mark)} />
       <Marker mark={mark} />
     </svg>
   );

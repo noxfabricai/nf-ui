@@ -1,9 +1,10 @@
 "use client";
-import { useState, useId } from "react";
+import { useState } from "react";
 import * as english from "./catalog.js";
+import { Links, placeNodes } from "./graph-marks.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { Button } from "./primitives.js";
+import { StatusIndicator } from "./primitives.js";
 import { JSONInspector, type JSONInspectorProps } from "./payload.js";
 import { rootAttributes, type RootProps } from "./root.js";
 export type TraceSpan = {
@@ -162,6 +163,7 @@ export function TraceWaterfall({
   );
 }
 
+export type ServiceHealth = "healthy" | "degraded" | "unhealthy";
 export type ServiceNode = {
   id: string;
   label: string;
@@ -169,6 +171,11 @@ export type ServiceNode = {
   requestsPerSecond: number;
   failurePercent: number;
   tracesHref: string;
+  /**
+   * Shown on the service unless it is healthy. Defaults to degraded from 1%
+   * failures and to unhealthy from 5%.
+   */
+  health?: ServiceHealth;
 };
 export type ServiceTopologyProps = RootProps & {
   services: ServiceNode[];
@@ -176,6 +183,14 @@ export type ServiceTopologyProps = RootProps & {
   onSelect?: (service: ServiceNode) => void;
   messages?: MessageOverrides<"ServiceTopology">;
 };
+const healthOf = ({ health, failurePercent }: ServiceNode): ServiceHealth =>
+  health ??
+  (failurePercent >= 5
+    ? "unhealthy"
+    : failurePercent >= 1
+      ? "degraded"
+      : "healthy");
+
 export function ServiceTopology({
   services,
   edges,
@@ -184,11 +199,12 @@ export function ServiceTopology({
   ...host
 }: ServiceTopologyProps) {
   const { t } = useCopy("ServiceTopology", english.ServiceTopology, messages);
-  const marker = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [id, setId] = useState("");
   const active = services.find((n) => n.id === id) ?? services[0];
   if (!active)
-    return <div {...rootAttributes(host, "service-topology")}>{t("empty")}</div>;
+    return (
+      <div {...rootAttributes(host, "service-topology")}>{t("empty")}</div>
+    );
   const nodes = new Map(services.map((s) => [s.id, s]));
   const links = edges.filter((e) => nodes.has(e.from) && nodes.has(e.to));
   const targets = new Set<string>();
@@ -199,33 +215,35 @@ export function ServiceTopology({
     if (neighbors) neighbors.push(to);
     else outgoing.set(from, [to]);
   }
-  const positions = new Map<string, { x: number; y: number }>();
-  const columns: number[] = [];
+  const levels = new Map<string, number>();
   function visit(root: string) {
-    const queue = [{ key: root, col: 0 }];
+    const queue = [{ key: root, level: 0 }];
     for (let i = 0; i < queue.length; i++) {
-      const { key, col } = queue[i];
-      if (positions.has(key)) continue;
-      columns[col] = (columns[col] ?? 0) + 1;
-      positions.set(key, {
-        x: 16 + col * 225,
-        y: 24 + (columns[col] - 1) * 136,
-      });
-      for (const to of outgoing.get(key) ?? []) {
-        queue.push({ key: to, col: col + 1 });
-      }
+      const { key, level } = queue[i];
+      if (levels.has(key)) continue;
+      levels.set(key, level);
+      for (const to of outgoing.get(key) ?? [])
+        queue.push({ key: to, level: level + 1 });
     }
   }
   for (const n of services) if (!targets.has(n.id)) visit(n.id);
-  for (const n of services) if (!positions.has(n.id)) visit(n.id);
-  const width = columns.length * 225,
-    height = Math.max(...columns) * 136 + 32;
-  function choose(n: ServiceNode) {
-    setId(n.id);
-    onSelect?.(n);
-  }
+  for (const n of services) if (!levels.has(n.id)) visit(n.id);
+  const layout = placeNodes(levels);
   const summary = (s: ServiceNode) =>
     t("summary", { latency: s.latencyMs, rate: s.requestsPerSecond });
+  const badge = (s: ServiceNode) => {
+    const health = healthOf(s);
+    return (
+      health !== "healthy" && (
+        <StatusIndicator
+          size="small"
+          status={health === "unhealthy" ? "danger" : "warning"}
+        >
+          {t(health)}
+        </StatusIndicator>
+      )
+    );
+  };
   const dependencies = (outgoing.get(active.id) ?? []).map(
     (id) => nodes.get(id)!.label,
   );
@@ -243,102 +261,47 @@ export function ServiceTopology({
         aria-label={t("graph")}
         role="region"
       >
-        <div className="nf-map" style={{ width, height }}>
-          <svg width={width} height={height} aria-hidden="true">
-            <defs>
-              <marker
-                id={marker}
-                markerWidth="6"
-                markerHeight="6"
-                refX="5"
-                refY="3"
-                orient="auto"
-              >
-                <path fill="currentColor" d="M0 0L6 3 0 6Z" />
-              </marker>
-            </defs>
-            {links.map(({ from, to }, i) => {
-              const a = positions.get(from)!,
-                b = positions.get(to)!;
-              const x = a.x + 171,
-                y = a.y + 49;
-              const d =
-                b.x > x
-                  ? "M" +
-                    x +
-                    " " +
-                    y +
-                    " C" +
-                    (x + 28) +
-                    " " +
-                    y +
-                    " " +
-                    (b.x - 28) +
-                    " " +
-                    (b.y + 49) +
-                    " " +
-                    (b.x - 3) +
-                    " " +
-                    (b.y + 49)
-                  : "M" +
-                    x +
-                    " " +
-                    y +
-                    " h15 V" +
-                    (a.y - 12) +
-                    " H" +
-                    (b.x + 86) +
-                    " V" +
-                    (b.y - 3);
-              return (
-                <path
-                  key={i}
-                  d={d}
-                  stroke="currentColor"
-                  strokeWidth={from === active.id || to === active.id ? 2 : 1}
-                  markerEnd={"url(#" + marker + ")"}
-                  fill="none"
-                />
-              );
-            })}
-          </svg>
+        <div
+          className="nf-map"
+          style={{ width: layout.width, height: layout.height }}
+        >
+          <Links links={links} layout={layout} active={active.id} />
           {services.map((s) => {
-            const pt = positions.get(s.id)!;
+            const { x, y } = layout.positions.get(s.id)!;
             return (
               <button
                 type="button"
                 key={s.id}
-                style={{ left: pt.x, top: pt.y }}
+                style={{ left: x, top: y }}
                 aria-pressed={active.id === s.id}
-                onClick={() => choose(s)}
+                data-health={healthOf(s)}
+                onClick={() => {
+                  setId(s.id);
+                  onSelect?.(s);
+                }}
               >
                 <strong>{s.label}</strong>
                 <span>{summary(s)}</span>
                 <span>{t("failures", { percent: s.failurePercent })}</span>
+                {badge(s)}
               </button>
             );
           })}
         </div>
       </div>
-      <div className="nf-row" role="group" aria-label={t("services")}>
-        {services.map((s) => (
-          <Button
-            key={s.id}
-            aria-pressed={s.id === active.id}
-            onClick={() => choose(s)}
-          >
-            {s.label}
-          </Button>
-        ))}
-      </div>
-      <div aria-live="polite">
-        <strong>{active.label}</strong> · {summary(active)} ·{" "}
-        {t("failures", { percent: active.failurePercent })}
-        <br />
-        {dependencies.length
-          ? t("calls", { services: dependencies.join(", ") })
-          : t("noCalls")}{" "}
-        · <a href={active.tracesHref}>{t("viewTraces")}</a>
+      <div className="nf-graph-detail" aria-live="polite">
+        <div className="nf-facts">
+          <strong>{active.label}</strong>
+          {badge(active)}
+          <span>{summary(active)}</span>
+          <span>{t("failures", { percent: active.failurePercent })}</span>
+        </div>
+        <div className="nf-supporting">
+          {dependencies.length
+            ? t("calls", { services: dependencies.join(", ") })
+            : t("noCalls")}{" "}
+          · <a href={active.tracesHref}>{t("viewTraces")}</a>
+        </div>
       </div>
     </div>
   );

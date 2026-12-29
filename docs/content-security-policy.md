@@ -25,9 +25,9 @@ under the production response header.
 | Feature | Inline geometry | Fallback |
 | --- | --- | --- |
 | DataTable | Column widths, pinning, and virtual scroll spacers | Use server paging or unpaged rows with pinning, resize and virtualization off. Table layout uses the browser's defaults where widths are blocked. |
-| ChartPanel and MetricsExplorer | Optional custom height and generated legend styling | Use default height and keep the accessible series summary available. SVG marks use presentation attributes. |
+| ChartPanel and MetricsExplorer | Optional custom height, axis width and generated legend styling | Use default height and keep the accessible series summary available. SVG marks use presentation attributes. |
 | ResourceTree and JSONInspector | Depth-dependent indentation | Rely on the tree roles and expanded states or use a flat table with a path column when visual hierarchy is required. |
-| TraceWaterfall, TraceMap and ServiceTopology | Time spans, zoom, canvas dimensions, or node coordinates | Use a table with span start, duration and parent fields until the route can support the geometry. |
+| TraceWaterfall, ServiceTopology and DependencyGraph | Time spans, zoom, canvas dimensions, or node coordinates | Use a table with span start, duration and parent fields until the route can support the geometry. |
 | UsageMeter, SplitPanel and PageOutline | Meter scale positions, split sizing, or outline positioning | Use the accompanying text, default layout, and ordinary anchor links where appropriate. |
 
 DashboardBuilder takes the size of each widget from the stylesheet, so its grid

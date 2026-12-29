@@ -195,6 +195,8 @@ export const TimeRangePicker = /* @__PURE__ */ (() =>
     lastDay: "Last day",
     last7Days: "Last 7 days",
     absolute: "Absolute",
+    timeRange: "Time range",
+    compared: "compared",
     timeZone: "Time zone",
     comparison: "Comparison",
     none: "None",
@@ -215,7 +217,9 @@ export const ChartPanel = /* @__PURE__ */ (() =>
     ...aggregations,
     noSample: "No sample",
     noSamples: "No samples in this period",
+    noSamplesHint: "Choose another period, or check that the source sends data.",
     noSeries: "No matching series",
+    loading: "Loading…",
     comparisonSeries: "{series} · comparison",
     comparison: "Comparison",
     showTable: "Show table",
@@ -235,6 +239,9 @@ export const MetricsExplorer = /* @__PURE__ */ (() =>
     all: "All",
   }) as const)();
 export const AlertRuleEditor = {
+  condition: "Condition",
+  windowGroup: "Window",
+  notification: "Notification",
   evaluation: "Evaluation",
   direction: "Direction",
   above: "above",
@@ -258,6 +265,10 @@ export const AlertRuleEditor = {
   missingBreach: "Missing samples count as breaches.",
   missingRecover: "Missing samples reset the count.",
   save: "Save rule",
+  invalidThreshold: "Enter a number.",
+  invalidWindow: "Enter a whole number of 1 or more.",
+  invalidDestination: "Enter an email address or an HTTPS URL.",
+  /** @deprecated Each field has a message of its own. */
   invalid:
     "Enter a valid threshold, positive window and email or HTTPS destination.",
   saved: "Rule saved",
@@ -341,6 +352,9 @@ export const ServiceTopology = {
   summary: "{latency} ms · {rate} req/s",
   failures: "{percent}% failures",
   graph: "Dependency graph",
+  degraded: "Degraded",
+  unhealthy: "Unhealthy",
+  /** @deprecated The nodes of the graph replace the list of buttons. */
   services: "Services",
   calls: "Calls {services}",
   noCalls: "Calls no downstream services",
@@ -472,6 +486,7 @@ export const DependencyGraph = {
   nothing: "nothing",
   changing: "Changing",
   affected: "Affected",
+  cycle: "Cycle",
   zoom: "Zoom",
   zoomOut: "Zoom out",
   zoomIn: "Zoom in",

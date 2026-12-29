@@ -124,7 +124,8 @@ const hitRate = ["Frankfurt", "Virginia", "Tokyo"].map((label, i) => ({
 }));
 function DailyDemo() {
   const [mode, setMode] = useState("line"),
-    [legend, setLegend] = useState("top");
+    [legend, setLegend] = useState("top"),
+    [state, setState] = useState("ready");
   return (
     <>
       <div className="nf-row">
@@ -142,6 +143,14 @@ function DailyDemo() {
             <option value="none">None</option>
           </Select>
         </Field>
+        <Field label="Data">
+          <Select value={state} onChange={(e) => setState(e.target.value)}>
+            <option value="ready">Loaded</option>
+            <option value="refresh">Refreshing</option>
+            <option value="loading">Loading</option>
+            <option value="empty">Empty</option>
+          </Select>
+        </Field>
       </div>
       <ChartPanel
         title="Cache hit rate"
@@ -151,7 +160,12 @@ function DailyDemo() {
         legend={legend}
         height={200}
         completeThrough={month.end - day / 2}
-        series={hitRate}
+        isLoading={state === "loading" || state === "refresh"}
+        series={
+          state === "ready" || state === "refresh"
+            ? hitRate
+            : hitRate.map((s) => ({ ...s, points: [] }))
+        }
       />
     </>
   );
