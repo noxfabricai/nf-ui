@@ -1,6 +1,6 @@
 # Releasing nf-ui
 
-[`release-plan.json`](../release-plan.json) identifies the GitHub milestone and the version of all three packages. Milestone 7 tracks v0.8.0. Align the package manifests, the CLI SDK dependency, the demo app dependencies and the lockfile with the release version before cutting a release.
+[`release-plan.json`](../release-plan.json) identifies the GitHub milestone and the version of all three packages. Milestone 8 tracks v0.9.0. Align the package manifests, the CLI SDK dependency, the demo app dependencies and the lockfile with the release version before cutting a release.
 
 In the same PR, rename the Unreleased heading in [`CHANGELOG.md`](../CHANGELOG.md) to the version alone, such as `## 0.6.0`, and put the date and links on the line below it. The release links to that heading. Add a new empty Unreleased section above it. The [versioning policy](versioning.md) decides whether the changes need a minor or a patch version.
 
