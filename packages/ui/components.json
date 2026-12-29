@@ -1378,7 +1378,7 @@
       "category": "Observability",
       "boundary": "client",
       "useWhen": "Follow a bounded log stream and inspect structured entries.",
-      "description": "Pass a stable subscribe callback returning cleanup. Emit batches with unique IDs. Level names such as info, warn and error set the color of the level. Scrolling up or opening a row freezes visible records while ingestion continues. Report disconnections and upstream drops through the sink. Sanitize message text before ingestion. Redaction covers structured data only.",
+      "description": "Pass a stable subscribe callback returning cleanup. Emit batches with unique IDs. Level names such as info, warn and error set the color of the level. Scrolling up or opening a row freezes visible records while ingestion continues. Report disconnections and upstream drops through the sink. With more than 500 records on view, only those near the visible area, the focus or the selected text are on the page, so search with the field of the viewer and not with the browser. Sanitize message text before ingestion. Redaction covers structured data only.",
       "example": "<LiveLogViewer capacity={200} subscribe={sink=>{sink.append([{id:\"1\",time:0,level:\"info\",message:\"Connected\"}]);return ()=>{}}} />",
       "required": [
         "subscribe"

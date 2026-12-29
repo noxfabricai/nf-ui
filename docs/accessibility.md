@@ -60,6 +60,7 @@ Not checked: other screen readers and browsers, such as NVDA, JAWS and VoiceOver
 - **Automated rules** cannot judge whether a name makes sense or whether an announcement comes at the right time. They also leave some color contrast undecided, for example where elements overlap.
 - **Examples** use the sample data and props of the component reference. Other props can lead to markup that was not checked.
 - **DataTable with virtual rows** adds rows while Tab moves through them. Leaving a long table with Tab can take many steps. The "Use paged table" button before the table avoids that.
+- **LiveLogViewer with more than 500 records** has only some of them on the page. Tab moves through all of them in order. A screen reader that reads without moving the focus finds a group such as "Records 2 to 9,970", with buttons that go to the record after the last one read, in either direction. This was tested with a script, and not yet with a screen reader. The find command of the browser does not reach the other records, but the search field does.
 - **Dialog title in Orca.** On a large page in Firefox, Orca can skip the title when the focus starts in a field. It does the same with a plain HTML `dialog` on that page. The title and description are set on the dialog, and Orca reads them when the focus starts on a button.
 - **Browsers.** The automated audit runs only in Chromium.
 - **Not tested for every component:** forced colors, 400% zoom, changed text spacing, touch with a screen reader, and speech input.

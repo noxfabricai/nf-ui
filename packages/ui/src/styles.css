@@ -1708,6 +1708,16 @@ div.nf-foot {
   white-space: normal;
   border-radius: var(--nf-radius-sm);
 }
+/* Takes the place of records that are not on the page. The viewer keeps the
+   reading position itself when their real heights are known. */
+.nf-log-gap {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.nf-log:has(> .nf-log-gap) {
+  overflow-anchor: none;
+}
 .nf-log > div > button::before {
   align-self: center;
   margin-bottom: 4px;
