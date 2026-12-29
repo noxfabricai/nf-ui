@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+## 0.9.0
+
+2026-12-29 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.9.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/8)
+
+Props and callbacks from 0.8.0 keep working.
+
 ### Added
 
 - **Benchmarks.** The docs show how long the data components take to render and to respond at documented data sizes. `npm run bench` repeats the measurements. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
