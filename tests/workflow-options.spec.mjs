@@ -40,4 +40,35 @@ for (const path of ["/workflow-options", "/workflow-options-classic"]) {
     await page.getByRole("button", { name: "Apply range", exact: true }).click();
     await expect(page.getByLabel("Range start")).toHaveText("600000");
   });
+
+  test(`every tab of the inspector works after an event is selected on ${path}`, async ({ page }) => {
+    await page.goto("http://127.0.0.1:3217" + path);
+    const tab = (view, name) => view.getByRole("tab", { name, exact: true });
+    for (const name of ["Own selection", "Host selection"]) {
+      const view = page.getByRole("region", { name });
+      await view.getByRole("button", { name: /^Accepted/ }).click();
+      await expect(tab(view, "Payload")).toHaveAttribute("aria-selected", "true");
+      await expect(view.locator(".nf-json")).toContainText("Accepted");
+      await tab(view, "Headers").click();
+      await expect(view.locator("pre")).toContainText("Message-ID");
+      await tab(view, "Webhooks").click();
+      await expect(view).toContainText("Webhook attempts (0)");
+      await tab(view, "Payload").click();
+      await expect(view.locator(".nf-json")).toContainText("Accepted");
+      await tab(view, "Overview").click();
+      await expect(view).toContainText("Recipient");
+      await view.getByRole("button", { name: /^Bounced/ }).click();
+      await expect(view.locator(".nf-json")).toContainText("Bounced");
+    }
+    // A selection that comes from the host still opens the payload.
+    const host = page.getByRole("region", { name: "Host selection" });
+    await tab(host, "Headers").click();
+    await host.getByRole("button", { name: "Show the first event" }).click();
+    await expect(host.locator(".nf-json")).toContainText("Accepted");
+    // Without a payload tab, an event does not change the tab.
+    const limited = page.getByRole("region", { name: "Without payload" });
+    await tab(limited, "Headers").click();
+    await limited.getByRole("button", { name: /^Accepted/ }).click();
+    await expect(limited.locator("pre")).toContainText("Message-ID");
+  });
 }

@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as english from "./catalog.js";
+import { keepFocus } from "./focus.js";
+import { Notice } from "./layout.js";
 import { Clock, useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import {
@@ -10,6 +12,7 @@ import {
 } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
 import { JSONInspector, type JSONInspectorProps } from "./payload.js";
+import { Tabs } from "./tabs.js";
 import { rootAttributes, type RootProps } from "./root.js";
 
 export type TimelineEvent = {
@@ -80,11 +83,14 @@ export function EventTimeline({
   const active = ordered.find((e) => e.id === id) ?? ordered[0];
   return (
     <div {...rootAttributes(host, "event-timeline", "nf-stack nf-events")}>
-      {!active && t("empty")}
+      {!active && <p className="nf-blank">{t("empty")}</p>}
       {[...groups].map(([key, items]) => (
-        <div key={key}>
-          <div className="nf-muted">
-            <code>{key}</code> · {timeZone}
+        <div key={key} role="group" aria-label={key}>
+          <div className="nf-event-group">
+            {groupBy ? <strong>{key}</strong> : <code>{key}</code>}
+            <span className="nf-muted">
+              {t("count", { count: items.length })} · {timeZone}
+            </span>
           </div>
           {items.map((e) => (
             <button
@@ -105,7 +111,14 @@ export function EventTimeline({
       ))}
       {active && eventDetail?.(active.id)}
       {!hidePayload && active && (
-        <JSONInspector key={active.id} value={active.payload} redact={redact} />
+        <div className="nf-event-payload nf-flat">
+          <strong>{active.label}</strong>
+          <JSONInspector
+            key={active.id}
+            value={active.payload}
+            redact={redact}
+          />
+        </div>
       )}
     </div>
   );
@@ -149,6 +162,8 @@ export type MessageInspectorProps = RootProps & {
   redact?: JSONInspectorProps["redact"];
   messages?: MessageOverrides<"MessageInspector">;
 };
+const statusOf = ({ code }: WebhookAttempt) =>
+  code >= 200 && code < 300 ? "success" : "danger";
 const tabNames = {
   Overview: "overview",
   Headers: "headers",
@@ -176,7 +191,14 @@ function Delivery({
 }: MessageInspectorProps) {
   const { t } = useCopy("MessageInspector", english.MessageInspector, messages);
   const [id, choose] = useEventSelection(urlKey, selected);
-  const [localTab, setTab] = useState<MessageTab>("Overview"),
+  const root = useRef<HTMLDivElement>(null),
+    replayButton = useRef<HTMLButtonElement>(null),
+    confirmButton = useRef<HTMLButtonElement>(null);
+  // The tab in use, and the selections that it was chosen for.
+  const [picked, pick] = useState<{ tab: MessageTab; ids: string[] }>({
+      tab: "Overview",
+      ids: [],
+    }),
     [confirmed, append] = useState<WebhookAttempt[]>([]),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false),
@@ -192,7 +214,7 @@ function Delivery({
       correlationId: m.id,
       time: a.time,
       label: t("webhook", { number: i + 1, code: String(a.code) }),
-      status: a.code >= 200 && a.code < 300 ? "success" : "danger",
+      status: statusOf(a),
       payload: a.payload,
     })),
   ];
@@ -200,14 +222,35 @@ function Delivery({
     combined.find((e) => e.id === id) ??
     events[events.length - 1] ??
     combined[0];
-  const requested = tab ?? (id ? "Payload" : localTab);
+  // Another selection, from a link or the host, opens its payload.
+  const opened =
+    id && !picked.ids.includes(id) && tabs.includes("Payload")
+      ? "Payload"
+      : picked.tab;
+  const requested = tab ?? opened;
   const visible = tabs.includes(requested) ? requested : tabs[0];
   function navigate(next: MessageTab, eventId: string) {
     if (!tabs.includes(next)) return;
-    setTab(next);
-    choose(urlKey && next !== "Payload" ? "" : eventId);
+    const kept = urlKey && next !== "Payload" ? "" : eventId;
+    pick({
+      tab: next,
+      ids: selected === undefined ? [kept] : [selected, eventId],
+    });
+    choose(kept);
     onNavigate?.(next, eventId);
   }
+  /** Keeps the focus when the button in use is disabled or removed. */
+  const act = (
+    work: () => unknown,
+    next: () => HTMLElement | null | undefined,
+  ) =>
+    keepFocus(
+      root.current,
+      async () => {
+        await work();
+      },
+      next,
+    );
 
   async function replay() {
     if (!onReplay || busy) return;
@@ -237,52 +280,166 @@ function Delivery({
       <div className="nf-row">
         <strong>{t("attempts", { count: history.length })}</strong>
         {onReplay && !confirm && (
-          <Button onClick={() => setConfirm(true)}>{t("replay")}</Button>
+          <Button
+            ref={replayButton}
+            onClick={() =>
+              act(
+                () => setConfirm(true),
+                () => confirmButton.current,
+              )
+            }
+          >
+            {t("replay")}
+          </Button>
         )}
       </div>
       {confirm && (
-        <div className="nf-row">
-          {t("confirmTitle", { message: m.id })}{" "}
-          <Button isLoading={busy} onClick={replay}>
-            {t("confirm")}
-          </Button>
-          <Button
-            disabled={busy}
-            onClick={() => {
-              setConfirm(false);
-              setError(false);
-            }}
-          >
-            {t("cancel")}
-          </Button>
-        </div>
+        <Notice
+          tone="warning"
+          actions={
+            <>
+              <Button
+                disabled={busy}
+                onClick={() =>
+                  act(
+                    () => {
+                      setConfirm(false);
+                      setError(false);
+                    },
+                    () => replayButton.current,
+                  )
+                }
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                ref={confirmButton}
+                tone="primary"
+                isLoading={busy}
+                onClick={() =>
+                  act(replay, () => confirmButton.current ?? replayButton.current)
+                }
+              >
+                {t("confirm")}
+              </Button>
+            </>
+          }
+        >
+          {t("confirmTitle", { message: m.id })}
+        </Notice>
       )}
-      {error && <div role="alert">{t("replayFailed")}</div>}
-      <div aria-live="polite">
+      {error && (
+        <Notice tone="danger" role="alert">
+          {t("replayFailed")}
+        </Notice>
+      )}
+      <div aria-live="polite" className="nf-attempts">
         {history.map((a, i) => (
           <details key={a.id}>
             <summary>
-              {t("attempt", {
-                number: i + 1,
-                code: String(a.code),
-                duration: a.durationMs,
-              })}{" "}
-              · <code>{a.requestId}</code>
+              <i aria-hidden data-event-status={statusOf(a)} />
+              <span>
+                {t("attempt", {
+                  number: i + 1,
+                  code: String(a.code),
+                  duration: a.durationMs,
+                })}{" "}
+                · <code>{a.requestId}</code>
+              </span>
             </summary>
-            <div className="nf-row">
-              <CopyButton text={a.requestId} label={t("copyRequestId")} />
-              {tabs.includes("Payload") && (
-                <Button onClick={() => navigate("Payload", "webhook:" + a.id)}>
-                  {t("inspectPayload")}
-                </Button>
-              )}
+            <div className="nf-stack nf-flat">
+              <div className="nf-row">
+                <CopyButton text={a.requestId} label={t("copyRequestId")} />
+                {tabs.includes("Payload") && (
+                  <Button
+                    onClick={() =>
+                      act(
+                        () => navigate("Payload", "webhook:" + a.id),
+                        () =>
+                          root.current?.querySelector<HTMLElement>(
+                            '[role="tab"][aria-selected="true"]',
+                          ),
+                      )
+                    }
+                  >
+                    {t("inspectPayload")}
+                  </Button>
+                )}
+              </div>
+              <JSONInspector value={a.response} redact={redact} />
             </div>
-            <JSONInspector value={a.response} redact={redact} />
           </details>
         ))}
       </div>
     </div>
   );
+  const content = () => {
+    switch (visible) {
+      case "Overview":
+        return (
+          <>
+            {m.reason && (
+              <div className="nf-reason">
+                <strong>{t("detail")}</strong>
+                <div>{m.reason}</div>
+                {m.requestId && (
+                  <div className="nf-row">
+                    <code>{m.requestId}</code>
+                    <CopyButton
+                      size="small"
+                      iconOnly
+                      text={m.requestId}
+                      label={t("copyRequestId")}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="nf-bar">
+              <strong>{t("recipient")}</strong>
+              <StatusIndicator
+                className="nf-spacer"
+                size="small"
+                status={m.suppressed ? "warning" : "success"}
+              >
+                {t(m.suppressed ? "suppressed" : "active")}
+              </StatusIndicator>
+              {onSuppression && (
+                <Button onClick={() => onSuppression(m.to)}>
+                  {t("manageSuppression")}
+                </Button>
+              )}
+            </div>
+            {tabs.includes("Webhooks") && webhook}
+          </>
+        );
+      case "Webhooks":
+        return webhook;
+      case "Headers":
+        return (
+          <>
+            <div className="nf-row">
+              <strong>{t("headers")}</strong>
+              <CopyButton text={m.headers} label={t("copyHeaders")} />
+            </div>
+            <pre>{m.headers}</pre>
+          </>
+        );
+      case "Payload":
+        return active ? (
+          <>
+            <strong>{active.label}</strong>
+            <JSONInspector
+              key={active.id}
+              value={active.payload}
+              redact={redact}
+            />
+          </>
+        ) : (
+          <p className="nf-blank">{t("noPayload")}</p>
+        );
+    }
+  };
   return (
     <div
       {...rootAttributes(
@@ -290,10 +447,13 @@ function Delivery({
         "message-inspector",
         "nf-box nf-observe nf-inspector",
       )}
+      ref={root}
     >
       <div className="nf-columns">
         <div className="nf-stack">
-          <strong>{t("timeline")}</strong>
+          <div className="nf-inspector-title">
+            <strong>{t("timeline")}</strong>
+          </div>
           <EventTimeline
             events={combined}
             selected={active?.id}
@@ -305,73 +465,32 @@ function Delivery({
           />
         </div>
         <div className="nf-stack">
-          <div className="nf-row">
+          <div className="nf-inspector-title">
             <strong>{m.subject}</strong>
             <StatusIndicator status={m.tone}>{m.status}</StatusIndicator>
           </div>
           <div className="nf-muted">
             {t("from", { address: m.from })} · {t("to", { address: m.to })}
           </div>
-          <div className="nf-row">
-            {[...new Set(tabs)].map(
-              (name) => (
-                <Button
-                  key={name}
-                  aria-pressed={visible === name}
-                  onClick={() => navigate(name, active?.id ?? "")}
-                >
-                  {t(tabNames[name])}
-                </Button>
-              ),
-            )}
-          </div>
-          {visible === "Overview" ? (
-            <>
-              {m.reason && (
-                <div className="nf-reason">
-                  <strong>{t("detail")}</strong>
-                  <div>{m.reason}</div>
-                  {m.requestId && (
-                    <div className="nf-row">
-                      <code>{m.requestId}</code>
-                      <CopyButton
-                        text={m.requestId}
-                        label={t("copyRequestId")}
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-              <div className="nf-row">
-                {t("recipient")} · {t(m.suppressed ? "suppressed" : "active")}
-                {onSuppression && (
-                  <Button onClick={() => onSuppression(m.to)}>
-                    {t("manageSuppression")}
-                  </Button>
-                )}
-              </div>
-              {tabs.includes("Webhooks") && webhook}
-            </>
-          ) : visible === "Webhooks" ? (
-            webhook
-          ) : visible === "Headers" ? (
-            <>
-              <CopyButton text={m.headers} label={t("copyHeaders")} />
-              <pre>{m.headers}</pre>
-            </>
-          ) : visible === "Payload" && active ? (
-            <>
-              <strong>{active.label}</strong>
-              <JSONInspector
-                key={active.id}
-                value={active.payload}
-                redact={redact}
-              />
-            </>
-          ) : (
-            visible === "Payload" && t("noPayload")
+          {visible && (
+            <Tabs
+              label={t("views")}
+              value={visible}
+              onChange={(name) =>
+                navigate(name as MessageTab, active?.id ?? "")
+              }
+              items={[...new Set(tabs)].map((name) => ({
+                id: name,
+                label: t(tabNames[name]),
+                content: name === visible && (
+                  <div className="nf-stack nf-flat">
+                    {content()}
+                    {tabFooter?.(name)}
+                  </div>
+                ),
+              }))}
+            />
           )}
-          {visible && tabFooter?.(visible)}
         </div>
       </div>
     </div>

@@ -5,6 +5,7 @@ import {
   AuditLogExplorer,
   Button,
   DeleteDialog,
+  MessageInspector,
   Theme,
   TimeRangePicker,
   type AuditLogExplorerProps,
@@ -12,11 +13,24 @@ import {
 
 type Query = Parameters<NonNullable<AuditLogExplorerProps["paging"]>["onQuery"]>[0];
 
+const sentAt = Date.UTC(2026, 2, 8, 6);
+const inspector = {
+  message: {
+    id: "msg_481", subject: "Confirm your email", from: "hello@example.com", to: "alex@example.org",
+    status: "Bounced", tone: "warning" as const, headers: "Message-ID: <481@example.com>",
+  },
+  events: ["Accepted", "Bounced"].map((label, i) => ({
+    id: "evt-" + i, correlationId: "msg_481", time: sentAt + i * 1000, label, payload: { event: label },
+  })),
+  attempts: [],
+};
+
 export function WorkflowOptionsDemo() {
   const [mode, setMode] = useState<"default" | "protected">();
   const [approved, setApproved] = useState(false);
   const [deleted, setDeleted] = useState("");
   const [query, setQuery] = useState<Query>();
+  const [selected, setSelected] = useState("");
   const [range, setRange] = useState({ start: 0, end: 900000, zone: "UTC" });
   return (
     <Theme theme="system">
@@ -56,6 +70,12 @@ export function WorkflowOptionsDemo() {
         presets={[{ minutes: 5, label: "Last five minutes" }]}
       />
       <output aria-label="Range start">{range.start}</output>
+      <section aria-label="Own selection"><MessageInspector {...inspector} /></section>
+      <section aria-label="Host selection">
+        <Button onClick={() => setSelected("evt-0")}>Show the first event</Button>
+        <MessageInspector {...inspector} selected={selected} onNavigate={(_, id) => setSelected(id)} />
+      </section>
+      <section aria-label="Without payload"><MessageInspector {...inspector} tabs={["Overview", "Headers"]} /></section>
     </Theme>
   );
 }

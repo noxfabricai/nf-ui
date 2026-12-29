@@ -936,6 +936,7 @@ div.nf-foot {
 .nf-observe :is(code, pre),
 .nf-json,
 .nf-log,
+.nf-event-group code,
 .nf-events time {
   font: var(--nf-text-xs)/1.65 var(--nf-font-mono);
 }
@@ -975,7 +976,8 @@ div.nf-foot {
   margin-right: 8px;
 }
 .nf-key i,
-.nf-events i {
+.nf-events i,
+.nf-attempts i {
   background: var(--nf-sub);
   display: inline-block;
   width: 8px;
@@ -983,10 +985,10 @@ div.nf-foot {
   border-radius: 50%;
   flex: none;
 }
-.nf-events [data-event-status="success"] { background: var(--nf-success); }
-.nf-events [data-event-status="warning"] { background: var(--nf-warning); }
-.nf-events [data-event-status="danger"] { background: var(--nf-danger); }
-.nf-events [data-event-status="info"] { background: var(--nf-info); }
+:is(.nf-events, .nf-attempts) [data-event-status="success"] { background: var(--nf-success); }
+:is(.nf-events, .nf-attempts) [data-event-status="warning"] { background: var(--nf-warning); }
+:is(.nf-events, .nf-attempts) [data-event-status="danger"] { background: var(--nf-danger); }
+:is(.nf-events, .nf-attempts) [data-event-status="info"] { background: var(--nf-info); }
 .nf-key i {
   position: relative;
   overflow: hidden;
@@ -1176,6 +1178,31 @@ div.nf-foot {
   display: grid;
   gap: 8px;
 }
+/* A title or a search field, its state and its buttons. */
+.nf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-sm);
+}
+.nf-bar > input[type="search"] {
+  flex: 1 1 160px;
+}
+/* Wraps as one, so that a button does not leave its field. */
+.nf-bar > .nf-bar {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+.nf-bar > output {
+  white-space: nowrap;
+}
+.nf-blank {
+  margin: 0;
+  padding: var(--nf-space-lg) var(--nf-space-sm);
+  font: var(--nf-text-sm)/20px var(--nf-font-ui);
+  color: var(--nf-sub);
+  text-align: center;
+}
 .nf-log,
 .nf-json {
   max-height: 320px;
@@ -1185,33 +1212,240 @@ div.nf-foot {
   border-radius: var(--nf-radius);
   padding: 4px;
 }
-.nf-box :is(.nf-json, .nf-events) button:not(.nf-button),
+/* Marks what can be opened. Closed it points to the text. */
+:is(.nf-json, .nf-log) > div > button::before,
+.nf-attempts summary::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 0 1px;
+  border: solid var(--nf-sub);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+}
+:is(.nf-json, .nf-log) > div > [aria-expanded="true"]::before,
+.nf-attempts [open] > summary::before {
+  transform: translateY(-1px) rotate(45deg);
+}
+.nf-json > div > button::before {
+  margin-inline-end: 10px;
+}
+.nf-json > div > button:not([aria-expanded])::before {
+  visibility: hidden;
+}
+.nf-json > div {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  border-radius: var(--nf-radius-sm);
+}
+.nf-json > div:has(> [aria-pressed="true"]) {
+  background: var(--nf-tint);
+}
+.nf-box .nf-json > div > button:not(.nf-button) {
+  display: flex;
+  flex: 1;
+  gap: 0;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 26px;
+  height: auto;
+  padding: 2px 8px;
+  font-weight: 400;
+  text-align: start;
+  white-space: pre;
+  border-radius: var(--nf-radius-sm);
+}
+.nf-root[data-density="compact"] .nf-json > div > button:not(.nf-button) {
+  min-height: 24px;
+}
+.nf-json b {
+  font-weight: 400;
+}
+.nf-json span {
+  color: var(--nf-sub);
+}
+/* The tones of the badges, which stay readable on a selected row. */
+.nf-json b,
+.nf-json [data-type],
+.nf-log [data-level] {
+  color: color-mix(in srgb, var(--nf-signal) 45%, var(--nf-ink));
+}
+.nf-json b,
+.nf-log [data-level="info"] {
+  --nf-signal: var(--nf-info);
+}
+.nf-json [data-type="string"] {
+  --nf-signal: var(--nf-success);
+}
+.nf-json [data-type="number"],
+.nf-log [data-level="warning"] {
+  --nf-signal: var(--nf-warning);
+}
+.nf-json [data-type="boolean"],
+.nf-json [data-type="null"] {
+  --nf-signal: var(--nf-chart-5);
+}
+.nf-log [data-level="danger"] {
+  --nf-signal: var(--nf-danger);
+}
+.nf-json-tools {
+  position: sticky;
+  inset-inline-end: 0;
+  display: flex;
+  gap: 2px;
+  background: var(--nf-tint);
+  border-radius: var(--nf-radius-sm);
+}
+.nf-root .nf-json-tools .nf-button {
+  background: none;
+  border-color: transparent;
+}
+.nf-root .nf-json-tools .nf-button:hover {
+  background: var(--nf-hover);
+}
+/* Fits the longest level name on the page. */
+.nf-log {
+  --nf-level: 5ch;
+  container-type: inline-size;
+}
 .nf-box .nf-log > div > button:not(.nf-button) {
+  display: grid;
+  grid-template-columns: max-content max-content var(--nf-level) minmax(
+      0,
+      1fr
+    );
+  gap: 0 var(--nf-space-sm);
+  align-items: baseline;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  padding: 3px var(--nf-space-sm);
+  text-align: start;
+  white-space: normal;
+  border-radius: var(--nf-radius-sm);
+}
+.nf-log > div > button::before {
+  align-self: center;
+  margin-bottom: 4px;
+}
+.nf-box .nf-log > div > button[aria-expanded="true"] {
+  background: var(--nf-tint);
+}
+.nf-log > div > button > b {
+  font-weight: 600;
+}
+.nf-log > div > button > b:not([data-level]) {
+  color: var(--nf-sub);
+}
+.nf-log mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--nf-warning) 35%, var(--nf-surface));
+  border-radius: var(--nf-radius-xs);
+}
+.nf-log-detail {
+  margin: var(--nf-space-xs) 0 var(--nf-space-sm) 10px;
+  padding: var(--nf-space-xs) var(--nf-space-sm) var(--nf-space-xs)
+    var(--nf-space-md);
+  font: var(--nf-text-md) var(--nf-font-ui);
+  border-inline-start: 2px solid var(--nf-edge);
+}
+/* The message goes below its time and level. */
+@container (max-width: 440px) {
+  .nf-box .nf-log > div > button:not(.nf-button) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .nf-log > div > button > b {
+    flex: 1 0 calc(100% - 17ch);
+  }
+}
+.nf-box .nf-events > div > button:not(.nf-button) {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
-  text-align: left;
-  white-space: normal;
-  height: auto;
+  gap: var(--nf-space-sm);
   width: 100%;
-  padding: 5px 8px;
-  box-sizing: border-box;
+  height: auto;
+  min-height: var(--nf-control);
+  padding: 4px 8px;
+  text-align: start;
+  white-space: normal;
   border-radius: var(--nf-radius-sm);
 }
-.nf-box .nf-json button:not(.nf-button) {
-  width: max-content;
-  min-width: 100%;
-  white-space: pre;
+/* Joins the events of a group, from the first marker to the last one. */
+.nf-events > div > button::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 11.5px;
+  width: 1px;
+  background: var(--nf-edge);
 }
-.nf-box :is(.nf-log, .nf-json, .nf-events) button:not(.nf-button):hover {
+.nf-events .nf-event-group + button::before {
+  inset-block-start: 50%;
+}
+.nf-events > div > button:last-child::before {
+  inset-block-end: 50%;
+}
+.nf-events > div > button > i {
+  position: relative;
+}
+.nf-event-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--nf-space-md);
+  margin-bottom: var(--nf-space-xs);
+  padding: 0 var(--nf-space-sm) var(--nf-space-xs);
+  line-height: 20px;
+  border-bottom: 1px solid var(--nf-line);
+}
+.nf-event-group > :first-child {
+  font-weight: 600;
+}
+.nf-event-payload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-sm);
+  padding-top: var(--nf-space-md);
+  border-top: 1px solid var(--nf-line);
+}
+.nf-box :is(.nf-log > div > button, .nf-json > div > button, .nf-events > div > button):not(
+    .nf-button,
+    [aria-pressed="true"],
+    [aria-expanded="true"]
+  ):hover {
   background: var(--nf-quiet);
 }
-.nf-log > div > button {
-  flex-wrap: wrap;
+.nf-attempts summary {
+  display: flex;
+  align-items: center;
+  gap: var(--nf-space-sm);
+  list-style: none;
 }
-.nf-log b {
-  color: var(--nf-sub);
+.nf-attempts summary::-webkit-details-marker {
+  display: none;
+}
+.nf-attempts details:last-child {
+  border-bottom: 1px solid var(--nf-line);
+}
+.nf-attempts details > div {
+  padding: var(--nf-space-xs) 0 var(--nf-space-md) var(--nf-space-lg);
+}
+.nf-inspector-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nf-space-sm);
+  min-height: 24px;
+}
+.nf-inspector .nf-muted {
+  line-height: 20px;
 }
 .nf-inspector {
   container-type: inline-size;
@@ -1230,6 +1464,9 @@ div.nf-foot {
   .nf-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+  .nf-root .nf-inspector .nf-tab-list .nf-tab.nf-tab {
+    padding-inline: var(--nf-space-sm);
+  }
   .nf-columns > div + div {
     padding-left: 0;
     border-left: 0;
@@ -1238,56 +1475,111 @@ div.nf-foot {
   }
 }
 .nf-events time {
-  margin-left: auto;
-}
-.nf-events .nf-muted {
-  padding: 4px 8px;
-}
-.nf-events > div > button {
-  margin: 2px 0;
+  margin-inline-start: auto;
 }
 .nf-box .nf-span,
 .nf-box button.nf-span:not(.nf-button) {
   display: grid;
-  align-items: center;
   gap: 12px;
-  grid-template-columns: 160px 1fr 76px;
-  text-align: left;
+  grid-template-columns: 170px minmax(0, 1fr) 76px;
+  align-items: center;
   width: 100%;
-  min-height: var(--nf-row);
+  min-height: 32px;
   height: auto;
-  padding: 4px 8px;
-  border-bottom: 1px solid var(--nf-line);
-  box-sizing: border-box;
+  padding: 0 8px;
+  text-align: start;
   white-space: normal;
+  box-sizing: border-box;
+  border-radius: 0;
 }
-.nf-box button.nf-span:hover {
+.nf-root[data-density="compact"] .nf-box .nf-span.nf-span {
+  min-height: 26px;
+}
+.nf-box button.nf-span:not([aria-pressed="true"]):hover {
   background: var(--nf-quiet);
 }
-.nf-span code {
+.nf-span code,
+.nf-ruler > :last-child {
   /* Holds the hidden start of the span inside the scroll area. */
   position: relative;
-  text-align: right;
+  text-align: end;
+}
+.nf-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  font-size: var(--nf-text-xs);
+  color: var(--nf-sub);
+  background: var(--nf-surface);
+  border-bottom: 1px solid var(--nf-line);
+}
+.nf-ruler > div {
+  position: relative;
+  height: 16px;
+}
+/* Each time is above its line. The first one starts at the line. */
+.nf-ruler > div > span {
+  position: absolute;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.nf-ruler > div > span:first-child {
+  transform: none;
+}
+/* One line for each level above the span. */
+.nf-span-name {
+  --nf-depth: 0;
+  align-self: stretch;
+  align-content: center;
+  box-sizing: border-box;
+  padding-block: 4px;
+  padding-inline-start: calc(var(--nf-depth) * 16px);
+  background: repeating-linear-gradient(
+      to right,
+      transparent 0 4px,
+      var(--nf-edge) 4px 5px,
+      transparent 5px 16px
+    )
+    0 0 / calc(var(--nf-depth) * 16px) 100% no-repeat;
+}
+.nf-span-name > .nf-failed {
+  color: color-mix(in srgb, var(--nf-danger) 45%, var(--nf-ink));
 }
 .nf-track {
-  height: 14px;
-  border-radius: var(--nf-radius-xs);
   position: relative;
-  background: repeating-linear-gradient(
-    to right,
-    var(--nf-edge) 0 1px,
-    transparent 1px 25%
-  );
+  align-self: stretch;
+  background: linear-gradient(
+      to right,
+      var(--nf-edge) 1px,
+      transparent 1px
+    )
+    0 0 / var(--nf-tick) 100%;
 }
-.nf-trace-content { min-width: 480px; }
+/* The step of the ruler, which the component sets. */
+.nf-trace-content {
+  --nf-tick: 25%;
+  min-width: 480px;
+}
 .nf-track i {
-  background: var(--nf-info);
   position: absolute;
+  top: calc(50% - 6px);
   min-width: 2px;
-  height: 100%;
+  height: 12px;
+  background: var(--nf-info);
   border-radius: var(--nf-radius-xs);
 }
-.nf-track i[data-failed] { background: var(--nf-danger); }
+.nf-track i[data-failed] {
+  background: var(--nf-danger);
+}
+.nf-span-detail {
+  background: var(--nf-paper);
+  border-end-start-radius: var(--nf-radius);
+  border-end-end-radius: var(--nf-radius);
+}
+.nf-span-detail .nf-json {
+  background: var(--nf-surface);
+}
 .nf-map {
   background: radial-gradient(var(--nf-edge) 0.8px, transparent 1px) 0 0/14px
     14px;

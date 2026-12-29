@@ -1,11 +1,22 @@
 "use client";
-import { memo, useCallback, useMemo, useState, useRef, useEffect } from "react";
+import {
+  memo,
+  useCallback,
+  useMemo,
+  useState,
+  useRef,
+  useEffect,
+  type CSSProperties,
+} from "react";
 import * as english from "./catalog.js";
 import { LiveMessage } from "./live-message.js";
 import { Clock, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { Button } from "./primitives.js";
+import { Button, StatusIndicator } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
+import { IconButton } from "./editor-parts.js";
+import { keepFocus } from "./focus.js";
+import { Notice } from "./layout.js";
 import { rootAttributes, type RootProps } from "./root.js";
 type Redactor = (value: unknown) => unknown;
 export type JSONInspectorProps = RootProps & {
@@ -17,6 +28,8 @@ export type JSONInspectorProps = RootProps & {
 };
 type Entry = {
   path: string;
+  /** The key as people read it. The root has none. */
+  name: string;
   label: string;
   value: unknown;
   branch: boolean;
@@ -50,26 +63,28 @@ function prepare({
     function visit(
       item: unknown,
       path: string,
+      name: string,
       label: string,
       parents: string[],
     ) {
       if (entries.length >= 5000 || parents.length > 64) throw RangeError();
       const branch = item !== null && typeof item === "object";
-      entries.push({ path, label, value: item, branch, parents });
+      entries.push({ path, name, label, value: item, branch, parents });
       if (branch)
         for (const [k, v] of Object.entries(item as object)) {
           const next = Array.isArray(item)
             ? "[" + k + "]"
             : "[" + JSON.stringify(k) + "]";
-          visit(v, path + next, next, [...parents, path]);
+          visit(v, path + next, k, next, [...parents, path]);
         }
     }
-    visit(JSON.parse(text), "$", "$", []);
+    visit(JSON.parse(text), "$", "", "$", []);
     return { entries, text };
   } catch (e) {
     return e instanceof RangeError ? "tooDeep" : "unreadable";
   }
 }
+const typeOf = (value: unknown) => (value === null ? "null" : typeof value);
 export function JSONInspector({
   value,
   parseText,
@@ -107,10 +122,17 @@ export function JSONInspector({
   }, [hit?.path, query]);
   if (typeof prepared === "string")
     return (
-      <div {...rootAttributes(host, "json-inspector")} role="alert">
+      <div
+        {...rootAttributes(host, "json-inspector", "nf-notice")}
+        data-tone="danger"
+        role="alert"
+      >
         {t(prepared)}
       </div>
     );
+  function step(by: number) {
+    if (hit) setIndex((index + by + matches.length) % matches.length);
+  }
   function download() {
     if (typeof prepared === "string") return;
     const link = document.createElement("a");
@@ -125,7 +147,7 @@ export function JSONInspector({
     <div
       {...rootAttributes(host, "json-inspector", "nf-box nf-stack nf-observe")}
     >
-      <div className="nf-row">
+      <div className="nf-bar">
         <input
           type="search"
           aria-label={t("search")}
@@ -135,10 +157,15 @@ export function JSONInspector({
             setQuery(e.target.value);
             setIndex(0);
           }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            step(e.shiftKey ? -1 : 1);
+          }}
         />
         {query && (
           <>
-            <output>
+            <output className="nf-muted">
               {hit
                 ? t("matchOf", {
                     position: (index % matches.length) + 1,
@@ -146,20 +173,20 @@ export function JSONInspector({
                   })
                 : t("noMatches")}
             </output>
-            <Button
+            <IconButton
+              icon="up"
+              tip={t("previous")}
+              label={t("previous")}
               disabled={!hit}
-              onClick={() =>
-                setIndex((index + matches.length - 1) % matches.length)
-              }
-            >
-              {t("previous")}
-            </Button>
-            <Button
+              onClick={() => step(-1)}
+            />
+            <IconButton
+              icon="down"
+              tip={t("next")}
+              label={t("next")}
               disabled={!hit}
-              onClick={() => setIndex((index + 1) % matches.length)}
-            >
-              {t("next")}
-            </Button>
+              onClick={() => step(1)}
+            />
           </>
         )}
         <Button onClick={download}>{t("download")}</Button>
@@ -176,49 +203,79 @@ export function JSONInspector({
             open.includes(e.path) || !!hit?.parents.includes(e.path);
           const activeRow = active.path === e.path;
           return (
-            <button
-              key={e.path}
-              type="button"
-              ref={activeRow ? chosen : null}
-              style={{ paddingInlineStart: 8 + 14 * e.parents.length }}
-              aria-expanded={e.branch ? expanded : undefined}
-              aria-pressed={activeRow}
-              onClick={() => {
-                setSelected(e.path);
-                if (hit) {
-                  setQuery("");
-                  setOpen(Array.from(new Set([...open, ...hit.parents])));
-                }
-                if (e.branch)
-                  setOpen((prev) =>
-                    expanded
-                      ? prev.filter((p) => p !== e.path)
-                      : [...prev, e.path],
-                  );
-              }}
-            >
-              <code>
-                {e.branch ? (expanded ? "▾ " : "▸ ") : ""}
-                {e.label}{" "}
-                {e.branch
-                  ? t(Array.isArray(e.value) ? "array" : "object") +
-                    " · " +
-                    number(Object.keys(e.value as object).length)
-                  : ": " + JSON.stringify(e.value)}
-              </code>
-            </button>
+            <div key={e.path}>
+              <button
+                type="button"
+                ref={activeRow ? chosen : null}
+                style={{ paddingInlineStart: 8 + 16 * e.parents.length }}
+                aria-expanded={e.branch ? expanded : undefined}
+                aria-pressed={activeRow}
+                onClick={() => {
+                  setSelected(e.path);
+                  if (hit) {
+                    setQuery("");
+                    setOpen(Array.from(new Set([...open, ...hit.parents])));
+                  }
+                  if (e.branch)
+                    setOpen((prev) =>
+                      expanded
+                        ? prev.filter((p) => p !== e.path)
+                        : [...prev, e.path],
+                    );
+                }}
+              >
+                {e.parents.length > 0 && (
+                  <b>
+                    {e.name}
+                    {!e.branch && ":"}
+                  </b>
+                )}
+                <span data-type={e.branch ? undefined : typeOf(e.value)}>
+                  {e.parents.length > 0 && " "}
+                  {e.branch
+                    ? t(Array.isArray(e.value) ? "array" : "object") +
+                      " · " +
+                      number(Object.keys(e.value as object).length)
+                    : JSON.stringify(e.value)}
+                </span>
+              </button>
+              {activeRow && (
+                <span className="nf-json-tools">
+                  <CopyButton
+                    size="small"
+                    iconOnly
+                    icon={<PathGlyph />}
+                    text={e.path}
+                    label={t("copyPath")}
+                  />
+                  <CopyButton
+                    size="small"
+                    iconOnly
+                    text={JSON.stringify(e.value, null, 2)}
+                    label={t("copyValue")}
+                  />
+                </span>
+              )}
+            </div>
           );
         })}
       </div>
-      <div className="nf-row">
-        <code>{active.path}</code>
-        <CopyButton text={active.path} label={t("copyPath")} />
-        <CopyButton
-          text={JSON.stringify(active.value, null, 2)}
-          label={t("copyValue")}
-        />
-      </div>
     </div>
+  );
+}
+/** An arrow that turns into a nested level. */
+function PathGlyph() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3.5 2.5V8a2.5 2.5 0 0 0 2.5 2.5h7M10 7.5l3 3-3 3" />
+    </svg>
   );
 }
 
@@ -262,6 +319,15 @@ function highlight(text: string, query: string) {
     </>
   );
 }
+/** Hosts name their own levels, so the usual names decide the color. */
+const levelTone = (level: string) =>
+  /^(err|fatal|crit|panic|alert|emerg)/i.test(level)
+    ? "danger"
+    : /^warn/i.test(level)
+      ? "warning"
+      : /^(info|notice)/i.test(level)
+        ? "info"
+        : undefined;
 /** Memoized, so that a batch renders the new records and not the whole log. */
 const LogRow = /* @__PURE__ */ memo(function LogRow({
   row,
@@ -284,13 +350,17 @@ const LogRow = /* @__PURE__ */ memo(function LogRow({
         onClick={() => onToggle(row.id)}
       >
         <Clock time={row.time} milliseconds />{" "}
-        <b>{highlight(row.level, query)}</b> {highlight(row.message, query)}
+        <b data-level={levelTone(row.level)}>{highlight(row.level, query)}</b>{" "}
+        {/* Plain text needs no element. A log can have 10,000 of these. */}
+        {query ? <span>{highlight(row.message, query)}</span> : row.message}
       </button>
       {open && (
-        <JSONInspector
-          value={row.data ?? { message: row.message }}
-          redact={redact}
-        />
+        <div className="nf-log-detail nf-flat">
+          <JSONInspector
+            value={row.data ?? { message: row.message }}
+            redact={redact}
+          />
+        </div>
       )}
     </div>
   );
@@ -313,7 +383,9 @@ export function LiveLogViewer({
     [held, setHeld] = useState(false),
     [expanded, expand] = useState("");
   const limit = Math.min(10000, Math.max(1, Math.floor(capacity) || 500));
-  const list = useRef<HTMLDivElement>(null),
+  const root = useRef<HTMLDivElement>(null),
+    toggleButton = useRef<HTMLButtonElement>(null),
+    list = useRef<HTMLDivElement>(null),
     buffer = useRef<LogEntry[]>([]),
     stopped = useRef(false),
     follow = useRef(true);
@@ -395,40 +467,60 @@ export function LiveLogViewer({
   const filtered = rows.filter((r) =>
     (r.level + " " + r.message).toLowerCase().includes(query.toLowerCase()),
   );
+  const levelWidth = rows.reduce((n, r) => Math.max(n, r.level.length), 4);
   return (
     <div
       {...rootAttributes(host, "live-log-viewer", "nf-box nf-stack nf-observe")}
+      ref={root}
     >
-      <div className="nf-row">
-        <strong>
+      <div className="nf-bar">
+        <StatusIndicator
+          status={error ? "danger" : paused ? "warning" : "success"}
+        >
           {t(error ? "disconnected" : paused ? "paused" : "live")}
-        </strong>
-        <Button onClick={() => pause(!paused)}>
-          {t(paused ? "resume" : "pause")}
-        </Button>
-        <input
-          type="search"
-          aria-label={t("search")}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("search")}
-        />
-        <span className="nf-muted">
-          {t("shown", { count: filtered.length })} ·{" "}
-          {t("dropped", { count: lost })} ·{" "}
-          {t("reconnects", { count: attempt })}
+        </StatusIndicator>
+        <span className="nf-muted nf-spacer">
+          {t("shown", { count: filtered.length })}
+          {lost > 0 && " · " + t("dropped", { count: lost })}
+          {attempt > 0 && " · " + t("reconnects", { count: attempt })}
+          {paused && !error && " · " + t("held")}
         </span>
+        <div className="nf-bar">
+          <input
+            type="search"
+            aria-label={t("search")}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("search")}
+          />
+          <Button ref={toggleButton} onClick={() => pause(!paused)}>
+            {t(paused ? "resume" : "pause")}
+          </Button>
+        </div>
       </div>
       <LiveMessage className="nf-visually-hidden">
         {held && t("paused")}
       </LiveMessage>
       {error && (
-        <div role="alert">
-          {t("interrupted")}{" "}
-          <Button onClick={() => reconnect(attempt + 1)}>
-            {t("reconnect")}
-          </Button>
-        </div>
+        <Notice
+          tone="danger"
+          role="alert"
+          actions={
+            <Button
+              onClick={() =>
+                keepFocus(
+                  root.current,
+                  async () => reconnect(attempt + 1),
+                  () => toggleButton.current,
+                )
+              }
+            >
+              {t("reconnect")}
+            </Button>
+          }
+        >
+          {t("interrupted")}
+        </Notice>
       )}
       <div
         className="nf-log"
@@ -436,13 +528,20 @@ export function LiveLogViewer({
         tabIndex={0}
         aria-label={t("stream")}
         role="region"
+        style={
+          { "--nf-level": Math.min(levelWidth, 10) + "ch" } as CSSProperties
+        }
         onScroll={(e) => {
           const el = e.currentTarget;
           follow.current = el.scrollHeight - el.clientHeight - el.scrollTop < 8;
           if (!follow.current && !stopped.current) hold();
         }}
       >
-        {!filtered.length && t(rows.length ? "noMatches" : "waiting")}
+        {!filtered.length && (
+          <p className="nf-blank">
+            {t(rows.length ? "noMatches" : "waiting")}
+          </p>
+        )}
         {filtered.map((r) => (
           <LogRow
             key={r.id}

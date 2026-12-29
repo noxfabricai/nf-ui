@@ -38,10 +38,10 @@ const chapters = [
     steps: [
       { find: failedRow, say: "Open the failed message", hold: 1300 },
       { find: control("Webhook #2"), say: "Select the second webhook attempt", hold: 1500 },
-      { find: control('["message"]'), say: "Read the payload that was sent", hold: 1500 },
-      { find: control("Webhooks", ".nf-row"), say: "Go to the webhook attempts", hold: 1000 },
+      { find: control("message Object"), say: "Read the payload that was sent", hold: 1500 },
+      { find: control("Webhooks", "[role=tablist]"), say: "Go to the webhook attempts", hold: 1000 },
       { find: control("#2 · HTTP 504"), say: "Expand the response and its request ID", hold: 1500 },
-      { find: control('["error"]', "details[open]"), say: "The endpoint timed out", hold: 3200 },
+      { find: control("error Object", "details[open]"), say: "The endpoint timed out", hold: 3200 },
     ],
   },
   {

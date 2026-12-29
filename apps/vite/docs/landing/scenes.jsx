@@ -74,8 +74,7 @@ const attempts = [1, 2].map((n) => ({
 }));
 
 export function Inspect() {
-  const [open, setOpen] = useState(false),
-    [tab, setTab] = useState("Overview");
+  const [open, setOpen] = useState(false);
   if (!open)
     return (
       <>
@@ -98,8 +97,6 @@ export function Inspect() {
         events={events}
         attempts={attempts}
         tabs={["Overview", "Payload", "Webhooks"]}
-        tab={tab}
-        onNavigate={setTab}
       />
     </>
   );

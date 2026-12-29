@@ -301,14 +301,18 @@ export const LiveLogViewer = {
   search: "Search logs",
   shown: "{count} shown",
   dropped: "{count} dropped or evicted",
-  reconnects: "{count} reconnects",
-  interrupted: "Stream interrupted.",
+  reconnects: { one: "{count} reconnect", other: "{count} reconnects" },
+  held: "new records wait",
+  interrupted: "Stream interrupted. The records received so far stay here.",
   reconnect: "Reconnect",
   stream: "Log stream",
   noMatches: "No matching logs",
   waiting: "Waiting for records…",
 } as const;
-export const EventTimeline = { empty: "No events" } as const;
+export const EventTimeline = {
+  empty: "No events",
+  count: { one: "{count} event", other: "{count} events" },
+} as const;
 export const MessageInspector = {
   timeline: "Event timeline",
   webhook: "Webhook #{number} · {code}",
@@ -335,6 +339,7 @@ export const MessageInspector = {
   manageSuppression: "Manage suppression",
   copyHeaders: "Copy headers",
   noPayload: "No payload",
+  views: "Message details",
 } as const;
 export const TraceWaterfall = {
   empty: "No valid spans",
@@ -343,6 +348,9 @@ export const TraceWaterfall = {
   span: "Span",
   duration: "{value} ms",
   offset: "starts at {value} ms",
+  spans: { one: "{count} span", other: "{count} spans" },
+  start: "Start",
+  took: "Duration",
   detached: "detached",
   failed: "failed",
   viewLogs: "View logs",

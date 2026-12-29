@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import * as english from "./catalog.js";
+import { Select } from "./forms.js";
 import { Links, placeNodes } from "./graph-marks.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -51,6 +52,17 @@ function orderSpans(spans: TraceSpan[]) {
   }
   return rows;
 }
+/** Round times for the ruler, about four for each width of the panel. */
+function ruler(total: number, zoom: number) {
+  if (!total) return { step: 0, ticks: [0] };
+  const least = total / (4 * zoom),
+    unit = 10 ** Math.floor(Math.log10(least));
+  const step = unit * ([1, 2, 5].find((n) => n * unit >= least) ?? 10);
+  const ticks = Array.from({ length: Math.floor(total / step) + 1 }, (_, i) =>
+    Number((i * step).toPrecision(12)),
+  );
+  return { step, ticks };
+}
 export function TraceWaterfall({
   spans,
   onSelect,
@@ -70,7 +82,11 @@ export function TraceWaterfall({
     ),
   );
   if (!rows.length)
-    return <div {...rootAttributes(host, "trace-waterfall")}>{t("empty")}</div>;
+    return (
+      <div {...rootAttributes(host, "trace-waterfall", "nf-blank")}>
+        {t("empty")}
+      </div>
+    );
   const start = rows.reduce((n, r) => Math.min(n, r.span.start), Infinity),
     end = rows.reduce(
       (n, r) => Math.max(n, r.span.start + r.span.durationMs),
@@ -78,87 +94,134 @@ export function TraceWaterfall({
     );
   const total = end - start,
     active = rows.find((r) => r.span.id === id)?.span ?? rows[0].span;
+  const { step, ticks } = ruler(total, zoom);
+  const time = (value: number) => t("duration", { value: +value.toFixed(2) });
+  const percent = (value: number) => (100 * value) / (total || 1) + "%";
   return (
     <div
-      {...rootAttributes(host, "trace-waterfall", "nf-box nf-stack nf-observe")}
+      {...rootAttributes(
+        host,
+        "trace-waterfall",
+        "nf-box nf-sections nf-observe",
+      )}
     >
-      <div className="nf-row">
-        <strong>
-          {t("trace")} · {t("duration", { value: total })}
-        </strong>
-        <label>
-          {t("zoom")}{" "}
-          <select value={zoom} onChange={(e) => setZoom(+e.target.value)}>
-            {[1, 2, 4, 8].map((n) => (
-              <option key={n} value={n}>
-                {n}×
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="nf-overflow" tabIndex={0}>
-        <div className="nf-trace-content" style={{ width: zoom * 100 + "%" }}>
-          <div className="nf-span">
-            <b>{t("span")}</b>
-            <div className="nf-axis">
-              {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-                <span key={f}>
-                  {t("duration", { value: +(total * f).toFixed(2) })}
-                </span>
+      <div className="nf-section">
+        <div className="nf-bar">
+          <strong>
+            {t("trace")} · {time(total)}
+          </strong>
+          <span className="nf-muted nf-spacer">
+            {t("spans", { count: rows.length })}
+          </span>
+          <label>
+            {t("zoom")}
+            <Select value={zoom} onChange={(e) => setZoom(+e.target.value)}>
+              {[1, 2, 4, 8].map((n) => (
+                <option key={n} value={n}>
+                  {n}×
+                </option>
               ))}
+            </Select>
+          </label>
+        </div>
+        <div
+          className="nf-overflow"
+          tabIndex={0}
+          role="region"
+          aria-label={t("trace")}
+        >
+          <div
+            className="nf-trace-content"
+            style={
+              {
+                width: zoom * 100 + "%",
+                "--nf-tick": step ? percent(step) : "100%",
+              } as CSSProperties
+            }
+          >
+            <div className="nf-span nf-ruler">
+              <b>{t("span")}</b>
+              <div>
+                {ticks.map((tick) => (
+                  <span key={tick} style={{ left: percent(tick) }}>
+                    {t("duration", { value: tick })}
+                  </span>
+                ))}
+              </div>
+              <b>{t("took")}</b>
             </div>
-            <span />
-          </div>
-          {rows.map(({ span, depth, orphan }) => (
-            <button
-              type="button"
-              className="nf-span"
-              key={span.id}
-              aria-pressed={active.id === span.id}
-              onClick={() => {
-                setId(span.id);
-                onSelect?.(span);
-              }}
-            >
-              <span style={{ paddingLeft: Math.min(8, depth) * 10 }}>
-                {depth ? "↳ " : ""}
-                {span.label}
-                {orphan ? " · " + t("detached") : ""}
-                {span.failed ? " · " + t("failed") : ""}
-              </span>
-              <span className="nf-track">
-                <i
-                  data-failed={span.failed || undefined}
-                  style={{
-                    left: (100 * (span.start - start)) / (total || 1) + "%",
-                    width: (100 * span.durationMs) / (total || 1) + "%",
-                  }}
-                />
-              </span>
-              <code>
-                {t("duration", { value: span.durationMs })}
-                <span className="nf-visually-hidden">
-                  {" "}
-                  {t("offset", { value: +(span.start - start).toFixed(2) })}
+            {rows.map(({ span, depth, orphan }) => (
+              <button
+                type="button"
+                className="nf-span"
+                key={span.id}
+                aria-pressed={active.id === span.id}
+                onClick={() => {
+                  setId(span.id);
+                  onSelect?.(span);
+                }}
+              >
+                <span
+                  className="nf-span-name"
+                  style={
+                    depth
+                      ? ({ "--nf-depth": Math.min(8, depth) } as CSSProperties)
+                      : undefined
+                  }
+                >
+                  {span.label}
+                  {orphan && (
+                    <span className="nf-muted">{" · " + t("detached")}</span>
+                  )}
+                  {span.failed && (
+                    <span className="nf-failed">{" · " + t("failed")}</span>
+                  )}
                 </span>
-              </code>
-            </button>
-          ))}
+                <span className="nf-track">
+                  <i
+                    data-failed={span.failed || undefined}
+                    style={{
+                      left: percent(span.start - start),
+                      width: percent(span.durationMs),
+                    }}
+                  />
+                </span>
+                <code>
+                  {t("duration", { value: span.durationMs })}
+                  <span className="nf-visually-hidden">
+                    {" "}
+                    {t("offset", { value: +(span.start - start).toFixed(2) })}
+                  </span>
+                </code>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="nf-row">
-        <strong>{active.label}</strong>
-        <code>+{t("duration", { value: active.start - start })}</code>
-        {active.logsHref && <a href={active.logsHref}>{t("viewLogs")}</a>}
+      <div className="nf-section nf-span-detail nf-flat">
+        <div className="nf-bar">
+          <strong>{active.label}</strong>
+          {active.failed && (
+            <StatusIndicator size="small" status="danger">
+              {t("failed")}
+            </StatusIndicator>
+          )}
+          <span className="nf-muted nf-spacer">
+            {t("start")} +{time(active.start - start)} · {t("took")}{" "}
+            {time(active.durationMs)}
+          </span>
+          {active.logsHref && (
+            <a href={active.logsHref}>{t("viewLogs")}</a>
+          )}
+        </div>
+        {active.metadata !== undefined && (
+          <JSONInspector
+            key={active.id}
+            value={active.metadata}
+            redact={redact}
+          />
+        )}
       </div>
-      {active.metadata !== undefined && (
-        <JSONInspector
-          key={active.id}
-          value={active.metadata}
-          redact={redact}
-        />
-      )}
     </div>
   );
 }
