@@ -25,6 +25,7 @@
   "files": [
     "cli.mjs",
     "banner.mjs",
+    "init.mjs",
     "color.mjs",
     "theme.mjs",
     "tokens.mjs",

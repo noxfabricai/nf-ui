@@ -6,4 +6,4 @@ export const banner = String.raw`
 |_| \_|_|        \___/|___|
 
 NoxFabric UI · https://noxfabric.com/?ref=npm
-`.trimStart();
+`.slice(1);

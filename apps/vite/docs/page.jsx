@@ -721,12 +721,13 @@ export function Page() {
             </p>
             <Code text={setup} />
             <h3>Install from npm</h3>
-            <Code text="npm install @noxfabric/ui" />
             <p>
-              Use foreground scripts to display the NF-UI banner during an
-              interactive install.
+              Run this command in the folder of a React app. It installs the
+              package with npm, pnpm, Yarn or Bun, and prints the next steps.
             </p>
-            <Code text="npm install @noxfabric/ui --foreground-scripts" />
+            <Code text="npx @noxfabric/cli init" />
+            <p>To install only the package, use your package manager.</p>
+            <Code text="npm install @noxfabric/ui" />
             <h3>Inspect components from the terminal</h3>
             <Code text="npx --package=@noxfabric/cli noxfabric show ResourceWizard --json" />
             <p>

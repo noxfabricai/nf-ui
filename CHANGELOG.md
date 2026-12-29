@@ -11,6 +11,7 @@
 - **Accessibility audit.** CI checks every component against the automated WCAG 2.2 A and AA rules of axe in both themes and densities, and checks that Tab reaches every control. [Accessibility](docs/accessibility.md) lists what was tested, how, and the known gaps. [#66](https://github.com/noxfabricai/nf-ui/issues/66)
 - **shadcn registry.** Every component can be copied into an app with `npx shadcn add @nf-ui/<name>`, together with the files, the stylesheet and the theme variables it needs. It also works through the shadcn MCP server. [#62](https://github.com/noxfabricai/nf-ui/issues/62)
 - **Playgrounds.** The docs open with live playgrounds for LiveLogViewer, TraceWaterfall and DiffViewer. Change the data, theme and density, then copy the code. [#63](https://github.com/noxfabricai/nf-ui/issues/63)
+- **Setup command.** `npx @noxfabric/cli init` shows the NF-UI banner, installs `@noxfabric/ui` with the package manager of the project, and prints the next steps. The package itself still installs without a script. [#124](https://github.com/noxfabricai/nf-ui/issues/124)
 - **Bundle sizes.** The docs show what each component, each helper and the stylesheet add to an app. CI fails when one grows past its budget. [#64](https://github.com/noxfabricai/nf-ui/issues/64)
 
 ### Changed
@@ -27,6 +28,7 @@
 ### Fixed
 
 - **PageOutline** no longer logs an SVG error when its items change.
+- **NF-UI banner.** The first line of the banner in the CLI lines up with the others.
 
 ## 0.8.0
 

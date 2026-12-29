@@ -3,10 +3,15 @@
 Run with Node.js 22 or later.
 
 ```sh
+npx @noxfabric/cli init
 npx --package=@noxfabric/cli noxfabric list
 npx --package=@noxfabric/cli noxfabric show ResourceWizard --json
 npx --package=@noxfabric/cli noxfabric banner
 ```
+
+## Set up a project
+
+`init` shows the NF-UI banner, adds `@noxfabric/ui` to the project in the current folder, and prints the stylesheet import and a first component. It uses npm, pnpm, Yarn or Bun, by the `packageManager` field or the lockfile of the project. It writes no files itself. When the package is already in `package.json`, it only prints the steps. It exits with the code of the package manager when the installation fails.
 
 ## Brand CSS
 
