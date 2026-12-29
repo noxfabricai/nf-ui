@@ -1,7 +1,15 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import * as english from "./catalog.js";
+import { keepFocus } from "./focus.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
@@ -33,6 +41,15 @@ const tone = {
   unset: "neutral",
 } as const;
 
+const states = [
+  "granted",
+  "inherited",
+  "denied",
+  "unset",
+  "unavailable",
+] as const;
+const choices = ["unset", "granted", "denied"] as const;
+
 function editable(cell?: PermissionCell): boolean {
   return cell?.state !== "inherited" && cell?.state !== "unavailable";
 }
@@ -62,6 +79,7 @@ export function PermissionsMatrix({
     english.PermissionsMatrix,
     messages,
   );
+  const hint = useId();
   function navigate(event: KeyboardEvent<HTMLSelectElement>) {
     const movement: Record<string, [number, number]> = {
       ArrowUp: [-1, 0],
@@ -97,18 +115,23 @@ export function PermissionsMatrix({
     );
   }
 
+  // The legend explains the states in the table, and the ones people can choose.
+  const used = new Set<PermissionState>(onEdit ? choices : []);
+  for (const { permissions } of resources)
+    for (const { id } of actions) used.add(permissions[id]?.state ?? "unset");
+
   return (
     <div
       {...rootAttributes(host, "permissions-matrix", "nf-box nf-stack nf-life")}
     >
-      {onEdit && <small>{t("keyboardHint")}</small>}
       <div
         className="nf-overflow"
         tabIndex={0}
         role="region"
         aria-label={t("scrollArea")}
+        aria-describedby={onEdit && hint}
       >
-        <table aria-label={t("label")}>
+        <table aria-label={t("label")} className="nf-matrix">
           <thead>
             <tr>
               <th scope="col">{t("resource")}</th>
@@ -122,44 +145,53 @@ export function PermissionsMatrix({
           <tbody>
             {resources.map((resource, row) => (
               <tr key={resource.id}>
-                <th scope="row">{resource.label}</th>
+                <th scope="row" title={resource.label}>
+                  {resource.label}
+                </th>
                 {actions.map((action, column) => {
                   const cell = resource.permissions[action.id];
                   const state = cell?.state ?? "unset";
                   return (
                     <td key={action.id}>
-                      {onEdit && editable(cell) ? (
-                        <Select
-                          aria-label={resource.label + " · " + action.label}
-                          data-row={row}
-                          data-column={column}
-                          disabled={disabled}
-                          value={state}
-                          onKeyDown={navigate}
-                          onChange={(event) =>
-                            onEdit({
-                              resourceId: resource.id,
-                              actionId: action.id,
-                              state: event.target.value as EditablePermission,
-                            })
-                          }
-                        >
-                          {(["unset", "granted", "denied"] as const).map(
-                            (option) => (
+                      <div className="nf-permission">
+                        {onEdit && editable(cell) ? (
+                          <Select
+                            className="nf-permission-select"
+                            aria-label={resource.label + " · " + action.label}
+                            data-status={tone[state]}
+                            data-row={row}
+                            data-column={column}
+                            disabled={disabled}
+                            value={state}
+                            onKeyDown={navigate}
+                            onChange={(event) =>
+                              onEdit({
+                                resourceId: resource.id,
+                                actionId: action.id,
+                                state: event.target.value as EditablePermission,
+                              })
+                            }
+                          >
+                            {choices.map((option) => (
                               <option key={option} value={option}>
                                 {t(option)}
                               </option>
-                            ),
-                          )}
-                        </Select>
-                      ) : (
-                        <StatusIndicator status={tone[state]}>
-                          {t(state)}
-                        </StatusIndicator>
-                      )}
-                      {cell?.source && (
-                        <div className="nf-muted">{cell.source}</div>
-                      )}
+                            ))}
+                          </Select>
+                        ) : (
+                          <StatusIndicator status={tone[state]}>
+                            {t(state)}
+                          </StatusIndicator>
+                        )}
+                        {cell?.source && (
+                          <span
+                            className="nf-permission-source"
+                            title={cell.source}
+                          >
+                            {cell.source}
+                          </span>
+                        )}
+                      </div>
                     </td>
                   );
                 })}
@@ -168,6 +200,23 @@ export function PermissionsMatrix({
           </tbody>
         </table>
       </div>
+      <ul className="nf-legend" aria-label={t("legend")}>
+        {states
+          .filter((state) => used.has(state))
+          .map((state) => (
+            <li key={state} data-status={tone[state]}>
+              <span aria-hidden="true" className="nf-dot" />
+              <span>
+                <strong>{t(state)}</strong> {t(`${state}Hint`)}
+              </span>
+            </li>
+          ))}
+      </ul>
+      {onEdit && (
+        <div className="nf-supporting" id={hint}>
+          {t("keyboardHint")}
+        </div>
+      )}
     </div>
   );
 }
@@ -182,10 +231,17 @@ export type RoleEditorProps = RootProps & {
 };
 
 export function RoleEditor(props: RoleEditorProps) {
+  // A save usually brings a new revision, which starts a new draft. The result
+  // and the focus are kept here, so that they outlive the old one.
+  const root = useRef<HTMLDivElement>(null);
+  const [savedRole, setSavedRole] = useState<string>();
   return (
     <RoleDraft
       key={JSON.stringify([props.roleName, props.revision])}
       {...props}
+      root={root}
+      saved={savedRole === props.roleName}
+      onSaved={(saved) => setSavedRole(saved ? props.roleName : undefined)}
     />
   );
 }
@@ -197,15 +253,24 @@ function RoleDraft({
   actions,
   onSave,
   messages,
+  root,
+  saved,
+  onSaved,
   ...host
-}: RoleEditorProps) {
+}: RoleEditorProps & {
+  root: RefObject<HTMLDivElement | null>;
+  saved: boolean;
+  onSaved: (saved: boolean) => void;
+}) {
   const { t } = useCopy("RoleEditor", english.RoleEditor, messages);
   const [draft, setDraft] = useState<Record<string, EditablePermission>>({});
   const [bulkAction, setBulkAction] = useState("");
   const [bulkState, setBulkState] = useState<EditablePermission>("unset");
   const [review, setReview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<"" | "saved" | "saveFailed">("");
+  const [failed, setFailed] = useState(false);
+  const heading = useId();
+  const summary = useRef<HTMLDivElement>(null);
 
   const changes = resources.flatMap((resource) =>
     actions.flatMap((action) => {
@@ -227,6 +292,10 @@ function RoleDraft({
   );
   const signature = JSON.stringify(changes);
   const reviewed = review === signature;
+  // Pressing Enter twice must not save changes that nobody has read.
+  useEffect(() => {
+    if (reviewed) summary.current?.focus();
+  }, [reviewed]);
   const displayed = resources.map((resource) => ({
     ...resource,
     permissions: {
@@ -247,13 +316,15 @@ function RoleDraft({
       return next;
     });
     setReview(null);
-    setStatus("");
+    setFailed(false);
+    onSaved(false);
   }
 
   async function save() {
     if (!reviewed || !changes.length || busy) return;
     setBusy(true);
-    setStatus("");
+    setFailed(false);
+    onSaved(false);
     try {
       await onSave(
         changes.map(({ resourceId, actionId, state }) => ({
@@ -265,119 +336,158 @@ function RoleDraft({
       );
       setDraft({});
       setReview(null);
-      setStatus("saved");
+      onSaved(true);
     } catch {
       setReview(null);
-      setStatus("saveFailed");
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }
 
+  const matrix = () =>
+    root.current?.querySelector<HTMLElement>(".nf-overflow");
+  const discard = async () => {
+    setDraft({});
+    setReview(null);
+    setFailed(false);
+  };
   return (
-    <div {...rootAttributes(host, "role-editor", "nf-box nf-stack nf-life")}>
-      <div className="nf-row">
-        <strong>{roleName}</strong>
-        <code>{revision}</code>
+    <div
+      {...rootAttributes(
+        host,
+        "role-editor",
+        "nf-box nf-life nf-sections nf-flat",
+      )}
+      ref={root}
+    >
+      <div className="nf-section">
+        <div className="nf-section-head">
+          <strong>{roleName}</strong>
+          <code className="nf-muted">{revision}</code>
+        </div>
+        <PermissionsMatrix
+          resources={displayed}
+          actions={actions}
+          disabled={busy}
+          onEdit={(edit) => update([edit])}
+        />
       </div>
-      <PermissionsMatrix
-        resources={displayed}
-        actions={actions}
-        disabled={busy}
-        onEdit={(edit) => update([edit])}
-      />
-      <fieldset className="nf-row nf-form-row" disabled={busy}>
-        <legend>{t("bulkEdit")}</legend>
-        <Field label={t("action")}>
-          <Select
-            value={bulkAction}
-            onChange={(event) => setBulkAction(event.target.value)}
-          >
-            <option value="">{t("chooseAction")}</option>
-            {actions.map((action) => (
-              <option value={action.id} key={action.id}>
-                {action.label}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field label={t("permission")}>
-          <Select
-            value={bulkState}
-            onChange={(event) =>
-              setBulkState(event.target.value as EditablePermission)
-            }
-          >
-            {(["unset", "granted", "denied"] as const).map((state) => (
-              <option key={state} value={state}>
-                {t(state)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Button
-          disabled={!actions.some((action) => action.id === bulkAction)}
-          onClick={() =>
-            update(
-              resources
-                .filter((resource) =>
-                  editable(resource.permissions[bulkAction]),
+      <div className="nf-section">
+        <fieldset className="nf-role-bulk" disabled={busy}>
+          <legend>{t("bulkEdit")}</legend>
+          <div className="nf-row nf-form-row">
+            <Field label={t("action")}>
+              <Select
+                value={bulkAction}
+                onChange={(event) => setBulkAction(event.target.value)}
+              >
+                <option value="">{t("chooseAction")}</option>
+                {actions.map((action) => (
+                  <option value={action.id} key={action.id}>
+                    {action.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={t("permission")}>
+              <Select
+                value={bulkState}
+                onChange={(event) =>
+                  setBulkState(event.target.value as EditablePermission)
+                }
+              >
+                {choices.map((state) => (
+                  <option key={state} value={state}>
+                    {t(state)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Button
+              disabled={!actions.some((action) => action.id === bulkAction)}
+              onClick={() =>
+                update(
+                  resources
+                    .filter((resource) =>
+                      editable(resource.permissions[bulkAction]),
+                    )
+                    .map((resource) => ({
+                      resourceId: resource.id,
+                      actionId: bulkAction,
+                      state: bulkState,
+                    })),
                 )
-                .map((resource) => ({
-                  resourceId: resource.id,
-                  actionId: bulkAction,
-                  state: bulkState,
-                })),
-            )
-          }
-        >
-          {t("stage")}
-        </Button>
-      </fieldset>
-      {status && (
-        <Notice
-          role={status === "saveFailed" ? "alert" : "status"}
-          tone={status === "saveFailed" ? "danger" : "success"}
-        >
-          {t(status)}
-        </Notice>
-      )}
-      {reviewed && (
-        <section aria-label={t("privilegeChanges")}>
-          <strong>{t("privilegeChanges")}</strong>
-          <ul>
-            {changes.map((change) => (
-              <li key={editKey(change.resourceId, change.actionId)}>
-                {change.resourceLabel} · {change.actionLabel} ·{" "}
-                {t(change.previous)} → {t(change.state)}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <div className="nf-row">
-        {reviewed ? (
-          <Button tone="primary" isLoading={busy} onClick={save}>
-            {t("save")}
-          </Button>
-        ) : (
+              }
+            >
+              {t("stage")}
+            </Button>
+          </div>
+        </fieldset>
+        {reviewed && (
+          <div
+            ref={summary}
+            role="region"
+            tabIndex={-1}
+            aria-labelledby={heading}
+            className="nf-role-review"
+          >
+            <strong id={heading}>{t("privilegeChanges")}</strong>
+            <ul className="nf-ranges">
+              {changes.map((change) => (
+                <li key={editKey(change.resourceId, change.actionId)}>
+                  <span>
+                    {change.resourceLabel} · {change.actionLabel}
+                  </span>
+                  <span className="nf-permission-change">
+                    <StatusIndicator status={tone[change.previous]}>
+                      {t(change.previous)}
+                    </StatusIndicator>
+                    {" → "}
+                    <StatusIndicator status={tone[change.state]}>
+                      {t(change.state)}
+                    </StatusIndicator>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {(failed || saved) && (
+          <Notice
+            role={failed ? "alert" : "status"}
+            tone={failed ? "danger" : "success"}
+          >
+            {t(failed ? "saveFailed" : "saved")}
+          </Notice>
+        )}
+        <div className="nf-panel-foot">
           <Button
             disabled={!changes.length || busy}
-            onClick={() => setReview(signature)}
+            onClick={() => keepFocus(root.current, discard, matrix)}
           >
-            {t("review", { count: changes.length })}
+            {t("discard")}
           </Button>
-        )}
-        <Button
-          disabled={!changes.length || busy}
-          onClick={() => {
-            setDraft({});
-            setReview(null);
-            setStatus("");
-          }}
-        >
-          {t("discard")}
-        </Button>
+          {reviewed ? (
+            <Button
+              key="save"
+              tone="primary"
+              isLoading={busy}
+              onClick={() => keepFocus(root.current, save, matrix)}
+            >
+              {t("save")}
+            </Button>
+          ) : (
+            <Button
+              key="review"
+              tone="primary"
+              disabled={!changes.length || busy}
+              onClick={() => setReview(signature)}
+            >
+              {t("review", { count: changes.length })}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -414,65 +524,95 @@ export function EffectiveAccessInspector({
     english.EffectiveAccessInspector,
     messages,
   );
-  const states = {
+  const outcome = {
     allowed: "success",
     denied: "danger",
     unknown: "neutral",
   } as const;
+  const id = useId();
+  // What decided comes first.
+  const effects =
+    decision === "allowed"
+      ? (["grant", "deny"] as const)
+      : (["deny", "grant"] as const);
   return (
     <section
       aria-label={t("label")}
       {...rootAttributes(
         host,
         "effective-access-inspector",
-        "nf-box nf-stack nf-life",
+        "nf-box nf-life nf-sections",
       )}
     >
-      <div className="nf-row">
-        <strong>
-          {action} · {resource}
-        </strong>
-        <StatusIndicator status={states[decision]}>
+      <div className="nf-section nf-access" data-decision={decision}>
+        <StatusIndicator status={outcome[decision]}>
           {t(decision)}
         </StatusIndicator>
+        <div>
+          <strong>
+            {action} · {resource}
+          </strong>
+          <div className="nf-supporting">{t("principal", { principal })}</div>
+        </div>
+        {decision === "unknown" && (
+          <div className="nf-supporting">{t("noDecision")}</div>
+        )}
       </div>
-      <span>{t("principal", { principal })}</span>
-      {decision === "unknown" && <p>{t("noDecision")}</p>}
       {assignments.length ? (
-        <ul className="nf-stack">
-          {assignments.map((assignment) => (
-            <li key={assignment.id}>
-              <div className="nf-row">
-                <StatusIndicator
-                  status={assignment.effect === "deny" ? "danger" : "info"}
-                >
-                  {t(
-                    assignment.effect === "deny"
-                      ? "explicitDeny"
-                      : assignment.inheritedVia?.length
-                        ? "inheritedGrant"
-                        : "explicitGrant",
-                  )}
-                </StatusIndicator>
-                {assignment.href ? (
-                  <a href={assignment.href}>{assignment.name}</a>
-                ) : (
-                  <strong>{assignment.name}</strong>
-                )}
+        effects.map((effect) => {
+          const items = assignments.filter((item) => item.effect === effect);
+          return (
+            !!items.length && (
+              <div className="nf-section" key={effect}>
+                <strong id={id + effect}>
+                  {t(effect === "deny" ? "denies" : "grants")}
+                </strong>
+                <ul className="nf-assignments" aria-labelledby={id + effect}>
+                  {items.map((assignment) => (
+                    <li key={assignment.id}>
+                      <div>
+                        {assignment.href ? (
+                          <a href={assignment.href}>{assignment.name}</a>
+                        ) : (
+                          <strong>{assignment.name}</strong>
+                        )}
+                        <div className="nf-supporting">
+                          {t("scope", { scope: assignment.scope })}
+                        </div>
+                        {!!assignment.inheritedVia?.length && (
+                          <div className="nf-supporting">
+                            {t("inheritedThrough", {
+                              path: assignment.inheritedVia.join(" → "),
+                            })}
+                          </div>
+                        )}
+                      </div>
+                      <StatusIndicator
+                        status={
+                          effect === "deny"
+                            ? "danger"
+                            : assignment.inheritedVia?.length
+                              ? "info"
+                              : "success"
+                        }
+                      >
+                        {t(
+                          effect === "deny"
+                            ? "explicitDeny"
+                            : assignment.inheritedVia?.length
+                              ? "inheritedGrant"
+                              : "explicitGrant",
+                        )}
+                      </StatusIndicator>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div>{t("scope", { scope: assignment.scope })}</div>
-              {!!assignment.inheritedVia?.length && (
-                <div>
-                  {t("inheritedThrough", {
-                    path: assignment.inheritedVia.join(" → "),
-                  })}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+            )
+          );
+        })
       ) : (
-        <p>{t("empty")}</p>
+        <div className="nf-section nf-supporting">{t("empty")}</div>
       )}
     </section>
   );

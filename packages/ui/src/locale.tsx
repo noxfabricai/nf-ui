@@ -7,9 +7,11 @@ import {
   type ReactNode,
 } from "react";
 import {
+  describeTime,
   formatDate,
   formatMessage,
   formatNumber,
+  isDay,
   isInstant,
   type Message,
   type MessageArgs,
@@ -134,23 +136,20 @@ export function CopyNav({
   return <nav aria-label={useOne(copy)} {...rest} />;
 }
 
-/** A timestamp from the host. Text that is not an ISO time is shown as given. */
+/**
+ * A timestamp from the host. A date without a time stays on its day in every
+ * zone. Other text is shown as given.
+ */
 export function Timestamp({ value }: { value: string }) {
   const { locale = "en-US", timeZone = "UTC" } = useLocale();
-  const time = isInstant(value) ? Date.parse(value) : NaN;
-  if (Number.isNaN(time)) return <>{value}</>;
+  const text =
+    isInstant(value) || isDay(value)
+      ? describeTime(value, locale, timeZone)
+      : null;
+  if (!text) return <>{value}</>;
   return (
     <time dateTime={value} title={value}>
-      {formatDate(time, locale, {
-        timeZone,
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23",
-        timeZoneName: "short",
-      })}
+      {text.date}
     </time>
   );
 }

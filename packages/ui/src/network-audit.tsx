@@ -4,7 +4,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as english from "./catalog.js";
 import { CodeArea } from "./editor-parts.js";
 import { keepFocus } from "./focus.js";
-import { Field } from "./forms.js";
+import { Field, TextInput } from "./forms.js";
+import { Icon, IconButton } from "./icon-button.js";
 import { LiveMessage } from "./live-message.js";
 import { Timestamp, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -16,7 +17,7 @@ import {
   writeAuditFilters,
   type AuditFilters,
 } from "./governance-models.js";
-import { Notice, Pagination } from "./layout.js";
+import { EmptyState, Notice, Pagination } from "./layout.js";
 import { DiffViewer } from "./configuration.js";
 import { rootAttributes, type RootProps } from "./root.js";
 
@@ -301,11 +302,11 @@ export type AuditLogExplorerProps = RootProps & {
 };
 const filterKeys = [
   "actor",
-  "from",
-  "to",
   "operation",
   "resource",
   "requestId",
+  "from",
+  "to",
 ] as const;
 const headings = [
   "time",
@@ -343,6 +344,9 @@ export function AuditLogExplorer({
   const [open, setOpen] = useState("");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
+  const id = useId();
+  // The row action that opened the details, which gets the focus back.
+  const opener = useRef<HTMLButtonElement>(null);
   const controls = filterKeys.filter((key) => !filterControls || filterControls.includes(key));
   const controlKey = controls.join(",");
   const sanitized = (next: AuditFilters) => Object.fromEntries(
@@ -402,38 +406,52 @@ export function AuditLogExplorer({
           );
         });
   const active = shown.find((record) => record.id === open);
+  // The range is shown under the field that is there to correct it.
+  const dateField = controls.includes("to") ? "to" : "from";
   return (
     <div
-      {...rootAttributes(host, "audit-log-explorer", "nf-box nf-stack nf-life")}
+      {...rootAttributes(host, "audit-log-explorer", "nf-box nf-life nf-audit")}
     >
       <form
-        className="nf-row"
+        className="nf-stack"
         onSubmit={(e) => {
           e.preventDefault();
           change(draft);
         }}
       >
-        {controls.map((key) => (
-          <label key={key}>
-            {t(key)}{" "}
-            <input
-              aria-label={t(key)}
-              type={key === "from" || key === "to" ? "date" : "text"}
-              value={draft[key]}
-              onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
-            />
-          </label>
-        ))}
-        <Button type="submit">{t("apply")}</Button>
-        <Button onClick={() => change(readAuditFilters(""))}>
-          {t("clear")}
-        </Button>
+        <div className="nf-audit-filters">
+          {controls.map((key) => (
+            <Field
+              key={key}
+              label={t(key)}
+              error={
+                invalid && key === dateField ? t("invalidRange") : undefined
+              }
+            >
+              <TextInput
+                type={key === "from" || key === "to" ? "date" : "text"}
+                value={draft[key]}
+                onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
+              />
+            </Field>
+          ))}
+        </div>
+        <div className="nf-row nf-audit-actions">
+          <Button onClick={() => change(readAuditFilters(""))}>
+            {t("clear")}
+          </Button>
+          <Button type="submit" tone="primary">
+            {t("apply")}
+          </Button>
+        </div>
       </form>
-      {invalid && <p role="alert">{t("invalidRange")}</p>}
-      <LiveMessage>{t("matching", { count: shown.length })}</LiveMessage>
-      {canExport && onExport && (
-        <div>
+      <div className="nf-editor-head">
+        <LiveMessage className="nf-supporting">
+          {t("matching", { count: shown.length })}
+        </LiveMessage>
+        {canExport && onExport && (
           <Button
+            size="small"
             isLoading={exporting}
             disabled={invalid}
             onClick={async () => {
@@ -450,11 +468,15 @@ export function AuditLogExplorer({
           >
             {t("export")}
           </Button>
-        </div>
+        )}
+      </div>
+      {exportError && (
+        <Notice role="alert" tone="danger">
+          {t("exportFailed")}
+        </Notice>
       )}
-      {exportError && <p role="alert">{t("exportFailed")}</p>}
       <div className="nf-overflow">
-        <table aria-label={t("label")}>
+        <table aria-label={t("label")} className="nf-row-actions">
           <thead>
             <tr>
               {headings.map((key) => (
@@ -466,7 +488,7 @@ export function AuditLogExplorer({
           </thead>
           <tbody>
             {shown.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} data-current={open === r.id || undefined}>
                 <td>
                   <Timestamp value={r.time} />
                 </td>
@@ -482,17 +504,67 @@ export function AuditLogExplorer({
                 </td>
                 <td>
                   <Button
+                    size="small"
+                    className="nf-quiet"
+                    aria-label={t("inspect", { request: r.requestId })}
                     aria-expanded={open === r.id}
-                    onClick={() => setOpen(open === r.id ? "" : r.id)}
+                    aria-controls={open === r.id ? id : undefined}
+                    iconEnd={<Icon name="more" />}
+                    onClick={(e) => {
+                      opener.current = e.currentTarget;
+                      setOpen(open === r.id ? "" : r.id);
+                    }}
                   >
-                    {t("inspect", { request: r.requestId })}
+                    {t("inspectAction")}
                   </Button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {!shown.length && !invalid && (
+          <EmptyState title={t("empty")} description={t("emptyHint")} />
+        )}
       </div>
+      {active && (
+        <section
+          id={id}
+          aria-label={t("eventDetails")}
+          className="nf-audit-details nf-flat"
+        >
+          <div className="nf-editor-head">
+            <strong>
+              {active.operation} · {active.resource}
+            </strong>
+            <IconButton
+              icon="remove"
+              className="nf-quiet"
+              tip={t("closeDetails")}
+              label={t("closeDetails")}
+              onClick={() => {
+                setOpen("");
+                opener.current?.focus();
+              }}
+            />
+          </div>
+          <div className="nf-facts nf-supporting">
+            <span>{t("request", { request: active.requestId })}</span>
+            <span>
+              {t("source", {
+                address: active.sourceAddress ?? t("sourceUnavailable"),
+              })}
+            </span>
+          </div>
+          {active.before || active.after ? (
+            <DiffViewer
+              before={active.before ?? {}}
+              after={active.after ?? {}}
+            />
+          ) : (
+            <div className="nf-supporting">{t("noChanges")}</div>
+          )}
+        </section>
+      )}
       {paging && !invalid && (
         <Pagination
           page={paging.page}
@@ -503,17 +575,6 @@ export function AuditLogExplorer({
             paging.onQuery({ filters, page });
           }}
         />
-      )}
-      {active && (
-        <section aria-label={t("eventDetails")}>
-          <p>
-            {t("request", { request: active.requestId })} ·{" "}
-            {t("source", {
-              address: active.sourceAddress ?? t("sourceUnavailable"),
-            })}
-          </p>
-          <DiffViewer before={active.before ?? {}} after={active.after ?? {}} />
-        </section>
       )}
     </div>
   );

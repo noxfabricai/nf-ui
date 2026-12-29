@@ -927,7 +927,10 @@ test("timestamps stay in UTC until a time zone is set", () => {
         versions: [{ id: "v", createdAt, active: true, rotationHealth: "due" }],
       }),
     );
-  assert.match(secret("2026-01-31"), /<td>2026-01-31<\/td>/);
+  assert.match(
+    secret("2026-01-31"),
+    /<td><time dateTime="2026-01-31" title="2026-01-31">Jan 31, 2026<\/time><\/td>/,
+  );
   assert.match(secret("last week"), /<td>last week<\/td>/);
 });
 

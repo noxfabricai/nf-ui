@@ -1956,7 +1956,7 @@
       "name": "PermissionsMatrix",
       "styling": { "parts": ["permissions-matrix"] },
       "useWhen": "Compare explicit grants, inherited grants and denies across resource actions.",
-      "description": "Supply effective display states from the host. Inherited and unavailable cells are read-only. Alt and arrow keys move between editable cells.",
+      "description": "Supply effective display states from the host. Inherited and unavailable cells are read-only. A legend explains the states in use. Alt and arrow keys move between editable cells.",
       "example": "<PermissionsMatrix resources={[{id:\"logs\",label:\"Delivery logs\",permissions:{read:{state:\"inherited\",source:\"Operators\"},write:{state:\"denied\"}}}]} actions={[{id:\"read\",label:\"Read\"},{id:\"write\",label:\"Write\"}]} onEdit={({resourceId,actionId,state})=>{console.log(resourceId,actionId,state)}} />",
       "props": {
         "resources": "PermissionResource[]",
@@ -2117,7 +2117,7 @@
       "category": "Identity",
       "boundary": "client",
       "useWhen": "Create, rotate and revoke API credentials.",
-      "description": "Supply sanitized metadata and perform writes in the host. Creation and rotation return a one-time value displayed only until dismissed.",
+      "description": "Supply sanitized metadata and perform writes in the host. Keys are created in a dialog. Creation and rotation return a one-time value displayed only until dismissed.",
       "example": "<ApiKeyManager keys={[]} environments={[]} scopes={[]} onCreate={async()=>({secret:\"demo\"})} onRotate={async()=>({secret:\"demo\"})} onRevoke={async()=>{}} />",
       "props": {
           "keys": "ApiKeyRecord[]",
@@ -2145,7 +2145,7 @@
       "category": "Identity",
       "boundary": "client",
       "useWhen": "Review secret versions and authorized rotation history.",
-      "description": "Never pass raw values through metadata. A host reveal callback retrieves one value on demand. Dismissal clears the revealed value.",
+      "description": "Never pass raw values through metadata. A host reveal callback retrieves one value on demand and shows it in its row, with copy and hide. Hiding clears the value.",
       "example": "<SecretManager name=\"Delivery token\" versions={[]} />",
       "props": {
         "name": "string",
