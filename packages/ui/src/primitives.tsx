@@ -1,4 +1,8 @@
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from "react";
 import * as english from "./catalog.js";
 import { CopyText } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -13,28 +17,30 @@ export type ThemeProps = Props<"div"> & {
   theme?: "light" | "dark" | "system" | "inherit";
   density?: "comfortable" | "compact";
 };
-export const Theme = forwardRef<HTMLDivElement, ThemeProps>(function Theme(
-  {
-    theme = "light",
-    density = "comfortable",
-    testId,
-    className = "",
-    ...rest
+export const Theme = /* @__PURE__ */ forwardRef<HTMLDivElement, ThemeProps>(
+  function Theme(
+    {
+      theme = "light",
+      density = "comfortable",
+      testId,
+      className = "",
+      ...rest
+    },
+    ref,
+  ) {
+    return (
+      <div
+        data-testid={testId}
+        {...rest}
+        ref={ref}
+        data-nf-part="theme"
+        className={`nf-root ${className}`}
+        data-theme={theme}
+        data-density={density}
+      />
+    );
   },
-  ref,
-) {
-  return (
-    <div
-      data-testid={testId}
-      {...rest}
-      ref={ref}
-      data-nf-part="theme"
-      className={`nf-root ${className}`}
-      data-theme={theme}
-      data-density={density}
-    />
-  );
-});
+);
 export type StatusIndicatorProps = Omit<Props<"span">, "children"> & {
   status: "success" | "warning" | "danger" | "info" | "neutral";
   /** Decorative marker before the label. Ignored when an icon is supplied. */
@@ -83,7 +89,10 @@ export type ButtonProps = Props<"button"> & {
   iconEnd?: ReactNode;
   isLoading?: boolean;
 };
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+export const Button = /* @__PURE__ */ forwardRef<
+  HTMLButtonElement,
+  ButtonProps
+>(function Button(
   {
     tone = "secondary",
     size = "medium",

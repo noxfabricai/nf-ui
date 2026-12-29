@@ -29,7 +29,7 @@ test("CLI keeps JSON machine-readable and supports an explicit banner", () => {
     JSON.parse(run("show", "DiffViewer", "--json")),
     getComponent("DiffViewer"),
   );
-  assert.match(run("banner"), /NoxFabric UI/);
+  assert.match(run("banner"), /^ _   _ [^]*NoxFabric UI/);
 });
 
 test("the layered stylesheet contains the full default stylesheet and is exported", () => {

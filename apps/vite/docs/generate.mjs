@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import catalog from "@noxfabric/ui/components.json" with { type: "json" };
+import { measure } from "../../../packages/bundle-sizes.mjs";
 import { writeRegistry } from "../../../packages/registry.mjs";
 import { tokens as defaults } from "../../../packages/theme-tokens.mjs";
 const pkg = JSON.parse(readFileSync("../../packages/ui/package.json"));
@@ -137,7 +138,7 @@ writeFileSync(
 );
 writeFileSync(
   "docs/generated.json",
-  JSON.stringify({ tokens, catalog: catalogData }),
+  JSON.stringify({ tokens, catalog: catalogData, sizes: await measure() }),
 );
 for (const [family, file] of [
   ["instrument-sans", "@fontsource-variable/instrument-sans"],

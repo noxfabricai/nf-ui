@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { getComponent, listComponents } from "@noxfabric/ui-sdk";
 import { banner } from "./banner.mjs";
+import { init } from "./init.mjs";
 import { createTheme } from "./theme.mjs";
 
 const args = process.argv.slice(2);
@@ -53,12 +54,14 @@ if (!extra.length && command === "list") {
     console.error("Could not create the theme: " + error.message);
     process.exitCode = 1;
   }
+} else if (!operand && command === "init" && !json) {
+  process.exitCode = init();
 } else if (!operand && command === "banner" && !json) {
   process.stdout.write(banner);
 } else if (!operand && ["--help", "help"].includes(command) && !json) {
   if (process.stdout.isTTY) process.stdout.write(banner);
   console.log(
-    "noxfabric list [query] [--json]\nnoxfabric show <component> [--json]\nnoxfabric theme <brand.json> [--json]\nnoxfabric banner",
+    "noxfabric init\nnoxfabric list [query] [--json]\nnoxfabric show <component> [--json]\nnoxfabric theme <brand.json> [--json]\nnoxfabric banner",
   );
 } else {
   console.error("Invalid arguments. Run noxfabric --help.");

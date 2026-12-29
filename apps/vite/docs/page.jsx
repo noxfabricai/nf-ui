@@ -41,6 +41,7 @@ import {
   Pause,
   Terminal,
   Box,
+  Package,
   Gauge,
   PersonStanding,
   Boxes,
@@ -120,6 +121,7 @@ const sections = [
     [
       ["Templates", BookOpen],
       ["Performance", Gauge],
+      ["Bundle size", Package],
       ["Accessibility", PersonStanding],
       ["Agent tools", Code2],
     ],
@@ -430,7 +432,20 @@ export function Health() {
     </Theme>
   )
 }`;
-const milliseconds = {
+const { "@noxfabric/ui": componentSizes, stylesheets, ...modelSizes } = data.sizes;
+const kB = (bytes) => (bytes / 1000).toFixed(1) + " kB";
+const sizeRows = (exports) =>
+  Object.entries(exports).map(([name, { minified, gzip }]) => ({
+    name,
+    minified: minified / 1000,
+    gzip: gzip / 1000,
+  }));
+const sizeColumns = (label) => [
+  { field: "name", label, width: 220 },
+  { field: "gzip", label: "Gzip (kB)", width: 120, format: oneDecimal },
+  { field: "minified", label: "Minified (kB)", width: 130, format: oneDecimal },
+];
+const oneDecimal = {
   type: "number",
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -706,12 +721,13 @@ export function Page() {
             </p>
             <Code text={setup} />
             <h3>Install from npm</h3>
-            <Code text="npm install @noxfabric/ui" />
             <p>
-              Use foreground scripts to display the NF-UI banner during an
-              interactive install.
+              Run this command in the folder of a React app. It installs the
+              package with npm, pnpm, Yarn or Bun, and prints the next steps.
             </p>
-            <Code text="npm install @noxfabric/ui --foreground-scripts" />
+            <Code text="npx @noxfabric/cli init" />
+            <p>To install only the package, use your package manager.</p>
+            <Code text="npm install @noxfabric/ui" />
             <h3>Inspect components from the terminal</h3>
             <Code text="npx --package=@noxfabric/cli noxfabric show ResourceWizard --json" />
             <p>
@@ -986,6 +1002,10 @@ export function Page() {
               <p>
                 {c.useWhen} {c.description}
               </p>
+              <p>
+                Adds {kB(componentSizes[c.name].gzip)} with gzip.{" "}
+                <a href="#Bundle-size">How sizes are measured</a>
+              </p>
               <div id={c.name + "-usage"} className="usage-reference">
                 <div className="preview">
                   {["Forms", "Console"].includes(c.category) ||
@@ -1199,14 +1219,14 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
                   field: "renderMs",
                   label: "Render (ms)",
                   width: 110,
-                  format: milliseconds,
+                  format: oneDecimal,
                 },
                 { field: "interaction", label: "Interaction", width: 170 },
                 {
                   field: "interactionMs",
                   label: "Time (ms)",
                   width: 100,
-                  format: milliseconds,
+                  format: oneDecimal,
                 },
               ]}
             />
@@ -1231,6 +1251,49 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               5,000 values. DiffViewer asks for a smaller section when the part
               between the first and the last change has more than about 2,000
               lines on both sides.
+            </p>
+          </section>
+          <section id="Bundle-size">
+            <small>RESOURCES</small>
+            <h2>Bundle size</h2>
+            <p>
+              What one import adds to an app: the component and everything it
+              uses, bundled and minified. React and yaml are not included.
+              Components share code, so several together add less than the sum.
+              Importing one from the main entry leaves out the others.
+            </p>
+            <DataTable
+              label="Component sizes"
+              mode="unpaged"
+              rowKey="name"
+              rows={sizeRows(componentSizes)}
+              columns={sizeColumns("Component")}
+            />
+            <p>
+              An app also loads the stylesheet once. It covers every component
+              and is {kB(stylesheets["styles.css"].gzip)} with gzip, or{" "}
+              {kB(stylesheets["styles.css"].minified)} minified.
+            </p>
+            <h3>Helpers</h3>
+            <DataTable
+              label="Helper sizes"
+              mode="unpaged"
+              rowKey="name"
+              rows={Object.entries(modelSizes).flatMap(([entry, exports]) =>
+                sizeRows(exports).map((row) => ({ ...row, entry })),
+              )}
+              columns={[
+                ...sizeColumns("Export"),
+                { field: "entry", label: "Import from", width: 220 },
+              ]}
+            />
+            <p>
+              Measured for version {catalog.version} when these docs were built.
+              CI fails when an export grows past its{" "}
+              <a href={repo + "/blob/main/packages/bundle-budgets.json"}>
+                budget ↗
+              </a>
+              .
             </p>
           </section>
           <section id="Accessibility">

@@ -43,19 +43,20 @@ The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. CI t
 
 ## Install
 
-In an existing React project, install the UI package from npm.
+In an existing React project, run the setup command. It installs `@noxfabric/ui` with the package manager of the project and prints the next steps.
 
 ```sh
-npm install @noxfabric/ui
+npx @noxfabric/cli init
 ```
+
+`npm install @noxfabric/ui` installs the same package without them.
 
 See the [customization guide](docs/customization.md) for theme setup and CSS export.
 
-Install `@noxfabric/ui-sdk` for offline component metadata and typed examples. Use the CLI to inspect the same catalog or display the NF-UI banner from your terminal.
+Install `@noxfabric/ui-sdk` for offline component metadata and typed examples. Use the CLI to inspect the same catalog from your terminal.
 
 ```sh
 npx --package=@noxfabric/cli noxfabric show ResourceWizard --json
-npx --package=@noxfabric/cli noxfabric banner
 ```
 
 For YAML editing, install `yaml` and pass `yamlCodec` from `@noxfabric/ui/yaml` to ConfigurationEditor.
@@ -196,6 +197,8 @@ Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests a
 Run `npm run docs` to build the static reference and console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
 
 Run `npm run bench` to measure the data components at documented sizes. It saves the medians for the [performance page](https://noxfabricai.github.io/nf-ui/#Performance), so commit the result only when you mean to publish it.
+
+Run `npm run sizes` to see the [bundle size](https://noxfabricai.github.io/nf-ui/#Bundle-size) of every export. `npm run check` fails when one is over its budget in `packages/bundle-budgets.json`. Import less first. If the growth is worth it, run `npm run sizes -- --write` and explain the new budget in the pull request.
 
 ## Upgrades
 

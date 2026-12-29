@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 
 export type ChartMode = "bar" | "line" | "area";
 /** One line, or one set of bars. Prior series come from the comparison period. */
@@ -19,13 +19,13 @@ export const slotStyle = (slot: number) => ({
 });
 
 /** Cut out of the bar color, so the first series stays solid. */
-const patterns: ReactNode[] = [
+const patterns: (ComponentProps<"path"> | null)[] = [
   null,
-  <path d="M-1 1l2-2M0 6l6-6M5 7l2-2" />,
-  <path d="M1.5 1.5h.01M4.5 4.5h.01" strokeWidth="2.4" strokeLinecap="round" />,
-  <path d="M-1 5l2 2M0 0l6 6M5-1l2 2" />,
-  <path d="M0 3h6" />,
-  <path d="M0 3h6M3 0v6" />,
+  { d: "M-1 1l2-2M0 6l6-6M5 7l2-2" },
+  { d: "M1.5 1.5h.01M4.5 4.5h.01", strokeWidth: "2.4", strokeLinecap: "round" },
+  { d: "M-1 5l2 2M0 0l6 6M5-1l2 2" },
+  { d: "M0 3h6" },
+  { d: "M0 3h6M3 0v6" },
 ];
 const dashes = [undefined, "7 4", "2 3", "11 3 2 3", "4 3", "11 3 2 3 2 3"];
 const markers = [
@@ -50,7 +50,7 @@ export const Patterns = ({ id }: { id: string }) => (
             patternUnits="userSpaceOnUse"
           >
             <g fill="none" stroke="var(--nf-surface)" strokeWidth="1.5">
-              {shape}
+              <path {...shape} />
             </g>
           </pattern>
         ),
