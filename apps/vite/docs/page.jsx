@@ -1244,9 +1244,10 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
             />
             <h3>Limits</h3>
             <p>
-              LiveLogViewer, TraceWaterfall, ResourceTree and a DataTable
-              without pages render every row, so their time grows with the data.
-              Keep the capacity of a log close to the default of 500, and use
+              LiveLogViewer renders all records up to 500. From there it renders
+              the ones in and near the visible area, so a log can hold 10,000
+              records. TraceWaterfall, ResourceTree and a DataTable without
+              pages render every row, so their time grows with the data. Use
               pages or virtual scrolling for long tables. JSONInspector stops at
               5,000 values. DiffViewer asks for a smaller section when the part
               between the first and the last change has more than about 2,000

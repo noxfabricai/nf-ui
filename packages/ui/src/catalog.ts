@@ -343,6 +343,8 @@ export const LiveLogViewer = {
   stream: "Log stream",
   noMatches: "No matching logs",
   waiting: "Waiting for records…",
+  records: "Records {from} to {to}",
+  goTo: "Go to record {position}",
 } as const;
 export const EventTimeline = {
   empty: "No events",

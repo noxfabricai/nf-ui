@@ -7,6 +7,7 @@ import {
   useRef,
   useEffect,
   type CSSProperties,
+  type RefObject,
 } from "react";
 import * as english from "./catalog.js";
 import { LiveMessage } from "./live-message.js";
@@ -18,6 +19,7 @@ import { IconButton } from "./icon-button.js";
 import { keepFocus } from "./focus.js";
 import { Notice } from "./layout.js";
 import { rootAttributes, type RootProps } from "./root.js";
+import { useRowWindow } from "./row-window.js";
 type Redactor = (value: unknown) => unknown;
 export type JSONInspectorProps = RootProps & {
   value: unknown;
@@ -343,7 +345,7 @@ const LogRow = /* @__PURE__ */ memo(function LogRow({
   redact?: Redactor;
 }) {
   return (
-    <div>
+    <>
       <button
         type="button"
         aria-expanded={open}
@@ -362,9 +364,88 @@ const LogRow = /* @__PURE__ */ memo(function LogRow({
           />
         </div>
       )}
-    </div>
+    </>
   );
 });
+/** The records. Of a long log, only those that are needed are on the page. */
+function LogRows({
+  list,
+  rows,
+  live,
+  stopped,
+  hold,
+  query,
+  expanded,
+  onToggle,
+  redact,
+  messages,
+}: {
+  list: RefObject<HTMLDivElement | null>;
+  rows: LogEntry[];
+  live: boolean;
+  stopped: RefObject<boolean>;
+  hold: () => void;
+  query: string;
+  expanded: string;
+  onToggle: (id: string) => void;
+  redact?: Redactor;
+  messages?: MessageOverrides<"LiveLogViewer">;
+}) {
+  const { t } = useCopy("LiveLogViewer", english.LiveLogViewer, messages);
+  const { spans, goTo } = useRowWindow({
+    list,
+    rows,
+    keep: expanded,
+    live,
+    stopped,
+    hold,
+  });
+  return (
+    <>
+      {/* One flat list, so that no row is made anew when the spans change. */}
+      {spans.flatMap(({ from, to, gap }) =>
+        gap === undefined ? (
+          rows.slice(from, to).map((row, i) => (
+            <div key={row.id} data-row={from + i}>
+              <LogRow
+                row={row}
+                query={query}
+                open={expanded === row.id}
+                onToggle={onToggle}
+                redact={redact}
+              />
+            </div>
+          ))
+        ) : (
+          // Scrolling and Tab bring these records back. A screen reader that
+          // reads without either finds a way to the next one in both directions.
+          <div
+            key={"gap:" + rows[from - 1].id}
+            className="nf-log-gap"
+            style={{ height: gap }}
+          >
+            <span
+              className="nf-visually-hidden"
+              role="group"
+              aria-label={t("records", { from: from + 1, to })}
+            >
+              {[from, to - 1].map((position) => (
+                <button
+                  key={position === from ? "first" : "last"}
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => goTo(position)}
+                >
+                  {t("goTo", { position: position + 1 })}
+                </button>
+              ))}
+            </span>
+          </div>
+        ),
+      )}
+    </>
+  );
+}
 export function LiveLogViewer({
   subscribe,
   capacity = 500,
@@ -464,10 +545,18 @@ export function LiveLogViewer({
     if (!stopped.current) hold();
     expand((open) => (open === id ? "" : id));
   }, []);
-  const filtered = rows.filter((r) =>
-    (r.level + " " + r.message).toLowerCase().includes(query.toLowerCase()),
+  const filtered = useMemo(() => {
+    const needle = query.toLowerCase();
+    return needle
+      ? rows.filter((r) =>
+          (r.level + " " + r.message).toLowerCase().includes(needle),
+        )
+      : rows;
+  }, [rows, query]);
+  const levelWidth = useMemo(
+    () => rows.reduce((n, r) => Math.max(n, r.level.length), 4),
+    [rows],
   );
-  const levelWidth = rows.reduce((n, r) => Math.max(n, r.level.length), 4);
   return (
     <div
       {...rootAttributes(host, "live-log-viewer", "nf-box nf-stack nf-observe")}
@@ -542,16 +631,20 @@ export function LiveLogViewer({
             {t(rows.length ? "noMatches" : "waiting")}
           </p>
         )}
-        {filtered.map((r) => (
-          <LogRow
-            key={r.id}
-            row={r}
+        {filtered.length > 0 && (
+          <LogRows
+            list={list}
+            rows={filtered}
+            live={!paused}
+            stopped={stopped}
+            hold={hold}
             query={query}
-            open={expanded === r.id}
+            expanded={expanded}
             onToggle={toggle}
             redact={redact}
+            messages={messages}
           />
-        ))}
+        )}
       </div>
     </div>
   );
