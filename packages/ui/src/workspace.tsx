@@ -14,8 +14,13 @@ import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { keepFocus } from "./focus.js";
-import { Button, StatusIndicator } from "./primitives.js";
-import { EmptyState } from "./layout.js";
+import { Icon, IconButton } from "./icon-button.js";
+import {
+  Button,
+  StatusIndicator,
+  type StatusIndicatorProps,
+} from "./primitives.js";
+import { EmptyState, Notice } from "./layout.js";
 import type { StorageAdapter } from "./collection-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
 type Action = {
@@ -273,47 +278,64 @@ export function ScopeSwitcher({
   );
   return (
     <div {...rootAttributes(host, "scope-switcher", "nf-stack")}>
-      <div className="nf-box nf-row">
-        {keys.map((key, i) => {
-          const list = options.filter((o) =>
-            keys.slice(0, i).every((k) => o[k] === value[k]),
-          );
-          const unique = Array.from(new Set(list.map((o) => o[key])));
-          return (
-            <label key={key}>
-              {t(key)}{" "}
-              <select
-                disabled={waiting}
-                value={value[key]}
-                onChange={(e) =>
-                  choose(
-                    list.find(
-                      (o) => o[key] === e.target.value && !o.unavailable,
-                    ),
-                  )
-                }
-              >
-                {!unique.includes(value[key]) && (
-                  <option disabled>{value[key]}</option>
-                )}
-                {unique.map((v) => (
-                  <option
-                    key={v}
-                    disabled={!list.some((o) => o[key] === v && !o.unavailable)}
+      <div className="nf-box nf-scope" aria-busy={waiting}>
+        <ol>
+          {keys.map((key, i) => {
+            const list = options.filter((o) =>
+              keys.slice(0, i).every((k) => o[k] === value[k]),
+            );
+            const unique = Array.from(new Set(list.map((o) => o[key])));
+            return (
+              <li key={key}>
+                <label>
+                  <span>{t(key)}</span>
+                  <select
+                    className="nf-input nf-select"
+                    disabled={waiting}
+                    value={value[key]}
+                    onChange={(e) => {
+                      const menu = e.currentTarget;
+                      const next = list.find(
+                        (o) => o[key] === menu.value && !o.unavailable,
+                      );
+                      // Waiting for the guard disables the menu in use.
+                      void keepFocus(
+                        menu,
+                        () => choose(next),
+                        () => menu,
+                      );
+                    }}
                   >
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
-          );
-        })}
-        {error && <span role="alert">{t("failed")}</span>}
+                    {!unique.includes(value[key]) && (
+                      <option disabled>{value[key]}</option>
+                    )}
+                    {unique.map((v) => (
+                      <option
+                        key={v}
+                        disabled={
+                          !list.some((o) => o[key] === v && !o.unavailable)
+                        }
+                      >
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </li>
+            );
+          })}
+        </ol>
+        <LiveMessage className="nf-scope-note">
+          {waiting && t("switching")}
+        </LiveMessage>
+        {error && <div role="alert">{t("failed")}</div>}
       </div>
       {available ? (
         <div key={current}>{children}</div>
       ) : (
-        <span role="alert">{t("unavailable")}</span>
+        <Notice tone="warning" role="alert">
+          {t("unavailable")}
+        </Notice>
       )}
     </div>
   );
@@ -382,7 +404,8 @@ function WorkspaceNav({
     [ready, setReady] = useState(false),
     [error, setError] = useState(false);
   const [shortcuts, setShortcuts] = useState(false);
-  const nav = useRef<HTMLElement>(null);
+  const nav = useRef<HTMLElement>(null),
+    toggle = useRef<HTMLButtonElement>(null);
   const uid = useId();
   const access = JSON.stringify([...flat.keys()]);
   useEffect(() => {
@@ -423,10 +446,10 @@ function WorkspaceNav({
       return () => last?.focus();
     }
   }, [mobile]);
-  function link(item: NavItem, mini = false, withBadge = false) {
-    const badge = withBadge ? item.badge : undefined;
+  /** Only the item in the main list is marked as the active one. */
+  function link(item: NavItem, mini = false, main = false) {
+    const badge = main ? item.badge : undefined;
     const badgeId = uid + "-badge-" + encodeURIComponent(item.id);
-    const isCurrent = path.some((n) => n.id === item.id);
     const content = (
       <>
         {item.icon}
@@ -452,7 +475,13 @@ function WorkspaceNav({
       title: item.label,
       "aria-current": item.id === active ? ("page" as const) : undefined,
       "aria-describedby": badge && badgeId,
-      className: isCurrent ? "current" : "",
+      className: !main
+        ? ""
+        : item.id === active
+          ? "current"
+          : path.includes(item)
+            ? "nf-nav-path"
+            : "",
     };
     if (item.href === undefined && !onNavigate)
       return (
@@ -508,7 +537,7 @@ function WorkspaceNav({
   }
   function render(nodes: NavItem[]): ReactNode {
     return nodes.map((n) => (
-      <div key={n.id}>
+      <div key={n.id} className="nf-nav-item">
         {link(n, collapsed, true)}
         {n.children && (
           <div
@@ -522,6 +551,51 @@ function WorkspaceNav({
       </div>
     ));
   }
+  const pinned = pins.includes(active);
+  const pinLabel = t(pinned ? "unpinCurrent" : "pinCurrent");
+  const pin = (id: string) =>
+    setPins(pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id]);
+  function saved(kind: "pinned" | "recent", ids: string[]) {
+    const pages = ids.flatMap((id) => flat.get(id)?.slice(-1) ?? []);
+    if (!pages.length && (collapsed || kind === "recent")) return null;
+    const titleId = uid + "-" + kind;
+    return (
+      <div>
+        <strong
+          id={titleId}
+          className={collapsed ? "nf-visually-hidden" : undefined}
+        >
+          {t(kind)}
+        </strong>
+        {pages.length ? (
+          <ul aria-labelledby={titleId}>
+            {pages.map((page) => (
+              <li key={page.id}>
+                {link(page, collapsed)}
+                {kind === "pinned" && !collapsed && (
+                  <IconButton
+                    className="nf-quiet"
+                    icon="remove"
+                    tip={t("unpin")}
+                    label={t("unpinPage", { page: page.label })}
+                    onClick={() =>
+                      void keepFocus(
+                        nav.current,
+                        async () => pin(page.id),
+                        () => toggle.current,
+                      )
+                    }
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="nf-supporting">{t("nonePinned")}</span>
+        )}
+      </div>
+    );
+  }
   return (
     <nav
       aria-label={t("label")}
@@ -531,7 +605,15 @@ function WorkspaceNav({
         if (e.key === "Escape" && mobile) onDismiss?.();
       }}
     >
-      {mobile && <Button onClick={onDismiss}>{t("closeMenu")}</Button>}
+      {mobile && (
+        <Button
+          className="nf-nav-close"
+          icon={<Icon name="remove" />}
+          onClick={onDismiss}
+        >
+          {t("closeMenu")}
+        </Button>
+      )}
       {breadcrumbs && !collapsed && path.length > 0 && (
         <nav className="nf-breadcrumbs" aria-label={t("breadcrumbs")}>
           <ol>
@@ -541,48 +623,49 @@ function WorkspaceNav({
           </ol>
         </nav>
       )}
-      {render(items)}
+      <div className="nf-nav-items">{render(items)}</div>
       {preferences?.showShortcuts !== false && (
-        <button
-          type="button"
-          title={t("shortcuts")}
-          aria-label={t("shortcuts")}
-          aria-expanded={shortcuts}
-          onClick={() => setShortcuts(!shortcuts)}
-        >
-          ☆{!collapsed && <span>{t("shortcuts")}</span>}
-        </button>
-      )}
-      {preferences?.showShortcuts !== false && shortcuts && (
-        <div>
-          {path.length > 0 && (
-            <Button
-              onClick={() =>
-                setPins(
-                  pins.includes(active)
-                    ? pins.filter((id) => id !== active)
-                    : [...pins, active],
-                )
-              }
-            >
-              {t(pins.includes(active) ? "unpinCurrent" : "pinCurrent")}
-            </Button>
-          )}
-          {(
-            [
-              ["pinned", pins],
-              ["recent", recent],
-            ] as const
-          ).map(([label, ids]) => (
-            <div key={label}>
-              <b>{t(label)}</b>
-              {ids.map((id) =>
-                flat.has(id)
-                  ? link(flat.get(id)!.slice(-1)[0], collapsed)
-                  : null,
+        <div className="nf-nav-saved">
+          <button
+            type="button"
+            ref={toggle}
+            title={t("shortcuts")}
+            aria-label={t("shortcuts")}
+            aria-expanded={shortcuts}
+            onClick={() => setShortcuts(!shortcuts)}
+          >
+            <Icon name="pin" />
+            {!collapsed && (
+              <>
+                <span>{t("shortcuts")}</span>
+                <Icon name="more" />
+              </>
+            )}
+          </button>
+          {shortcuts && (
+            <div className="nf-nav-lists">
+              {path.length > 0 &&
+                (collapsed ? (
+                  <IconButton
+                    className="nf-quiet"
+                    icon={pinned ? "remove" : "pin"}
+                    tip={pinLabel}
+                    label={pinLabel}
+                    onClick={() => pin(active)}
+                  />
+                ) : (
+                  <Button size="small" onClick={() => pin(active)}>
+                    {pinLabel}
+                  </Button>
+                ))}
+              {saved("pinned", pins)}
+              {/* The active page is always the latest one, so it adds nothing. */}
+              {saved(
+                "recent",
+                recent.filter((id) => id !== active),
               )}
             </div>
-          ))}
+          )}
         </div>
       )}
       {error && <span role="alert">{t("storageFailed")}</span>}
@@ -619,15 +702,32 @@ export function OperationsCenter({
   );
   const shared = { subscribe, cancel, retry, messages };
   return (
-    <div {...rootAttributes(host, "operations-center", "nf-stack")}>
+    <div
+      {...rootAttributes(
+        host,
+        "operations-center",
+        "nf-box nf-life nf-operations",
+      )}
+    >
       {!ids.length ? (
-        <EmptyState title={t("empty")} />
+        <EmptyState title={t("empty")} description={t("emptyHint")} />
       ) : (
-        ids.map((id) => <Operation key={id} id={id} {...shared} />)
+        <ul>
+          {ids.map((id) => (
+            <Operation key={id} id={id} {...shared} />
+          ))}
+        </ul>
       )}
     </div>
   );
 }
+const jobTones: Record<Job["state"], StatusIndicatorProps["status"]> = {
+  queued: "neutral",
+  running: "info",
+  canceled: "neutral",
+  completed: "success",
+  failed: "danger",
+};
 function Operation({
   id,
   subscribe,
@@ -644,6 +744,7 @@ function Operation({
     [error, setError] = useState<"" | "connectFailed" | "actionFailed">(""),
     [busy, setBusy] = useState(false),
     [attempt, setAttempt] = useState(0);
+  const row = useRef<HTMLLIElement>(null);
   useEffect(() => {
     let live = true;
     try {
@@ -674,11 +775,30 @@ function Operation({
     locale
       ? formatNumber(value / 100, locale, { style: "percent" })
       : value + "%";
+  /** Cancel and Retry replace each other, so the focus goes to the new one. */
+  const button = (label: string, action: typeof cancel) =>
+    action && (
+      <Button
+        size="small"
+        isLoading={busy}
+        onClick={() =>
+          void keepFocus(
+            row.current,
+            () => run(action),
+            () => row.current?.querySelector("button"),
+          )
+        }
+      >
+        {label}
+      </Button>
+    );
   return (
-    <div className="nf-box nf-row">
-      <b>{job?.label || id}</b>
-      <LiveMessage>
-        {t(state ?? "connecting")}{" "}
+    <li ref={row}>
+      <strong>{job?.label || id}</strong>
+      <LiveMessage className="nf-operation-state">
+        <StatusIndicator size="small" status={state ? jobTones[state] : "neutral"}>
+          {t(state ?? "connecting")}
+        </StatusIndicator>{" "}
         {state === "running" && job?.progress != null
           ? percent(Math.floor(job.progress / 10) * 10)
           : ""}
@@ -686,33 +806,30 @@ function Operation({
       {state === "running" && (
         <progress aria-label={job?.label} value={job?.progress} max={100} />
       )}
-      {cancel &&
-        job?.canCancel &&
-        (state === "queued" || state === "running") && (
-          <Button disabled={busy} onClick={() => run(cancel)}>
-            {t("cancel")}
-          </Button>
-        )}
-      {retry &&
-        job?.canRetry &&
-        (state === "failed" || state === "canceled") && (
-          <Button disabled={busy} onClick={() => run(retry)}>
-            {t("retry")}
-          </Button>
-        )}
+      <div className="nf-operation-action">
+        {job?.canCancel &&
+          (state === "queued" || state === "running") &&
+          button(t("cancel"), cancel)}
+        {job?.canRetry &&
+          (state === "failed" || state === "canceled") &&
+          button(t("retry"), retry)}
+      </div>
       {error && (
-        <span role="alert">
-          {t(error)}{" "}
-          <Button
-            onClick={() => {
-              setError("");
-              setAttempt(attempt + 1);
-            }}
-          >
-            {t("reconnect")}
-          </Button>
-        </span>
+        <div role="alert">
+          <span>{t(error)}</span>
+          {error === "connectFailed" && (
+            <Button
+              size="small"
+              onClick={() => {
+                setError("");
+                setAttempt(attempt + 1);
+              }}
+            >
+              {t("reconnect")}
+            </Button>
+          )}
+        </div>
       )}
-    </div>
+    </li>
   );
 }

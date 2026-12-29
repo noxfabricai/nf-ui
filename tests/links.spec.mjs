@@ -173,7 +173,7 @@ test("command links close the palette, restore focus and then navigate", async (
   const target = link(el, "Go to tables");
   await expect(target).toBeVisible();
   // Arrow keys move through buttons and links alike.
-  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown");
   await expect(target).toBeFocused();
   const tab = await openInNewTab(page, target);
   await tab.close();

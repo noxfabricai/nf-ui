@@ -12,6 +12,8 @@ const icons = {
   more: "m4.5 6.5 3.5 3.5 3.5-3.5",
   sort: "m5 6 3-3 3 3M5 10l3 3 3-3",
   pin: "M5.5 2.5h5L10 7l2 2.5H4L6 7l-.5-4.5ZM8 9.5V14",
+  next: "m6.5 4.5 3.5 3.5-3.5 3.5",
+  search: "M7 11.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM10.5 10.5 14 14",
   edit: "m3 13 .6-2.8 7.2-7.2 2.2 2.2-7.2 7.2L3 13Z",
 };
 export function Icon({ name }: { name: keyof typeof icons }) {

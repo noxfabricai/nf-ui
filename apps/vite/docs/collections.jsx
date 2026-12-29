@@ -16,6 +16,7 @@ import {
   DescriptionList,
   Metric,
   StatusIndicator,
+  TextInput,
 } from "@noxfabric/ui";
 import { AnnouncementsDemo } from "../../next/AnnouncementsDemo.tsx";
 import { SessionDemo } from "../../next/SessionDemo.tsx";
@@ -52,6 +53,39 @@ const scopes = [
     region: "West",
   },
 ];
+/** The branches of the resource tree, by the ID of their parent. */
+const resources = {
+  acme: ["us-east-1", "eu-central-1"].map((id) => ({
+    id,
+    label: id,
+    branch: true,
+  })),
+  "us-east-1": [
+    { id: "checkout", label: "checkout", branch: true },
+    { id: "billing", label: "billing", branch: true },
+    { id: "assets", label: "assets-bucket" },
+  ],
+  "eu-central-1": [{ id: "search", label: "search-index" }],
+  checkout: ["api", "worker", "scheduler"].map((label) => ({
+    id: "checkout-" + label,
+    label: "checkout-" + label,
+  })),
+  billing: [],
+};
+const services = [
+  "checkout-api",
+  "checkout-worker",
+  "billing-api",
+  "billing-exports",
+  "search-index",
+  "notifications",
+];
+/** Operations beside the one that the buttons of the demo change. */
+const otherJobs = {
+  import: { label: "Import contacts", state: "queued", canCancel: true },
+  restore: { label: "Restore backup of orders", state: "completed" },
+  rotate: { label: "Rotate signing keys", state: "failed" },
+};
 const storage = {
   getItem: (key) => localStorage.getItem(key),
   setItem: (key, value) => localStorage.setItem(key, value),
@@ -182,6 +216,10 @@ export function CollectionPreview({ name }) {
   const first = useRef(true);
   const subscribe = useCallback(
     (id, emit) => {
+      if (id !== "export") {
+        emit({ id, ...otherJobs[id] });
+        return () => {};
+      }
       emit({
         id,
         label: "Export logs",
@@ -316,15 +354,15 @@ export function CollectionPreview({ name }) {
           </div>
           <ResourceTree
             revision={page}
-            roots={[{ id: "team", label: "Acme", branch: true }]}
-            load={async (_, signal) => {
+            roots={[{ id: "acme", label: "Acme", branch: true }]}
+            load={async (id, signal) => {
               await new Promise((resolve) => setTimeout(resolve, 180));
               if (signal.aborted) return [];
               if (!first.current) {
                 first.current = true;
                 throw Error();
               }
-              return workers.slice(0, 4).map((id) => ({ id, label: id }));
+              return resources[id];
             }}
             value={value}
             onChange={setValue}
@@ -356,12 +394,12 @@ export function CollectionPreview({ name }) {
                   href: "#DataTable",
                 },
               ].filter((c) => matches(c.label));
-              return ["Inspect API", "Delete sandbox"]
+              return ["Inspect API", "Restart worker", "Delete sandbox"]
                 .filter(matches)
                 .map((label) => ({
                   id: label,
                   label,
-                  group: "Demo",
+                  group: "Actions",
                   destructive: label.startsWith("Delete"),
                   run: () => setText("Simulated · " + label),
                 }))
@@ -373,15 +411,17 @@ export function CollectionPreview({ name }) {
       );
     case "ResourcePicker":
       return (
-        <>
-          <Button onClick={() => setShow(!show)}>Switch region</Button>
+        <div className="nf-stack wide">
+          <div className="nf-row">
+            <Button onClick={() => setShow(!show)}>Switch region</Button>
+          </div>
           <ResourcePicker
             multiple
             scope={show ? "East" : "West"}
             value={value}
             onChange={setValue}
             search={async (scope, q, page) => {
-              const list = workers.slice(0, 6).filter((v) => v.includes(q));
+              const list = services.filter((v) => v.includes(q));
               return {
                 items: list
                   .slice((page - 1) * 3, page * 3)
@@ -390,7 +430,7 @@ export function CollectionPreview({ name }) {
               };
             }}
           />
-        </>
+        </div>
       );
     case "ComparisonTable":
       return (
@@ -467,7 +507,7 @@ export function CollectionPreview({ name }) {
           <strong>
             {scope.organization} / {scope.environment}
           </strong>{" "}
-          <input
+          <TextInput
             aria-label="Draft"
             placeholder="Unsaved draft"
             onChange={(e) => setText(e.target.value)}
@@ -498,6 +538,8 @@ export function CollectionPreview({ name }) {
                 },
               ],
             },
+            { id: "keys", label: "API keys", href: "?nav=keys#Navigation" },
+            { id: "team", label: "Team", href: "?nav=team#Navigation" },
           ]}
           active={text || "logs"}
           onNavigate={setText}
@@ -548,7 +590,8 @@ export function CollectionPreview({ name }) {
     case "OperationsCenter":
       return (
         <OperationsCenter
-          ids={["export"]}
+          className="wide"
+          ids={["export", "import", "restore", "rotate"]}
           subscribe={subscribe}
           cancel={() => setJob("canceled")}
           retry={() => setJob("running")}

@@ -14,6 +14,12 @@ export type PageOutlineProps = RootProps & {
   messages?: MessageOverrides<"PageOutline">;
 };
 
+/** Lets a long name wrap between its words, such as Service|Announcements. */
+const wrapped = (label: string) =>
+  label
+    .split(/(?<=[\p{Ll}\d])(?=\p{Lu})|(?<=[./_:])(?=[^\s./_:])/u)
+    .flatMap((part, i) => (i ? [<wbr key={i} />, part] : part));
+
 export function PageOutline({
   items,
   label: givenLabel,
@@ -102,7 +108,8 @@ export function PageOutline({
         return {
           top: row.top - box.top,
           bottom: row.bottom - box.top,
-          x: 2 + depth(items[i].depth) * 9,
+          // Half a pixel keeps the vertical lines sharp.
+          x: 2.5 + depth(items[i].depth) * 9,
         };
       });
       let d = "";
@@ -187,7 +194,7 @@ export function PageOutline({
           <path
             ref={path}
             fill="none"
-            stroke="var(--nf-line)"
+            stroke="var(--nf-edge)"
             strokeLinecap="round"
           />
           <path
@@ -206,7 +213,7 @@ export function PageOutline({
                 href={"#" + encodeURIComponent(item.id)}
                 style={{ paddingInlineStart: 14 + depth(item.depth) * 9 }}
               >
-                {item.label}
+                {wrapped(item.label)}
               </a>
             </li>
           ))}

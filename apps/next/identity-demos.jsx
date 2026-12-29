@@ -330,6 +330,8 @@ const outlineItems = [
   { id: "outline-demo", label: "PageOutline", depth: 0 },
   { id: "PageOutline-usage", label: "Usage", depth: 1 },
   { id: "PageOutline-props", label: "Props", depth: 1 },
+  { id: "NetworkAllowlistEditor", label: "NetworkAllowlistEditor", depth: 0 },
+  { id: "NetworkAllowlistEditor-usage", label: "Usage", depth: 1 },
 ];
 
 export function GovernancePreview({ name }) {
@@ -439,7 +441,7 @@ export function GovernancePreview({ name }) {
       );
     case "PageOutline":
       return (
-        <div id="outline-demo">
+        <div id="outline-demo" style={{ width: 140 }}>
           <PageOutline items={outlineItems} />
         </div>
       );
