@@ -36,7 +36,7 @@ npm run test:browser -- accessibility
 
 **29 December 2026, nf-ui 0.8.0.** Orca 49.4 and Firefox 162.0.2 on Pop!_OS, with the [component reference](https://noxfabricai.github.io/nf-ui/), keyboard input only. The results come from the speech transcript of Orca. Nobody listened to the audio.
 
-The check found problems, which are fixed after 0.8.0. The last column says what Orca speaks now. That second check used the same versions and sent the keys from a script, so a person has not repeated it yet.
+The check found problems, which are fixed in 0.9.0. The last column says what Orca speaks now. That second check used the same versions and sent the keys from a script, so a person has not repeated it yet.
 
 | Component | Expected | Found in 0.8.0 | After the fixes |
 | --- | --- | --- | --- |
