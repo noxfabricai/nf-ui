@@ -142,11 +142,11 @@ The host validates, authorizes and saves. Browser validation is a convenience, s
 | --- | --- | --- |
 | Dialog, ConfirmDialog | DeleteDialog, UnsavedChangesGuard, ApiKeyManager, SecretManager | CommandPalette |
 | Notice | ApiKeyManager, RoleEditor | NetworkAllowlistEditor |
-| EmptyState | OperationsCenter, PermissionsMatrix | DataTable, KeyValueEditor |
+| EmptyState | OperationsCenter, PermissionsMatrix, CommandPalette, ResourcePicker | DataTable, KeyValueEditor |
 | Pagination | DataTable | ResourcePicker |
 | DescriptionList | ResourceWizard | AuditLogExplorer |
-| Skeleton | Metric | DataTable |
-| Breadcrumbs, LinkButton | Next.js examples, CommandPalette | Navigation, Vite console |
+| Skeleton | Metric, CommandPalette, ResourcePicker | DataTable |
+| Breadcrumbs, LinkButton | Next.js examples | Navigation, Vite console |
 | Tabs, NavTabs | Next.js examples | MessageInspector, Navigation |
 | Toast, Panel, PageHeader | Next.js examples | Vite console |
 

@@ -37,7 +37,7 @@ for (const theme of ["light", "dark"]) {
       const edges = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            ".preview .nf-box :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.nf-permission-select), textarea):enabled",
+            ".preview .nf-box :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.nf-permission-select, .nf-scope select), textarea):enabled",
           ),
         ]
           .filter((el) => el.checkVisibility())
@@ -67,6 +67,30 @@ for (const theme of ["light", "dark"]) {
         expect(ink).toBeGreaterThanOrEqual(4.5);
         expect(arrow).toBe(2);
       }
+      // The menus of a scope path are the same, with an arrow in a muted color.
+      const menus = page.locator("#ScopeSwitcher .nf-scope select");
+      await expect(menus).toHaveCount(4);
+      for (const menu of await menus.all()) {
+        const ratios = await menu.evaluate((el) => {
+          const { color, backgroundImage } = getComputedStyle(el);
+          const arrow = getComputedStyle(el.previousElementSibling).color;
+          return [
+            window.contrast(color, el),
+            backgroundImage.split(arrow).length === 3
+              ? window.contrast(arrow, el)
+              : 0,
+          ];
+        });
+        expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
+      }
+      await menus.first().focus();
+      expect(
+        await menus
+          .first()
+          .evaluate((el) =>
+            window.contrast(getComputedStyle(el).borderTopColor, el),
+          ),
+      ).toBeGreaterThanOrEqual(3);
       await cells.first().focus();
       expect(
         await cells

@@ -907,7 +907,7 @@
       "file": "resources",
       "boundary": "client",
       "useWhen": "Search grouped actions with Ctrl or Command and a shortcut key.",
-      "description": "Return matching commands through the search callback. Search results from stale requests are ignored. Destructive commands require confirmation. Recent commands live for the mounted session. Return an item with href instead of run for a page. Choosing it closes the palette, returns focus to the control that opened it and follows the link. Clicks with a modifier key keep the palette open.",
+      "description": "Return matching commands through the search callback. Search results from stale requests are ignored. Enter in the search field runs the first result. Set destructive for commands that delete or stop something. They are marked and ask to confirm. Recent commands live for the mounted session. Return an item with href instead of run for a page. Choosing it closes the palette, returns focus to the control that opened it and follows the link. Clicks with a modifier key keep the palette open.",
       "example": "<CommandPalette shortcut=\"j\" search={async()=>[{id:\"log\",label:\"Show logs\",group:\"Workspace\",run:()=>console.log(\"logs\")}]} />",
       "required": [
         "search"

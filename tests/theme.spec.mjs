@@ -83,7 +83,7 @@ for (const [name, inputs] of Object.entries(palettes))
           );
         const edges = all(
           scope +
-            ".nf-box :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.nf-permission-select), textarea):enabled",
+            ".nf-box :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.nf-permission-select, .nf-scope select), textarea):enabled",
         ).map((el) => {
           const color = getComputedStyle(el).borderTopColor;
           return [

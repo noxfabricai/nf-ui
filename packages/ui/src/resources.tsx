@@ -1,11 +1,21 @@
 "use client";
-import { useEffect, useState, useRef, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import * as english from "./catalog.js";
-import { isPlainClick, LinkButton, type LinkComponent } from "./links.js";
+import { keepFocus } from "./focus.js";
+import { Icon, IconButton } from "./icon-button.js";
+import { EmptyState } from "./layout.js";
+import { isPlainClick, type LinkComponent } from "./links.js";
 import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { Button } from "./primitives.js";
+import { Button, Skeleton } from "./primitives.js";
 import { rootAttributes, type RootProps } from "./root.js";
 import { search as searchCopy } from "./shared-messages.js";
 export type Resource = { id: string; label: string; scope: string };
@@ -26,10 +36,7 @@ export type ResourcePickerProps = RootProps & {
 function useResults<T>(
   key: string,
   load: (signal: AbortSignal) => Promise<T>,
-  owner: "ResourcePicker" | "CommandPalette",
-  messages?: MessageOverrides<"ResourcePicker" | "CommandPalette">,
 ) {
-  const { t } = useCopy(owner, searchCopy, messages);
   const [result, setResult] = useState<{
     key: string;
     data?: T;
@@ -57,16 +64,42 @@ function useResults<T>(
   }, [key, attempt]);
   return {
     data: result?.key === key ? result.data : undefined,
-    notice:
-      result?.key !== key ? (
-        <span role="status">{t("loading")}</span>
-      ) : result.error ? (
-        <span role="alert">
-          {t("searchFailed")}{" "}
-          <Button onClick={() => setAttempt((a) => a + 1)}>{t("retry")}</Button>
-        </span>
-      ) : null,
+    failed: result?.key === key && !!result.error,
+    retry: () => setAttempt((a) => a + 1),
   };
+}
+/** Shown in place of the results while they load or after a failure. */
+function ResultsNotice({
+  owner,
+  messages,
+  failed,
+  rows,
+  onRetry,
+}: {
+  owner: "ResourcePicker" | "CommandPalette";
+  messages?: MessageOverrides<"ResourcePicker" | "CommandPalette">;
+  failed: boolean;
+  rows: number;
+  onRetry: () => void;
+}) {
+  const { t } = useCopy(owner, searchCopy, messages);
+  return failed ? (
+    <div role="alert" className="nf-results-error">
+      <span>{t("searchFailed")}</span>
+      <Button size="small" onClick={onRetry}>
+        {t("retry")}
+      </Button>
+    </div>
+  ) : (
+    <div className="nf-results-loading">
+      <span role="status" className="nf-visually-hidden">
+        {t("loading")}
+      </span>
+      {Array.from({ length: rows }, (_, i) => (
+        <Skeleton key={i} />
+      ))}
+    </div>
+  );
 }
 export function ResourcePicker(props: ResourcePickerProps) {
   return <ScopedPicker key={props.scope} {...props} />;
@@ -87,66 +120,139 @@ function ScopedPicker({
   );
   const [query, setQuery] = useState(""),
     [page, setPage] = useState(1);
-  const { data, notice } = useResults(
+  const { data, failed, retry } = useResults(
     JSON.stringify([query, page]),
     (s) => search(scope, query, page, s),
-    "ResourcePicker",
-    messages,
   );
+  // Loading keeps the number of rows and the state of Next, so that nothing
+  // moves and the button in use keeps the focus.
+  const last = useRef({ rows: 3, more: false });
+  if (data)
+    last.current = {
+      rows: Math.min(10, Math.max(3, data.items.length)),
+      more: data.more,
+    };
+  const input = useRef<HTMLInputElement>(null),
+    previous = useRef<HTMLButtonElement>(null),
+    next = useRef<HTMLButtonElement>(null);
+  const isFirst = page === 1,
+    isLast = !last.current.more;
+  useEffect(() => {
+    // The first and last page disable the button that led to them.
+    const active = document.activeElement;
+    if (isFirst && active === previous.current)
+      (isLast ? input : next).current?.focus();
+    else if (isLast && active === next.current)
+      (isFirst ? input : previous).current?.focus();
+  }, [isFirst, isLast]);
+  const name = useId();
   const invalid = value.filter((v) => v.scope !== scope);
   return (
-    <div {...rootAttributes(host, "resource-picker", "nf-box nf-stack")}>
-      <input
-        type="search"
-        aria-label={t("find")}
-        placeholder={t("placeholder", { scope })}
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setPage(1);
-        }}
-      />
+    <div {...rootAttributes(host, "resource-picker", "nf-box nf-picker")}>
+      <div className="nf-search">
+        <Icon name="search" />
+        <input
+          type="search"
+          ref={input}
+          aria-label={t("find")}
+          placeholder={t("placeholder", { scope })}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setPage(1);
+          }}
+        />
+      </div>
       {invalid.length > 0 && (
-        <div role="alert">
-          {t("outsideScope")}{" "}
-          {invalid.map((v) => v.label + " · " + v.scope).join(", ")}{" "}
+        <div role="alert" className="nf-results-error">
+          <span>
+            {t("outsideScope")}{" "}
+            {invalid.map((v) => v.label + " · " + v.scope).join(", ")}
+          </span>
           <Button
-            onClick={() => onChange(value.filter((v) => v.scope === scope))}
+            size="small"
+            onClick={() => {
+              onChange(value.filter((v) => v.scope === scope));
+              input.current?.focus();
+            }}
           >
             {t("removeInvalid")}
           </Button>
         </div>
       )}
-      {notice}
-      {data?.items.length === 0 && t("empty")}
-      {data?.items.map((r) => {
-        const same = (v: Resource) => v.id === r.id && v.scope === r.scope;
-        return (
-          <label key={JSON.stringify([r.scope, r.id])}>
-            <input
-              type={multiple ? "checkbox" : "radio"}
-              checked={value.some(same)}
-              disabled={scope !== r.scope}
-              onChange={() =>
-                onChange(
-                  !multiple
-                    ? [r]
-                    : value.some(same)
-                      ? value.filter((v) => !same(v))
-                      : [...value, r],
-                )
-              }
-            />{" "}
-            {r.label} · {r.scope}
-          </label>
-        );
-      })}
-      <div className="nf-row">
-        <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
+      {!data ? (
+        <ResultsNotice
+          owner="ResourcePicker"
+          messages={messages}
+          failed={failed}
+          rows={last.current.rows}
+          onRetry={() => {
+            input.current?.focus();
+            retry();
+          }}
+        />
+      ) : !data.items.length ? (
+        <EmptyState
+          role="status"
+          title={query ? t("empty") : t("none", { scope })}
+          description={query ? t("emptyHint") : undefined}
+        />
+      ) : (
+        <div
+          className="nf-picker-list"
+          role={multiple ? "group" : "radiogroup"}
+          aria-label={t("results")}
+        >
+          {data.items.map((r) => {
+            const same = (v: Resource) => v.id === r.id && v.scope === r.scope;
+            return (
+              <label key={JSON.stringify([r.scope, r.id])}>
+                <input
+                  type={multiple ? "checkbox" : "radio"}
+                  name={multiple ? undefined : name}
+                  checked={value.some(same)}
+                  disabled={scope !== r.scope}
+                  onChange={() =>
+                    onChange(
+                      !multiple
+                        ? [r]
+                        : value.some(same)
+                          ? value.filter((v) => !same(v))
+                          : [...value, r],
+                    )
+                  }
+                />
+                <span>{r.label}</span>{" "}
+                <span className="nf-supporting">{r.scope}</span>
+              </label>
+            );
+          })}
+        </div>
+      )}
+      <div className="nf-picker-foot">
+        <span>
+          {t("page", { page: number(page) })}
+          {value.length > 0 &&
+            " · " + t("selected", { count: number(value.length) })}
+        </span>
+        <Button
+          size="small"
+          ref={previous}
+          disabled={isFirst}
+          onClick={() => {
+            // The page after the previous one exists, so Next can be used.
+            last.current.more = true;
+            setPage(page - 1);
+          }}
+        >
           {t("previous")}
         </Button>
-        {number(page)}
-        <Button disabled={!data?.more} onClick={() => setPage(page + 1)}>
+        <Button
+          size="small"
+          ref={next}
+          disabled={isLast}
+          onClick={() => data && setPage(page + 1)}
+        >
           {t("next")}
         </Button>
       </div>
@@ -331,7 +437,7 @@ export function ResourceTree({
             aria-expanded={r.branch ? open : undefined}
             tabIndex={r.id === tabStop ? 0 : -1}
             onFocus={() => setFocus(r.id)}
-            style={{ paddingInlineStart: r.level * 16 }}
+            style={{ "--nf-depth": r.level - 1 } as CSSProperties}
             onKeyDown={(e) => key(e, i)}
             onClick={(e) => {
               e.currentTarget.focus();
@@ -340,17 +446,26 @@ export function ResourceTree({
               else select(i, e.shiftKey);
             }}
           >
-            {r.branch ? (open ? "▾ " : "▸ ") : "· "}
+            <span className="nf-tree-icon">
+              {r.branch && <Icon name="next" />}
+            </span>
             {r.label}
             {open && (
-              <span aria-live="polite">
-                {retry
-                  ? " — " + t("failed")
-                  : !branches[r.id]
-                    ? " — " + t("loading")
-                    : branches[r.id]?.length === 0
-                      ? " — " + t("empty")
-                      : ""}
+              <span
+                aria-live="polite"
+                className="nf-tree-note"
+                data-failed={retry || undefined}
+              >
+                {retry ? (
+                  t("failed")
+                ) : !branches[r.id] ? (
+                  <>
+                    <span aria-hidden="true" className="nf-spinner" />
+                    {t("loading")}
+                  </>
+                ) : (
+                  branches[r.id]?.length === 0 && t("empty")
+                )}
               </span>
             )}
           </div>
@@ -428,6 +543,7 @@ export function CommandPalette({
     <>
       <Button
         {...rootAttributes(host, "button")}
+        icon={<Icon name="search" />}
         onClick={show}
         aria-keyshortcuts={"Control+" + shortcut + " Meta+" + shortcut}
       >
@@ -435,7 +551,7 @@ export function CommandPalette({
       </Button>
       <dialog
         data-nf-part="command-palette"
-        className="nf-box nf-dialog"
+        className="nf-box nf-dialog nf-palette"
         ref={dialog}
         aria-label={t("commands")}
         onClose={() => {
@@ -474,16 +590,15 @@ function Results({
   messages: CommandPaletteProps["messages"];
 }) {
   const { t } = useCopy("CommandPalette", english.CommandPalette, messages);
+  const Link = linkComponent ?? "a";
   const [q, setQ] = useState(""),
     [pending, setPending] = useState<Command>(),
-    [busy, setBusy] = useState(false),
+    [busy, setBusy] = useState(""),
     [error, setError] = useState(false);
-  const { data, notice } = useResults(
-    q,
-    (s) => search(q, s),
-    "CommandPalette",
-    messages,
-  );
+  const root = useRef<HTMLDivElement>(null),
+    input = useRef<HTMLInputElement>(null);
+  const uid = useId();
+  const { data, failed, retry } = useResults(q, (s) => search(q, s));
   const list = data || [];
   const blocks = new Map<string, (Command | CommandLink)[]>();
   if (!q && recent.length)
@@ -495,12 +610,9 @@ function Results({
     if (!q && recent.includes(c.id)) continue;
     blocks.set(c.group, [...(blocks.get(c.group) || []), c]);
   }
-  async function execute(c: Command) {
-    if (c.destructive && !pending) {
-      setPending(c);
-      return;
-    }
-    setBusy(true);
+  const first = [...blocks.values()].flat()[0];
+  async function run(c: Command) {
+    setBusy(c.id);
     setError(false);
     try {
       await c.run();
@@ -508,22 +620,37 @@ function Results({
     } catch {
       setError(true);
     } finally {
-      setBusy(false);
+      setBusy("");
     }
+  }
+  function execute(c: Command) {
+    if (c.destructive && !pending) {
+      setError(false);
+      setPending(c);
+      return;
+    }
+    // The command in use is disabled while it runs.
+    void keepFocus(
+      root.current,
+      () => run(c),
+      () => input.current ?? root.current?.querySelector("button"),
+    );
   }
   return (
     <div
-      className="nf-stack"
+      ref={root}
       onKeyDown={(e) => {
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           const items = Array.from(
             e.currentTarget.querySelectorAll<HTMLElement>(
-              "input,button:not(:disabled),a[href]",
+              pending
+                ? "button:not(:disabled)"
+                : "input,.nf-command:not(:disabled)",
             ),
           );
           e.preventDefault();
           items[
-            (items.indexOf(e.target as HTMLElement) +
+            (Math.max(0, items.indexOf(e.target as HTMLElement)) +
               (e.key === "ArrowDown" ? 1 : -1) +
               items.length) %
               items.length
@@ -532,76 +659,165 @@ function Results({
       }}
     >
       {pending ? (
-        <>
-          <strong>{t("confirmTitle", { command: pending.label })}</strong>
-          <Button
-            tone="danger"
-            disabled={busy}
-            onClick={() => execute(pending)}
-          >
-            {t("confirm")}
-          </Button>
-          <Button disabled={busy} onClick={() => setPending(undefined)}>
-            {t("cancel")}
-          </Button>
-        </>
+        <div className="nf-palette-confirm">
+          <strong className="nf-dialog-title">
+            {t("confirmTitle", { command: pending.label })}
+          </strong>
+          <div className="nf-supporting">{t("confirmHint")}</div>
+          {error && <div role="alert">{t("failed")}</div>}
+          <div className="nf-dialog-footer">
+            <Button
+              autoFocus
+              disabled={!!busy}
+              onClick={() => {
+                setError(false);
+                setPending(undefined);
+              }}
+            >
+              {t("cancel")}
+            </Button>
+            <Button
+              tone="danger"
+              isLoading={!!busy}
+              onClick={() => execute(pending)}
+            >
+              {t("confirm")}
+            </Button>
+          </div>
+        </div>
       ) : (
         <>
-          <input
-            autoFocus
-            aria-label={t("searchCommands")}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key !== "Enter" || !list.length || busy) return;
-              const first = [...blocks.values()].flat()[0];
-              if ("href" in first)
-                e.currentTarget.parentElement
-                  ?.querySelector<HTMLAnchorElement>("a[href]")
-                  ?.click();
-              else execute(first);
-            }}
-          />
-          {notice}
-          <LiveMessage
-            className={data && !list.length ? undefined : "nf-visually-hidden"}
-          >
-            {data &&
-              (list.length
-                ? q && t("results", { count: list.length })
-                : t("empty"))}
-          </LiveMessage>
-          {[...blocks].map(([group, items]) =>
-            items.length ? (
-              <div className="nf-stack" key={group}>
-                <b>{group}</b>
-                {items.map((c) =>
-                  "href" in c ? (
-                    <LinkButton
-                      key={c.id}
-                      href={c.href}
-                      linkComponent={linkComponent}
-                      onClick={(e) => isPlainClick(e) && done(c.id)}
-                    >
-                      {c.label}
-                    </LinkButton>
-                  ) : (
-                    <Button
-                      disabled={busy}
-                      key={c.id}
-                      onClick={() => execute(c)}
-                    >
-                      {c.label}
-                    </Button>
-                  ),
-                )}
-              </div>
-            ) : null,
-          )}
+          <div className="nf-search">
+            <Icon name="search" />
+            <input
+              autoFocus
+              ref={input}
+              aria-label={t("searchCommands")}
+              placeholder={t("placeholder")}
+              autoComplete="off"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                // Or the same key press also uses the button that is focused next.
+                e.preventDefault();
+                if (e.repeat || !first || busy) return;
+                if ("href" in first)
+                  root.current
+                    ?.querySelector<HTMLAnchorElement>("a.nf-command")
+                    ?.click();
+                else execute(first);
+              }}
+            />
+            <IconButton
+              className="nf-quiet"
+              icon="remove"
+              tip={t("close")}
+              label={t("close")}
+              onClick={() => done()}
+            />
+          </div>
+          {error && <div role="alert">{t("failed")}</div>}
+          <div className="nf-palette-list">
+            {!data && (
+              <ResultsNotice
+                owner="CommandPalette"
+                messages={messages}
+                failed={failed}
+                rows={4}
+                onRetry={() => {
+                  input.current?.focus();
+                  retry();
+                }}
+              />
+            )}
+            <LiveMessage
+              className={data && !first ? undefined : "nf-visually-hidden"}
+            >
+              {data &&
+                (first ? (
+                  q && t("results", { count: list.length })
+                ) : (
+                  <EmptyState
+                    title={t("empty")}
+                    description={q ? t("emptyHint") : undefined}
+                  />
+                ))}
+            </LiveMessage>
+            {[...blocks].map(([group, items], block) =>
+              items.length ? (
+                <div
+                  key={group}
+                  role="group"
+                  aria-labelledby={uid + "-group-" + block}
+                >
+                  <strong id={uid + "-group-" + block}>{group}</strong>
+                  {items.map((c) => {
+                    const shared = {
+                      className: "nf-command",
+                      "data-first": c === first || undefined,
+                    };
+                    if ("href" in c)
+                      return (
+                        <Link
+                          {...shared}
+                          key={c.id}
+                          href={c.href}
+                          onClick={(e) => {
+                            if (isPlainClick(e)) done(c.id);
+                          }}
+                        >
+                          <span>{c.label}</span>
+                          <Icon name="next" />
+                        </Link>
+                      );
+                    const note = uid + "-note-" + encodeURIComponent(c.id);
+                    return (
+                      <button
+                        {...shared}
+                        key={c.id}
+                        type="button"
+                        disabled={!!busy}
+                        aria-busy={busy === c.id}
+                        aria-describedby={c.destructive ? note : undefined}
+                        data-destructive={c.destructive || undefined}
+                        onClick={() => execute(c)}
+                      >
+                        <span>{c.label}</span>
+                        {busy === c.id && (
+                          <span aria-hidden="true" className="nf-spinner" />
+                        )}
+                        {c.destructive && (
+                          // Hidden here, so that the name stays the label.
+                          <span
+                            id={note}
+                            aria-hidden="true"
+                            className="nf-supporting"
+                          >
+                            {t("destructive")}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null,
+            )}
+          </div>
+          <div className="nf-palette-keys">
+            <span>
+              <kbd className="nf-key">↑</kbd> <kbd className="nf-key">↓</kbd>{" "}
+              {t("move")}
+            </span>
+            <span>
+              <kbd className="nf-key">{t("enterKey")}</kbd> {t("run")}
+            </span>
+            <span>
+              <kbd className="nf-key">{t("escapeKey")}</kbd> {t("close")}
+            </span>
+          </div>
         </>
       )}
-      {error && <span role="alert">{t("failed")}</span>}
-      <Button onClick={() => done()}>{t("close")}</Button>
     </div>
   );
 }

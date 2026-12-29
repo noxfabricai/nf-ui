@@ -162,17 +162,27 @@ test("virtualized offsets, fallback, empty and error states", async ({
 test("tree keyboard range, picker scoping and comparison", async ({ page }) => {
   const tree = await docs(page, "ResourceTree");
   await tree.getByRole("treeitem").first().press("ArrowRight");
-  const worker = tree.getByText("worker-1");
-  await expect(worker).toHaveAttribute("aria-posinset", "1");
-  expect(+(await worker.getAttribute("aria-setsize"))).toBe(
+  const region = tree.getByText("us-east-1");
+  await expect(region).toHaveAttribute("aria-posinset", "1");
+  expect(+(await region.getAttribute("aria-setsize"))).toBe(
     await tree.locator("[aria-level='2']").count(),
   );
-  await worker.press("Space");
-  await worker.press("Shift+ArrowDown");
-  await expect(tree.locator("[aria-selected=true]")).toHaveCount(2);
+  await region.press("Space");
+  await region.press("Shift+ArrowDown");
+  const selected = tree.locator("[aria-selected=true]");
+  await expect(selected).toHaveCount(2);
+  // The pointer does not hide the selection, which fills the whole row.
+  const fill = () =>
+    selected.first().evaluate((node) => getComputedStyle(node).backgroundColor);
+  const before = await fill();
+  await selected.first().hover();
+  expect(await fill()).toBe(before);
+  const row = await selected.first().boundingBox();
+  const box = await tree.getByRole("tree").boundingBox();
+  expect(box.width - row.width).toBeLessThan(12);
   const picker = page.locator("#ResourcePicker");
   await button(picker, "Next").click();
-  await picker.getByLabel(/worker-4/).check();
+  await picker.getByLabel(/billing-exports/).check();
   await button(picker, "Switch region").click();
   await expect(picker.getByRole("alert")).toContainText("East");
   await button(picker, "Remove invalid").click();
@@ -200,8 +210,12 @@ test("command confirmation, recent actions and Escape restore focus", async ({
   await input.fill("Delete");
   await expect(el.getByText("1 command", { exact: true })).toBeAttached();
   await input.fill("");
-  await button(el, "Delete sandbox").click();
-  await button(el, "Cancel").click();
+  const remove = button(el, "Delete sandbox");
+  await expect(remove).toHaveAccessibleDescription("Asks to confirm");
+  await remove.click();
+  await expect(button(el, "Cancel")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(input).toBeFocused();
   await button(el, "Inspect API").click();
   await trigger.click();
   await expect(el.getByText("Recent", { exact: true })).toBeVisible();
@@ -229,13 +243,17 @@ test("bulk retry never replays successes, scope changes and operation controls",
   await button(el, "Confirm").click();
   await expect(el).toContainText("5 succeeded");
   const scope = page.locator("#ScopeSwitcher");
-  await scope.getByLabel("organization").selectOption("Atlas");
+  await scope.getByLabel("Organization").selectOption("Atlas");
   await expect(scope).toContainText("Atlas / Test");
   const jobs = page.locator("#OperationsCenter");
-  await button(jobs, "Cancel").click();
-  await expect(jobs.locator("[aria-live]").first()).toHaveText("canceled");
-  await button(jobs, "Retry").click();
-  await expect(jobs.locator("[aria-live]").first()).toContainText("running");
+  const job = jobs.getByRole("listitem").first();
+  await button(job, "Cancel").focus();
+  await page.keyboard.press("Enter");
+  await expect(job.locator("[aria-live]")).toHaveText("Canceled");
+  await expect(button(job, "Retry")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(job.locator("[aria-live]")).toContainText("Running");
+  await expect(button(job, "Cancel")).toBeFocused();
 });
 test("navigation remembers pins, dark compact mobile layout fits", async ({
   page,
@@ -246,6 +264,9 @@ test("navigation remembers pins, dark compact mobile layout fits", async ({
   await page.reload();
   await button(el, "Pinned and recent").click();
   await expect(button(el, "Unpin current")).toBeVisible();
+  await button(el, "Unpin Logs").click();
+  await expect(el).toContainText("No pinned pages");
+  await expect(button(el, "Pinned and recent")).toBeFocused();
   await button(page, "Toggle theme").click();
   await button(page, "Compact").click();
   await page.setViewportSize({ width: 360, height: 720 });
@@ -276,13 +297,13 @@ test("cancel a branch, preserve expansion across refresh, retry only the failed 
   await root.press("ArrowLeft");
   await expect(root).toHaveAttribute("aria-expanded", "false");
   await root.press("ArrowRight");
-  await expect(tree.getByRole("treeitem")).toHaveCount(5);
+  await expect(tree.getByRole("treeitem")).toHaveCount(3);
   await button(tree, "Refresh tree").click();
   await expect(root).toHaveAttribute("aria-expanded", "true");
   await button(tree, "Simulate failure").click();
   await expect(root).toContainText("Retry");
   await root.press("Enter");
-  await expect(tree.getByRole("treeitem")).toHaveCount(5);
+  await expect(tree.getByRole("treeitem")).toHaveCount(3);
 });
 test("rejecting a scope change preserves the draft, accepting it remounts children", async ({
   page,
@@ -293,11 +314,11 @@ test("rejecting a scope change preserves the draft, accepting it remounts childr
   ).toBeDisabled();
   await el.getByLabel("Draft").fill("Unsaved");
   page.once("dialog", (d) => d.dismiss());
-  await el.getByLabel("organization").selectOption("Atlas");
+  await el.getByLabel("Organization").selectOption("Atlas");
   await expect(el.getByLabel("Draft")).toHaveValue("Unsaved");
-  await expect(el.getByLabel("organization")).toHaveValue("Acme");
+  await expect(el.getByLabel("Organization")).toHaveValue("Acme");
   page.once("dialog", (d) => d.accept());
-  await el.getByLabel("organization").selectOption("Atlas");
+  await el.getByLabel("Organization").selectOption("Atlas");
   await expect(el.getByLabel("Draft")).toHaveValue("");
 });
 test("stale command responses are ignored and destructive commands require confirmation", async ({
@@ -406,4 +427,105 @@ test("the divider moves with the pointer and the keyboard", async ({ page }) => 
   await button(el, "Preview East").click();
   await expect(el.getByRole("region", { name: "East region" })).toBeVisible();
   await expect(button(el, "Close preview")).toBeFocused();
+});
+test("only the active item is marked and the recent pages leave it out", async ({
+  page,
+}) => {
+  const el = await docs(page, "Navigation");
+  const main = el.locator(".nf-nav-items");
+  const fill = (name) =>
+    link(main, name).evaluate((node) => getComputedStyle(node).backgroundColor);
+  await page.mouse.move(0, 0);
+  expect(await fill("Email")).toBe(await fill("Domains"));
+  expect(await fill("Logs")).not.toBe(await fill("Domains"));
+  await link(main, "Domains").click();
+  await button(el, "Pinned and recent").click();
+  const recent = el.getByRole("list", { name: "Recent" });
+  await expect(link(recent, "Logs")).toBeVisible();
+  await expect(link(recent, "Domains")).toHaveCount(0);
+});
+test("a rejected scope change returns the focus to its menu", async ({
+  page,
+}) => {
+  const el = await docs(page, "ScopeSwitcher");
+  await el.getByLabel("Draft").fill("Unsaved");
+  page.once("dialog", (d) => d.dismiss());
+  const menu = el.getByLabel("Environment");
+  await menu.focus();
+  await menu.selectOption("Staging");
+  await expect(menu).toHaveValue("Production");
+  await expect(menu).toBeFocused();
+});
+test("Enter on a destructive command only asks, and the close button closes", async ({
+  page,
+}) => {
+  const el = await docs(page, "CommandPalette");
+  await button(el, "Commands").click();
+  const input = el.getByLabel("Search commands");
+  await input.fill("Delete");
+  await expect(button(el, "Delete sandbox")).toBeVisible();
+  await input.press("Enter");
+  await expect(button(el, "Cancel")).toBeFocused();
+  await expect(el.getByText("Confirm Delete sandbox?")).toBeVisible();
+  await button(el, "Cancel").click();
+  await expect(input).toHaveValue("Delete");
+  await input.fill("nothing like this");
+  await expect(el.getByText("No commands found")).toBeVisible();
+  await button(el, "Close").click();
+  await expect(button(el, "Commands")).toBeFocused();
+});
+test("paging a picker keeps the focus on a button that works", async ({
+  page,
+}) => {
+  const el = await docs(page, "ResourcePicker");
+  const next = button(el, "Next");
+  await expect(next).toBeEnabled();
+  await next.focus();
+  await page.keyboard.press("Enter");
+  await expect(el).toContainText("Page 2");
+  await expect(next).toBeDisabled();
+  await expect(button(el, "Previous")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(el).toContainText("Page 1");
+  await expect(next).toBeFocused();
+  await el.getByLabel("Find resources").fill("zzz");
+  await expect(el.getByRole("status")).toContainText("No matches");
+});
+test("operations line up in columns and stack when narrow", async ({
+  page,
+}) => {
+  const el = await docs(page, "OperationsCenter");
+  const states = el.locator("[aria-live]");
+  await expect(states).toHaveCount(4);
+  const lefts = async () =>
+    states.evaluateAll((all) =>
+      all.map((node) => Math.round(node.getBoundingClientRect().left)),
+    );
+  expect(new Set(await lefts()).size).toBe(1);
+  await page.setViewportSize({ width: 375, height: 800 });
+  const name = el.getByText("Export logs", { exact: true });
+  const [title, state] = [
+    await name.boundingBox(),
+    await states.first().boundingBox(),
+  ];
+  expect(state.y).toBeGreaterThanOrEqual(title.y + title.height);
+});
+test("the outline wraps a long name between its words", async ({ page }) => {
+  await page.setViewportSize({ width: 1380, height: 900 });
+  const el = await docs(page, "PageOutline");
+  const item = link(el, "NetworkAllowlistEditor");
+  await expect(item).toBeVisible();
+  const lines = await item.evaluate((node) => {
+    const rows = new Map();
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(walker.currentNode);
+      for (const { top } of range.getClientRects())
+        rows.set(top, (rows.get(top) ?? "") + walker.currentNode.data);
+    }
+    return [...rows.values()];
+  });
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines.join("")).toBe("NetworkAllowlistEditor");
 });

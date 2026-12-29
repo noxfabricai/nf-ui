@@ -63,6 +63,14 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **Dates without a time** in these components are formatted, such as "Jan 31, 2026". The names of outcomes, rotation states and secret health start with a capital letter. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
 - **New message keys** to translate are also in PermissionsMatrix, EffectiveAccessInspector, ApiKeyManager, SecretManager and AuditLogExplorer. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
 - **New message keys** to translate are in ChangePreview, DeploymentManager, DeleteDialog and ApprovalPanel. The `description` of DeleteDialog also receives `{resource}`. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **Navigation** marks only the active item, with a bar at its start, and shows nested items with a line. "Pinned and recent" has a chevron, and each pinned page can be unpinned there. The active page is no longer in the recent list. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
+- **ScopeSwitcher** reads as a path of menus, with the label above each one. The labels start with a capital letter. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
+- **CommandPalette** has a search icon and placeholder, rows in place of full-width buttons, and hints for the keys. The first result is highlighted, because Enter runs it. Destructive commands say that they ask to confirm. A small button closes the palette, and it is still named "Close". [#75](https://github.com/noxfabricai/nf-ui/issues/75)
+- **ResourcePicker** has full-width rows with the scope at the end, and shows the page and the number of selected resources. Loading keeps the height of the list. Radio buttons are one group, so the arrow keys move between them. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
+- **ResourceTree** has chevrons and lines for the levels, and the selection fills the whole row. Loading, empty and failed branches are marked beside their name. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
+- **OperationsCenter** lists all operations in one panel with aligned columns. The state is a badge that starts with a capital letter, and the progress bar uses the accent color. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
+- **PageOutline** wraps long names between their words, such as Service and Announcements. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
+- **New message keys** to translate are also in Navigation, ScopeSwitcher, CommandPalette, ResourcePicker and OperationsCenter. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
 - **Website.** The [home page](https://noxfabricai.github.io/nf-ui/) now shows what the components do, with a walkthrough of a failed webhook. The component reference moved to [`reference.html`](https://noxfabricai.github.io/nf-ui/reference.html), and old links to its sections still work. The packages do not change. [#153](https://github.com/noxfabricai/nf-ui/issues/153)
 
 ### Accessibility corrections
@@ -73,6 +81,7 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **MessageInspector** exposes its views as tabs. It keeps the focus when a replay starts, is confirmed or canceled, and on Inspect payload. **LiveLogViewer** keeps the focus after Reconnect. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
 - **BulkActionBar** keeps the focus when a step replaces its buttons, and reads out the number of selected records. **FilterBuilder** links its error to the field. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
 - **ApiKeyManager** links each error to its field and moves the focus to the first one. **RoleEditor** moves the focus to the listed changes, and keeps it after saving. **SecretManager** and **AuditLogExplorer** return it to the button that showed the value or the details. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
+- **ScopeSwitcher** keeps the focus on the menu while a change is checked. **CommandPalette** moves it to Cancel when a command asks to confirm, and back to the search field after it. **ResourcePicker** keeps it on a button that works when the first or last page is reached, and **OperationsCenter** when Cancel and Retry replace each other. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
 
 ### Deprecated
 
