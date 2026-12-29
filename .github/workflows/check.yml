@@ -24,6 +24,7 @@ jobs:
         run: npx playwright install chromium --only-shell
       # The tests use fixed ports, and self-hosted runners can share one computer. The lock makes jobs take turns.
       - run: flock /tmp/nf-ui-browser-tests.lock npm run test:browser
+      - run: flock /tmp/nf-ui-browser-tests.lock npm run bench -- --quick
   react18:
     runs-on: ubuntu-latest
     steps:
