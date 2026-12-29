@@ -31,6 +31,7 @@
     "Field": 1210,
     "FilterBuilder": 5170,
     "HelpPanel": 4850,
+    "Inbox": 14540,
     "InvoiceExplorer": 3610,
     "JSONInspector": 3750,
     "KeyValueEditor": 2850,
@@ -87,7 +88,7 @@
   },
   "@noxfabric/ui/messages": {
     "formatMessage": 390,
-    "messages": 13140
+    "messages": 14530
   },
   "@noxfabric/ui/models": {
     "affectedResources": 230,
@@ -136,7 +137,7 @@
     "yamlCodec": 740
   },
   "stylesheets": {
-    "styles.css": 18960,
-    "styles.layer.css": 18970
+    "styles.css": 20870,
+    "styles.layer.css": 20880
   }
 }

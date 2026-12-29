@@ -22,6 +22,7 @@ import { AnnouncementsDemo } from "../../next/AnnouncementsDemo.tsx";
 import { SessionDemo } from "../../next/SessionDemo.tsx";
 import { DashboardDemo } from "../../next/DashboardDemo.tsx";
 import { NotificationsDemo } from "../../next/NotificationsDemo.tsx";
+import { MailInboxDemo } from "../../next/MailInboxDemo.tsx";
 import { HelpDemo } from "../../next/HelpDemo.tsx";
 import { ShortcutListenerDemo, ShortcutsDemo } from "../../next/ShortcutsDemo.tsx";
 
@@ -569,6 +570,8 @@ export function CollectionPreview({ name }) {
           <NotificationsDemo />
         </div>
       );
+    case "Inbox":
+      return <MailInboxDemo />;
     case "HelpPanel":
       return (
         <div className="wide">

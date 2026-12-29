@@ -14,6 +14,7 @@ export const getServerSideProps: GetServerSideProps<ConsoleProps> = async ({
   req,
 }) => {
   const view = params?.view;
+  if (view === "mail") return { props: { base, view, canExport: false } };
   if (!isView(view)) return { notFound: true };
   return {
     props: {

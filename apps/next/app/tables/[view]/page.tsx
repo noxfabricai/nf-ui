@@ -18,6 +18,8 @@ export default async function Tables({
 }) {
   const { view } = await params;
   const { page, record } = await searchParams;
+  if (view === "mail")
+    return <Console base={base} view={view} canExport={false} theme="system" />;
   if (!isView(view)) notFound();
   return (
     <Console

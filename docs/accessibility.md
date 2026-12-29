@@ -58,6 +58,7 @@ Not checked: other screen readers and browsers, such as NVDA, JAWS and VoiceOver
 ## Known gaps
 
 - **Automated rules** cannot judge whether a name makes sense or whether an announcement comes at the right time. They also leave some color contrast undecided, for example where elements overlap.
+- **Inbox** is new and was not checked with a screen reader yet. The automated rules, the keyboard tests and the tests of its announcements pass.
 - **Examples** use the sample data and props of the component reference. Other props can lead to markup that was not checked.
 - **DataTable with virtual rows** adds rows while Tab moves through them. Leaving a long table with Tab can take many steps. The "Use paged table" button before the table avoids that.
 - **Dialog title in Orca.** On a large page in Firefox, Orca can skip the title when the focus starts in a field. It does the same with a plain HTML `dialog` on that page. The title and description are set on the dialog, and Orca reads them when the focus starts on a button.

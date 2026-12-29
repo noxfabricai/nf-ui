@@ -59,5 +59,6 @@ export * from "./announcements.js";
 export * from "./session.js";
 export * from "./dashboard.js";
 export * from "./notifications.js";
+export * from "./inbox.js";
 export * from "./help.js";
 export * from "./shortcuts.js";

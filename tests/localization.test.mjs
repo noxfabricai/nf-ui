@@ -448,6 +448,76 @@ const fixtures = {
       })),
     })),
   ],
+  Inbox: (() => {
+    const from = { name: host("n"), address: host("a") };
+    const message = {
+      id: "1",
+      from,
+      to: [from, from],
+      cc: [from],
+      sentAt: time,
+      text: host("x"),
+      attachments: [{ id: "1", name: host("f"), bytes: 2000 }],
+    };
+    const state = {
+      folders: [
+        { id: "in", label: host("i"), role: "inbox", unread: 2 },
+        { id: "x", label: host("o") },
+        { id: "sent", label: host("b"), role: "sent" },
+        { id: "tag", label: host("g"), kind: "label" },
+      ],
+      mail: [
+        {
+          id: "1",
+          from,
+          subject: host("s"),
+          snippet: host("p"),
+          sentAt: time,
+          starred: true,
+          labels: ["tag"],
+          attachmentCount: 1,
+          threadCount: 2,
+        },
+        { id: "2", from, subject: "", sentAt: "" },
+      ],
+      query: { folder: "in", search: "", filters: [], sort: "newest", page: 1 },
+      onQueryChange: noop,
+      total: 60,
+    };
+    const actions = Object.fromEntries(
+      "onReadChange onStarChange onArchive onMove onDelete onCompose onReply onReplyAll onForward onEditDraft onDownload"
+        .split(" ")
+        .map((name) => [name, async]),
+    );
+    const thread = (...messages) => ({
+      openId: "1",
+      thread: { id: "1", subject: host("s"), messages },
+    });
+    return [
+      { ...state, ...actions, selection: ["1", "9"] },
+      { ...state, ...actions, selection: ["1", "2"], hasNext: true },
+      { ...state, ...actions, ...thread({ ...message, id: "0" }, message) },
+      { ...state, ...actions, ...thread({ ...message, draft: true }) },
+      { ...state, ...thread({ ...message, text: "", sentAt: "" }) },
+      {
+        ...state,
+        remoteImages: "ask",
+        ...thread({
+          ...message,
+          text: undefined,
+          sanitizedHtml: '<img src="https://example.com/a.png">',
+        }),
+      },
+      { ...state, openId: "1", isThreadLoading: true },
+      { ...state, openId: "1", threadError: host("e"), onThreadRetry: noop },
+      { ...state, openId: "9" },
+      { ...state, mail: [], isLoading: true },
+      { ...state, mail: [], error: host("e"), onRetry: noop },
+      { ...state, mail: [] },
+      { ...state, mail: [], query: { ...state.query, search: "x" } },
+      { ...state, query: { ...state.query, folder: "sent" }, layout: "compact" },
+    ];
+  })(),
   HelpPanel: [
     {},
     { isLoading: true },
@@ -846,8 +916,9 @@ function untranslated(html) {
     // Exact ISO times are machine-readable values.
     rest = rest
       .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?/g, "")
-      // Formatted dates follow the locale, not the messages.
+      // Formatted dates and sizes follow the locale, not the messages.
       .replace(/\b[A-Z][a-z]{2} \d{1,2}(?=, \d)/g, "")
+      .replace(/\b\d+ kB\b/g, "")
       .replace(formatNames, "");
     return /\p{L}{2,}/u.test(rest);
   });

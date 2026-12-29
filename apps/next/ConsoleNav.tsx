@@ -23,6 +23,7 @@ export function ConsoleNav({ base, active }: { base: string; active: string }) {
           onDismiss={() => setOpen(false)}
           items={[
             { id: "invoices", label: "Invoices", href: base + "/invoices" },
+            { id: "mail", label: "Mail Inbox", href: base + "/mail" },
             {
               id: "delivery",
               label: "Delivery",
