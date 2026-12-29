@@ -25,5 +25,6 @@ authorization and writes in the host.
 - Add `reason={{ required: true }}` to DeleteDialog to request a reason.
   Supply `reauthenticate` to open the host's own identity flow. Only a resolved
   `true` lets deletion proceed. High-severity actions still require the exact
-  resource name. The delete callback receives the reason and must authorize
+  resource name. When the callback rejects with an Error, the dialog shows its
+  message. The delete callback receives the reason and must authorize
   and validate the request itself.

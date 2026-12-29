@@ -150,7 +150,9 @@ function Tree() {
 const root = document.getElementById("root");
 const all = (selector) => root.querySelectorAll(selector);
 const button = (name) =>
-  [...all("button")].find((node) => node.textContent === name);
+  [...all("button")].find(
+    (node) => (node.getAttribute("aria-label") ?? node.textContent) === name,
+  );
 const click = (find) => () => find().click();
 const type = (find, value) => () => {
   const input = find();
@@ -253,7 +255,7 @@ const cases = [
     interaction: "Go to the next change",
     element: <DiffViewer before={before} after={after} />,
     act: click(() => button("Next change")),
-    done: () => root.querySelector("output").textContent.startsWith("2 "),
+    done: () => root.querySelector("output").textContent.includes("2 of"),
   },
 ];
 

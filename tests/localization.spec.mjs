@@ -125,7 +125,11 @@ for (const base of ["/locale", "/locale-classic"]) {
     await page.goto(next + base + "/en");
     await expect(button(page, "Copy")).toBeVisible();
     await expect(page.getByText("Jan 31, 2026").first()).toBeVisible();
-    await expect(page.getByText(issued, { exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole("table", { name: "Audit events" })
+        .getByText("Jan 31, 2026, 23:30 UTC"),
+    ).toBeVisible();
     expect((await page.goto(next + base + "/xx")).status()).toBe(404);
   });
 }

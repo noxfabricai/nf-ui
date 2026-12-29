@@ -65,6 +65,9 @@ test("diff masks secrets and rollback requires a reviewed plan", async ({
   await el.getByLabel("Recovery version").selectOption("r17");
   await expect(el).not.toContainText("secret");
   await button(el, "Preview changes").click();
+  await expect(el.getByRole("list", { name: "Changes by action" })).toHaveText(
+    "Create 1Replace 1Update 1Delete 0",
+  );
   await expect(button(el, "Roll back")).toBeDisabled();
   await el.getByLabel("I reviewed this plan").check();
   await button(el, "Roll back").click();
@@ -77,13 +80,67 @@ test("destructive and unsaved dialogs gate actions and restore focus", async ({
   let el = await demo(page, "DeleteDialog");
   await button(el, "Delete api").click();
   const dialog = page.getByRole("dialog");
-  await expect(button(dialog, "Delete resource")).toBeDisabled();
+  await expect(button(dialog, "Delete api")).toBeDisabled();
   await page.keyboard.press("Escape");
   await expect(button(el, "Delete api")).toBeFocused();
   el = await demo(page, "UnsavedChangesGuard");
   await button(el, "Leave page").click();
-  await button(page.getByRole("dialog"), "Save and leave").click();
+  await expect(button(dialog, "Cancel")).toBeFocused();
+  await button(dialog, "Save and leave").click();
   await expect(el.getByRole("status")).toHaveText("Left · saved");
+});
+
+test("delete dialog explains the effect, and Enter confirms a matching name", async ({
+  page,
+}) => {
+  const el = await demo(page, "DeleteDialog");
+  await button(el, "Delete api").click();
+  const dialog = page.getByRole("dialog", { name: "Delete api?" });
+  await expect(dialog).toHaveAccessibleDescription(
+    /^2 resources depend on api and may stop working/,
+  );
+  await expect(
+    dialog.getByRole("list", { name: "Dependent resources" }),
+  ).toHaveText("workerscheduler");
+  await expect(button(dialog, "Copy name")).toBeVisible();
+  const name = dialog.getByRole("textbox", { name: "Type api to confirm" });
+  await expect(name).toBeFocused();
+  await name.fill("ap");
+  await name.press("Enter");
+  await expect(dialog).toBeVisible();
+  await name.fill("api");
+  await name.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await expect(button(el, "Delete api")).toBeFocused();
+});
+
+test("diff lines up both versions of a line and stacks them on a narrow screen", async ({
+  page,
+}) => {
+  const el = await demo(page, "DiffViewer");
+  const changed = el.locator('tr[aria-current="true"]');
+  await expect(el.getByText("Change 1 of 2")).toBeVisible();
+  await expect(changed).toHaveText(/"replicas": 2,.*"replicas": 4,/);
+  await expect(changed.locator("mark")).toHaveText(["2", "4"]);
+  await button(el, "Next change").click();
+  await expect(changed).toHaveText(/"timeout": 30/);
+  await button(el, "Inline").click();
+  await button(el, "Previous change").click();
+  await expect(changed).toHaveCount(2);
+  await button(el, "Side by side").click();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect(el.getByRole("columnheader", { name: "Content" })).toBeVisible();
+  await expect(button(el, "Side by side")).toHaveCount(0);
+  await expect(changed).toHaveCount(2);
+});
+
+test("change preview keeps the focus after the plan loads", async ({ page }) => {
+  const el = await demo(page, "ChangePreview");
+  await button(el, "Preview changes").press("Enter");
+  await expect(button(el, "Refresh preview")).toBeFocused();
+  await expect(el.getByRole("list", { name: "Changed resources" })).toHaveText(
+    "UpdateapiReplaceworkerCreateworker-cache",
+  );
 });
 
 test("dependency graph zooms and rules report matches, in dark compact", async ({

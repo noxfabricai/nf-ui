@@ -28,6 +28,8 @@ export type DialogProps = Omit<
   onClose: () => void;
   /** Receives focus on close. Defaults to the element focused before opening. */
   returnFocusRef?: RefObject<HTMLElement | null>;
+  /** Receives focus on opening. Defaults to the first control. */
+  initialFocusRef?: RefObject<HTMLElement | null>;
   testId?: string;
 };
 /** A modal that is open for as long as it is rendered. */
@@ -38,6 +40,7 @@ export function Dialog({
   isBusy = false,
   onClose,
   returnFocusRef,
+  initialFocusRef,
   testId,
   className = "",
   children,
@@ -48,6 +51,8 @@ export function Dialog({
   useEffect(() => {
     const node = dialog.current!;
     const opener = document.activeElement as HTMLElement | null;
+    // showModal reads the attribute, so the focus moves only once.
+    initialFocusRef?.current?.setAttribute("autofocus", "");
     node.showModal();
     return () => {
       node.close();
@@ -114,8 +119,16 @@ export type ConfirmDialogProps = Omit<
   tone?: "primary" | "danger";
   /** Blocks confirmation, for example until a name is typed. */
   confirmDisabled?: boolean;
-  /** Shown when onConfirm rejects. The dialog stays open for a retry. */
-  errorMessage?: ReactNode;
+  /**
+   * Puts the children in a form, so that Enter in a field confirms. Leave it out
+   * when the children contain a form of their own.
+   */
+  submitOnEnter?: boolean;
+  /**
+   * Shown when onConfirm rejects. The dialog stays open for a retry. A function
+   * receives what onConfirm rejected with.
+   */
+  errorMessage?: ReactNode | ((error: unknown) => ReactNode);
   /** Stop rendering the dialog once this resolves. It stays busy until then. */
   onConfirm: () => void | Promise<void>;
   onCancel: () => void;
@@ -126,6 +139,7 @@ export function ConfirmDialog({
   cancelLabel,
   tone = "primary",
   confirmDisabled = false,
+  submitOnEnter = false,
   errorMessage,
   onConfirm,
   onCancel,
@@ -135,19 +149,20 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const { t } = useCopy("ConfirmDialog", english.ConfirmDialog, messages);
   const [busy, setBusy] = useState(false),
-    [failed, setFailed] = useState(false);
+    [failure, setFailure] = useState<{ error: unknown }>();
+  const formId = useId();
   const running = useRef(false);
   async function confirm() {
     if (confirmDisabled || running.current) return;
     running.current = true;
     setBusy(true);
-    setFailed(false);
+    setFailure(undefined);
     try {
       await onConfirm();
-    } catch {
+    } catch (error) {
       running.current = false;
       setBusy(false);
-      setFailed(true);
+      setFailure({ error });
     }
   }
   return (
@@ -164,17 +179,39 @@ export function ConfirmDialog({
             tone={tone}
             isLoading={busy}
             disabled={confirmDisabled}
-            onClick={confirm}
+            {...(submitOnEnter
+              ? { type: "submit", form: formId }
+              : { onClick: confirm })}
           >
             {confirmLabel}
           </Button>
         </>
       }
     >
-      {children}
-      {failed && (
+      {submitOnEnter ? (
+        <form
+          id={formId}
+          noValidate
+          className="nf-stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            // A portal in a form of the page would submit that one as well.
+            event.stopPropagation();
+            confirm();
+          }}
+        >
+          {children}
+        </form>
+      ) : (
+        children
+      )}
+      {failure && (
         <div role="alert">
-          {errorMessage === undefined ? t("error") : errorMessage}
+          {errorMessage === undefined
+            ? t("error")
+            : typeof errorMessage === "function"
+              ? errorMessage(failure.error)
+              : errorMessage}
         </div>
       )}
     </Dialog>

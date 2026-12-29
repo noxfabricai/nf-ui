@@ -980,7 +980,7 @@ export function Page() {
             <Code text={overrideExample} />
             <h3>Dates and time zones</h3>
             <p>
-              Timestamps show UTC, or the text you pass, until you set{" "}
+              Timestamps show UTC until you set{" "}
               <code>timeZone</code>. After that, they show local time and keep
               the exact UTC time in the title. Dates without a time stay on
               their day. Audit filters, URLs, exports and callback values always

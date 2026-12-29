@@ -473,7 +473,7 @@
       "category": "Console",
       "boundary": "client",
       "useWhen": "Interrupt the page for one focused task.",
-      "description": "A native modal that is open while rendered. It traps focus, calls onClose on Escape and returns focus to the element that opened it. Set returnFocusRef when that element will be disabled or removed. isBusy ignores Escape and holds focus until the work finishes. Put actions in footer, safest first.",
+      "description": "A native modal that is open while rendered. It traps focus, calls onClose on Escape and returns focus to the element that opened it. Set returnFocusRef when that element will be disabled or removed. The first control gets focus on opening, or the one in initialFocusRef. isBusy ignores Escape and holds focus until the work finishes. Put actions in footer, safest first.",
       "example": "<Dialog title=\"Invite member\" description=\"They get access once they accept.\" onClose={()=>{}} footer={<Button tone=\"primary\">Send invite</Button>}><Field label=\"Email\"><TextInput type=\"email\" /></Field></Dialog>",
       "required": [
         "title",
@@ -485,7 +485,8 @@
         "footer": "ReactNode",
         "isBusy": "boolean",
         "onClose": "() → void",
-        "returnFocusRef": "RefObject<HTMLElement>"
+        "returnFocusRef": "RefObject<HTMLElement>",
+        "initialFocusRef": "RefObject<HTMLElement>"
       }
     },
     {
@@ -495,7 +496,7 @@
       "category": "Console",
       "boundary": "client",
       "useWhen": "Confirm an action before it runs.",
-      "description": "Name the action in confirmLabel. Defaults to cancelLabel=\"Cancel\" and tone=\"primary\". It stays open and busy while onConfirm is pending, and shows errorMessage if it rejects. Stop rendering it once onConfirm resolves. To confirm deletion of a named resource, use DeleteDialog.",
+      "description": "Name the action in confirmLabel. Defaults to cancelLabel=\"Cancel\" and tone=\"primary\". It stays open and busy while onConfirm is pending, and shows errorMessage if it rejects. errorMessage can be a function of the rejection. Set submitOnEnter to confirm with Enter in a field, unless the children contain a form. Stop rendering it once onConfirm resolves. To confirm deletion of a named resource, use DeleteDialog.",
       "example": "<ConfirmDialog title=\"Restart worker-2?\" description=\"Running jobs are retried.\" confirmLabel=\"Restart worker\" onConfirm={async()=>{}} onCancel={()=>{}} />",
       "required": [
         "title",
@@ -513,10 +514,12 @@
           "danger"
         ],
         "confirmDisabled": "boolean",
-        "errorMessage": "ReactNode",
+        "submitOnEnter": "boolean",
+        "errorMessage": "ReactNode | (error: unknown) → ReactNode",
         "onConfirm": "() → void | Promise<void>",
         "onCancel": "() → void",
         "returnFocusRef": "RefObject<HTMLElement>",
+        "initialFocusRef": "RefObject<HTMLElement>",
         "children": "ReactNode",
         "messages": "MessageOverrides<\"ConfirmDialog\">"
       }
@@ -1786,7 +1789,7 @@
       "category": "Lifecycle",
       "boundary": "client",
       "useWhen": "Review configuration changes before deploying.",
-      "description": "Keys are sorted and sensitive names are masked on both sides before comparing and copying, so a change to a masked value is not shown. Pass stable object references to avoid recomputing.",
+      "description": "Keys are sorted and sensitive names are masked on both sides before comparing and copying, so a change to a masked value is not shown. A changed line shows its old and new version side by side, with the changed part marked. Below 560px it shows them inline. Pass stable object references to avoid recomputing.",
       "example": "<DiffViewer before={{replicas:1}} after={{replicas:2}} />",
       "required": [
         "before",
@@ -1806,7 +1809,7 @@
       "category": "Lifecycle",
       "boundary": "client",
       "useWhen": "Explain the impact of a plan before applying it.",
-      "description": "Apply stays disabled until the current plan is reviewed. A new revision discards the plan and aborts the preview. The server must reject stale plan IDs.",
+      "description": "Apply stays disabled until the current plan is reviewed. A summary counts the changes by action, with downtime and cost apart. A new revision discards the plan and aborts the preview. The server must reject stale plan IDs.",
       "example": "<ChangePreview revision=\"r2\" preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} apply={async(planId,revision)=>console.log(planId,revision)} />",
       "required": [
         "revision",
@@ -1829,7 +1832,7 @@
       "category": "Lifecycle",
       "boundary": "client",
       "useWhen": "Inspect a rollout and choose a recovery revision.",
-      "description": "Compares the current and chosen revision, then requires a reviewed rollback plan. The host supplies stage progress and operation links.",
+      "description": "Shows the current revision, the stages and the recovery as three sections. A stage with failure text is marked with it and its operation link. Compares the current and chosen revision, then requires a reviewed rollback plan. The host supplies stage progress and operation links.",
       "example": "<DeploymentManager current={{id:\"r2\",config:{replicas:2}}} versions={[{id:\"r1\",config:{replicas:1}}]} stages={[]} preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} rollback={async(from,to,planId)=>console.log(from,to,planId)} />",
       "required": [
         "current",
@@ -1855,7 +1858,7 @@
       "category": "Lifecycle",
       "boundary": "client",
       "useWhen": "Confirm a destructive action.",
-      "description": "Modal that lists dependencies and, at high severity, requires typing the resource name. Render it only while confirming. The host closes it after onDelete resolves and authorizes the deletion.",
+      "description": "Modal that lists the resources that depend on this one and, at high severity, requires typing its name. Enter confirms once the name matches. When onDelete rejects with an Error, people see its message, so make it one they can act on. Render the dialog only while confirming. The host closes it after onDelete resolves and authorizes the deletion.",
       "example": "<DeleteDialog resource=\"api\" dependencies={[\"worker\"]} onDelete={async()=>{}} onCancel={()=>{}} />",
       "required": [
         "resource",
@@ -1881,7 +1884,7 @@
       "category": "Lifecycle",
       "boundary": "client",
       "useWhen": "Offer save, discard or cancel when leaving edits.",
-      "description": "Set pending when the host router intercepts a navigation. Browser unload is warned while dirty; in-app routing must be intercepted by the host.",
+      "description": "Set pending when the host router intercepts a navigation. Cancel has the focus on opening, and Discard is apart from it. Browser unload is warned while dirty; in-app routing must be intercepted by the host.",
       "example": "<UnsavedChangesGuard dirty pending={false} onSave={async()=>{}} onLeave={choice=>console.log(choice)} onCancel={()=>{}} />",
       "required": [
         "dirty",
@@ -2159,7 +2162,7 @@
       "category": "Identity",
       "boundary": "client",
       "useWhen": "Review a change request and record a decision.",
-      "description": "Server callbacks must authorize decisions and check the revision. Supply sanitized change details, decision history and refresh when required.",
+      "description": "Shows the approval progress, the changes and the decisions as a timeline. Server callbacks must authorize decisions and check the revision. Supply sanitized change details, decision history and refresh when required.",
       "example": "<ApprovalPanel request={{id:\"req\",revision:\"r1\",title:\"Network change\",status:\"pending\",reviewers:[],requiredApprovals:1,history:[]}} onDecide={async()=>{throw Error()}} />",
       "props": {
         "request": "ApprovalRequest",

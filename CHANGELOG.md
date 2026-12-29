@@ -4,6 +4,30 @@
 
 ## Unreleased
 
+Props and callbacks from 0.9.0 keep working. Some English text and accessible names changed, see below.
+
+### Added
+
+- **Dialog** accepts `initialFocusRef` for the control that gets the focus on opening. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **ConfirmDialog** accepts `submitOnEnter`, so that Enter in a field confirms, and `errorMessage` can be a function of the error. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+
+### Changed
+
+- **DeleteDialog** says how many resources depend on the one to delete and lists them in a bordered, scrolling list. The name to type is in monospace and can be copied, and Enter confirms once it matches. The confirm button is named "Delete api" instead of "Delete resource". When `onDelete` rejects with an Error, the dialog shows its message, so make it one that people can act on. A failed `reauthenticate` has its own message. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **UnsavedChangesGuard** has Discard apart from the safe actions. The focus starts on Cancel. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **ChangePreview** shows one summary in place of four boxes, aligns the changed resources in columns, and keeps the review checkbox beside the button that applies. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **DeploymentManager** has three sections, for the current revision, the stages and the recovery. A failed stage is marked in its row, with its operation link. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **DiffViewer** shows the old and new version of a line side by side and marks the part that changed. It counts them as one change. Below 560px it shows them inline. The previous and next buttons are icons with the same names. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **ApprovalPanel** shows the approval progress, the decisions as a timeline, and why Approve and Reject are not available without a reason. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **Dialogs** have a larger title, and a stronger backdrop, border and shadow in the dark theme. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **Progress bars** in these components use the colors of the theme instead of those of the browser. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **Timestamps** in ApprovalPanel, AuditLogExplorer, ApiKeyManager and SecretManager are formatted in UTC when LocaleProvider sets no `timeZone`. They were shown as the ISO text, which is now in the title. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **New message keys** to translate are in ChangePreview, DeploymentManager, DeleteDialog and ApprovalPanel. The `description` of DeleteDialog also receives `{resource}`. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+
+### Accessibility corrections
+
+- **ChangePreview and ApprovalPanel** keep the focus when the button in use is disabled or removed after a failed or finished request. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+
 ## 0.9.0
 
 2026-12-29 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.9.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/8)

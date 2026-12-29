@@ -3,6 +3,7 @@ import {
   useState,
   useRef,
   useEffect,
+  useId,
   useLayoutEffect,
   type ReactNode,
 } from "react";
@@ -11,8 +12,10 @@ import { formatNumber } from "./format-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
+import { CopyButton } from "./copy-button.js";
 import { ConfirmDialog, Dialog } from "./dialog.js";
-import { Field, TextInput } from "./forms.js";
+import { keepFocus } from "./focus.js";
+import { Checkbox, Field, Select, TextInput } from "./forms.js";
 import { DiffViewer } from "./configuration.js";
 import { summarizePlan, type ChangePlan } from "./lifecycle-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
@@ -25,6 +28,12 @@ export type ChangePreviewProps = RootProps & {
   messages?: MessageOverrides<"ChangePreview">;
 };
 const planActions = ["create", "replace", "update", "delete"] as const;
+const actionTones = {
+  create: "success",
+  replace: "warning",
+  update: "info",
+  delete: "danger",
+} as const;
 /** Plans may use units that are not ISO currencies, such as credits. */
 function formatDelta(plan: ChangePlan, locale?: string) {
   const { monthlyDelta: value, currency } = plan;
@@ -68,6 +77,8 @@ function Plan({
     [stage, setStage] = useState<"idle" | "preview" | "apply" | "done">("idle"),
     [error, setError] = useState<"" | "applyFailed" | "previewFailed">("");
   const pending = useRef<AbortController | null>(null);
+  const root = useRef<HTMLDivElement>(null),
+    previewButton = useRef<HTMLButtonElement>(null);
   useEffect(() => () => pending.current?.abort(), []);
   const busy = stage === "apply" || stage === "preview";
   const counts = plan && summarizePlan(plan);
@@ -108,67 +119,86 @@ function Plan({
       pending.current = null;
     }
   }
+  const start = (commit: boolean) =>
+    keepFocus(
+      root.current,
+      () => run(commit),
+      () => previewButton.current,
+    );
   return (
-    <div {...rootAttributes(host, "change-preview", "nf-box nf-stack nf-life")}>
-      <div className="nf-row">
+    <div
+      {...rootAttributes(host, "change-preview", "nf-box nf-stack nf-life")}
+      ref={root}
+    >
+      <div className="nf-section-head">
         <strong>{t("title")}</strong>
         <code>{label}</code>
-        <Button disabled={busy || stage === "done"} onClick={() => run(false)}>
+        <span className="nf-spacer" />
+        <Button
+          ref={previewButton}
+          size="small"
+          isLoading={stage === "preview"}
+          disabled={busy || stage === "done"}
+          onClick={() => start(false)}
+        >
           {t(stage === "preview" ? "checking" : plan ? "refresh" : "preview")}
         </Button>
       </div>
       {error && <span role="alert">{t(error)}</span>}
       {plan && counts && (
         <>
-          <div className="nf-counts">
-            {planActions.map((action) => (
-              <div key={action}>
-                <strong>{number(counts[action])}</strong>
-                {t(action)}
-              </div>
-            ))}
-          </div>
-          <div>
-            {t("downtime", { minutes: plan.downtimeMinutes })} ·{" "}
-            {t("monthlyChange", { amount: formatDelta(plan, locale) })}
-          </div>
-          {plan.changes.map((c, i) => (
-            <div key={i} className="nf-row">
-              <StatusIndicator
-                status={
-                  c.action === "delete"
-                    ? "danger"
-                    : c.action === "replace"
-                      ? "warning"
-                      : "info"
-                }
-              >
-                {t(c.action)}
-              </StatusIndicator>
-              <code>{c.resource}</code>
+          <div className="nf-plan-summary">
+            <ul className="nf-facts" aria-label={t("summary")}>
+              {planActions.map((action) => (
+                <li key={action} data-zero={!counts[action] || undefined}>
+                  {t(action)} <strong>{number(counts[action])}</strong>
+                </li>
+              ))}
+            </ul>
+            <div className="nf-facts">
+              <span>{t("downtime", { minutes: plan.downtimeMinutes })}</span>
+              <span>
+                {t("monthlyChange", { amount: formatDelta(plan, locale) })}
+              </span>
             </div>
-          ))}
-          {stage !== "done" && (
-            <label>
-              <input
-                type="checkbox"
-                checked={reviewed}
-                disabled={busy}
-                onChange={(e) => setReviewed(e.target.checked)}
-              />{" "}
-              {t("reviewed")}
-            </label>
+          </div>
+          {plan.changes.length ? (
+            <ul
+              className="nf-plan-changes"
+              aria-label={t("changes")}
+              tabIndex={0}
+            >
+              {plan.changes.map((c, i) => (
+                <li key={i}>
+                  <StatusIndicator status={actionTones[c.action] ?? "neutral"}>
+                    {t(c.action)}
+                  </StatusIndicator>
+                  <code>{c.resource}</code>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span className="nf-supporting">{t("noChanges")}</span>
           )}
         </>
       )}
       {stage === "done" ? (
         <strong role="status">{t("applied")}</strong>
       ) : (
-        <div>
+        <div className="nf-dialog-footer">
+          {!!plan?.changes.length && (
+            <Checkbox
+              label={t("reviewed")}
+              checked={reviewed}
+              disabled={busy}
+              onChange={(e) => setReviewed(e.target.checked)}
+            />
+          )}
           <Button
             tone="primary"
+            isLoading={stage === "apply"}
             disabled={!reviewed || !plan?.changes.length || busy}
-            onClick={() => run(true)}
+            onClick={() => start(true)}
           >
             {stage === "apply" ? t("applying") : (actionLabel ?? t("apply"))}
           </Button>
@@ -213,72 +243,109 @@ export function DeploymentManager({
     english.DeploymentManager,
     messages,
   );
+  const id = useId();
   const [target, setTarget] = useState(""),
     [complete, setComplete] = useState(""),
     [busy, setBusy] = useState(false);
   const chosen = versions.find((v) => v.id === target && v.id !== current.id);
+  const others = versions.filter((v) => v.id !== current.id);
   return (
     <div
-      {...rootAttributes(host, "deployment-manager", "nf-box nf-stack nf-life")}
-    >
-      <strong>{t("current", { revision: current.id })}</strong>
-      {stages.map((s) => (
-        <div className="nf-row" key={s.id}>
-          <span>{s.label}</span>
-          <progress aria-label={s.label} max={100} value={s.progress} />
-          {number(s.progress)}%
-          {s.failure && <span role="alert">{s.failure}</span>}
-          {s.operation && <a href={s.operation.href}>{s.operation.label}</a>}
-        </div>
-      ))}
-      <label>
-        {t("recovery")}{" "}
-        <select
-          value={target}
-          disabled={busy}
-          onChange={(e) => {
-            setTarget(e.target.value);
-            setComplete("");
-          }}
-        >
-          <option value="">{t("choose")}</option>
-          {versions
-            .filter((v) => v.id !== current.id)
-            .map((v) => (
-              <option key={v.id}>{v.id}</option>
-            ))}
-        </select>
-      </label>
-      {complete ? (
-        <div role="status">{t("accepted", { revision: complete })}</div>
-      ) : target && !chosen ? (
-        <div role="alert">{t("stale")}</div>
-      ) : (
-        chosen && (
-          <>
-            <DiffViewer
-              before={current.config}
-              after={chosen.config}
-              mask={mask}
-            />
-            <ChangePreview
-              revision={JSON.stringify([current.id, chosen.id])}
-              actionLabel={t("rollBack")}
-              label={current.id + " → " + chosen.id}
-              preview={(_, signal) => preview(current.id, chosen.id, signal)}
-              apply={async (id) => {
-                setBusy(true);
-                try {
-                  await rollback(current.id, chosen.id, id);
-                  setComplete(chosen.id);
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            />
-          </>
-        )
+      {...rootAttributes(
+        host,
+        "deployment-manager",
+        "nf-box nf-life nf-flat nf-sections",
       )}
+    >
+      <div className="nf-section">
+        <strong>{t("current", { revision: current.id })}</strong>
+      </div>
+      <div className="nf-section" role="group" aria-labelledby={id + "-stages"}>
+        <strong id={id + "-stages"}>{t("stages")}</strong>
+        {stages.length ? (
+          <ul className="nf-stages">
+            {stages.map((s) => (
+              <li key={s.id} data-failed={!!s.failure || undefined}>
+                <span>{s.label}</span>
+                <progress aria-label={s.label} max={100} value={s.progress} />
+                <span>{number(s.progress)}%</span>
+                {(s.failure || s.operation) && (
+                  <div className="nf-row">
+                    {s.failure && (
+                      <span role="alert">
+                        <StatusIndicator status="danger">
+                          {s.failure}
+                        </StatusIndicator>
+                      </span>
+                    )}
+                    {s.operation && (
+                      <a href={s.operation.href}>{s.operation.label}</a>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="nf-supporting">{t("noStages")}</span>
+        )}
+      </div>
+      <div
+        className="nf-section"
+        role="group"
+        aria-labelledby={id + "-recovery"}
+      >
+        <strong id={id + "-recovery"}>{t("recoverySection")}</strong>
+        {others.length || target ? (
+          <Field label={t("recovery")} className="nf-recovery">
+            <Select
+              value={target}
+              disabled={busy}
+              onChange={(e) => {
+                setTarget(e.target.value);
+                setComplete("");
+              }}
+            >
+              <option value="">{t("choose")}</option>
+              {others.map((v) => (
+                <option key={v.id}>{v.id}</option>
+              ))}
+            </Select>
+          </Field>
+        ) : (
+          <span className="nf-supporting">{t("noVersions")}</span>
+        )}
+        {complete ? (
+          <div role="status">{t("accepted", { revision: complete })}</div>
+        ) : target && !chosen ? (
+          <div role="alert">{t("stale")}</div>
+        ) : (
+          chosen && (
+            <>
+              <DiffViewer
+                before={current.config}
+                after={chosen.config}
+                mask={mask}
+              />
+              <ChangePreview
+                revision={JSON.stringify([current.id, chosen.id])}
+                actionLabel={t("rollBack")}
+                label={current.id + " → " + chosen.id}
+                preview={(_, signal) => preview(current.id, chosen.id, signal)}
+                apply={async (id) => {
+                  setBusy(true);
+                  try {
+                    await rollback(current.id, chosen.id, id);
+                    setComplete(chosen.id);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            </>
+          )
+        )}
+      </div>
     </div>
   );
 }
@@ -290,6 +357,7 @@ export type DeleteDialogProps = RootProps & {
   reason?: { required?: boolean };
   /** Return true after the host completes reauthentication. */
   reauthenticate?: () => Promise<boolean>;
+  /** Reject with an Error to show its message as the reason of the failure. */
   onDelete: (reason?: string) => Promise<void>;
   onCancel: () => void;
   messages?: MessageOverrides<"DeleteDialog">;
@@ -302,6 +370,16 @@ export function DeleteDialog(props: DeleteDialogProps) {
     />
   );
 }
+/** Text with the resource name in monospace, wherever the message puts it. */
+function withName(text: string, mark: string, resource: string) {
+  return text
+    .split(mark)
+    .flatMap((part, i) =>
+      i ? [<code key={i}>{resource}</code>, part] : [part],
+    );
+}
+const nameMark = "\u0000";
+class NotVerified extends Error {}
 function DeleteConfirmation({
   resource,
   dependencies,
@@ -316,41 +394,81 @@ function DeleteConfirmation({
   const { t } = useCopy("DeleteDialog", english.DeleteDialog, messages);
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const firstField = useRef<HTMLInputElement>(null);
   const matches = severity === "standard" || (!!resource && name === resource);
   const canDelete = matches && (!reason?.required || !!note.trim());
   async function confirm() {
-    if (!canDelete || (reauthenticate && !(await reauthenticate()))) throw new Error();
-    if (reason) await onDelete(note.trim() || undefined);
-    else await onDelete();
+    setBusy(true);
+    try {
+      if (reauthenticate && !(await reauthenticate())) throw new NotVerified();
+      if (reason) await onDelete(note.trim() || undefined);
+      else await onDelete();
+    } finally {
+      setBusy(false);
+    }
+  }
+  function explain(error: unknown) {
+    if (error instanceof NotVerified) return t("notVerified");
+    return error instanceof Error && error.message
+      ? t("failedReason", { reason: error.message })
+      : t("failed");
   }
   return (
     <ConfirmDialog
       {...rootAttributes(host, "dialog")}
       title={t("title", { resource })}
-      description={t("description", { count: dependencies.length })}
+      description={
+        dependencies.length
+          ? t("description", { count: dependencies.length, resource })
+          : t("noDependents")
+      }
       tone="danger"
-      confirmLabel={t("confirm")}
+      confirmLabel={t("confirm", { resource })}
       confirmDisabled={!canDelete}
-      errorMessage={t("failed")}
+      submitOnEnter
+      errorMessage={explain}
+      initialFocusRef={firstField}
       onConfirm={confirm}
       onCancel={onCancel}
     >
       {!!dependencies.length && (
-        <ul>
+        <ul className="nf-dependents" aria-label={t("dependents")} tabIndex={0}>
           {dependencies.map((dep, i) => (
             <li key={i}>{dep}</li>
           ))}
         </ul>
       )}
       {reason && (
-        <Field label={t("reason")} required={reason.required}>
-          <TextInput value={note} onChange={(event) => setNote(event.target.value)} />
+        <Field label={t("reason")} required={reason.required} disabled={busy}>
+          <TextInput
+            ref={firstField}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
         </Field>
       )}
       {severity === "high" && (
-        <Field label={t("typeName", { resource })}>
+        <Field
+          label={withName(
+            t("typeName", { resource: nameMark }),
+            nameMark,
+            resource,
+          )}
+          disabled={busy}
+        >
+          <CopyButton
+            iconOnly
+            size="small"
+            className="nf-field-action"
+            text={resource}
+            label={t("copyName")}
+          />
           <TextInput
+            ref={reason ? undefined : firstField}
             autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -384,6 +502,7 @@ export function UnsavedChangesGuard({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(false);
   const handled = useRef(false);
+  const stay = useRef<HTMLButtonElement>(null);
   const activeSave = useRef<symbol | null>(null);
   useLayoutEffect(
     () => () => {
@@ -441,13 +560,18 @@ export function UnsavedChangesGuard({
       description={t("description")}
       isBusy={busy}
       onClose={onCancel}
+      initialFocusRef={stay}
       footer={
         <>
-          <Button disabled={busy} onClick={onCancel}>
-            {t("cancel")}
-          </Button>
-          <Button disabled={busy} onClick={() => onLeave("discard")}>
+          <Button
+            className="nf-discard"
+            disabled={busy}
+            onClick={() => onLeave("discard")}
+          >
             {t("discard")}
+          </Button>
+          <Button ref={stay} disabled={busy} onClick={onCancel}>
+            {t("cancel")}
           </Button>
           <Button isLoading={busy} tone="primary" onClick={save}>
             {t("save")}
