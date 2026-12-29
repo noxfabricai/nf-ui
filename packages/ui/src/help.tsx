@@ -24,6 +24,7 @@ import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { safeHref } from "./models.js";
 import { Button, Skeleton } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 export type {
   HelpExample,
   HelpSection,
@@ -31,7 +32,7 @@ export type {
   HelpTopic,
 } from "./help-models.js";
 
-export type HelpPanelProps = {
+export type HelpPanelProps = RootProps & {
   /** The page that the help is about. It stays mounted and usable. */
   children: ReactNode;
   open: boolean;
@@ -103,6 +104,7 @@ export function HelpPanel({
   title,
   headingLevel = 2,
   messages,
+  ...host
 }: HelpPanelProps) {
   const { t } = useCopy("HelpPanel", english.HelpPanel, messages);
   const id = useId();
@@ -237,7 +239,10 @@ export function HelpPanel({
     (other) => topics.find((item) => item.id === other) ?? [],
   );
   return (
-    <div className="nf-help" data-open={open || undefined}>
+    <div
+      {...rootAttributes(host, "help-panel", "nf-help")}
+      data-open={open || undefined}
+    >
       <div className="nf-help-layout">
         <div ref={page} className="nf-help-page">
           {children}

@@ -162,7 +162,7 @@ test("route tabs are links and in-page tabs are a tab list", () => {
 test("static primitives keep native attributes and hide decoration", () => {
   assert.match(
     render(h(ui.Notice, { role: "alert", id: "n", tone: "danger" }, "Failed")),
-    /^<div role="alert" id="n" class="nf-notice " data-tone="danger">/,
+    /^<div role="alert" id="n" data-nf-part="notice" class="nf-notice " data-tone="danger">/,
   );
   assert.match(
     render(h(ui.EmptyState, { title: "None", illustration: h("svg") })),

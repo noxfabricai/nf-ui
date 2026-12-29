@@ -142,7 +142,12 @@ export function Field({
   const id = controlId ?? generated;
   const isOptional = optional && !required;
   return (
-    <div data-testid={testId} {...rest} className={`nf-field ${className}`}>
+    <div
+      data-testid={testId}
+      {...rest}
+      data-nf-part="field"
+      className={`nf-field ${className}`}
+    >
       <label className="nf-field-label" htmlFor={id} id={id + "-label"}>
         <LabelText
           id={id + "-optional"}
@@ -183,6 +188,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
         {...control}
         ref={ref}
         type={type}
+        data-nf-part="text-input"
         className={`nf-input ${className}`}
       />
     );
@@ -208,6 +214,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         ref={ref}
         rows={rows}
         data-code={code || undefined}
+        data-nf-part="text-area"
         className={`nf-input ${className}`}
       />
     );
@@ -226,6 +233,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {...rest}
         {...control}
         ref={ref}
+        data-nf-part="select"
         className={`nf-input nf-select ${className}`}
       />
     );
@@ -277,12 +285,13 @@ const Toggle = forwardRef<HTMLInputElement, ToggleProps & { kind: string }>(
         ref={ref}
         type="checkbox"
         role={kind === "switch" ? "switch" : rest.role}
+        data-nf-part={kind}
         className={`nf-${kind} ${className}`}
       />
     );
     if (!present(label)) return input;
     return (
-      <div className="nf-choice">
+      <div className="nf-choice" data-nf-part="choice">
         {input}
         <div>
           <label className="nf-choice-label" htmlFor={id}>
@@ -374,6 +383,7 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
           rest["aria-describedby"],
           describe(id, { hint, error }, isOptional),
         )}
+        data-nf-part="radio-group"
         className={`nf-radio-group ${className}`}
       >
         <legend className="nf-field-label" id={id + "-label"}>

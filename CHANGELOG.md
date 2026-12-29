@@ -7,6 +7,7 @@
 ### Added
 
 - **Benchmarks.** The docs show how long the data components take to render and to respond at documented data sizes. `npm run bench` repeats the measurements. [#65](https://github.com/noxfabricai/nf-ui/issues/65)
+- **Root attributes.** Every component with a root element accepts `className`, `style`, `id`, `testId`, ARIA attributes and data attributes, and has a stable `data-nf-part` name. The catalog lists the parts of each component and the two components without a root. `RootProps` is a new type. [#111](https://github.com/noxfabricai/nf-ui/issues/111)
 
 ### Changed
 

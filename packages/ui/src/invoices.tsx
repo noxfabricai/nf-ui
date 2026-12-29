@@ -7,6 +7,7 @@ import { DescriptionList, EmptyState, Notice, Panel } from "./layout.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, Metric } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import { formatValue } from "./value-format.js";
 
 export type InvoiceLine = {
@@ -25,7 +26,7 @@ export type Invoice = {
   lines: readonly InvoiceLine[];
   documentAvailable?: boolean;
 };
-export type InvoiceExplorerProps = {
+export type InvoiceExplorerProps = RootProps & {
   invoices: readonly Invoice[];
   periods: readonly { id: string; label: string }[];
   /** Authorize again before returning or downloading the document. */
@@ -38,13 +39,14 @@ export function InvoiceExplorer({
   periods,
   onDownload,
   messages,
+  ...host
 }: InvoiceExplorerProps) {
   const { t, locale } = useCopy("InvoiceExplorer", english.InvoiceExplorer, messages);
   const [period, setPeriod] = useState("");
   const selected = periods.find(({ id }) => id === period)?.id ?? "";
   const visible = selected ? invoices.filter((invoice) => invoice.period === selected) : invoices;
   return (
-    <Panel title={t("title")}>
+    <Panel {...rootAttributes(host, "panel")} title={t("title")}>
       <div className="nf-stack">
         <Field label={t("period")}>
           <Select value={selected} onChange={(event) => setPeriod(event.target.value)}>

@@ -10,6 +10,7 @@ import {
 } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
 import { JSONInspector, type JSONInspectorProps } from "./payload.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
 export type TimelineEvent = {
   id: string;
@@ -19,7 +20,7 @@ export type TimelineEvent = {
   payload: unknown;
   status?: StatusIndicatorProps["status"];
 };
-export type EventTimelineProps = {
+export type EventTimelineProps = RootProps & {
   events: TimelineEvent[];
   selected?: string;
   onSelect?: (event: TimelineEvent) => void;
@@ -62,6 +63,7 @@ export function EventTimeline({
   groupBy,
   eventDetail,
   messages,
+  ...host
 }: EventTimelineProps) {
   const { t } = useCopy("EventTimeline", english.EventTimeline, messages);
   const { timeZone = "UTC" } = useLocale();
@@ -77,7 +79,7 @@ export function EventTimeline({
   }
   const active = ordered.find((e) => e.id === id) ?? ordered[0];
   return (
-    <div className="nf-stack nf-events">
+    <div {...rootAttributes(host, "event-timeline", "nf-stack nf-events")}>
       {!active && t("empty")}
       {[...groups].map(([key, items]) => (
         <div key={key}>
@@ -131,7 +133,7 @@ export type DeliveryMessage = {
   suppressed?: boolean;
 };
 export type MessageTab = "Overview" | "Payload" | "Headers" | "Webhooks";
-export type MessageInspectorProps = {
+export type MessageInspectorProps = RootProps & {
   message: DeliveryMessage;
   events: TimelineEvent[];
   attempts: WebhookAttempt[];
@@ -170,6 +172,7 @@ function Delivery({
   urlKey,
   redact,
   messages,
+  ...host
 }: MessageInspectorProps) {
   const { t } = useCopy("MessageInspector", english.MessageInspector, messages);
   const [id, choose] = useEventSelection(urlKey, selected);
@@ -281,7 +284,13 @@ function Delivery({
     </div>
   );
   return (
-    <div className="nf-box nf-observe nf-inspector">
+    <div
+      {...rootAttributes(
+        host,
+        "message-inspector",
+        "nf-box nf-observe nf-inspector",
+      )}
+    >
       <div className="nf-columns">
         <div className="nf-stack">
           <strong>{t("timeline")}</strong>

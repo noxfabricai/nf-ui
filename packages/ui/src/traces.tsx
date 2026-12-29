@@ -5,6 +5,7 @@ import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button } from "./primitives.js";
 import { JSONInspector, type JSONInspectorProps } from "./payload.js";
+import { rootAttributes, type RootProps } from "./root.js";
 export type TraceSpan = {
   id: string;
   parentId?: string;
@@ -15,7 +16,7 @@ export type TraceSpan = {
   metadata?: unknown;
   logsHref?: string;
 };
-export type TraceWaterfallProps = {
+export type TraceWaterfallProps = RootProps & {
   spans: TraceSpan[];
   onSelect?: (span: TraceSpan) => void;
   redact?: JSONInspectorProps["redact"];
@@ -54,6 +55,7 @@ export function TraceWaterfall({
   onSelect,
   redact,
   messages,
+  ...host
 }: TraceWaterfallProps) {
   const { t } = useCopy("TraceWaterfall", english.TraceWaterfall, messages);
   const [zoom, setZoom] = useState(1),
@@ -66,7 +68,8 @@ export function TraceWaterfall({
         s.durationMs >= 0,
     ),
   );
-  if (!rows.length) return <div>{t("empty")}</div>;
+  if (!rows.length)
+    return <div {...rootAttributes(host, "trace-waterfall")}>{t("empty")}</div>;
   const start = rows.reduce((n, r) => Math.min(n, r.span.start), Infinity),
     end = rows.reduce(
       (n, r) => Math.max(n, r.span.start + r.span.durationMs),
@@ -75,7 +78,9 @@ export function TraceWaterfall({
   const total = end - start,
     active = rows.find((r) => r.span.id === id)?.span ?? rows[0].span;
   return (
-    <div className="nf-box nf-stack nf-observe">
+    <div
+      {...rootAttributes(host, "trace-waterfall", "nf-box nf-stack nf-observe")}
+    >
       <div className="nf-row">
         <strong>
           {t("trace")} · {t("duration", { value: total })}
@@ -159,7 +164,7 @@ export type ServiceNode = {
   failurePercent: number;
   tracesHref: string;
 };
-export type ServiceTopologyProps = {
+export type ServiceTopologyProps = RootProps & {
   services: ServiceNode[];
   edges: { from: string; to: string }[];
   onSelect?: (service: ServiceNode) => void;
@@ -170,12 +175,14 @@ export function ServiceTopology({
   edges,
   onSelect,
   messages,
+  ...host
 }: ServiceTopologyProps) {
   const { t } = useCopy("ServiceTopology", english.ServiceTopology, messages);
   const marker = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [id, setId] = useState("");
   const active = services.find((n) => n.id === id) ?? services[0];
-  if (!active) return <div>{t("empty")}</div>;
+  if (!active)
+    return <div {...rootAttributes(host, "service-topology")}>{t("empty")}</div>;
   const nodes = new Map(services.map((s) => [s.id, s]));
   const links = edges.filter((e) => nodes.has(e.from) && nodes.has(e.to));
   const targets = new Set<string>();
@@ -217,7 +224,13 @@ export function ServiceTopology({
     (id) => nodes.get(id)!.label,
   );
   return (
-    <div className="nf-box nf-stack nf-observe">
+    <div
+      {...rootAttributes(
+        host,
+        "service-topology",
+        "nf-box nf-stack nf-observe",
+      )}
+    >
       <div
         className="nf-overflow"
         tabIndex={0}

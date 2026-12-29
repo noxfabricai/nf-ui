@@ -138,6 +138,14 @@
       "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><CostExplorer currency=\"JPY\" range={{start:Date.UTC(2026,10,1),end:Date.UTC(2026,11,1),zone:\"UTC\"}} entries={[{time:Date.UTC(2026,10,1),amount:9600,dimensions:{service:\"Compute\",region:\"ap-northeast-1\",project:\"Storefront\"}}]} /><UsageMeter label=\"API requests\" used={46500000} limit={50000000} unit=\"requests\" resetPeriod=\"month\" /><BudgetManager currency=\"EUR\" limit={1400} actual={1120} projected={1290} period={{start:Date.UTC(2026,10,1),end:Date.UTC(2026,11,1)}} onSave={async () => {}} /><InvoiceExplorer periods={[{id:\"2026-11\",label:\"November 2026\"}]} invoices={[{id:\"INV-2026-11-DE\",period:\"2026-11\",currency:\"EUR\",total:1190,lines:[{id:\"compute\",label:\"Compute\",amount:1000,kind:\"charge\"},{id:\"tax\",label:\"VAT (19%)\",amount:190,kind:\"tax\"}]}]} /></LocaleProvider></Theme>"
     }
   ],
+  "root": {
+    "props": ["className", "style", "testId", "id", "aria-*", "data-*"],
+    "part": "The first name in styling.parts is the root. A component built on Panel, Dialog or Button keeps that name.",
+    "exceptions": {
+      "LocaleProvider": "Renders only its children.",
+      "ShortcutKeys": "Listens for keys and renders nothing."
+    }
+  },
   "components": [
     {
       "name": "Theme",
@@ -181,6 +189,7 @@
     },
     {
       "name": "StatusIndicator",
+      "styling": { "parts": ["status-indicator"] },
       "boundary": "universal",
       "useWhen": "Show a state with a visible text label.",
       "description": "Always include a visible state label. Defaults to marker=\"dot\" and size=\"medium\". Pass icon to replace the dot with a decorative icon, or marker=\"none\" for text alone.",
@@ -210,6 +219,7 @@
     },
     {
       "name": "Metric",
+      "styling": { "parts": ["metric"] },
       "boundary": "universal",
       "useWhen": "Show a formatted value with a label and optional detail.",
       "description": "Format values before rendering. Pass the same formatted string on server and client to avoid a hydration mismatch. isLoading defaults to false and shows a placeholder of the same height. A missing or empty value shows emptyLabel, which defaults to \"No data\".",
@@ -256,6 +266,7 @@
     },
     {
       "name": "LinkButton",
+      "styling": { "parts": ["link-button"] },
       "file": "links",
       "boundary": "universal",
       "useWhen": "Go to a page or download a file from a control that looks like a button.",
@@ -282,6 +293,7 @@
     },
     {
       "name": "CopyButton",
+      "styling": { "parts": ["button"] },
       "boundary": "client",
       "useWhen": "Copy a non-sensitive text value to the clipboard in a secure context.",
       "description": "Requires a secure browser context. label defaults to \"Copy\" and iconOnly to false. Success keeps the button width, and success or failure is announced. With iconOnly, the label stays the accessible name and tooltip, and a separate live region announces the result. Pass icon to replace the built-in one. Supply non-sensitive text.",
@@ -309,6 +321,7 @@
     },
     {
       "name": "Field",
+      "styling": { "parts": ["field"] },
       "file": "forms",
       "category": "Forms",
       "boundary": "client",
@@ -332,6 +345,7 @@
     },
     {
       "name": "TextInput",
+      "styling": { "parts": ["text-input"] },
       "file": "forms",
       "category": "Forms",
       "boundary": "client",
@@ -348,6 +362,7 @@
     },
     {
       "name": "TextArea",
+      "styling": { "parts": ["text-area"] },
       "file": "forms",
       "category": "Forms",
       "boundary": "client",
@@ -365,6 +380,7 @@
     },
     {
       "name": "Select",
+      "styling": { "parts": ["select"] },
       "file": "forms",
       "category": "Forms",
       "boundary": "client",
@@ -381,6 +397,7 @@
     },
     {
       "name": "Checkbox",
+      "styling": { "parts": ["checkbox", "choice"] },
       "file": "forms",
       "category": "Forms",
       "boundary": "client",
@@ -401,6 +418,7 @@
     },
     {
       "name": "RadioGroup",
+      "styling": { "parts": ["radio-group"] },
       "file": "forms",
       "category": "Forms",
       "boundary": "client",
@@ -429,6 +447,7 @@
     },
     {
       "name": "Switch",
+      "styling": { "parts": ["switch", "choice"] },
       "file": "forms",
       "category": "Forms",
       "boundary": "client",
@@ -449,6 +468,7 @@
     },
     {
       "name": "Dialog",
+      "styling": { "parts": ["dialog"] },
       "file": "dialog",
       "category": "Console",
       "boundary": "client",
@@ -470,6 +490,7 @@
     },
     {
       "name": "ConfirmDialog",
+      "styling": { "parts": ["dialog"] },
       "file": "dialog",
       "category": "Console",
       "boundary": "client",
@@ -502,6 +523,7 @@
     },
     {
       "name": "Notice",
+      "styling": { "parts": ["notice"] },
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
@@ -524,6 +546,7 @@
     },
     {
       "name": "EmptyState",
+      "styling": { "parts": ["empty-state"] },
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
@@ -542,6 +565,7 @@
     },
     {
       "name": "Tabs",
+      "styling": { "parts": ["tabs"] },
       "file": "tabs",
       "category": "Console",
       "boundary": "client",
@@ -562,6 +586,7 @@
     },
     {
       "name": "NavTabs",
+      "styling": { "parts": ["nav-tabs"] },
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
@@ -581,6 +606,7 @@
     },
     {
       "name": "Skeleton",
+      "styling": { "parts": ["skeleton"] },
       "file": "primitives",
       "category": "Console",
       "boundary": "universal",
@@ -594,6 +620,7 @@
     },
     {
       "name": "Toast",
+      "styling": { "parts": ["toast"] },
       "file": "toast",
       "category": "Console",
       "boundary": "client",
@@ -648,6 +675,7 @@
     },
     {
       "name": "DescriptionList",
+      "styling": { "parts": ["description-list"] },
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
@@ -663,6 +691,7 @@
     },
     {
       "name": "PageHeader",
+      "styling": { "parts": ["page-header"] },
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
@@ -682,6 +711,7 @@
     },
     {
       "name": "Breadcrumbs",
+      "styling": { "parts": ["breadcrumbs"] },
       "file": "links",
       "category": "Console",
       "boundary": "universal",
@@ -700,6 +730,7 @@
     },
     {
       "name": "Pagination",
+      "styling": { "parts": ["pagination"] },
       "file": "layout",
       "category": "Console",
       "boundary": "universal",
@@ -781,6 +812,7 @@
     },
     {
       "name": "FilterBuilder",
+      "styling": { "parts": ["filter-builder"] },
       "file": "filter",
       "boundary": "client",
       "useWhen": "Build nested AND/OR conditions visually or as a query.",
@@ -800,6 +832,7 @@
     },
     {
       "name": "SavedViews",
+      "styling": { "parts": ["saved-views"] },
       "file": "filter",
       "boundary": "client",
       "useWhen": "Store and restore named collection views.",
@@ -823,6 +856,7 @@
     },
     {
       "name": "SplitPanel",
+      "styling": { "parts": ["split-panel"] },
       "file": "table",
       "boundary": "client",
       "useWhen": "Inspect a selection without leaving its collection.",
@@ -842,6 +876,7 @@
     },
     {
       "name": "ResourceTree",
+      "styling": { "parts": ["resource-tree"] },
       "file": "resources",
       "boundary": "client",
       "useWhen": "Browse a lazy hierarchy using globally unique IDs.",
@@ -864,6 +899,7 @@
     },
     {
       "name": "CommandPalette",
+      "styling": { "parts": ["button", "command-palette"] },
       "file": "resources",
       "boundary": "client",
       "useWhen": "Search grouped actions with Ctrl or Command and a shortcut key.",
@@ -881,6 +917,7 @@
     },
     {
       "name": "ResourcePicker",
+      "styling": { "parts": ["resource-picker"] },
       "file": "resources",
       "boundary": "client",
       "useWhen": "Choose a single resource or a set across paged results.",
@@ -903,6 +940,7 @@
     },
     {
       "name": "ComparisonTable",
+      "styling": { "parts": ["comparison-table"] },
       "file": "table",
       "boundary": "client",
       "useWhen": "Compare resources by field rather than row order.",
@@ -920,6 +958,7 @@
     },
     {
       "name": "BulkActionBar",
+      "styling": { "parts": ["bulk-action-bar"] },
       "file": "workspace",
       "boundary": "client",
       "useWhen": "Confirm a selection or all matching records and follow per-item outcomes.",
@@ -942,6 +981,7 @@
     },
     {
       "name": "ScopeSwitcher",
+      "styling": { "parts": ["scope-switcher"] },
       "file": "workspace",
       "boundary": "client",
       "useWhen": "Switch organizations, projects, environments and regions.",
@@ -963,6 +1003,7 @@
     },
     {
       "name": "Navigation",
+      "styling": { "parts": ["navigation"] },
       "file": "workspace",
       "boundary": "client",
       "useWhen": "Render nested workspace routes, breadcrumbs, pins and recent resources.",
@@ -990,6 +1031,7 @@
     },
     {
       "name": "OperationsCenter",
+      "styling": { "parts": ["operations-center"] },
       "file": "workspace",
       "boundary": "client",
       "useWhen": "Track host-managed jobs across route changes.",
@@ -1009,6 +1051,7 @@
     },
     {
       "name": "ServiceAnnouncements",
+      "styling": { "parts": ["service-announcements"] },
       "file": "announcements",
       "boundary": "client",
       "useWhen": "Show incidents and planned maintenance above the content of a console.",
@@ -1031,6 +1074,7 @@
     },
     {
       "name": "SessionGuard",
+      "styling": { "parts": ["session-guard"] },
       "file": "session",
       "boundary": "client",
       "useWhen": "Warn before a session expires and let people sign in again without losing their work.",
@@ -1088,6 +1132,7 @@
     },
     {
       "name": "NotificationCenter",
+      "styling": { "parts": ["panel", "panel-header"] },
       "file": "notifications",
       "boundary": "client",
       "useWhen": "Review important updates from several services and keep track of what was read.",
@@ -1113,6 +1158,7 @@
     },
     {
       "name": "HelpPanel",
+      "styling": { "parts": ["help-panel"] },
       "file": "help",
       "boundary": "client",
       "useWhen": "Show documentation for the current page beside it, without leaving the page.",
@@ -1168,6 +1214,7 @@
     },
     {
       "name": "ShortcutManager",
+      "styling": { "parts": ["panel", "panel-header"] },
       "file": "shortcuts",
       "boundary": "client",
       "useWhen": "Show the keyboard shortcuts of your console by scope, and let people change them.",
@@ -1194,6 +1241,7 @@
     },
     {
       "name": "TimeRangePicker",
+      "styling": { "parts": ["time-range-picker"] },
       "file": "time-range",
       "category": "Observability",
       "boundary": "client",
@@ -1215,6 +1263,7 @@
     },
     {
       "name": "ChartPanel",
+      "styling": { "parts": ["chart-panel"] },
       "file": "metrics",
       "category": "Observability",
       "boundary": "client",
@@ -1266,6 +1315,7 @@
     },
     {
       "name": "MetricsExplorer",
+      "styling": { "parts": ["metrics-explorer"] },
       "file": "metrics",
       "category": "Observability",
       "boundary": "client",
@@ -1317,6 +1367,7 @@
     },
     {
       "name": "LiveLogViewer",
+      "styling": { "parts": ["live-log-viewer"] },
       "file": "payload",
       "category": "Observability",
       "boundary": "client",
@@ -1335,6 +1386,7 @@
     },
     {
       "name": "TraceWaterfall",
+      "styling": { "parts": ["trace-waterfall"] },
       "file": "traces",
       "category": "Observability",
       "boundary": "client",
@@ -1353,6 +1405,7 @@
     },
     {
       "name": "JSONInspector",
+      "styling": { "parts": ["json-inspector"] },
       "file": "payload",
       "category": "Observability",
       "boundary": "client",
@@ -1372,6 +1425,7 @@
     },
     {
       "name": "EventTimeline",
+      "styling": { "parts": ["event-timeline"] },
       "file": "delivery",
       "category": "Observability",
       "boundary": "client",
@@ -1395,6 +1449,7 @@
     },
     {
       "name": "MessageInspector",
+      "styling": { "parts": ["message-inspector"] },
       "file": "delivery",
       "category": "Observability",
       "boundary": "client",
@@ -1424,6 +1479,7 @@
     },
     {
       "name": "AlertRuleEditor",
+      "styling": { "parts": ["alert-rule-editor"] },
       "file": "metrics",
       "category": "Observability",
       "boundary": "client",
@@ -1446,6 +1502,7 @@
     },
     {
       "name": "ServiceTopology",
+      "styling": { "parts": ["service-topology"] },
       "file": "traces",
       "category": "Observability",
       "boundary": "client",
@@ -1465,6 +1522,7 @@
     },
     {
       "name": "UsageMeter",
+      "styling": { "parts": ["usage-meter"] },
       "file": "usage",
       "category": "Billing",
       "boundary": "client",
@@ -1502,6 +1560,7 @@
     },
     {
       "name": "QuotaAlerts",
+      "styling": { "parts": ["quota-alerts"] },
       "file": "usage",
       "category": "Billing",
       "boundary": "client",
@@ -1520,6 +1579,7 @@
     },
     {
       "name": "PricingCalculator",
+      "styling": { "parts": ["panel", "panel-header"] },
       "file": "pricing",
       "category": "Billing",
       "boundary": "client",
@@ -1539,6 +1599,7 @@
     },
     {
       "name": "InvoiceExplorer",
+      "styling": { "parts": ["panel", "panel-header"] },
       "file": "invoices",
       "category": "Billing",
       "boundary": "client",
@@ -1558,6 +1619,7 @@
     },
     {
       "name": "QuotaManager",
+      "styling": { "parts": ["panel", "panel-header"] },
       "file": "quota-manager",
       "category": "Billing",
       "boundary": "client",
@@ -1577,6 +1639,7 @@
     },
     {
       "name": "BudgetManager",
+      "styling": { "parts": ["panel", "panel-header"] },
       "file": "budgets",
       "category": "Billing",
       "boundary": "client",
@@ -1604,6 +1667,7 @@
     },
     {
       "name": "CostExplorer",
+      "styling": { "parts": ["cost-explorer"] },
       "file": "costs",
       "category": "Billing",
       "boundary": "client",
@@ -1650,6 +1714,7 @@
     },
     {
       "name": "ResourceWizard",
+      "styling": { "parts": ["resource-wizard"] },
       "file": "provisioning",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1671,6 +1736,7 @@
     },
     {
       "name": "KeyValueEditor",
+      "styling": { "parts": ["key-value-editor"] },
       "file": "provisioning",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1693,6 +1759,7 @@
     },
     {
       "name": "ConfigurationEditor",
+      "styling": { "parts": ["configuration-editor"] },
       "file": "configuration",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1714,6 +1781,7 @@
     },
     {
       "name": "DiffViewer",
+      "styling": { "parts": ["diff-viewer"] },
       "file": "configuration",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1733,6 +1801,7 @@
     },
     {
       "name": "ChangePreview",
+      "styling": { "parts": ["change-preview"] },
       "file": "changes",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1755,6 +1824,7 @@
     },
     {
       "name": "DeploymentManager",
+      "styling": { "parts": ["deployment-manager"] },
       "file": "changes",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1780,6 +1850,7 @@
     },
     {
       "name": "DeleteDialog",
+      "styling": { "parts": ["dialog"] },
       "file": "changes",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1805,6 +1876,7 @@
     },
     {
       "name": "UnsavedChangesGuard",
+      "styling": { "parts": ["dialog"] },
       "file": "changes",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1829,6 +1901,7 @@
     },
     {
       "name": "DependencyGraph",
+      "styling": { "parts": ["dependency-graph"] },
       "file": "graph",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1848,6 +1921,7 @@
     },
     {
       "name": "RulesEditor",
+      "styling": { "parts": ["rules-editor"] },
       "file": "rules",
       "category": "Lifecycle",
       "boundary": "client",
@@ -1874,6 +1948,7 @@
     },
     {
       "name": "PermissionsMatrix",
+      "styling": { "parts": ["permissions-matrix"] },
       "useWhen": "Compare explicit grants, inherited grants and denies across resource actions.",
       "description": "Supply effective display states from the host. Inherited and unavailable cells are read-only. Alt and arrow keys move between editable cells.",
       "example": "<PermissionsMatrix resources={[{id:\"logs\",label:\"Delivery logs\",permissions:{read:{state:\"inherited\",source:\"Operators\"}}}]} actions={[{id:\"read\",label:\"Read\"}]} />",
@@ -1894,6 +1969,7 @@
     },
     {
       "name": "RoleEditor",
+      "styling": { "parts": ["role-editor"] },
       "useWhen": "Review and save explicit permission changes for one role revision.",
       "description": "Stage single-cell or bulk edits and review the privilege diff before saving. The host must check the revision and permissions when committing changes, then provide a new snapshot.",
       "example": "<RoleEditor roleName=\"Operator\" revision=\"r1\" resources={[{id:\"hooks\",label:\"Webhooks\",permissions:{}}]} actions={[{id:\"write\",label:\"Write\"}]} onSave={async (edits,revision)=>console.log(edits,revision)} />",
@@ -1918,6 +1994,7 @@
     },
     {
       "name": "EffectiveAccessInspector",
+      "styling": { "parts": ["effective-access-inspector"] },
       "useWhen": "Explain a host-supplied authorization decision and its sources.",
       "description": "Show allowed, denied or unknown decisions exactly as provided. Include resource scope, inheritance paths and trusted source links for responsible assignments.",
       "example": "<EffectiveAccessInspector principal=\"Operator\" resource=\"Production\" action=\"Write\" decision=\"denied\" assignments={[{id:\"freeze\",name:\"Change freeze\",scope:\"Production\",effect:\"deny\"}]} />",
@@ -1946,6 +2023,7 @@
     },
     {
       "name": "PolicyEditor",
+      "styling": { "parts": ["policy-editor"] },
       "file": "policy",
       "category": "Identity",
       "boundary": "client",
@@ -1965,6 +2043,7 @@
     },
     {
       "name": "NetworkAllowlistEditor",
+      "styling": { "parts": ["network-allowlist-editor"] },
       "file": "network-audit",
       "category": "Identity",
       "boundary": "client",
@@ -1983,6 +2062,7 @@
     },
     {
       "name": "AuditLogExplorer",
+      "styling": { "parts": ["audit-log-explorer"] },
       "file": "network-audit",
       "category": "Identity",
       "boundary": "client",
@@ -2004,6 +2084,7 @@
     },
     {
       "name": "ScopePicker",
+      "styling": { "parts": ["scope-picker"] },
       "file": "credentials",
       "category": "Identity",
       "boundary": "client",
@@ -2025,6 +2106,7 @@
     },
     {
       "name": "ApiKeyManager",
+      "styling": { "parts": ["api-key-manager"] },
       "file": "credentials",
       "category": "Identity",
       "boundary": "client",
@@ -2052,6 +2134,7 @@
     },
     {
       "name": "SecretManager",
+      "styling": { "parts": ["secret-manager"] },
       "file": "credentials",
       "category": "Identity",
       "boundary": "client",
@@ -2071,6 +2154,7 @@
     },
     {
       "name": "ApprovalPanel",
+      "styling": { "parts": ["approval-panel"] },
       "file": "approvals",
       "category": "Identity",
       "boundary": "client",
@@ -2092,6 +2176,7 @@
     },
     {
       "name": "PageOutline",
+      "styling": { "parts": ["page-outline"] },
       "file": "page-outline",
       "boundary": "client",
       "useWhen": "Navigate desktop headings with a guide that follows heading depth.",

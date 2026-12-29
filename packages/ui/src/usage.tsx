@@ -13,6 +13,7 @@ import { Notice } from "./layout.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, Skeleton, StatusIndicator } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import {
   defaultThresholds,
   summarizeUsage,
@@ -125,6 +126,7 @@ export function UsageMeter({
       aria-labelledby={id + "-label"}
       {...rest}
       aria-busy={isLoading || undefined}
+      data-nf-part="usage-meter"
       className={`nf-usage ${className}`}
       data-status={status}
     >
@@ -228,7 +230,7 @@ export type QuotaAlert = UsageQuota & {
   note?: ReactNode;
   actions?: ReactNode;
 };
-export type QuotaAlertsProps = {
+export type QuotaAlertsProps = RootProps & {
   /** Every quota to watch. Only the ones that need attention are shown. */
   quotas: readonly QuotaAlert[];
   /** Adds a dismiss button. Leave the quota out once your host has saved it. */
@@ -243,6 +245,7 @@ export function QuotaAlerts({
   onDismiss,
   label,
   messages,
+  ...host
 }: QuotaAlertsProps) {
   const { t } = useCopy("QuotaAlerts", english.QuotaAlerts, messages);
   const text = useUsageText();
@@ -300,8 +303,8 @@ export function QuotaAlerts({
       ref={root}
       role="region"
       tabIndex={-1}
-      className="nf-quota-alerts"
       aria-label={label ?? t("label")}
+      {...rootAttributes(host, "quota-alerts", "nf-quota-alerts")}
     >
       <div role="status" className="nf-visually-hidden">
         {news}

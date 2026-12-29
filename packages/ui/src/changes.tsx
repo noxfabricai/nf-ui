@@ -15,7 +15,8 @@ import { ConfirmDialog, Dialog } from "./dialog.js";
 import { Field, TextInput } from "./forms.js";
 import { DiffViewer } from "./configuration.js";
 import { summarizePlan, type ChangePlan } from "./lifecycle-models.js";
-export type ChangePreviewProps = {
+import { rootAttributes, type RootProps } from "./root.js";
+export type ChangePreviewProps = RootProps & {
   revision: string;
   preview: (revision: string, signal: AbortSignal) => Promise<ChangePlan>;
   apply: (planId: string, revision: string) => Promise<void>;
@@ -55,6 +56,7 @@ function Plan({
   actionLabel,
   label = revision,
   messages,
+  ...host
 }: ChangePreviewProps) {
   const { t, locale, number } = useCopy(
     "ChangePreview",
@@ -107,7 +109,7 @@ function Plan({
     }
   }
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div {...rootAttributes(host, "change-preview", "nf-box nf-stack nf-life")}>
       <div className="nf-row">
         <strong>{t("title")}</strong>
         <code>{label}</code>
@@ -183,7 +185,7 @@ export type DeploymentStage = {
   failure?: string;
   operation?: { label: string; href: string };
 };
-export type DeploymentManagerProps = {
+export type DeploymentManagerProps = RootProps & {
   current: Revision;
   versions: Revision[];
   stages: DeploymentStage[];
@@ -204,6 +206,7 @@ export function DeploymentManager({
   preview,
   rollback,
   messages,
+  ...host
 }: DeploymentManagerProps) {
   const { t, number } = useCopy(
     "DeploymentManager",
@@ -215,7 +218,9 @@ export function DeploymentManager({
     [busy, setBusy] = useState(false);
   const chosen = versions.find((v) => v.id === target && v.id !== current.id);
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div
+      {...rootAttributes(host, "deployment-manager", "nf-box nf-stack nf-life")}
+    >
       <strong>{t("current", { revision: current.id })}</strong>
       {stages.map((s) => (
         <div className="nf-row" key={s.id}>
@@ -278,7 +283,7 @@ export function DeploymentManager({
   );
 }
 
-export type DeleteDialogProps = {
+export type DeleteDialogProps = RootProps & {
   resource: string;
   dependencies: string[];
   severity?: "standard" | "high";
@@ -306,6 +311,7 @@ function DeleteConfirmation({
   onDelete,
   onCancel,
   messages,
+  ...host
 }: DeleteDialogProps) {
   const { t } = useCopy("DeleteDialog", english.DeleteDialog, messages);
   const [name, setName] = useState("");
@@ -319,6 +325,7 @@ function DeleteConfirmation({
   }
   return (
     <ConfirmDialog
+      {...rootAttributes(host, "dialog")}
       title={t("title", { resource })}
       description={t("description", { count: dependencies.length })}
       tone="danger"
@@ -352,7 +359,7 @@ function DeleteConfirmation({
     </ConfirmDialog>
   );
 }
-export type UnsavedChangesGuardProps = {
+export type UnsavedChangesGuardProps = RootProps & {
   dirty: boolean;
   pending: boolean;
   onSave: () => Promise<void>;
@@ -367,6 +374,7 @@ export function UnsavedChangesGuard({
   onLeave,
   onCancel,
   messages,
+  ...host
 }: UnsavedChangesGuardProps) {
   const { t } = useCopy(
     "UnsavedChangesGuard",
@@ -428,6 +436,7 @@ export function UnsavedChangesGuard({
   if (!pending || (!dirty && !busy)) return null;
   return (
     <Dialog
+      {...rootAttributes(host, "dialog")}
       title={t("title")}
       description={t("description")}
       isBusy={busy}

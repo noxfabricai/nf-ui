@@ -21,4 +21,12 @@ const themeTokens = catalog.theming.groups;
 const messageImport = catalog.localization.import;
 ```
 
+`styling.parts` lists the stable `data-nf-part` names of a component, with its root
+first. `catalog.root` lists the attributes that every root accepts, and the
+components without a root.
+
+```ts
+getComponent("CostExplorer")?.styling?.parts; // ["cost-explorer"]
+```
+
 [Component reference](https://noxfabricai.github.io/nf-ui/) · [Source](https://github.com/noxfabricai/nf-ui)

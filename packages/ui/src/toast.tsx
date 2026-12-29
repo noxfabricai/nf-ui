@@ -58,6 +58,7 @@ export function Toast({
     <div
       data-testid={testId}
       {...rest}
+      data-nf-part="toast"
       className={`nf-toast ${className}`}
       data-tone={tone}
       data-open={!!message || undefined}

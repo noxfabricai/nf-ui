@@ -14,6 +14,7 @@ import { EmptyState, Notice, Panel } from "./layout.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, Skeleton } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import {
   isNamedKey,
   isReserved,
@@ -102,7 +103,7 @@ export function ShortcutKeys(props: ShortcutKeysProps) {
   return null;
 }
 
-export type ShortcutManagerProps = {
+export type ShortcutManagerProps = RootProps & {
   shortcuts: readonly Shortcut[];
   /** The groups, in the order they are shown. */
   scopes: readonly ShortcutScope[];
@@ -190,6 +191,7 @@ export function ShortcutManager({
   description,
   headingLevel = 2,
   messages,
+  ...rest
 }: ShortcutManagerProps) {
   const { t } = useCopy("ShortcutManager", english.ShortcutManager, messages);
   const id = useId();
@@ -548,9 +550,9 @@ export function ShortcutManager({
     <Panel
       ref={root}
       tabIndex={-1}
-      className="nf-shortcuts"
       aria-label={name}
-      aria-busy={isLoading || pending.length > 0 || undefined}
+      {...rootAttributes(rest, "panel", "nf-shortcuts")}
+      aria-busy={isLoading || pending.length > 0 || rest["aria-busy"]}
       title={name}
       description={description}
       headingLevel={headingLevel}

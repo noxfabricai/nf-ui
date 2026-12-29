@@ -13,8 +13,9 @@ import {
 } from "./governance-models.js";
 import { Pagination } from "./layout.js";
 import { DiffViewer } from "./configuration.js";
+import { rootAttributes, type RootProps } from "./root.js";
 
-export type NetworkAllowlistEditorProps = {
+export type NetworkAllowlistEditorProps = RootProps & {
   networks: string[];
   onConfirm: (networks: string[]) => void | Promise<void>;
   messages?: MessageOverrides<"NetworkAllowlistEditor">;
@@ -23,6 +24,7 @@ export function NetworkAllowlistEditor({
   networks,
   onConfirm,
   messages,
+  ...host
 }: NetworkAllowlistEditorProps) {
   const { t, describe } = useCopy(
     "NetworkAllowlistEditor",
@@ -86,7 +88,13 @@ export function NetworkAllowlistEditor({
   const removed = [...previous].filter((n) => !preview?.networks.includes(n));
   const list = (ranges: string[]) => ranges.join(", ") || t("none");
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div
+      {...rootAttributes(
+        host,
+        "network-allowlist-editor",
+        "nf-box nf-stack nf-life",
+      )}
+    >
       <label>
         {t("ranges")}{" "}
         <textarea
@@ -150,7 +158,7 @@ export type AuditRecord = {
   before?: Record<string, unknown>;
   after?: Record<string, unknown>;
 };
-export type AuditLogExplorerProps = {
+export type AuditLogExplorerProps = RootProps & {
   records: AuditRecord[];
   urlPrefix?: string;
   filterControls?: readonly (keyof AuditFilters)[];
@@ -201,6 +209,7 @@ export function AuditLogExplorer({
   canExport,
   onExport,
   messages,
+  ...host
 }: AuditLogExplorerProps) {
   const { t } = useCopy("AuditLogExplorer", english.AuditLogExplorer, messages);
   const [filters, setFilters] = useState(() => readAuditFilters(""));
@@ -268,7 +277,9 @@ export function AuditLogExplorer({
         });
   const active = shown.find((record) => record.id === open);
   return (
-    <div className="nf-box nf-stack nf-life">
+    <div
+      {...rootAttributes(host, "audit-log-explorer", "nf-box nf-stack nf-life")}
+    >
       <form
         className="nf-row"
         onSubmit={(e) => {

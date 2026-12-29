@@ -17,6 +17,7 @@ import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { safeHref } from "./models.js";
 import { Button } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import {
   sessionPhase,
   type SessionPhase,
@@ -24,7 +25,7 @@ import {
 } from "./session-models.js";
 export type { SessionPhase, SessionState } from "./session-models.js";
 
-export type SessionGuardProps = {
+export type SessionGuardProps = RootProps & {
   session: SessionState;
   /** How long before expiresAt the warning shows, in milliseconds. */
   warnBefore?: number;
@@ -84,6 +85,7 @@ export function SessionGuard({
   account,
   label,
   messages,
+  ...host
 }: SessionGuardProps) {
   const { t } = useCopy("SessionGuard", english.SessionGuard, messages);
   const { locale = "en-US", timeZone = "UTC" } = useLocale();
@@ -342,8 +344,8 @@ export function SessionGuard({
       ref={root}
       role="region"
       tabIndex={-1}
-      className="nf-session"
       aria-label={region}
+      {...rootAttributes(host, "session-guard", "nf-session")}
       onFocus={rememberWork}
     >
       <div role="status" className="nf-visually-hidden">

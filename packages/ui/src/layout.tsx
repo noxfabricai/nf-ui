@@ -33,6 +33,7 @@ export function Notice({
     <div
       data-testid={testId}
       {...rest}
+      data-nf-part="notice"
       className={`nf-notice ${className}`}
       data-tone={tone}
     >
@@ -62,7 +63,12 @@ export function EmptyState({
   ...rest
 }: EmptyStateProps) {
   return (
-    <div data-testid={testId} {...rest} className={`nf-empty ${className}`}>
+    <div
+      data-testid={testId}
+      {...rest}
+      data-nf-part="empty-state"
+      className={`nf-empty ${className}`}
+    >
       {illustration != null && <div aria-hidden="true">{illustration}</div>}
       <strong>{title}</strong>
       {description != null && (
@@ -139,7 +145,12 @@ export function DescriptionList({
   ...rest
 }: DescriptionListProps) {
   return (
-    <dl data-testid={testId} {...rest} className={`nf-review ${className}`}>
+    <dl
+      data-testid={testId}
+      {...rest}
+      data-nf-part="description-list"
+      className={`nf-review ${className}`}
+    >
       {items.map((item, index) => (
         <div key={item.id ?? index}>
           <dt>{item.term}</dt>
@@ -173,6 +184,7 @@ export function PageHeader({
     <div
       data-testid={testId}
       {...rest}
+      data-nf-part="page-header"
       className={`nf-page-header ${className}`}
     >
       <div>
@@ -215,6 +227,7 @@ export function NavTabs({
       data-testid={testId}
       aria-label={label}
       {...rest}
+      data-nf-part="nav-tabs"
       className={`nf-nav-tabs ${className}`}
     >
       <ul className="nf-tab-list">
@@ -347,7 +360,11 @@ export function Pagination({
       </Tag>
     );
   };
-  const shared = { ...rest, className: `nf-pagination ${className}` };
+  const shared = {
+    ...rest,
+    "data-nf-part": "pagination",
+    className: `nf-pagination ${className}`,
+  };
   const contents = (
     <>
       <span aria-live="polite">

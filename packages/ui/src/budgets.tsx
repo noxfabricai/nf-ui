@@ -8,6 +8,7 @@ import { Notice, Panel } from "./layout.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, Metric } from "./primitives.js";
+import { rootAttributes, type RootProps } from "./root.js";
 import { formatValue } from "./value-format.js";
 
 export type BudgetRule = {
@@ -15,7 +16,7 @@ export type BudgetRule = {
   recipients: string[];
   delivery: "immediate" | "daily";
 };
-export type BudgetManagerProps = {
+export type BudgetManagerProps = RootProps & {
   currency: string;
   limit: number;
   actual: number;
@@ -30,6 +31,7 @@ export type BudgetManagerProps = {
 
 export function BudgetManager({
   currency, limit, actual, projected, period, initial, onSave, messages,
+  ...host
 }: BudgetManagerProps) {
   const { t, locale } = useCopy("BudgetManager", english.BudgetManager, messages);
   const { timeZone } = useLocale();
@@ -76,7 +78,11 @@ export function BudgetManager({
     ? t("forecast")
     : t("below");
   return (
-    <Panel title={t("title")} description={periodLabel}>
+    <Panel
+      {...rootAttributes(host, "panel")}
+      title={t("title")}
+      description={periodLabel}
+    >
       <div className="nf-stack">
         <div className="nf-row">
           <Metric label={t("actual")} value={money(actual)} />

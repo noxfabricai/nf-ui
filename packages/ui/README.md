@@ -582,22 +582,59 @@ See [Content Security Policy](https://github.com/noxfabricai/nf-ui/blob/main/doc
 
 ## Styling parts and cascade layers
 
-Theme, Button, Panel and DataTable accept `className`, `style`, `testId`,
-native event handlers, ARIA attributes and data attributes on the root. Theme,
-Button and Panel forward refs to their root `div`, `button` and `section`.
-Use host callbacks for DataTable behavior. Its root and scroll container have no
-public refs.
+Every component accepts `className`, `style`, `id`, `testId`, ARIA attributes and
+data attributes, and puts them on its root element. `testId` sets `data-testid`.
 
-| Component | Stable `data-nf-part` values |
+```tsx
+<BudgetManager
+  {...budget}
+  className="billing-card"
+  testId="team-budget"
+  aria-describedby="budget-note"
+/>
+```
+
+The component keeps its own role, state attributes and handlers. It stays busy
+while it loads, for example, even when you pass `aria-busy`. An `aria-label` of
+yours replaces the default name. The `RootProps` type lists what you can pass.
+
+Two components have no root element. LocaleProvider renders only its children, and
+ShortcutKeys renders nothing.
+
+- **Checkbox and Switch** put these attributes on the input, so that a label or a
+  test finds the control. The box around the input and its label is the `choice`
+  part.
+- **CommandPalette** puts them on the button that opens it.
+- **HelpPanel** puts them on the element around your page and the help.
+
+Components that are one native element, or a thin layer over one, also accept its
+other attributes and event handlers. Theme, Button, Panel, TextInput, TextArea,
+Select, Checkbox, Switch and RadioGroup forward refs.
+
+### Parts
+
+Each root has a stable `data-nf-part` for your CSS. It is the name of the component
+in lower case with hyphens, such as `cost-explorer` for CostExplorer. These
+components differ or have more parts:
+
+| Component | Stable `data-nf-part` values, root first |
 | --- | --- |
-| Theme | `theme` |
-| Button | `button` |
 | Panel | `panel`, `panel-header`, `panel-footer` |
+| BudgetManager, InvoiceExplorer, NotificationCenter, PricingCalculator, QuotaManager, ShortcutManager | `panel`, `panel-header` |
+| ConfirmDialog, DeleteDialog, UnsavedChangesGuard | `dialog` |
+| CopyButton | `button` |
+| CommandPalette | `button`, `command-palette` |
+| Checkbox, Switch | `checkbox` or `switch`, `choice` |
 | DataTable | `data-table`, `data-table-scroll` |
 | DashboardBuilder | `dashboard`, `dashboard-grid` |
 
-Use the part selectors for CSS overrides. The catalog and SDK expose the same
-names in each component's `styling` entry.
+A component built on Panel, Dialog or Button keeps that name, so one rule styles
+all of them. Use `className` to style one of them alone.
+
+The catalog and the SDK list the parts in the `styling` entry of each component,
+and the exceptions under `root`.
+
+### Cascade layers
 
 For a layered app, import `styles.layer.css` in place of `styles.css`. For
 example, declare the following order ahead of your CSS imports so host
