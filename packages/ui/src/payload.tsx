@@ -14,7 +14,7 @@ import { Clock, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
-import { IconButton } from "./editor-parts.js";
+import { IconButton } from "./icon-button.js";
 import { keepFocus } from "./focus.js";
 import { Notice } from "./layout.js";
 import { rootAttributes, type RootProps } from "./root.js";

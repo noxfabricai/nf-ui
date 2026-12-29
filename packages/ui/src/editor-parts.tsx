@@ -7,57 +7,9 @@ import {
   type ComponentPropsWithoutRef,
   type ReactNode,
 } from "react";
-import { Button, type ButtonProps } from "./primitives.js";
+import { Icon } from "./icon-button.js";
+import { Button } from "./primitives.js";
 import { TextArea, TextInput } from "./forms.js";
-
-const icons = {
-  up: "M8 12.5v-9M4 7l4-4 4 4",
-  down: "M8 3.5v9M4 9l4 4 4-4",
-  remove: "m4 4 8 8M12 4l-8 8",
-  show: "M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8ZM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
-  hide: "M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8ZM3 13 13 3",
-  check: "m3.5 8.5 3 3 6-7",
-};
-export function Icon({ name }: { name: keyof typeof icons }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={icons[name]} />
-    </svg>
-  );
-}
-/** A compact button with a tooltip. The label also says what it acts on. */
-export function IconButton({
-  icon,
-  tip,
-  label,
-  ...rest
-}: Omit<ButtonProps, "icon"> & {
-  icon: keyof typeof icons;
-  tip: string;
-  label: string;
-}) {
-  return (
-    <Button
-      size="small"
-      {...rest}
-      aria-label={label}
-      icon={
-        // Here and not on the button, or it is read out after the label.
-        <span className="nf-tip" title={tip}>
-          <Icon name={icon} />
-        </span>
-      }
-    />
-  );
-}
 
 export function Segmented<T extends string>({
   value,

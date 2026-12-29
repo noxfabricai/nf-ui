@@ -66,6 +66,7 @@ export const DataTable = {
   rangeOfMore: "{range} of more than {seen}",
 } as const;
 export const SplitPanel = {
+  title: "Details",
   width: "Detail width",
   close: "Close preview",
 } as const;
@@ -74,6 +75,8 @@ export const ComparisonTable = {
   field: "Field",
   absent: "Absent",
   unknown: "Unknown",
+  different: "Values differ",
+  noDifferences: "No differences",
 } as const;
 
 export const FilterBuilder = /* @__PURE__ */ (() =>
@@ -83,17 +86,29 @@ export const FilterBuilder = /* @__PURE__ */ (() =>
     query: "Query",
     visual: "Visual",
     filterQuery: "Filter query",
+    syntax:
+      "Use : for contains, = for an exact match, and < or > for numbers. Combine conditions with AND, OR and parentheses.",
     apply: "Apply filter",
     clear: "Clear filters",
+    applied: "Applied filters",
+    removeFilter: "Remove filter {filter}",
   }) as const)();
 export const SavedViews = {
   label: "Saved views",
-  newView: "New view",
+  none: "No saved views",
   name: "View name",
   save: "Save view",
-  apply: "Apply view",
+  saved: "{name} saved",
   rename: "Rename",
+  renameView: "Rename {name}",
   remove: "Remove",
+  removeView: "Remove {name}",
+  confirmRemove: "Remove the view {name}?",
+  cancel: "Cancel",
+  /** No longer shown. */
+  newView: "New view",
+  /** No longer shown. */
+  apply: "Apply view",
   loadFailed: "Cannot load saved views. Check storage access.",
   uniqueName: "Enter a unique view name.",
   saveFailed: "Unable to save views. Check storage access.",
@@ -148,6 +163,8 @@ export const BulkActionBar = {
   scope: "Action scope",
   selected: "{count} selected",
   allMatching: "All {count} matching",
+  selectMatching: "Select all {count} matching",
+  selectOnly: "Use only the {count} selected",
   clear: "Clear selection",
 } as const;
 export const ScopeSwitcher = {

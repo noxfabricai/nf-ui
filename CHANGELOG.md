@@ -13,6 +13,8 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **ChartPanel and MetricsExplorer** accept `isLoading`, and have a designed empty state. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **ServiceTopology** marks degraded and unhealthy services, from 1% and 5% failures. Set `health` on a service to decide it yourself. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **ScopePicker** shows a `description` for each scope and lists scopes with the same `group` together. It also shows how many are selected, and selects all of them at once. ApiKeyManager accepts the same scopes. `ScopeChoice` is a new type. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **SplitPanel** accepts `title`, which names the detail pane in its header. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **BulkActionBar** actions accept `destructive`, for actions that delete or stop something. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
 
 ### Changed
 
@@ -45,6 +47,13 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **MessageInspector** has tabs in place of the buttons for Overview, Headers, Payload and Webhooks. Tests that find them by role need `tab` instead of `button`. The arrow keys move between them. The columns line up, and the payload has one frame less. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
 - **Messages** to translate are new in LiveLogViewer, TraceWaterfall, EventTimeline and MessageInspector. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
 - **More new message keys** are in all seven components. `added` and `removed` of NetworkAllowlistEditor now receive a number of ranges in `{ranges}`, and `normalized` receives one range. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **DataTable** has icons for the sort order and for pinning. The pin and the resize handle show when the pointer or the focus is on the header, and always on touch screens. The virtual scrolling button is in the toolbar. Loading without rows shows placeholder rows, and an error or the empty message takes the place of the rows. During a refresh the rows stay in view, with a line above them. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **FilterBuilder** has one control for Query and Visual, a visible label, help with the syntax, and errors under the field. The filters in `query` show as chips, and removing one calls `onApply`. Enter also applies in the visual mode. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **SavedViews** is a button that opens a menu with the views, in place of a select, a field and buttons. It marks the view in use, and asks before it removes one. The name is only checked on saving. Put it in the toolbar of the collection instead of a dialog. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **ComparisonTable** highlights values that differ from most of their row, shows Unknown and Absent as muted, and keeps the header and the first column in view. It says when there are no differences. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **BulkActionBar** shows the number of selected records as text, with a button to select all that match. Clear selection is apart from the actions, and Cancel comes before Confirm. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **SplitPanel** has a handle on the divider, and a header with a title and the close button above the detail. Home and End also resize it. The panes are now side by side from 640px instead of 760px. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **New message keys** to translate are also in FilterBuilder, SavedViews, ComparisonTable, BulkActionBar and SplitPanel. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
 - **New message keys** to translate are in ChangePreview, DeploymentManager, DeleteDialog and ApprovalPanel. The `description` of DeleteDialog also receives `{resource}`. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **Website.** The [home page](https://noxfabricai.github.io/nf-ui/) now shows what the components do, with a walkthrough of a failed webhook. The component reference moved to [`reference.html`](https://noxfabricai.github.io/nf-ui/reference.html), and old links to its sections still work. The packages do not change. [#153](https://github.com/noxfabricai/nf-ui/issues/153)
 
@@ -54,10 +63,12 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **ChangePreview and ApprovalPanel** keep the focus when the button in use is disabled or removed after a failed or finished request. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **AlertRuleEditor** links each error to its field and moves the focus to the first one. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **MessageInspector** exposes its views as tabs. It keeps the focus when a replay starts, is confirmed or canceled, and on Inspect payload. **LiveLogViewer** keeps the focus after Reconnect. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
+- **BulkActionBar** keeps the focus when a step replaces its buttons, and reads out the number of selected records. **FilterBuilder** links its error to the field. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
 
 ### Deprecated
 
 - **Messages.** `invalid` in AlertRuleEditor and `services` in ServiceTopology are no longer shown. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **More messages.** `newView` and `apply` in SavedViews are no longer shown. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
 
 ### Fixed
 

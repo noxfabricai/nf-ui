@@ -35,12 +35,18 @@ const german: Messages = {
     scope: "Umfang der Aktion",
     selected: "{count} ausgewählt",
     allMatching: "Alle {count} Treffer",
+    selectMatching: "Alle {count} Treffer auswählen",
+    selectOnly: "Nur die {count} ausgewählten",
     clear: "Auswahl aufheben",
   },
   FilterBuilder: {
     query: "Abfrage",
     visual: "Visuell",
     filterQuery: "Filterabfrage",
+    syntax:
+      "„:“ steht für „enthält“, „=“ für genaue Treffer, „<“ und „>“ für Zahlen. Bedingungen mit AND, OR und Klammern verbinden.",
+    applied: "Angewendete Filter",
+    removeFilter: "Filter {filter} entfernen",
     apply: "Filter anwenden",
     clear: "Filter löschen",
     unknownField: "Unbekanntes Feld {field} an Position {position}",

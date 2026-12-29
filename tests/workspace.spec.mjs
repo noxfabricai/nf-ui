@@ -21,6 +21,9 @@ test("console selection across pages, keyboard resize, column pin and preview fo
   await link(page, "Next page").click();
   await checks.first().check();
   await expect(page.getByLabel("Action scope")).toContainText("2 selected");
+  await expect(
+    page.getByLabel("Action scope").getByRole("combobox"),
+  ).toHaveCount(0);
   await link(page, "Previous page").click();
   await expect(checks.first()).toBeChecked();
   await button(page, "Pin Subject").click();
@@ -33,6 +36,7 @@ test("console selection across pages, keyboard resize, column pin and preview fo
   const divider = page.getByRole("separator");
   await divider.press("ArrowLeft");
   await expect(divider).toHaveAttribute("aria-valuenow", "436");
+  await expect(page.getByRole("region", { name: "Message" })).toBeVisible();
   await button(page, "Close preview").click();
   await expect(preview).toBeFocused();
   await page.reload();
@@ -50,14 +54,21 @@ test("saved views preserve URL state, user columns and history", async ({
   await page.getByLabel("Subject", { exact: true }).uncheck();
   await page.keyboard.press("Escape");
   await link(page, "Next page").click();
-  await page.getByRole("main").getByText("Save view").click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("View name").fill("Failures");
-  await button(dialog, "Save view").click();
-  await dialog.getByLabel("Saved views").selectOption({ label: "Failures" });
-  await dialog.getByLabel("View name").fill("Service failures");
-  await button(dialog, "Rename").click();
+  const menu = page.locator(".nf-views");
+  const trigger = menu.getByRole("button", { name: /^Saved views/ });
+  await trigger.click();
+  await menu.getByLabel("View name").fill("Failures");
+  await button(menu, "Save view").click();
+  await expect(trigger).toContainText("Failures");
+  await button(menu, "Rename Failures").click();
+  const name = menu.getByLabel("View name");
+  await expect(name).toBeFocused();
+  await name.fill("Service failures");
+  await name.press("Enter");
+  await expect(button(menu, "Service failures")).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await link(page, "Email logs").click();
   await button(page, "Service failures").click();
   await expect(page).toHaveURL(/page=2/);
@@ -66,14 +77,12 @@ test("saved views preserve URL state, user columns and history", async ({
   await expect(page.getByLabel("Search emails")).toHaveValue("");
   await page.goForward();
   await expect(page.getByLabel("Search emails")).toHaveValue("status:Failed");
-  await page.getByRole("main").getByText("Save view").click();
-  await dialog
-    .getByLabel("Saved views")
-    .selectOption({ label: "Service failures" });
-  await button(dialog, "Remove").click();
-  await expect(dialog.getByLabel("Saved views")).not.toContainText(
-    "Service failures",
-  );
+  await trigger.click();
+  await button(menu, "Remove Service failures").click();
+  await expect(button(menu, "Cancel")).toBeFocused();
+  await button(menu, "Remove").click();
+  await expect(menu).toContainText("No saved views");
+  await expect(button(page, "Service failures")).toHaveCount(0);
 });
 test("visual filters round-trip and reject invalid drafts", async ({
   page,
@@ -89,7 +98,35 @@ test("visual filters round-trip and reject invalid drafts", async ({
   await input.fill("count:abc");
   await button(el, "Apply filter").click();
   await expect(el.getByRole("alert")).toContainText("character");
+  await expect(input).toHaveAccessibleDescription(/contains.*character/);
   await expect(el.locator("code")).toContainText("New York");
+});
+test("applied filters are chips that can be removed with the keyboard", async ({
+  page,
+}) => {
+  const el = await docs(page, "FilterBuilder");
+  const input = el.getByLabel("Filter query");
+  await input.fill("region:East AND count>=10 AND (count<90 OR active=true)");
+  await input.press("Enter");
+  const chips = el.getByRole("group", { name: "Applied filters" });
+  await expect(chips.getByRole("button")).toHaveCount(3);
+  const count = button(chips, "Remove filter count >= 10");
+  await count.focus();
+  await page.keyboard.press("Enter");
+  await expect(chips.getByRole("button")).toHaveCount(2);
+  await expect(el.locator("code")).not.toContainText(">=");
+  // The next chip, and the last one after it, take over the focus.
+  await expect(chips.getByRole("button").last()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button(chips, "Remove filter region: East")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(chips).toHaveCount(0);
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  // An OR cannot be split, so it is one filter.
+  await input.fill("region:East OR count<3");
+  await input.press("Enter");
+  await expect(chips.getByRole("button")).toHaveCount(1);
 });
 test("virtualized offsets, fallback, empty and error states", async ({
   page,
@@ -113,7 +150,14 @@ test("virtualized offsets, fallback, empty and error states", async ({
   await button(el, "Error").click();
   await expect(grid.locator("[aria-live]").first()).toContainText("failed");
   await button(el, "Empty").click();
-  await expect(grid.locator("[aria-live]").first()).toHaveText("No records");
+  await expect(grid.locator(".nf-grid-blank")).toHaveText("No records");
+  await expect(grid.locator("[aria-live]").first()).toBeEmpty();
+  await button(el, "First load").click();
+  await expect(grid).toHaveAttribute("aria-busy", "true");
+  await expect(grid.locator(".nf-skeleton").first()).toBeVisible();
+  await expect(grid.locator("[aria-live]").first()).toHaveText(
+    "Loading records…",
+  );
 });
 test("tree keyboard range, picker scoping and comparison", async ({ page }) => {
   const tree = await docs(page, "ResourceTree");
@@ -133,6 +177,10 @@ test("tree keyboard range, picker scoping and comparison", async ({ page }) => {
   await expect(picker.getByRole("alert")).toContainText("East");
   await button(picker, "Remove invalid").click();
   const compare = page.locator("#ComparisonTable");
+  await expect(
+    compare.getByRole("rowheader", { name: "Image Values differ" }),
+  ).toBeVisible();
+  await expect(compare.locator("tr", { hasText: "Image" }).locator("[data-different]")).toHaveText("node:22.9");
   await compare.getByLabel("Differences only").check();
   await expect(compare.locator("tbody")).not.toContainText("Region");
   for (const text of ["Absent", "0", "Unknown"])
@@ -164,11 +212,18 @@ test("bulk retry never replays successes, scope changes and operation controls",
   page,
 }) => {
   const el = await docs(page, "BulkActionBar");
-  await el.getByLabel("Action scope").selectOption("all");
+  await button(el, "Select all 5 matching").click();
+  await expect(el).toContainText("All 5 matching");
+  await button(el, "Delete").click();
+  // The first new button takes the focus, which is the safe one.
+  await expect(button(el, "Cancel")).toBeFocused();
+  await expect(button(el, "Confirm")).toHaveAttribute("data-tone", "danger");
+  await page.keyboard.press("Enter");
   await button(el, "Restart").click();
   await expect(el).toContainText("5 records");
   await button(el, "Confirm").click();
   await expect(el).toContainText("4 succeeded");
+  await expect(button(el, "Retry failed")).toBeFocused();
   await button(el, "Retry failed").click();
   await expect(el).toContainText("1 record?");
   await button(el, "Confirm").click();
@@ -269,7 +324,12 @@ test("adapter exceptions are surfaced without losing unsaved text", async ({
     };
   });
   const el = await docs(page, "SavedViews");
+  await button(el, "Saved views").click();
+  await expect(el.getByRole("alert")).toHaveCount(0);
+  await button(el, "Save view").click();
+  await expect(el.getByRole("alert")).toContainText("unique");
   await el.getByLabel("View name").fill("Draft");
+  await expect(el.getByRole("alert")).toHaveCount(0);
   await button(el, "Save view").click();
   await expect(el.getByRole("alert")).toContainText("Unable to save");
   await expect(el.getByLabel("View name")).toHaveValue("Draft");
@@ -291,4 +351,59 @@ test("retain keyed selection through a refresh and offer keyboard row actions", 
   await expect(
     page.locator("tbody button[data-preview]").first(),
   ).toBeFocused();
+});
+test("comparison headers stay in view and equal rows can all be hidden", async ({
+  page,
+}) => {
+  const el = await docs(page, "ComparisonTable");
+  const scroll = el.locator(".nf-overflow");
+  const corner = el.locator("thead th").first();
+  await scroll.evaluate((node) => {
+    node.style.width = "240px";
+    node.style.maxHeight = "120px";
+  });
+  const before = await corner.boundingBox();
+  await scroll.evaluate((node) => node.scrollTo(80, 60));
+  expect(await scroll.evaluate((node) => [node.scrollLeft, node.scrollTop])).toEqual([80, 60]);
+  expect(await corner.boundingBox()).toEqual(before);
+  // It also covers the cells that scroll below it.
+  const { x, y, width, height } = before;
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x, y).textContent,
+      [x + width / 2, y + height / 2],
+    ),
+  ).toBe("Field");
+});
+test("header controls show with the pointer or the focus", async ({ page }) => {
+  const el = await docs(page, "DataTable");
+  const width = el.getByLabel("Resize Region");
+  await page.mouse.move(0, 0);
+  await expect(width).toHaveCSS("opacity", "0");
+  await el.locator("th", { hasText: "Region" }).hover();
+  await expect(width).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await button(el, "Pin Region").focus();
+  await page.keyboard.press("Tab");
+  await expect(width).toBeFocused();
+  await expect(width).toHaveCSS("opacity", "1");
+});
+test("the divider moves with the pointer and the keyboard", async ({ page }) => {
+  const el = await docs(page, "SplitPanel");
+  const divider = el.getByRole("separator");
+  await divider.press("Home");
+  await expect(divider).toHaveAttribute("aria-valuenow", "320");
+  const { x, y } = await divider.boundingBox();
+  await page.mouse.move(x + 6, y + 20);
+  await page.mouse.down();
+  await page.mouse.move(x - 24, y + 20);
+  await page.mouse.up();
+  const value = Number(await divider.getAttribute("aria-valuenow"));
+  expect(value).toBeGreaterThan(335);
+  expect(value).toBeLessThan(365);
+  await button(el, "Close preview").click();
+  await expect(divider).toHaveCount(0);
+  await button(el, "Preview East").click();
+  await expect(el.getByRole("region", { name: "East region" })).toBeVisible();
+  await expect(button(el, "Close preview")).toBeFocused();
 });

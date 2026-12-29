@@ -12,6 +12,7 @@ import {
   encodeTimeRange,
   type TimeRange,
 } from "./observability.js";
+import { usePopover } from "./popover.js";
 import { rootAttributes, type RootProps } from "./root.js";
 export type TimeRangePickerProps = RootProps & {
   value: TimeRange;
@@ -91,24 +92,7 @@ export function TimeRangePicker({
     setFailure(null);
   }
   useEffect(reset, [signature]);
-  useEffect(() => {
-    if (!open) return;
-    // Moves the panel back when it would pass the end of the page.
-    const box = panel.current!;
-    const { left, right } = box.getBoundingClientRect();
-    const over = right + 8 - document.documentElement.clientWidth;
-    if (over > 0)
-      box.style.left = -Math.min(over, Math.max(0, left - 8)) + "px";
-    function leave(event: Event) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", leave);
-    document.addEventListener("focusin", leave);
-    return () => {
-      document.removeEventListener("pointerdown", leave);
-      document.removeEventListener("focusin", leave);
-    };
-  }, [open]);
+  usePopover(open, root, panel, () => setOpen(false));
 
   const chosen = choices.find(({ minutes }) => String(minutes) === preset);
   const span = value.end - value.start;

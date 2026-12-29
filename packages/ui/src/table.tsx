@@ -2,6 +2,7 @@
 import {
   useState,
   useEffect,
+  useId,
   useRef,
   type ReactNode,
   type CSSProperties,
@@ -17,13 +18,14 @@ import {
   type FieldKey,
 } from "./cells.js";
 import { formatNumber } from "./format-message.js";
-import { Pagination } from "./layout.js";
+import { Icon, IconButton } from "./icon-button.js";
+import { EmptyState, Pagination } from "./layout.js";
 import { intercept, type LinkComponent } from "./links.js";
 import { LiveMessage } from "./live-message.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { pageHref as pageUrl, safeHref, type PageLink } from "./collection-models.js";
-import { Button } from "./primitives.js";
+import { Button, Skeleton } from "./primitives.js";
 import { rootAttributes, type RootProps } from "./root.js";
 export type Column<T> = {
   id: string;
@@ -77,7 +79,7 @@ export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<"div">, "children"
   columnFeatures?: readonly ColumnFeature[];
   /** Controls above the table, outside the scrolling area. */
   toolbar?: ReactNode;
-  /** Replaces the loading message, for example with a Skeleton. */
+  /** Replaces the loading rows and message, for example with a Skeleton. */
   loadingContent?: ReactNode;
   /**
    * Formats values of field columns and record counts. Defaults to the locale
@@ -263,6 +265,14 @@ export function DataTable<T>({
           background: "var(--nf-surface)",
         }
       : {};
+  // Without rows, the state takes their place. With rows, they stay in view.
+  const failure = error && (
+    <div className="nf-grid-error">
+      <span aria-hidden="true">!</span>
+      {error}
+    </div>
+  );
+  const isBare = loading && !count && loadingContent == null;
   const hasActions = !!(actions || onPreview || onOpen || rowHref);
   const actionsWidth =
     (actions ? 130 : onPreview || !rowHref ? 52 : 0) + (rowHref ? 64 : 0);
@@ -299,16 +309,25 @@ export function DataTable<T>({
       data-nf-part="data-table"
       aria-busy={loading || ariaBusy}
     >
-      {toolbar != null && <div className="nf-toolbar">{toolbar}</div>}
-      {isClient && virtual && (
-        <Button onClick={() => setWindowed(!windowed)}>
-          {windowed ? t("usePaged") : t("useVirtual")}
-        </Button>
+      {(toolbar != null || (isClient && virtual)) && (
+        <div className="nf-toolbar">
+          {toolbar}
+          {isClient && virtual && (
+            <Button
+              className="nf-toolbar-end"
+              onClick={() => setWindowed(!windowed)}
+            >
+              {windowed ? t("usePaged") : t("useVirtual")}
+            </Button>
+          )}
+        </div>
       )}
       <LiveMessage>
         {loading
-          ? (loadingContent ?? t("loading"))
-          : error || (!count ? (empty ?? t("empty")) : null)}
+          ? (loadingContent ?? (
+              <span className="nf-visually-hidden">{t("loading")}</span>
+            ))
+          : count > 0 && failure}
       </LiveMessage>
       <LiveMessage className="nf-visually-hidden">{sorted}</LiveMessage>
       <div
@@ -366,7 +385,11 @@ export function DataTable<T>({
                 <th
                   key={c.id}
                   scope="col"
-                  style={{ ...sticky(c.id), zIndex: pin === c.id ? 3 : 2 }}
+                  style={{
+                    ...sticky(c.id),
+                    background: undefined,
+                    zIndex: pin === c.id ? 3 : 2,
+                  }}
                   aria-sort={
                     sort === c.id
                       ? ascending
@@ -379,29 +402,32 @@ export function DataTable<T>({
                     {onSort && c.sortable !== false ? (
                       <button
                         type="button"
+                        className="nf-sort"
+                        data-sorted={sort === c.id || undefined}
                         onClick={() =>
                           onSort(c.id, sort === c.id ? !ascending : true)
                         }
                       >
-                        {c.label}
-                        {sort === c.id && (
-                          <span aria-hidden="true">
-                            {ascending ? " ↑" : " ↓"}
-                          </span>
-                        )}
+                        <span>{c.label}</span>
+                        <Icon
+                          name={
+                            sort !== c.id ? "sort" : ascending ? "up" : "down"
+                          }
+                        />
                       </button>
                     ) : (
-                      c.label
+                      <span className="nf-head-label">{c.label}</span>
                     )}
                     {canPin && (
                       <button
                         type="button"
+                        className="nf-pin"
                         aria-pressed={pin === c.id}
                         aria-label={t("pin", { column: c.label })}
                         title={t("pinColumn")}
                         onClick={() => setPin(pin === c.id ? "" : c.id)}
                       >
-                        ⌖
+                        <Icon name="pin" />
                       </button>
                     )}
                     {canResize && (
@@ -436,6 +462,16 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
+            {isBare &&
+              Array.from({ length: Math.min(size, 5) }, (_, i) => (
+                <tr key={i} aria-hidden="true">
+                  {Array.from({ length: span }, (_, j) => (
+                    <td key={j}>
+                      <Skeleton className="nf-grid-skeleton" />
+                    </td>
+                  ))}
+                </tr>
+              ))}
             {gap(start)}
             {visible.map((r, i) => {
               const k = rowKey(r),
@@ -532,6 +568,11 @@ export function DataTable<T>({
           </tbody>
         </table>
       </div>
+      <LiveMessage className="nf-grid-blank">
+        {!loading &&
+          !count &&
+          (failure || (empty ?? <EmptyState title={t("empty")} />))}
+      </LiveMessage>
       {paged && (linked || isClient) ? (
         <Pagination
           className="nf-foot"
@@ -569,6 +610,8 @@ export function DataTable<T>({
 export type SplitPanelProps = RootProps & {
   children: ReactNode;
   detail?: ReactNode;
+  /** Names the detail pane in its header. Defaults to "Details". */
+  title?: ReactNode;
   storageKey?: string;
   onClose: () => void;
   messages?: MessageOverrides<"SplitPanel">;
@@ -576,12 +619,14 @@ export type SplitPanelProps = RootProps & {
 export function SplitPanel({
   children,
   detail,
+  title,
   storageKey,
   onClose,
   messages,
   ...host
 }: SplitPanelProps) {
   const { t } = useCopy("SplitPanel", english.SplitPanel, messages);
+  const id = useId();
   const [width, setWidth] = useState(420);
   const root = useRef<HTMLDivElement>(null),
     opener = useRef<HTMLElement | null>(null),
@@ -602,7 +647,7 @@ export function SplitPanel({
     if (open) {
       opener.current = document.activeElement as HTMLElement;
       close.current?.focus({ preventScroll: true });
-      if (root.current && root.current.clientWidth < 760)
+      if (root.current && root.current.clientWidth < 640)
         root.current.scrollIntoView({ block: "start" });
     } else {
       opener.current?.focus({ preventScroll: true });
@@ -637,14 +682,22 @@ export function SplitPanel({
               aria-valuenow={width}
               tabIndex={0}
               onKeyDown={(e) => {
-                if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
-                  e.preventDefault();
-                  resize(width + (e.key === "ArrowLeft" ? 16 : -16));
-                }
+                const next = {
+                  ArrowLeft: width + 16,
+                  ArrowRight: width - 16,
+                  Home: 320,
+                  End: 720,
+                }[e.key];
+                if (next === undefined) return;
+                e.preventDefault();
+                resize(next);
               }}
-              onPointerDown={(e) =>
-                e.currentTarget.setPointerCapture(e.pointerId)
-              }
+              onPointerDown={(e) => {
+                // Dragging would select the text of both panes.
+                e.preventDefault();
+                e.currentTarget.focus();
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
               onPointerMove={(e) => {
                 if (e.currentTarget.hasPointerCapture(e.pointerId))
                   resize(
@@ -652,8 +705,9 @@ export function SplitPanel({
                   );
               }}
             />
-            <div
+            <section
               className="nf-box nf-detail"
+              aria-labelledby={id}
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
                   e.stopPropagation();
@@ -661,16 +715,18 @@ export function SplitPanel({
                 }
               }}
             >
-              <button
-                type="button"
-                ref={close}
-                aria-label={t("close")}
-                onClick={onClose}
-              >
-                ×
-              </button>
-              {detail}
-            </div>
+              <div className="nf-detail-head">
+                <strong id={id}>{title ?? t("title")}</strong>
+                <IconButton
+                  ref={close}
+                  icon="remove"
+                  tip={t("close")}
+                  label={t("close")}
+                  onClick={onClose}
+                />
+              </div>
+              <div className="nf-detail-body">{detail}</div>
+            </section>
           </>
         )}
       </div>
@@ -698,18 +754,27 @@ export function ComparisonTable({
     Object.prototype.hasOwnProperty.call(r.values, k)
       ? (r.values[k] ?? null)
       : undefined;
+  const rows = Object.entries(fields)
+    .map(([key, label]) => {
+      const values = items.map((r) => read(r, key));
+      return { key, label, values, isDifferent: new Set(values).size > 1 };
+    })
+    .filter((row) => !diff || row.isDifferent);
   return (
-    <div {...rootAttributes(host, "comparison-table", "nf-box nf-stack")}>
-      <label>
-        <input
-          type="checkbox"
-          checked={diff}
-          onChange={(e) => setDiff(e.target.checked)}
-        />{" "}
-        {t("differencesOnly")}
-      </label>
+    <div {...rootAttributes(host, "comparison-table", "nf-box nf-grid")}>
+      <div className="nf-toolbar">
+        <label className="nf-toolbar-check">
+          <input
+            type="checkbox"
+            className="nf-checkbox"
+            checked={diff}
+            onChange={(e) => setDiff(e.target.checked)}
+          />
+          {t("differencesOnly")}
+        </label>
+      </div>
       <div className="nf-overflow">
-        <table>
+        <table className="nf-compare">
           <thead>
             <tr>
               <th scope="col">{t("field")}</th>
@@ -721,31 +786,50 @@ export function ComparisonTable({
             </tr>
           </thead>
           <tbody>
-            {Object.entries(fields)
-              .filter(
-                ([k]) =>
-                  !diff || new Set(items.map((r) => read(r, k))).size > 1,
-              )
-              .map(([k, label]) => (
-                <tr key={k}>
-                  <th scope="row">{label}</th>
-                  {items.map((r) => {
-                    const v = read(r, k);
-                    return (
-                      <td key={r.id}>
-                        {v === undefined
-                          ? t("absent")
-                          : v === null
-                            ? t("unknown")
-                            : v}
-                      </td>
-                    );
-                  })}
+            {rows.map(({ key, label, values, isDifferent }) => {
+              // The value that more than half of the items share, if any.
+              const common = values.findIndex(
+                (value) =>
+                  values.filter((v) => v === value).length * 2 > values.length,
+              );
+              return (
+                <tr key={key}>
+                  <th scope="row">
+                    {label}
+                    {isDifferent && (
+                      <span className="nf-visually-hidden">
+                        {" "}
+                        {t("different")}
+                      </span>
+                    )}
+                  </th>
+                  {values.map((value, i) => (
+                    <td
+                      key={items[i].id}
+                      data-different={
+                        (isDifferent && values[common] !== value) ||
+                        common < 0 ||
+                        undefined
+                      }
+                    >
+                      {value == null ? (
+                        <span className="nf-muted">
+                          {t(value === null ? "unknown" : "absent")}
+                        </span>
+                      ) : (
+                        value
+                      )}
+                    </td>
+                  ))}
                 </tr>
-              ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
+      <LiveMessage className="nf-grid-blank">
+        {diff && !rows.length && <EmptyState title={t("noDifferences")} />}
+      </LiveMessage>
     </div>
   );
 }

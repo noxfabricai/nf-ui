@@ -1,10 +1,13 @@
 "use client";
-import { useId, useState, useEffect } from "react";
+import { useId, useRef, useState, useEffect } from "react";
 import * as english from "./catalog.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { IconButton } from "./editor-parts.js";
-import { Select, TextInput } from "./forms.js";
+import { Segmented } from "./editor-parts.js";
+import { Icon, IconButton } from "./icon-button.js";
+import { Field, Select, TextInput } from "./forms.js";
+import { LiveMessage } from "./live-message.js";
+import { usePopover } from "./popover.js";
 import { Button } from "./primitives.js";
 import {
   formatFilter,
@@ -161,10 +164,24 @@ export function FilterBuilder({
     [tree, edit] = useState<Filter | null>(null),
     [error, report] = useState<unknown>(null);
   const id = useId();
+  const root = useRef<HTMLDivElement>(null),
+    input = useRef<HTMLInputElement>(null),
+    removed = useRef<number | null>(null);
   useEffect(() => {
     set(query);
     edit(null);
     report(null);
+  }, [query]);
+  const applied = appliedParts(query, fields);
+  useEffect(() => {
+    // The button of the last chip is gone, and the focus with it.
+    const index = removed.current;
+    removed.current = null;
+    const active = document.activeElement;
+    if (index === null || (active && active !== document.body)) return;
+    const chips =
+      root.current!.querySelectorAll<HTMLElement>(".nf-chip-value > button");
+    (chips[Math.min(index, chips.length - 1)] ?? input.current)?.focus();
   }, [query]);
   function validate(visual = false) {
     const text = tree ? formatFilter(tree) : draft;
@@ -180,40 +197,83 @@ export function FilterBuilder({
       report(e);
     }
   }
+  function remove(index: number) {
+    const children = applied.filter((_, i) => i !== index);
+    const text = formatFilter(
+      children.length === 1 ? children[0] : { join: "AND", children },
+    );
+    removed.current = index;
+    onApply(text, parseFilter(text, fields));
+  }
   const prefix = draft.match(/[\w.-]*$/)?.[0] || "";
   return (
-    <div {...rootAttributes(host, "filter-builder", "nf-box nf-stack")}>
-      <div className="nf-row">
-        <Button
-          aria-pressed={!tree}
-          onClick={() => {
-            if (tree) set(formatFilter(tree));
-            edit(null);
+    <div
+      {...rootAttributes(host, "filter-builder", "nf-box nf-editor nf-filter")}
+      ref={root}
+    >
+      <Segmented
+        value={tree ? "visual" : "query"}
+        options={[
+          { value: "query", label: t("query") },
+          { value: "visual", label: t("visual") },
+        ]}
+        onChange={(mode) => {
+          if (mode === "visual") return validate(true);
+          if (tree) set(formatFilter(tree));
+          edit(null);
+          report(null);
+        }}
+      />
+      {tree ? (
+        <div
+          className="nf-stack"
+          onKeyDown={(e) => {
+            if (
+              e.key !== "Enter" ||
+              e.nativeEvent.isComposing ||
+              !(e.target instanceof HTMLInputElement)
+            )
+              return;
+            e.preventDefault();
+            validate();
           }}
         >
-          {t("query")}
-        </Button>
-        <Button aria-pressed={!!tree} onClick={() => !tree && validate(true)}>
-          {t("visual")}
-        </Button>
-      </div>
-      {tree ? (
-        <PredicateEditor
-          fields={fields}
-          node={tree}
-          change={edit}
-          owner="FilterBuilder"
-          messages={messages}
-        />
+          <PredicateEditor
+            fields={fields}
+            node={tree}
+            change={(next) => {
+              edit(next);
+              report(null);
+            }}
+            owner="FilterBuilder"
+            messages={messages}
+          />
+          {!!error && (
+            <div className="nf-field-error" role="alert">
+              {describe(error)}
+            </div>
+          )}
+        </div>
       ) : (
-        <>
-          <input
-            aria-label={t("filterQuery")}
+        <Field
+          label={t("filterQuery")}
+          hint={t("syntax")}
+          error={error ? describe(error) : undefined}
+        >
+          <TextInput
+            ref={input}
+            className="nf-filter-query"
             list={id}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
             value={draft}
-            onChange={(e) => set(e.target.value)}
+            onChange={(e) => {
+              set(e.target.value);
+              report(null);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 validate();
               }
@@ -229,13 +289,25 @@ export function FilterBuilder({
                 />
               ))}
           </datalist>
-        </>
+        </Field>
       )}
-      {!!error && <span role="alert">{describe(error)}</span>}
-      <div className="nf-row">
-        <Button tone="primary" onClick={() => validate()}>
-          {t("apply")}
-        </Button>
+      <div className="nf-panel-foot">
+        {applied.length > 0 && (
+          <div role="group" aria-label={t("applied")} className="nf-applied">
+            {applied.map((part, i) => (
+              <span className="nf-chip-value" key={i}>
+                <span>{partLabel(part)}</span>
+                <button
+                  type="button"
+                  aria-label={t("removeFilter", { filter: partLabel(part) })}
+                  onClick={() => remove(i)}
+                >
+                  <Icon name="remove" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
         <Button
           onClick={() => {
             set("");
@@ -246,10 +318,32 @@ export function FilterBuilder({
         >
           {t("clear")}
         </Button>
+        <Button tone="primary" onClick={() => validate()}>
+          {t("apply")}
+        </Button>
       </div>
     </div>
   );
 }
+/** The conditions that can be removed one by one. An OR counts as one. */
+function appliedParts(query: string, fields: Fields): Filter[] {
+  try {
+    const tree = parseFilter(query, fields);
+    return "children" in tree && (tree.join === "AND" || !tree.children.length)
+      ? tree.children
+      : [tree];
+  } catch {
+    return [];
+  }
+}
+const partLabel = (part: Filter) =>
+  "children" in part
+    ? formatFilter(part)
+    : part.field
+      ? part.field +
+        (part.operator === ":" ? ": " : ` ${part.operator} `) +
+        part.value
+      : part.value;
 export type SavedViewsProps = RootProps & {
   storage: StorageAdapter;
   storageKey: string;
@@ -268,19 +362,22 @@ export function SavedViews({
   ...host
 }: SavedViewsProps) {
   const { t } = useCopy("SavedViews", english.SavedViews, messages);
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null),
+    trigger = useRef<HTMLButtonElement>(null),
+    panel = useRef<HTMLDivElement>(null),
+    input = useRef<HTMLInputElement>(null);
   const [views, save] = useState<Record<string, string>>({}),
+    [open, setOpen] = useState(false),
+    [task, setTask] = useState<{ mode: "rename" | "remove"; view: string }>(),
     [name, setName] = useState(""),
-    [selected, setSelected] = useState(""),
-    [error, setError] = useState<
-      "" | "loadFailed" | "uniqueName" | "saveFailed"
-    >("");
+    [saved, setSaved] = useState(""),
+    [error, setError] = useState<"" | "uniqueName" | "saveFailed">("");
   const [blocked, block] = useState(true);
   useEffect(() => {
     block(true);
-    setSelected("");
-    setName("");
+    reset();
     save({});
-    setError("");
     try {
       const raw = JSON.parse(storage.getItem(storageKey) || "{}");
       if (
@@ -292,73 +389,182 @@ export function SavedViews({
         throw Error();
       save(raw);
       block(false);
-    } catch {
-      setError("loadFailed");
-    }
+    } catch {}
   }, [storage, storageKey]);
-  function update(mode: "new" | "rename" | "delete") {
+  usePopover(open, root, panel, () => setOpen(false));
+  // The control in use is gone when a task starts or ends.
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (!task && !wasBusy.current) return;
+    wasBusy.current = !!task;
+    if (!open) return;
+    if (task?.mode === "remove")
+      panel.current?.querySelector<HTMLElement>(".nf-views-form button")?.focus();
+    else input.current?.focus();
+  }, [task]);
+  function reset() {
+    setTask(undefined);
+    setName("");
+    setSaved("");
+    setError("");
+  }
+  function close() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  function update() {
     const key = name.trim(),
       next = { ...views };
-    if (mode !== "delete" && (!key || key in views))
+    if (task?.mode === "rename" && key === task.view) return reset();
+    if (task?.mode !== "remove" && (!key || key in views))
       return setError("uniqueName");
-    if (mode !== "new") delete next[selected];
-    if (mode !== "delete")
-      next[key] = mode === "new" ? encodeView(current) : views[selected];
+    if (task) delete next[task.view];
+    if (task?.mode !== "remove")
+      next[key] = task ? views[task.view] : encodeView(current);
     try {
       storage.setItem(storageKey, JSON.stringify(next));
       save(next);
-      setSelected("");
-      setName("");
-      setError("");
+      reset();
+      if (task?.mode !== "remove") setSaved(key);
     } catch {
       setError("saveFailed");
     }
   }
+  const now = encodeView(current);
+  const names = Object.keys(views);
+  const active = names.find((view) => views[view] === now);
+  const cancel = <Button onClick={reset}>{t("cancel")}</Button>;
   return (
-    <div {...rootAttributes(host, "saved-views", "nf-box nf-stack")}>
-      <select
-        aria-label={t("label")}
-        value={selected}
-        onChange={(e) => {
-          setSelected(e.target.value);
-          setName(e.target.value);
+    <div
+      {...rootAttributes(host, "saved-views", "nf-views")}
+      ref={root}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      }}
+    >
+      <Button
+        ref={trigger}
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        iconEnd={<Icon name="more" />}
+        onClick={() => {
+          reset();
+          setOpen(!open);
         }}
       >
-        <option value="">{t("newView")}</option>
-        {Object.keys(views).map((k) => (
-          <option key={k}>{k}</option>
-        ))}
-      </select>
-      <input
-        aria-label={t("name")}
-        placeholder={t("name")}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <div className="nf-row">
-        <Button disabled={blocked} onClick={() => update("new")}>
-          {t("save")}
-        </Button>
-        {selected && (
-          <>
-            <Button
-              onClick={() =>
-                onApply(
-                  decodeView(views[selected], current, available),
-                  selected,
-                )
-              }
-            >
-              {t("apply")}
-            </Button>
-            <Button onClick={() => update("rename")}>{t("rename")}</Button>
-            <Button tone="danger" onClick={() => update("delete")}>
-              {t("remove")}
-            </Button>
-          </>
-        )}
-      </div>
-      {error && <span role="alert">{t(error)}</span>}
+        <span>
+          {t("label")}
+          {active !== undefined && (
+            <span className="nf-views-current"> · {active}</span>
+          )}
+        </span>
+      </Button>
+      {open && (
+        <div
+          ref={panel}
+          id={id}
+          role="group"
+          aria-label={t("label")}
+          className="nf-box nf-views-panel"
+        >
+          {blocked ? (
+            <div role="alert">{t("loadFailed")}</div>
+          ) : names.length ? (
+            <ul className="nf-views-list">
+              {names.map((view) => (
+                <li key={view} data-current={view === active || undefined}>
+                  <button
+                    type="button"
+                    aria-current={view === active || undefined}
+                    onClick={() => {
+                      close();
+                      onApply(decodeView(views[view], current, available), view);
+                    }}
+                  >
+                    <span>{view}</span>
+                    {view === active && <Icon name="check" />}
+                  </button>
+                  <IconButton
+                    icon="edit"
+                    tip={t("rename")}
+                    label={t("renameView", { name: view })}
+                    onClick={() => {
+                      reset();
+                      setTask({ mode: "rename", view });
+                      setName(view);
+                    }}
+                  />
+                  <IconButton
+                    icon="remove"
+                    tip={t("remove")}
+                    label={t("removeView", { name: view })}
+                    onClick={() => {
+                      reset();
+                      setTask({ mode: "remove", view });
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="nf-views-none">{t("none")}</p>
+          )}
+          <div className="nf-views-form">
+            {task?.mode === "remove" ? (
+              <>
+                <div>{t("confirmRemove", { name: task.view })}</div>
+                {error && (
+                  <div className="nf-field-error" role="alert">
+                    {t(error)}
+                  </div>
+                )}
+                <div className="nf-views-actions">
+                  {cancel}
+                  <Button tone="danger" onClick={update}>
+                    {t("remove")}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <Field
+                  label={t("name")}
+                  error={error ? t(error) : undefined}
+                  disabled={blocked}
+                >
+                  <TextInput
+                    ref={input}
+                    autoComplete="off"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setError("");
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" || e.nativeEvent.isComposing)
+                        return;
+                      e.preventDefault();
+                      update();
+                    }}
+                  />
+                </Field>
+                <div className="nf-views-actions">
+                  {task && cancel}
+                  <Button tone="primary" disabled={blocked} onClick={update}>
+                    {t(task ? "rename" : "save")}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+          <LiveMessage className="nf-visually-hidden">
+            {saved && t("saved", { name: saved })}
+          </LiveMessage>
+        </div>
+      )}
     </div>
   );
 }
