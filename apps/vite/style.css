@@ -819,9 +819,6 @@ aside .nf-nav :is(button, a) {
   padding: 0;
   border: 0;
 }
-.app .nf-chart output {
-  font-variant-numeric: tabular-nums;
-}
 .app .nf-inspector .nf-row .nf-button {
   width: auto;
 }

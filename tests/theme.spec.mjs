@@ -229,7 +229,7 @@ test("font, type, radius, chart and overlay inputs reach components", async ({
   );
   await expect(button).toHaveCSS("font-size", "15px");
   await expect(button).toHaveCSS("border-radius", "0px");
-  await expect(page.locator("#ChartPanel .nf-row > strong").first()).toHaveCSS(
+  await expect(page.locator("#ChartPanel .nf-chart-head strong").first()).toHaveCSS(
     "font-family",
     /^Display, /,
   );

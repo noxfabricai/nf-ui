@@ -962,7 +962,6 @@ div.nf-foot {
 }
 .nf-muted,
 .nf-axis,
-.nf-plot small,
 .nf-events time,
 .nf-log time {
   color: var(--nf-sub);
@@ -1008,6 +1007,7 @@ div.nf-foot {
 }
 .nf-key .nf-partial-key {
   box-sizing: border-box;
+  background: none;
   border: 1px dashed var(--nf-control-edge);
 }
 .nf-key .nf-span-key {
@@ -1023,43 +1023,145 @@ div.nf-foot {
   --nf-gutter: 48px;
   --nf-plot: 150px;
 }
+.nf-chart-head,
+.nf-chart-filters,
+.nf-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-sm) var(--nf-space-md);
+}
+.nf-chart-head > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.nf-chart-head .nf-muted {
+  line-height: 18px;
+}
+.nf-chart-head > .nf-key,
+.nf-chart-legend > .nf-key {
+  margin: 0;
+}
+.nf-chart-empty,
+.nf-chart-skeleton {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 150px;
+}
+.nf-chart-empty {
+  align-content: center;
+}
+.nf-chart .nf-chart-empty,
+.nf-chart .nf-chart-skeleton {
+  min-height: var(--nf-plot);
+}
 .nf-plot {
   position: relative;
   margin-left: var(--nf-gutter);
   height: var(--nf-plot);
+  container-type: inline-size;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
 .nf-plot > svg {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
-.nf-plot small {
+.nf-plot text {
+  font: var(--nf-text-xs) var(--nf-font-ui);
+  font-variant-numeric: tabular-nums;
+  fill: var(--nf-sub);
+}
+.nf-plot > input[type="range"] {
   position: absolute;
-  right: calc(100% + 6px);
-  top: 0;
-  min-height: 0;
-  letter-spacing: normal;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  font-weight: 400;
+  opacity: 0;
+  pointer-events: none;
 }
-.nf-plot small:last-child {
-  top: auto;
-  bottom: 0;
+.nf-plot:has(> input:focus-visible) {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: var(--nf-focus-offset);
+  border-radius: var(--nf-radius-xs);
+}
+/* Starts at the bottom, so a tall tooltip grows over the header. */
+.nf-chart-tooltip {
+  --nf-at: 0%;
+  --nf-half: 0%;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.nf-chart-tooltip > div {
+  display: grid;
+  gap: var(--nf-space-xs);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: auto;
+  margin-left: calc(var(--nf-at) + var(--nf-half) + 8px);
+  padding: var(--nf-space-sm) var(--nf-space-md);
+  font-size: var(--nf-text-xs);
+  line-height: 18px;
+  color: var(--nf-ink);
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-edge);
+  border-radius: var(--nf-radius);
+  box-shadow: var(--nf-shadow-raised);
+}
+.nf-chart-tooltip[data-side="start"] {
+  align-items: flex-end;
+}
+.nf-chart-tooltip[data-side="start"] > div {
+  margin-right: calc(100% - var(--nf-at) + var(--nf-half) + 8px);
+  margin-left: 0;
+}
+/* There is no room beside the values, so it goes above them. */
+@container (max-width: 520px) {
+  .nf-chart-tooltip,
+  .nf-chart-tooltip[data-side="start"] {
+    bottom: calc(100% + 4px);
+    top: auto;
+    align-items: flex-start;
+  }
+  .nf-chart-tooltip > div,
+  .nf-chart-tooltip[data-side="start"] > div {
+    position: relative;
+    left: var(--nf-at);
+    margin-inline: 0;
+    transform: translateX(calc(-1 * var(--nf-at)));
+  }
+}
+.nf-chart-tooltip dl {
+  display: grid;
+  margin: 0;
+}
+.nf-chart-tooltip dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--nf-space-lg);
+}
+.nf-chart-tooltip dt {
+  margin: 0;
+}
+.nf-chart-tooltip dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .nf-axis {
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
-.nf-chart input[type="range"] {
-  padding: 0;
-  margin: 0;
-  height: 14px;
-  accent-color: var(--nf-accent-ink);
-  width: 100%;
-  cursor: pointer;
-}
-.nf-chart output,
 .nf-reason {
   background: var(--nf-paper);
   border: 1px solid var(--nf-line);
@@ -1067,17 +1169,6 @@ div.nf-foot {
   font-size: var(--nf-text-sm);
   border-radius: var(--nf-radius);
 }
-.nf-chip {
-  padding: 6px 8px;
-  font-size: var(--nf-text-xs);
-  background: var(--nf-quiet);
-  border-radius: var(--nf-radius);
-  border-left: 3px solid var(--nf-edge);
-}
-.nf-chip[data-result="firing"] {
-  border-color: var(--nf-danger);
-}
-.nf-chip[data-result="pending"],
 .nf-reason {
   border-left: 3px solid var(--nf-warning);
 }
@@ -1226,6 +1317,40 @@ div.nf-foot {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.nf-box .nf-map button > .nf-status {
+  position: absolute;
+  inset-block-start: -10px;
+  inset-inline-end: var(--nf-space-sm);
+}
+.nf-map button[data-health="degraded"] {
+  --nf-signal: var(--nf-warning);
+}
+.nf-map button[data-health="unhealthy"] {
+  --nf-signal: var(--nf-danger);
+}
+.nf-box .nf-map button:is([data-health="degraded"], [data-health="unhealthy"]) {
+  border-color: var(--nf-signal);
+  background: color-mix(in srgb, var(--nf-signal) 6%, var(--nf-surface));
+}
+.nf-graph-detail {
+  display: grid;
+  gap: var(--nf-space-xs);
+}
+.nf-graph-detail .nf-facts {
+  align-items: center;
+}
+.nf-graph-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-sm) var(--nf-space-md);
+}
+.nf-graph-tools > .nf-key {
+  margin: 0;
+}
+.nf-graph-tools > .nf-row {
+  margin-inline-start: auto;
+}
 .nf-box .nf-map button[aria-pressed="true"] {
   border-color: var(--nf-accent-ink);
   box-shadow: 0 0 0 1px var(--nf-accent-ink);
@@ -1234,27 +1359,15 @@ div.nf-foot {
   background: var(--nf-tint);
   font-weight: 600;
 }
-.nf-chart .nf-plot small {
-  white-space: nowrap;
-  overflow-wrap: normal;
-}
 .nf-chart .nf-axis {
   margin-left: var(--nf-gutter);
   font-variant-numeric: tabular-nums;
-}
-.nf-chart input[type="range"] {
-  width: calc(100% - var(--nf-gutter));
-  margin-left: var(--nf-gutter);
 }
 .nf-chart .nf-axis span:last-child {
   text-align: right;
 }
 .nf-chart .nf-axis span {
   min-width: 0;
-}
-.nf-observe .nf-plot > svg {
-  width: 100%;
-  height: 100%;
 }
 .nf-map svg {
   width: 100%;
@@ -1609,9 +1722,19 @@ div.nf-foot {
   border: 1px solid var(--nf-line);
   border-radius: var(--nf-radius);
 }
-.nf-graph .nf-map button[data-change] {
+.nf-graph .nf-map button[data-change],
+.nf-graph .nf-key > i {
+  border: 1px solid var(--nf-warning);
+}
+.nf-graph :is(.nf-map button, .nf-key > i)[data-change="changing"] {
+  background: color-mix(in srgb, var(--nf-warning) 22%, var(--nf-surface));
+}
+.nf-graph :is(.nf-map button, .nf-key > i)[data-change="affected"] {
   border-style: dashed;
-  border-color: var(--nf-warning);
+  background: var(--nf-surface);
+}
+.nf-graph .nf-key > i {
+  box-sizing: border-box;
 }
 .nf-graph li {
   margin-block: 6px;
@@ -1698,6 +1821,7 @@ div.nf-foot {
 }
 .nf-box > strong:first-child,
 .nf-box .nf-row > strong:first-child,
+.nf-chart-head strong,
 .nf-box legend,
 .nf-dialog-title,
 .nf-panel-title,
@@ -1799,6 +1923,121 @@ div.nf-foot {
     background: Canvas;
     border-color: CanvasText;
   }
+}
+
+/* Time range */
+.nf-range {
+  position: relative;
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+.nf-range-trigger {
+  max-width: 100%;
+  padding-block: var(--nf-space-xs);
+  text-align: start;
+}
+.nf-range-trigger > span:not(.nf-icon) {
+  min-width: 0;
+}
+.nf-range-zone {
+  font-weight: 400;
+  color: var(--nf-sub);
+}
+.nf-box.nf-range-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  gap: var(--nf-space-lg);
+  width: min(100vw - 16px, 440px);
+  max-width: none;
+  padding: var(--nf-space-lg);
+  border-color: var(--nf-edge);
+  box-shadow: var(--nf-shadow-overlay);
+}
+.nf-root .nf-range-presets,
+.nf-range-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--nf-space-md);
+  align-items: start;
+}
+.nf-root .nf-range-presets {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0 var(--nf-space-md);
+}
+
+/* Alert rules */
+.nf-alert-groups {
+  gap: var(--nf-space-lg);
+}
+.nf-box .nf-alert-groups > fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--nf-space-sm) var(--nf-space-md);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.nf-alert-groups > fieldset > legend {
+  padding: 0 0 var(--nf-space-sm);
+  font-weight: 600;
+}
+.nf-evaluation {
+  isolation: isolate;
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-evaluation > li {
+  position: relative;
+  flex: 1 0 64px;
+  display: grid;
+  justify-items: center;
+  padding-bottom: var(--nf-space-xs);
+  font-size: var(--nf-text-xs);
+  line-height: 18px;
+  color: var(--nf-sub);
+}
+.nf-evaluation > li > svg {
+  width: 100%;
+  height: 64px;
+  overflow: visible;
+  fill: var(--nf-control-edge);
+}
+.nf-evaluation > li > strong {
+  color: var(--nf-ink);
+}
+.nf-evaluation > [data-result="pending"] {
+  --nf-signal: var(--nf-warning);
+}
+.nf-evaluation > [data-result="firing"] {
+  --nf-signal: var(--nf-danger);
+}
+.nf-evaluation > :is([data-result="pending"], [data-result="firing"]) {
+  font-weight: 550;
+  color: var(--nf-ink);
+}
+/* Behind every column, so it does not cover the line from the one before. */
+.nf-evaluation > li::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(
+    in srgb,
+    var(--nf-signal, transparent) 14%,
+    var(--nf-surface)
+  );
+}
+.nf-evaluation > [data-result="firing"] > svg {
+  fill: var(--nf-signal);
+}
+.nf-alert-foot {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
 }
 
 /* Service announcements */
@@ -2246,7 +2485,7 @@ div.nf-foot {
   flex-wrap: wrap;
   gap: var(--nf-space-xs);
 }
-.nf-root .nf-key {
+.nf-root kbd.nf-key {
   box-sizing: border-box;
   min-width: 24px;
   margin: 0;

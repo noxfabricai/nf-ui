@@ -17,21 +17,41 @@ test("absolute window validates DST, resolves presets and restores the URL", asy
   page,
 }) => {
   const el = await demo(page, "TimeRangePicker");
+  const trigger = el.getByRole("button", { name: /^Time range/ });
+  await trigger.click();
   await el.getByLabel("Time zone").selectOption("America/New_York");
   await el.getByLabel("Start", { exact: true }).fill("2026-03-08T02:30");
   await button(el, "Apply range").click();
   await expect(el.getByRole("alert")).toContainText("does not exist");
-  await el.getByRole("combobox", { name: "Period" }).selectOption("60");
+  await expect(el.getByLabel("Start", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await el.getByRole("radio", { name: "Last hour" }).check();
+  await expect(el.getByLabel("Start", { exact: true })).toHaveCount(0);
   await el
     .getByRole("combobox", { name: "Comparison" })
     .selectOption("previous");
   await button(el, "Apply range").click();
   await expect(page).toHaveURL(/compareFrom=/);
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveText("Time range Last hour America/New_York · compared");
   const p = new URL(page.url()).searchParams;
   expect(+p.get("to") - Number(p.get("from"))).toEqual(3600000);
   expect(p.get("compareTo")).toBe(p.get("from"));
   await page.reload();
+  await expect(trigger).toContainText("America/New_York");
+  await trigger.click();
   await expect(el.getByLabel("Time zone")).toHaveValue("America/New_York");
+  await expect(
+    el.getByRole("combobox", { name: "Comparison" }),
+  ).toHaveValue("previous");
+  await page.keyboard.press("Escape");
+  await expect(el.getByLabel("Time zone")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.mouse.click(5, 400);
+  await expect(el.getByLabel("Time zone")).toHaveCount(0);
 });
 test("keyboard data inspection, comparison table, dimension filtering and aggregation", async ({
   page,
@@ -44,6 +64,16 @@ test("keyboard data inspection, comparison table, dimension filtering and aggreg
   await slider.press("ArrowRight");
   await slider.press("ArrowRight");
   await expect(slider).toHaveAttribute("aria-valuetext", /No sample/);
+  const tooltip = el.locator(".nf-chart-tooltip");
+  await expect(tooltip).toContainText("No sample");
+  await slider.press("Escape");
+  await expect(tooltip).toHaveCount(0);
+  await slider.blur();
+  const plot = await el.locator(".nf-plot").boundingBox();
+  await page.mouse.move(plot.x + plot.width - 4, plot.y + 40);
+  await expect(tooltip).toContainText("Mar 8, 2026, 07:55");
+  await page.mouse.move(plot.x + plot.width / 2, plot.y - 60);
+  await expect(tooltip).toHaveCount(0);
   await button(el, "Show table").click();
   await expect(el.getByRole("table")).toContainText("Deployment");
   await expect(el.getByRole("table")).toContainText("East · comparison");
@@ -72,13 +102,16 @@ test("bounded logs pause through overflow, highlight search and recover after di
   await expect(el.getByRole("alert")).toHaveCount(0);
   await expect(el).toContainText("1 reconnects");
 });
-test("select nodes from graph and list then drill through to trace and log", async ({
+test("select nodes from the graph then drill through to trace and log", async ({
   page,
 }) => {
   const el = await demo(page, "ServiceTopology");
   await el.locator(".nf-map button").nth(1).click();
-  await expect(button(el, "Delivery")).toHaveAttribute("aria-pressed", "true");
-  await button(el, "Storage").press("Enter");
+  const delivery = el.getByRole("button", { name: /^Delivery/ });
+  await expect(delivery).toHaveCount(1);
+  await expect(delivery).toHaveAttribute("aria-pressed", "true");
+  await expect(delivery).toContainText("Degraded");
+  await el.getByRole("button", { name: /^Storage/ }).press("Enter");
   await expect(el.locator(".nf-map button").nth(2)).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -179,14 +212,16 @@ test("console replay is reloadable from the URL and audit history", async ({
 });
 test("alert preview and destination validation", async ({ page }) => {
   const el = await demo(page, "AlertRuleEditor");
-  await expect(el).toContainText("284 · firing");
+  await expect(el).toContainText("284 firing");
   await el.getByLabel("Missing data").selectOption("recover");
-  await expect(el).toContainText("284 · pending");
+  await expect(el).toContainText("284 pending");
   await el.getByLabel("Destination").fill("invalid");
   await button(el, "Save rule").click();
-  await expect(el.locator("[aria-live]")).toContainText("valid threshold");
+  await expect(el.getByRole("alert")).toHaveText(/email address or an HTTPS/);
+  await expect(el.getByLabel("Destination")).toBeFocused();
   await el.getByLabel("Destination").fill("ops@example.org");
-  await button(el, "Save rule").click();
+  await expect(el.getByRole("alert")).toHaveCount(0);
+  await el.getByLabel("Destination").press("Enter");
   await expect(el.locator("[aria-live]")).toHaveText("Rule saved");
 });
 for (const route of ["/", "/classic"])
@@ -232,4 +267,31 @@ test("JSON search steps between matching keys and copies the complete escaped pa
   await el.getByLabel("Search JSON").fill("West");
   await button(el, "Copy path").click();
   expect(await page.evaluate(() => window.copied)).toBe('$["edge.route"][1]');
+});
+test("chart shows loading and empty states in place of the plot", async ({
+  page,
+}) => {
+  const el = await demo(page, "ChartPanel");
+  const panel = el.locator('[data-nf-part="chart-panel"]').nth(1);
+  const data = el.getByLabel("Data", { exact: true });
+  await data.selectOption("refresh");
+  await expect(panel).toHaveAttribute("aria-busy", "true");
+  await expect(panel.locator(".nf-plot")).toBeVisible();
+  await data.selectOption("loading");
+  await expect(panel.locator(".nf-skeleton")).toBeVisible();
+  await expect(panel.getByRole("slider")).toHaveCount(0);
+  await data.selectOption("empty");
+  await expect(panel).toContainText("No samples in this period");
+  await expect(button(panel, "Show table")).toHaveCount(0);
+});
+test("time range panel stays on a narrow page", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const el = await demo(page, "TimeRangePicker");
+  await el.getByRole("button", { name: /^Time range/ }).click();
+  const box = await el.getByRole("group", { name: "Time range" }).boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
 });

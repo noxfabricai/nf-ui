@@ -10,6 +10,8 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 
 - **Dialog** accepts `initialFocusRef` for the control that gets the focus on opening. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **ConfirmDialog** accepts `submitOnEnter`, so that Enter in a field confirms, and `errorMessage` can be a function of the error. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **ChartPanel and MetricsExplorer** accept `isLoading`, and have a designed empty state. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **ServiceTopology** marks degraded and unhealthy services, from 1% and 5% failures. Set `health` on a service to decide it yourself. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 
 ### Changed
 
@@ -22,12 +24,28 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **Dialogs** have a larger title, and a stronger backdrop, border and shadow in the dark theme. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **Progress bars** in these components use the colors of the theme instead of those of the browser. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **Timestamps** in ApprovalPanel, AuditLogExplorer, ApiKeyManager and SecretManager are formatted in UTC when LocaleProvider sets no `timeZone`. They were shown as the ISO text, which is now in the title. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **TimeRangePicker** is a button that shows the period and opens a panel. The period is a group of radio buttons instead of a menu, and the start and end fields appear only for an absolute period. An error is shown under the field to correct. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **ChartPanel** shows the values in a tooltip on hover, tap and focus. It replaces the slider and the text under the plot, and the arrow keys work as before. The axis has more ticks with round values, and the comparison period is drawn behind the current one. Times of equal buckets read "Mar 8, 2026, 06:00". One "Show table" button covers all units. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **MetricsExplorer** has its filters in the header of the chart. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **AlertRuleEditor** groups the condition, the window and the notification, shows the sample evaluation on a timeline, and names the problem under each field. Enter saves. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **ServiceTopology** no longer repeats the services as buttons under the graph. Select them in the graph. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **DependencyGraph** fits the panel by default and runs down when it is narrow. "Reset zoom" returns to this size. Lines of a cycle are dashed and stay inside the canvas, and a legend explains the marks. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **New message keys** to translate are also in TimeRangePicker, ChartPanel, AlertRuleEditor, ServiceTopology and DependencyGraph. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **New message keys** to translate are in ChangePreview, DeploymentManager, DeleteDialog and ApprovalPanel. The `description` of DeleteDialog also receives `{resource}`. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **Website.** The [home page](https://noxfabricai.github.io/nf-ui/) now shows what the components do, with a walkthrough of a failed webhook. The component reference moved to [`reference.html`](https://noxfabricai.github.io/nf-ui/reference.html), and old links to its sections still work. The packages do not change. [#153](https://github.com/noxfabricai/nf-ui/issues/153)
 
 ### Accessibility corrections
 
 - **ChangePreview and ApprovalPanel** keep the focus when the button in use is disabled or removed after a failed or finished request. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **AlertRuleEditor** links each error to its field and moves the focus to the first one. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+
+### Deprecated
+
+- **Messages.** `invalid` in AlertRuleEditor and `services` in ServiceTopology are no longer shown. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+
+### Fixed
+
+- **ChartPanel** legends no longer look like keyboard keys. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 
 ## 0.9.0
 

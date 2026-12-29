@@ -1,6 +1,6 @@
 {
   "@noxfabric/ui": {
-    "AlertRuleEditor": 2530,
+    "AlertRuleEditor": 4350,
     "ApiKeyManager": 6580,
     "ApprovalPanel": 6480,
     "AuditLogExplorer": 7080,
@@ -9,7 +9,7 @@
     "BulkActionBar": 2080,
     "Button": 470,
     "ChangePreview": 3490,
-    "ChartPanel": 7040,
+    "ChartPanel": 8220,
     "Checkbox": 1430,
     "CommandPalette": 2780,
     "ComparisonTable": 1180,
@@ -20,7 +20,7 @@
     "DashboardBuilder": 6490,
     "DataTable": 5930,
     "DeleteDialog": 4050,
-    "DependencyGraph": 3120,
+    "DependencyGraph": 3940,
     "DeploymentManager": 7420,
     "DescriptionList": 300,
     "Dialog": 660,
@@ -39,7 +39,7 @@
     "LocaleProvider": 330,
     "MessageInspector": 5670,
     "Metric": 1130,
-    "MetricsExplorer": 7390,
+    "MetricsExplorer": 8770,
     "NavTabs": 360,
     "Navigation": 2620,
     "NetworkAllowlistEditor": 2970,
@@ -67,7 +67,7 @@
     "SecretManager": 2830,
     "Select": 460,
     "ServiceAnnouncements": 3880,
-    "ServiceTopology": 2410,
+    "ServiceTopology": 2760,
     "SessionGuard": 4350,
     "ShortcutKeys": 1620,
     "ShortcutManager": 7590,
@@ -79,7 +79,7 @@
     "TextArea": 490,
     "TextInput": 470,
     "Theme": 280,
-    "TimeRangePicker": 3110,
+    "TimeRangePicker": 5220,
     "Toast": 1190,
     "TraceWaterfall": 4300,
     "UnsavedChangesGuard": 2080,
@@ -136,7 +136,7 @@
     "yamlCodec": 740
   },
   "stylesheets": {
-    "styles.css": 10950,
-    "styles.layer.css": 10970
+    "styles.css": 12770,
+    "styles.layer.css": 12790
   }
 }

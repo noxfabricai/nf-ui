@@ -147,8 +147,19 @@ test("dependency graph zooms and rules report matches, in dark compact", async (
   page,
 }) => {
   let el = await demo(page, "DependencyGraph");
+  const graph = el.getByRole("region", { name: "Resource graph" });
+  const overflows = () =>
+    graph.evaluate((node) => node.scrollWidth > node.clientWidth);
+  await expect.poll(overflows).toBe(false);
+  await expect(el).toContainText("Cycle");
+  await button(el, "Zoom in").click();
   await button(el, "Zoom in").click();
   await expect(button(el, "125% Reset zoom")).toBeVisible();
+  expect(await overflows()).toBe(true);
+  await button(el, "125% Reset zoom").click();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await expect.poll(overflows).toBe(false);
+  await page.setViewportSize({ width: 1380, height: 900 });
   await expect(el).toContainText("Affected dependents · Worker, Scheduler");
   await button(page, "Toggle theme").click();
   await button(page, "Switch to compact").click();

@@ -1249,7 +1249,7 @@
       "category": "Observability",
       "boundary": "client",
       "useWhen": "Share an absolute or relative window across panels.",
-      "description": "Use epoch milliseconds and an exclusive end. Apply resolves presets once against the supplied clock. Select an occurrence for repeated local times. Missing local times are rejected. Use encodeTimeRange and decodeTimeRange from @noxfabric/ui/models for shareable links.",
+      "description": "A button shows the period and opens the presets, the time zone and the comparison. Start and end fields appear for an absolute period. Use epoch milliseconds and an exclusive end. Apply resolves presets once against the supplied clock. Select an occurrence for repeated local times. Missing local times are rejected. Use encodeTimeRange and decodeTimeRange from @noxfabric/ui/models for shareable links.",
       "example": "<TimeRangePicker value={{start:0,end:3600000,zone:\"UTC\"}} onChange={console.log} />",
       "required": [
         "value",
@@ -1271,7 +1271,7 @@
       "category": "Observability",
       "boundary": "client",
       "useWhen": "Plot multiple series as bars, lines or areas with keyboard inspection.",
-      "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. mode defaults to \"bar\". buckets splits the range into equal parts and defaults to 24. granularity uses calendar units in the zone of the range instead, so a local day can have 23 or 25 hours. timeFormat defaults to the granularity, or to the exact time for equal buckets. Give a series a format for currency, Intl units or percent. Percent needs a scale: \"ratio\" shows 0.42 as 42%, and \"points\" shows 42 as 42%. differentiate defaults to true and adds a pattern, or a dash and marker, to every series after the first. legend defaults to \"top\" and height to 150. Move the slider with arrows or open the equivalent table for exact values and annotations. The table stays available without a legend.",
+      "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. mode defaults to \"bar\". buckets splits the range into equal parts and defaults to 24. granularity uses calendar units in the zone of the range instead, so a local day can have 23 or 25 hours. timeFormat defaults to the granularity, or to the exact time for equal buckets. Give a series a format for currency, Intl units or percent. Percent needs a scale: \"ratio\" shows 0.42 as 42%, and \"points\" shows 42 as 42%. differentiate defaults to true and adds a pattern, or a dash and marker, to every series after the first. legend defaults to \"top\" and height to 150. Hover, tap or focus the plot to see the values of one bucket, and move with the arrow keys. The equivalent table has every value and annotation, also without a legend. isLoading shows a placeholder until there are values and keeps the old ones during a refresh.",
       "example": "<ChartPanel title=\"Cache hit rate\" mode=\"line\" granularity=\"day\" range={{start:0,end:259200000,zone:\"UTC\"}} series={[{id:\"eu\",label:\"Europe\",unit:\"%\",format:{type:\"percent\",scale:\"ratio\"},points:[{time:0,value:0.912},{time:86400000,value:0.934}]},{id:\"us\",label:\"US\",unit:\"%\",format:{type:\"percent\",scale:\"ratio\"},points:[{time:0,value:0.874},{time:86400000,value:0.881}]}]} />",
       "required": [
         "title",
@@ -1313,6 +1313,7 @@
           "none"
         ],
         "height": "number",
+        "isLoading": "boolean",
         "messages": "MessageOverrides<\"ChartPanel\">"
       }
     },
@@ -1323,7 +1324,7 @@
       "category": "Observability",
       "boundary": "client",
       "useWhen": "Filter series by dimension and change aggregation.",
-      "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. mode defaults to \"bar\". buckets splits the range into equal parts and defaults to 24. granularity uses calendar units in the zone of the range instead, so a local day can have 23 or 25 hours. timeFormat defaults to the granularity, or to the exact time for equal buckets. Give a series a format for currency, Intl units or percent. Percent needs a scale: \"ratio\" shows 0.42 as 42%, and \"points\" shows 42 as 42%. differentiate defaults to true and adds a pattern, or a dash and marker, to every series after the first. legend defaults to \"top\" and height to 150. Filtered series keep their color and pattern. Move the slider with arrows or open the equivalent table for exact values and annotations. The table stays available without a legend.",
+      "description": "Each unit gets a separate scale. Supply raw points for the current and comparison periods together. Empty buckets are gaps and zeros have a baseline mark. mode defaults to \"bar\". buckets splits the range into equal parts and defaults to 24. granularity uses calendar units in the zone of the range instead, so a local day can have 23 or 25 hours. timeFormat defaults to the granularity, or to the exact time for equal buckets. Give a series a format for currency, Intl units or percent. Percent needs a scale: \"ratio\" shows 0.42 as 42%, and \"points\" shows 42 as 42%. differentiate defaults to true and adds a pattern, or a dash and marker, to every series after the first. legend defaults to \"top\" and height to 150. Filtered series keep their color and pattern. Hover, tap or focus the plot to see the values of one bucket, and move with the arrow keys. The equivalent table has every value and annotation, also without a legend. isLoading shows a placeholder until there are values and keeps the old ones during a refresh.",
       "example": "<MetricsExplorer title=\"Requests\" range={{start:0,end:3600000,zone:\"UTC\"}} buckets={6} series={[{id:\"api\",label:\"API\",unit:\"req/s\",dimensions:{region:\"East\"},points:[{time:0,value:18},{time:600000,value:0}]}]} />",
       "required": [
         "title",
@@ -1365,6 +1366,7 @@
           "none"
         ],
         "height": "number",
+        "isLoading": "boolean",
         "messages": "MessageOverrides<\"MetricsExplorer\">"
       }
     },
@@ -1487,7 +1489,7 @@
       "category": "Observability",
       "boundary": "client",
       "useWhen": "Preview an alert against ordered samples before saving.",
-      "description": "The window counts consecutive samples. Missing samples can hold the count, breach or recover. A non-breaching sample resets the count. Use null for gaps. The host saves the rule and validates notification permissions.",
+      "description": "The window counts consecutive samples. Missing samples can hold the count, breach or recover. A non-breaching sample resets the count. Use null for gaps. A timeline shows the state of each sample against the threshold. The host saves the rule and validates notification permissions.",
       "example": "<AlertRuleEditor query=\"cpu.avg\" samples={[0,75,null,92]} initial={{direction:\"above\",threshold:70,window:2,missing:\"ignore\",destination:\"ops@example.com\"}} onSave={async rule=>console.log(rule)} />",
       "required": [
         "query",
@@ -1510,7 +1512,7 @@
       "category": "Observability",
       "boundary": "client",
       "useWhen": "Explore directed dependencies and select a service to investigate.",
-      "description": "Supply stable service IDs, latency in milliseconds, requests per second and failure percentages. The graph and keyboard-accessible service list share a selection. Use trusted, filtered trace URLs supplied by the host.",
+      "description": "Supply stable service IDs, latency in milliseconds, requests per second and failure percentages. A service is marked as degraded from 1% failures and as unhealthy from 5%. Set health on a service to decide it yourself. Every node is a button. Use trusted, filtered trace URLs supplied by the host.",
       "example": "<ServiceTopology services={[{id:\"a\",label:\"API\",latencyMs:18,requestsPerSecond:42,failurePercent:0,tracesHref:\"?service=a\"}]} edges={[]} />",
       "required": [
         "services",
@@ -1909,7 +1911,7 @@
       "category": "Lifecycle",
       "boundary": "client",
       "useWhen": "Explore upstream and downstream infrastructure.",
-      "description": "Handles cycles and disconnected resources. proposed marks changing resources and their transitive dependents. A text view carries the same relationships. Keep resources referentially stable.",
+      "description": "Fits the panel by default, and runs down instead of across when it is narrow. Handles cycles and disconnected resources. proposed marks changing resources and their transitive dependents. A text view carries the same relationships. Keep resources referentially stable.",
       "example": "<DependencyGraph resources={[{id:\"db\",label:\"Database\",dependsOn:[]},{id:\"api\",label:\"API\",dependsOn:[\"db\"]}]} proposed={[\"db\"]} />",
       "required": [
         "resources"

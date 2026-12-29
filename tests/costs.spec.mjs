@@ -35,10 +35,10 @@ test("three daily series work with the keyboard and without a legend", async ({
   );
   for (const mode of ["line", "area", "bar"]) {
     await select(el, "Chart type").selectOption(mode);
-    await expect(chart.locator(".nf-key")).toHaveCount(4);
+    await expect(chart.locator(".nf-chart-legend .nf-key")).toHaveCount(4);
     // Each series has a dash, marker or pattern of its own.
     const looks = await chart
-      .locator(".nf-key")
+      .locator(".nf-chart-legend .nf-key")
       .evaluateAll((keys) =>
         keys
           .slice(0, 3)
@@ -51,8 +51,11 @@ test("three daily series work with the keyboard and without a legend", async ({
     expect(new Set(looks).size).toBe(3);
   }
   await select(el, "Legend").selectOption("none");
-  await expect(chart.locator(".nf-key")).toHaveCount(0);
-  const toggle = button(chart, "Show table");
+  await expect(chart.locator(".nf-chart-legend .nf-key")).toHaveCount(0);
+  const toggle = button(
+    el.locator('[data-nf-part="chart-panel"]').nth(1),
+    "Show table",
+  );
   await toggle.press("Enter");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   const table = chart.getByRole("table");

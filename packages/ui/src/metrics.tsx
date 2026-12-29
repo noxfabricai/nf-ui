@@ -1,5 +1,13 @@
 "use client";
-import { useId, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import * as english from "./catalog.js";
 import {
   Bars,
@@ -9,15 +17,17 @@ import {
   Swatch,
   type ChartMode,
 } from "./chart-marks.js";
-import { formatDate } from "./format-message.js";
+import { keepFocus } from "./focus.js";
+import { formatDate, formatNumber } from "./format-message.js";
+import { Field, Select, TextInput } from "./forms.js";
+import { EmptyState } from "./layout.js";
 import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
-import { Button } from "./primitives.js";
+import { Button, Skeleton, StatusIndicator } from "./primitives.js";
 import {
   aggregateSamples,
   evaluateAlert,
-  localTime,
   timeBuckets,
   type AlertRule,
   type Granularity,
@@ -62,10 +72,12 @@ export type ChartPanelProps = RootProps & {
    * Only turn it off when color is not needed to tell the series apart.
    */
   differentiate?: boolean;
-  /** The table and the values below the chart keep the names without it. */
+  /** The table and the tooltip keep the names without it. */
   legend?: "top" | "bottom" | "none";
   /** Height of the plot in pixels. */
   height?: number;
+  /** Shows a placeholder until there are values, and keeps the old ones. */
+  isLoading?: boolean;
   messages?: MessageOverrides<"ChartPanel">;
 };
 const timeFormats: Record<TimeFormat, Intl.DateTimeFormatOptions> = {
@@ -96,6 +108,27 @@ function equalBuckets({ start, end }: TimeWindow, count: number): TimeBucket[] {
     partial: false,
   }));
 }
+/** Round values that cover the data, with zero among them. */
+function ticksFor(min: number, max: number, target: number, whole: boolean) {
+  const raw = (max - min || 1) / target;
+  const size = 10 ** Math.floor(Math.log10(raw));
+  let step = [1, 2, 2.5, 5, 10]
+    .map((n) => +(n * size).toPrecision(3))
+    .find((n) => n >= raw && (!whole || Number.isInteger(n)));
+  step ??= whole ? 1 : raw;
+  const from = Math.floor(min / step),
+    to = Math.max(from + 1, Math.ceil(max / step));
+  return {
+    step,
+    ticks: Array.from(
+      { length: to - from + 1 },
+      (_, i) => +((from + i) * step).toPrecision(12),
+    ),
+  };
+}
+const useChartCopy = (messages?: ChartPanelProps["messages"]) =>
+  useCopy("ChartPanel", english.ChartPanel, messages);
+
 function Chart({
   title,
   range,
@@ -112,12 +145,28 @@ function Chart({
   differentiate = true,
   legend = "top",
   height: givenHeight = 150,
+  isLoading = false,
+  table,
+  hasOwnTitle,
   messages,
-}: ChartPanelProps) {
-  const { t, locale } = useCopy("ChartPanel", english.ChartPanel, messages);
+}: ChartPanelProps & {
+  table: boolean;
+  /** Names the unit when one panel has several charts. */
+  hasOwnTitle: boolean;
+}) {
+  const { t, locale } = useChartCopy(messages);
   const id = "nf" + useId().replace(/\W/g, "") + "-";
+  const slider = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState(0),
-    [table, setTable] = useState(false);
+    [isInspecting, setInspecting] = useState(false);
+  useEffect(() => {
+    if (!isInspecting) return;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setInspecting(false);
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
+  }, [isInspecting]);
   const { unit } = series[0];
   const valueFormat = series.find((s) => s.format)?.format;
   const numberLocale = locale ?? "en-US";
@@ -127,9 +176,6 @@ function Chart({
     n === null
       ? t("noSample")
       : formatMeasure(n, { format: valueFormat, unit }, numberLocale);
-  const axis = (n: number) =>
-    valueFormat ? formatAxis(n, valueFormat, numberLocale) : format(n);
-
   const split = (window: TimeWindow) =>
     granularity
       ? timeBuckets(window, granularity, range.zone)
@@ -187,27 +233,40 @@ function Chart({
         ),
       )
     : values;
-  const min = totals.reduce((a, b) => Math.min(a, b), 0),
-    max = totals.reduce((a, b) => Math.max(a, b), 0);
   const height = Math.max(60, givenHeight),
     bottom = height - inset;
+  const { ticks, step } = ticksFor(
+    totals.reduce((a, b) => Math.min(a, b), 0),
+    totals.reduce((a, b) => Math.max(a, b), 0),
+    Math.max(2, Math.min(5, Math.round(height / 40))),
+    valueFormat?.type !== "percent" && values.every(Number.isInteger),
+  );
+  const min = ticks[0],
+    max = ticks[ticks.length - 1];
+  const axis = (n: number) =>
+    valueFormat
+      ? formatAxis(n, valueFormat, numberLocale)
+      : formatNumber(n, numberLocale, {
+          maximumFractionDigits: Math.min(
+            20,
+            Math.max(3, 1 - Math.floor(Math.log10(step))),
+          ),
+        });
   const y = (v: number) =>
-    bottom - ((height - 2 * inset) * (v - min)) / (max - min || 1);
+    bottom - ((height - 2 * inset) * (v - min)) / (max - min);
 
+  const hasSeconds = windows.some(({ start }) => start % 60000);
   const stamp = (time: number) =>
-    timeFormat || locale
-      ? formatDate(
-          time,
-          numberLocale,
-          timeFormat
-            ? { timeZone: range.zone, ...timeFormats[timeFormat] }
-            : {
-                timeZone: range.zone,
-                dateStyle: "medium",
-                timeStyle: "medium",
-              },
-        )
-      : localTime(time, range.zone).replace("T", " ");
+    formatDate(time, numberLocale, {
+      timeZone: range.zone,
+      ...(timeFormat
+        ? timeFormats[timeFormat]
+        : {
+            ...timeFormats.dateTime,
+            year: "numeric",
+            ...(hasSeconds && { second: "2-digit" }),
+          }),
+    });
   const startOf = (bucket?: TimeBucket) =>
     bucket ? stamp(bucket.start) : t("outsidePeriod");
   // A calendar bucket names a whole day or month, so the last one ends the axis.
@@ -239,6 +298,14 @@ function Chart({
     ...new Set(indices.flatMap((i) => spansOf(i).map((s) => s.label))),
   ];
   const xStep = 100 / count;
+  const at = (selected + 0.5) * xStep;
+  const isEmpty = !values.length;
+  const inspect = (e: PointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const share = (e.clientX - box.left) / box.width;
+    setCursor(Math.max(0, Math.min(count - 1, Math.floor(share * count))));
+    setInspecting(true);
+  };
   const readout = (i: number) =>
     [
       startOf(windows[i]),
@@ -247,13 +314,15 @@ function Chart({
     ]
       .filter(Boolean)
       .join(" · ");
-  const limits = [axis(max), axis(min)];
   // Leaves room for long numbers, such as large amounts in some locales.
-  const gutter = Math.max(48, 7 * Math.max(...limits.map((s) => s.length)) + 8);
+  const gutter = Math.max(
+    32,
+    7 * Math.max(...ticks.map((n) => axis(n).length)) + 10,
+  );
   // With many series, one sample explains the comparison for all of them.
   const isShort = !!range.comparison && series.length > 3;
   const key = (
-    <div className="nf-row">
+    <div className="nf-chart-legend">
       {data.map(
         (s, i) =>
           !(isShort && s.prior) && (
@@ -302,151 +371,192 @@ function Chart({
         } as CSSProperties
       }
     >
-      <div className="nf-row">
-        <strong>
-          {title} · {unit}
-        </strong>
-        <span className="nf-muted">
-          {t(aggregation)} · {range.zone}
-        </span>
-        <Button aria-pressed={table} onClick={() => setTable(!table)}>
-          {t("showTable")}
-        </Button>
-      </div>
+      {hasOwnTitle && <strong>{unit}</strong>}
       {legend === "top" && key}
       {range.comparison && (
         <div className="nf-muted">
-          {t("comparison")} · {stamp(range.comparison.start)} –{" "}
+          {t("comparison")}: {stamp(range.comparison.start)} –{" "}
           {lastOf(priorWindows)}
         </div>
       )}
-      {!values.length && <span role="status">{t("noSamples")}</span>}
-      <div
-        className="nf-plot"
-        onPointerMove={(e) => {
-          const box = e.currentTarget.getBoundingClientRect();
-          setCursor(
-            Math.max(
-              0,
-              Math.min(
-                count - 1,
-                Math.floor(((e.clientX - box.left) * count) / box.width),
-              ),
-            ),
-          );
-        }}
-      >
-        <svg aria-hidden="true">
-          <Patterns id={id} />
-          {[inset, height / 2, bottom].map((at) => (
-            <line
-              key={at}
-              x1="0"
-              x2="100%"
-              y1={at}
-              y2={at}
-              stroke="var(--nf-line)"
-            />
-          ))}
-          <rect
-            x={selected * xStep + "%"}
-            y="0"
-            width={xStep + "%"}
-            height={height}
-            fill="var(--nf-tint)"
+      {isEmpty && isLoading && <Skeleton className="nf-chart-skeleton" />}
+      {/* A new empty state is announced. */}
+      <div aria-live="polite">
+        {isEmpty && !isLoading && (
+          <EmptyState
+            className="nf-chart-empty"
+            title={t("noSamples")}
+            description={t("noSamplesHint")}
           />
-          {min < 0 && (
-            <line
-              x1="0"
-              x2="100%"
-              y1={y(0)}
-              y2={y(0)}
-              stroke="var(--nf-control-edge)"
-            />
-          )}
-          {indices.map(
-            (i) =>
-              annotated(i).length > 0 && (
-                <line
-                  key={i}
-                  x1={(i + 0.5) * xStep + "%"}
-                  x2={(i + 0.5) * xStep + "%"}
-                  y1="0"
-                  y2={height - 5}
-                  stroke="currentColor"
-                  strokeDasharray="3 3"
-                />
-              ),
-          )}
-          {mode === "bar" ? (
-            <Bars
-              id={id}
-              marks={data}
-              count={count}
-              y={y}
-              stacked={isStacked}
-            />
-          ) : (
-            <Lines
-              id={id}
-              marks={data}
-              count={count}
-              y={y}
-              height={height}
-              filled={mode === "area"}
-              marked={differentiate && data.length > 1}
-              selected={selected}
-            />
-          )}
-          {indices.map(
-            (i) =>
-              isPartial(i) && (
-                <rect
-                  key={i}
-                  x={i * xStep + "%"}
-                  y="1"
-                  width={xStep + "%"}
-                  height={height - 6}
-                  fill="none"
-                  stroke="var(--nf-control-edge)"
-                  strokeDasharray="4 3"
-                />
-              ),
-          )}
-          {indices.map(
-            (i) =>
-              spansOf(i).length > 0 && (
-                <rect
-                  key={i}
-                  x={i * xStep + "%"}
-                  y={height - 3}
-                  width={xStep + "%"}
-                  height="3"
-                  fill="var(--nf-control-edge)"
-                />
-              ),
-          )}
-        </svg>
-        <small>{limits[0]}</small>
-        <small>{limits[1]}</small>
+        )}
       </div>
-      <div className="nf-axis">
-        <span>{stamp(range.start)}</span>
-        <span>{lastOf(windows)}</span>
-      </div>
-      <input
-        type="range"
-        min="0"
-        max={count - 1}
-        aria-label={t("inspect", { chart: title + " " + unit })}
-        value={selected}
-        aria-valuetext={readout(selected)}
-        onChange={(e) => setCursor(+e.target.value)}
-      />
-      {/* The slider speaks the same values. */}
-      <output aria-live="off">{readout(selected)}</output>
+      {!isEmpty && (
+        <>
+          <div
+            className="nf-plot"
+            // Mouse presses would move the focus away from the slider.
+            onMouseDown={(e) => e.preventDefault()}
+            onPointerDown={(e) => {
+              inspect(e);
+              slider.current?.focus({ preventScroll: true });
+            }}
+            onPointerMove={inspect}
+            onPointerLeave={() => {
+              if (document.activeElement !== slider.current)
+                setInspecting(false);
+            }}
+          >
+            <svg aria-hidden="true">
+              <Patterns id={id} />
+              {ticks.map((n) => (
+                <g key={n}>
+                  <line
+                    x1="0"
+                    x2="100%"
+                    y1={y(n)}
+                    y2={y(n)}
+                    stroke={n ? "var(--nf-line)" : "var(--nf-control-edge)"}
+                    shapeRendering="crispEdges"
+                  />
+                  <text x="-8" y={y(n)} dy="0.35em" textAnchor="end">
+                    {axis(n)}
+                  </text>
+                </g>
+              ))}
+              {isInspecting && (
+                <rect
+                  x={selected * xStep + "%"}
+                  y="0"
+                  width={xStep + "%"}
+                  height={height}
+                  fill="var(--nf-ink)"
+                  opacity="0.08"
+                />
+              )}
+              {indices.map(
+                (i) =>
+                  annotated(i).length > 0 && (
+                    <line
+                      key={i}
+                      x1={(i + 0.5) * xStep + "%"}
+                      x2={(i + 0.5) * xStep + "%"}
+                      y1="0"
+                      y2={height - 5}
+                      stroke="currentColor"
+                      strokeDasharray="3 3"
+                    />
+                  ),
+              )}
+              {mode === "bar" ? (
+                <Bars
+                  id={id}
+                  marks={data}
+                  count={count}
+                  y={y}
+                  stacked={isStacked}
+                />
+              ) : (
+                <Lines
+                  id={id}
+                  marks={data}
+                  count={count}
+                  y={y}
+                  height={height}
+                  filled={mode === "area"}
+                  marked={differentiate && data.length > 1}
+                  selected={isInspecting ? selected : -1}
+                />
+              )}
+              {indices.map(
+                (i) =>
+                  isPartial(i) && (
+                    <rect
+                      key={i}
+                      x={i * xStep + "%"}
+                      y="1"
+                      width={xStep + "%"}
+                      height={height - 6}
+                      fill="none"
+                      stroke="var(--nf-control-edge)"
+                      strokeDasharray="4 3"
+                    />
+                  ),
+              )}
+              {indices.map(
+                (i) =>
+                  spansOf(i).length > 0 && (
+                    <rect
+                      key={i}
+                      x={i * xStep + "%"}
+                      y={height - 3}
+                      width={xStep + "%"}
+                      height="3"
+                      fill="var(--nf-control-edge)"
+                    />
+                  ),
+              )}
+            </svg>
+            {/* Invisible, but it takes the keys and speaks the values. */}
+            <input
+              ref={slider}
+              type="range"
+              min="0"
+              max={count - 1}
+              aria-label={t("inspect", { chart: title + " " + unit })}
+              value={selected}
+              aria-valuetext={readout(selected)}
+              onFocus={() => setInspecting(true)}
+              onBlur={() => setInspecting(false)}
+              onChange={(e) => {
+                setCursor(+e.target.value);
+                setInspecting(true);
+              }}
+            />
+            {isInspecting && (
+              <div
+                aria-hidden="true"
+                className="nf-chart-tooltip"
+                data-side={at > 50 ? "start" : "end"}
+                style={
+                  {
+                    "--nf-at": at + "%",
+                    "--nf-half": xStep / 2 + "%",
+                  } as CSSProperties
+                }
+              >
+                <div>
+                  <strong>{startOf(windows[selected])}</strong>
+                  {range.comparison && (
+                    <span className="nf-muted">
+                      {t("comparison")}: {startOf(priorWindows[selected])}
+                    </span>
+                  )}
+                  <dl>
+                    {data.map((s, i) => (
+                      <div key={i}>
+                        <dt className="nf-key">
+                          <Swatch id={id} mark={s} mode={mode} />
+                          {s.name}
+                        </dt>
+                        <dd>{measure(s.values[selected])}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {notes(selected) && (
+                    <span className="nf-muted">{notes(selected)}</span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="nf-axis">
+            <span>{stamp(range.start)}</span>
+            <span>{lastOf(windows)}</span>
+          </div>
+        </>
+      )}
       {legend === "bottom" && key}
-      {table && (
+      {table && !isEmpty && (
         <div className="nf-overflow" tabIndex={0}>
           <table aria-label={title + " " + unit}>
             <thead>
@@ -488,23 +598,64 @@ function Chart({
     </div>
   );
 }
-export function ChartPanel(allProps: ChartPanelProps) {
+function Panel({
+  controls,
+  ...allProps
+}: ChartPanelProps & {
+  /** Filters in the header. They also choose the aggregation. */
+  controls?: ReactNode;
+}) {
   const [host, props] = splitRoot(allProps);
-  const { t } = useCopy("ChartPanel", english.ChartPanel, props.messages);
-  const units = Array.from(new Set(props.series.map((s) => s.unit)));
+  const { t } = useChartCopy(props.messages);
+  const [table, setTable] = useState(false);
+  const { title, series, range, isLoading = false } = props;
+  const units = Array.from(new Set(series.map((s) => s.unit)));
+  const hasValues = series.some((s) => s.points.length);
   return (
-    <div {...rootAttributes(host, "chart-panel", "nf-box nf-stack nf-observe")}>
-      {!units.length
-        ? t("noSeries")
-        : units.map((unit) => (
-            <Chart
-              key={unit}
-              {...props}
-              series={props.series.filter((s) => s.unit === unit)}
-            />
-          ))}
+    <div
+      {...rootAttributes(host, "chart-panel", "nf-box nf-stack nf-observe")}
+      aria-busy={isLoading || host["aria-busy"]}
+    >
+      <div className="nf-chart-head">
+        <div>
+          <strong>
+            {[title, ...(units.length === 1 ? units : [])].join(" · ")}
+          </strong>
+          <div className="nf-muted">
+            {!controls && t(props.aggregation ?? "average") + " · "}
+            {range.zone}
+          </div>
+        </div>
+        <LiveMessage className="nf-muted">
+          {isLoading && t("loading")}
+        </LiveMessage>
+        {controls}
+        {hasValues && (
+          <Button aria-pressed={table} onClick={() => setTable(!table)}>
+            {t("showTable")}
+          </Button>
+        )}
+      </div>
+      {units.map((unit) => (
+        <Chart
+          key={unit}
+          {...props}
+          table={table}
+          hasOwnTitle={units.length > 1}
+          series={series.filter((s) => s.unit === unit)}
+        />
+      ))}
+      {!units.length &&
+        (isLoading ? (
+          <Skeleton className="nf-chart-skeleton" />
+        ) : (
+          <EmptyState className="nf-chart-empty" title={t("noSeries")} />
+        ))}
     </div>
   );
+}
+export function ChartPanel(props: ChartPanelProps) {
+  return <Panel {...props} />;
 }
 export type MetricsExplorerProps = Omit<ChartPanelProps, "messages"> & {
   /** Text of the filters. The chart uses the text of ChartPanel. */
@@ -536,36 +687,44 @@ export function MetricsExplorer({
     );
   return (
     <div {...rootAttributes(host, "metrics-explorer", "nf-stack")}>
-      <div className="nf-box nf-row nf-observe">
-        <label>
-          {t("aggregation")}{" "}
-          <select
-            value={aggregate}
-            onChange={(e) => setAggregate(e.target.value as Aggregation)}
-          >
-            {(["average", "sum", "min", "max"] as const).map((a) => (
-              <option key={a} value={a}>
-                {t(a)}
-              </option>
+      <Panel
+        {...props}
+        series={series}
+        aggregation={aggregate}
+        controls={
+          <div className="nf-chart-filters">
+            <label>
+              {t("aggregation")}{" "}
+              <Select
+                value={aggregate}
+                onChange={(e) => setAggregate(e.target.value as Aggregation)}
+              >
+                {(["average", "sum", "min", "max"] as const).map((a) => (
+                  <option key={a} value={a}>
+                    {t(a)}
+                  </option>
+                ))}
+              </Select>
+            </label>
+            {dimensions.map((k) => (
+              <label key={k}>
+                {k}{" "}
+                <Select
+                  value={filters[k] || ""}
+                  onChange={(e) =>
+                    setFilters({ ...filters, [k]: e.target.value })
+                  }
+                >
+                  <option value="">{t("all")}</option>
+                  {Array.from(
+                    new Set(props.series.map((s) => s.dimensions?.[k])),
+                  ).map((v) => v && <option key={v}>{v}</option>)}
+                </Select>
+              </label>
             ))}
-          </select>
-        </label>
-        {dimensions.map((k) => (
-          <label key={k}>
-            {k}{" "}
-            <select
-              value={filters[k] || ""}
-              onChange={(e) => setFilters({ ...filters, [k]: e.target.value })}
-            >
-              <option value="">{t("all")}</option>
-              {Array.from(
-                new Set(props.series.map((s) => s.dimensions?.[k])),
-              ).map((v) => v && <option key={v}>{v}</option>)}
-            </select>
-          </label>
-        ))}
-      </div>
-      <ChartPanel {...props} series={series} aggregation={aggregate} />
+          </div>
+        }
+      />
     </div>
   );
 }
@@ -597,6 +756,75 @@ function destinationValid(value: string) {
     return false;
   }
 }
+type AlertState = ReturnType<typeof evaluateAlert>[number];
+/** The samples with their state, against the threshold. */
+function Evaluation({
+  samples,
+  rule,
+  label,
+  number,
+  t,
+}: {
+  samples: (number | null)[];
+  rule: AlertRule;
+  label: string;
+  number: (value: number) => string;
+  t: (state: AlertState) => string;
+}) {
+  const states = evaluateAlert(samples, rule);
+  const known = samples.filter((n): n is number => Number.isFinite(n));
+  const low = known.reduce((a, b) => Math.min(a, b), rule.threshold),
+    high = known.reduce((a, b) => Math.max(a, b), rule.threshold);
+  const y = (n: number) => 56 - (48 * (n - low)) / (high - low || 1);
+  return (
+    <div className="nf-overflow" tabIndex={0} role="region" aria-label={label}>
+      <ol className="nf-evaluation">
+        {states.map((state, i) => {
+          const value = Number.isFinite(samples[i]) ? samples[i] : null,
+            next = samples[i + 1];
+          return (
+            <li key={i} data-result={state}>
+              <svg aria-hidden="true">
+                <line
+                  x2="100%"
+                  y1={y(rule.threshold)}
+                  y2={y(rule.threshold)}
+                  stroke="var(--nf-control-edge)"
+                  strokeDasharray="4 3"
+                />
+                {value !== null && Number.isFinite(next) && (
+                  <line
+                    x1="50%"
+                    x2="150%"
+                    y1={y(value)}
+                    y2={y(next!)}
+                    stroke="var(--nf-control-edge)"
+                    strokeWidth="1.5"
+                  />
+                )}
+                {value !== null && <circle cx="50%" cy={y(value)} r="4" />}
+              </svg>
+              <strong>{value === null ? "—" : number(value)}</strong>{" "}
+              <span>{t(state)}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+const isWindow = (n: number) => Number.isInteger(n) && n > 0;
+/** The fields to correct, in the order of the form. */
+const problems = {
+  threshold: (rule: AlertRule) => !Number.isFinite(rule.threshold),
+  window: (rule: AlertRule) => !isWindow(rule.window),
+  destination: (rule: AlertRule) => !destinationValid(rule.destination),
+};
+const problemText = {
+  threshold: "invalidThreshold",
+  window: "invalidWindow",
+  destination: "invalidDestination",
+} as const;
 export function AlertRuleEditor({
   query,
   samples,
@@ -610,105 +838,153 @@ export function AlertRuleEditor({
     english.AlertRuleEditor,
     messages,
   );
+  const root = useRef<HTMLDivElement>(null);
   const [rule, setRule] = useState(initial),
-    [status, setStatus] = useState<"" | "invalid" | "saved" | "saveFailed">(""),
+    [status, setStatus] = useState<"" | "saved" | "saveFailed">(""),
+    [checked, setChecked] = useState(false),
     [busy, setBusy] = useState(false);
   function update(change: Partial<AlertRule>) {
     setRule({ ...rule, ...change });
     setStatus("");
   }
-  const valid =
-    Number.isFinite(rule.threshold) &&
-    Number.isInteger(rule.window) &&
-    rule.window > 0;
-  const results = valid ? evaluateAlert(samples, rule) : [];
+  const invalid = (["threshold", "window", "destination"] as const).filter(
+    (name) => problems[name](rule),
+  );
+  const error = (name: keyof typeof problems) =>
+    checked && invalid.includes(name) ? t(problemText[name]) : undefined;
+  const canEvaluate = !problems.threshold(rule) && !problems.window(rule);
   async function submit() {
-    if (!valid || !destinationValid(rule.destination)) {
-      setStatus("invalid");
+    setChecked(true);
+    if (invalid.length) {
+      root.current
+        ?.querySelector<HTMLElement>(`[data-field="${invalid[0]}"]`)
+        ?.focus();
       return;
     }
-    setBusy(true);
-    try {
-      await onSave(rule);
-      setStatus("saved");
-    } catch {
-      setStatus("saveFailed");
-    } finally {
-      setBusy(false);
-    }
+    const used = document.activeElement as HTMLElement | null;
+    await keepFocus(
+      root.current,
+      async () => {
+        setBusy(true);
+        try {
+          await onSave(rule);
+          setStatus("saved");
+          setChecked(false);
+        } catch {
+          setStatus("saveFailed");
+        } finally {
+          setBusy(false);
+        }
+      },
+      () => used,
+    );
   }
   return (
     <div
       {...rootAttributes(
         host,
         "alert-rule-editor",
-        "nf-box nf-stack nf-observe",
+        "nf-box nf-sections nf-observe",
       )}
+      ref={root}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement))
+          return;
+        e.preventDefault();
+        submit();
+      }}
     >
-      <code>{query}</code>
-      <fieldset disabled={busy} className="nf-row">
-        <legend>{t("evaluation")}</legend>
-        <label>
-          {t("direction")}{" "}
-          <select
-            value={rule.direction}
-            onChange={(e) =>
-              update({ direction: e.target.value as AlertRule["direction"] })
-            }
-          >
-            <option value="above">{t("above")}</option>
-            <option value="below">{t("below")}</option>
-          </select>
-        </label>
-        <label>
-          {t("threshold")}{" "}
-          <input
-            type="number"
-            step="any"
-            value={Number.isNaN(rule.threshold) ? "" : rule.threshold}
-            onChange={(e) => update({ threshold: e.target.valueAsNumber })}
-          />
-        </label>
-        <label>
-          {t("window")}{" "}
-          <input
-            type="number"
-            min={1}
-            value={Number.isNaN(rule.window) ? "" : rule.window}
-            onChange={(e) => update({ window: e.target.valueAsNumber })}
-          />
-        </label>
-        <label>
-          {t("missingData")}{" "}
-          <select
-            value={rule.missing}
-            onChange={(e) =>
-              update({ missing: e.target.value as AlertRule["missing"] })
-            }
-          >
-            <option value="ignore">{t("ignore")}</option>
-            <option value="breach">{t("breach")}</option>
-            <option value="recover">{t("recover")}</option>
-          </select>
-        </label>
-        <label>
-          {t("destination")}{" "}
-          <input
-            value={rule.destination}
-            onChange={(e) => update({ destination: e.target.value })}
-          />
-        </label>
-      </fieldset>
-      {valid && (
-        <>
-          <div className="nf-row">
-            {results.map((state, i) => (
-              <span key={i} className="nf-chip" data-result={state}>
-                {samples[i] == null ? "—" : number(samples[i])} · {t(state)}
-              </span>
-            ))}
+      <div className="nf-section">
+        <code>{query}</code>
+      </div>
+      <div className="nf-section nf-alert-groups">
+        <fieldset disabled={busy}>
+          <legend>{t("condition")}</legend>
+          <Field label={t("direction")}>
+            <Select
+              value={rule.direction}
+              onChange={(e) =>
+                update({ direction: e.target.value as AlertRule["direction"] })
+              }
+            >
+              <option value="above">{t("above")}</option>
+              <option value="below">{t("below")}</option>
+            </Select>
+          </Field>
+          <Field label={t("threshold")} error={error("threshold")}>
+            <TextInput
+              type="number"
+              step="any"
+              data-field="threshold"
+              value={Number.isNaN(rule.threshold) ? "" : rule.threshold}
+              onChange={(e) => update({ threshold: e.target.valueAsNumber })}
+            />
+          </Field>
+        </fieldset>
+        <fieldset disabled={busy}>
+          <legend>{t("windowGroup")}</legend>
+          <Field label={t("window")} error={error("window")}>
+            <TextInput
+              type="number"
+              min={1}
+              data-field="window"
+              value={Number.isNaN(rule.window) ? "" : rule.window}
+              onChange={(e) => update({ window: e.target.valueAsNumber })}
+            />
+          </Field>
+          <Field label={t("missingData")}>
+            <Select
+              value={rule.missing}
+              onChange={(e) =>
+                update({ missing: e.target.value as AlertRule["missing"] })
+              }
+            >
+              <option value="ignore">{t("ignore")}</option>
+              <option value="breach">{t("breach")}</option>
+              <option value="recover">{t("recover")}</option>
+            </Select>
+          </Field>
+        </fieldset>
+        <fieldset disabled={busy}>
+          <legend>{t("notification")}</legend>
+          <Field label={t("destination")} error={error("destination")}>
+            <TextInput
+              data-field="destination"
+              value={rule.destination}
+              onChange={(e) => update({ destination: e.target.value })}
+            />
+          </Field>
+        </fieldset>
+      </div>
+      {canEvaluate && (
+        <div className="nf-section">
+          <div className="nf-chart-head">
+            <strong>{t("evaluation")}</strong>
+            <span className="nf-key">
+              <svg
+                aria-hidden="true"
+                className="nf-line-key"
+                viewBox="0 0 26 12"
+              >
+                <path
+                  d="M0 6h26"
+                  stroke="var(--nf-control-edge)"
+                  strokeDasharray="4 3"
+                />
+              </svg>
+              {t("threshold")} {number(rule.threshold)}
+            </span>
           </div>
-          <div>
+          {samples.length > 0 && (
+            <Evaluation
+              samples={samples}
+              rule={rule}
+              label={t("evaluation")}
+              number={number}
+              t={t}
+            />
+          )}
+          <div className="nf-supporting">
             {t(rule.direction === "above" ? "fireAbove" : "fireBelow", {
               count: rule.window,
               threshold: rule.threshold,
@@ -718,14 +994,20 @@ export function AlertRuleEditor({
             })}{" "}
             {t(missingSummary[rule.missing])}
           </div>
-        </>
+        </div>
       )}
-      <div>
+      <div className="nf-section nf-alert-foot">
+        <LiveMessage>
+          {status && (
+            <StatusIndicator status={status === "saved" ? "success" : "danger"}>
+              {t(status)}
+            </StatusIndicator>
+          )}
+        </LiveMessage>
         <Button tone="primary" isLoading={busy} onClick={submit}>
           {t("save")}
         </Button>
       </div>
-      <LiveMessage>{status && t(status)}</LiveMessage>
     </div>
   );
 }
