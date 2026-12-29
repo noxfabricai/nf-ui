@@ -2317,10 +2317,322 @@ div.nf-foot {
     transition: none;
   }
 }
+/* Permissions */
+.nf-overflow > .nf-matrix :is(th, td) {
+  padding-inline: var(--nf-space-md);
+}
+.nf-overflow > .nf-matrix thead th {
+  z-index: 1;
+}
+.nf-overflow > .nf-matrix tr > th:first-child {
+  left: 0;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-inline-end: 1px solid var(--nf-line);
+}
+.nf-overflow > .nf-matrix thead th:first-child {
+  z-index: 2;
+}
+/* The source sits beside the state, so every row has the same height. */
+.nf-permission {
+  display: flex;
+  gap: var(--nf-space-sm);
+  align-items: center;
+}
+.nf-permission > .nf-status {
+  flex: none;
+  padding-block: 4px;
+}
+.nf-permission-source {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--nf-sub);
+}
+/* Looks like the state of a read-only cell until people point at it. */
+.nf-root .nf-matrix .nf-input.nf-permission-select {
+  field-sizing: content;
+  min-height: 24px;
+  padding-inline: 20px 24px;
+  font-size: var(--nf-text-xs);
+  font-weight: 550;
+  color: color-mix(in srgb, var(--nf-signal) 45%, var(--nf-ink));
+  cursor: pointer;
+  background-color: color-mix(
+    in srgb,
+    var(--nf-signal) 12%,
+    var(--nf-surface)
+  );
+  background-image:
+    radial-gradient(circle, var(--nf-signal) 2.5px, transparent 3px),
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position:
+    left 7px center,
+    right 12px center,
+    right 8px center;
+  background-size:
+    8px 8px,
+    4px 4px,
+    4px 4px;
+  border-color: transparent;
+}
+.nf-root .nf-matrix .nf-input.nf-permission-select:dir(rtl) {
+  background-position:
+    right 7px center,
+    left 8px center,
+    left 12px center;
+}
+.nf-permission-select > option {
+  color: var(--nf-ink);
+  background: var(--nf-surface);
+}
+.nf-root .nf-matrix .nf-input.nf-permission-select:is(:hover, :focus-visible):enabled {
+  color: var(--nf-ink);
+  background-color: var(--nf-surface);
+  border-color: var(--nf-control-edge);
+}
+.nf-root .nf-matrix .nf-input.nf-permission-select:disabled {
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .nf-root .nf-matrix .nf-input.nf-permission-select {
+    min-height: 44px;
+  }
+  .nf-overflow > .nf-matrix:has(select) :is(th, td) {
+    height: 49px;
+  }
+}
+@media (forced-colors: active) {
+  .nf-root .nf-matrix .nf-input.nf-permission-select {
+    background-image: none;
+    border-color: ButtonText;
+  }
+}
+.nf-permission-select {
+  --nf-signal: var(--nf-sub);
+}
+.nf-permission-select[data-status="success"],
+.nf-legend > [data-status="success"] {
+  --nf-signal: var(--nf-success);
+}
+.nf-permission-select[data-status="danger"],
+.nf-legend > [data-status="danger"] {
+  --nf-signal: var(--nf-danger);
+}
+.nf-legend > [data-status="info"] {
+  --nf-signal: var(--nf-info);
+}
+.nf-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--nf-space-xs) var(--nf-space-lg);
+  margin: 0;
+  padding: 0;
+  font-size: var(--nf-text-xs);
+  line-height: 18px;
+  color: var(--nf-sub);
+  list-style: none;
+}
+.nf-legend > li {
+  --nf-signal: var(--nf-sub);
+  display: flex;
+  gap: var(--nf-space-sm);
+}
+.nf-legend .nf-dot {
+  margin-top: 6px;
+}
+.nf-legend strong {
+  font-weight: 550;
+  color: var(--nf-ink);
+}
+.nf-box .nf-role-bulk {
+  padding: 0;
+  border: 0;
+}
+.nf-role-bulk > legend {
+  padding: 0 0 var(--nf-space-sm);
+  font-weight: 600;
+}
+.nf-role-review {
+  display: grid;
+  gap: var(--nf-space-sm);
+}
+.nf-role-review > .nf-ranges > li {
+  flex-wrap: wrap;
+  gap: var(--nf-space-xs) var(--nf-space-md);
+}
+.nf-permission-change {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-xs);
+  align-items: center;
+}
+.nf-access {
+  --nf-signal: var(--nf-sub);
+  gap: var(--nf-space-sm);
+  background: color-mix(in srgb, var(--nf-signal) 8%, var(--nf-surface));
+}
+.nf-access[data-decision="allowed"] {
+  --nf-signal: var(--nf-success);
+}
+.nf-access[data-decision="denied"] {
+  --nf-signal: var(--nf-danger);
+}
+.nf-access > .nf-status {
+  justify-self: start;
+  padding: 6px var(--nf-space-md);
+  font-size: var(--nf-text-md);
+  font-weight: 600;
+  line-height: 20px;
+}
+.nf-assignments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-assignments > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-xs) var(--nf-space-md);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.nf-assignments > li + li {
+  margin-top: var(--nf-space-md);
+  padding-top: var(--nf-space-md);
+  border-top: 1px solid var(--nf-line);
+}
+.nf-assignments a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Keys, secrets and audit events */
+.nf-keyring,
+.nf-audit,
+.nf-audit-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-md);
+  container-type: inline-size;
+  padding: var(--nf-space-lg);
+}
+/* It stays on the page, or its first text is not read out. */
+.nf-keyring > [aria-live]:empty {
+  margin-top: calc(-1 * var(--nf-space-md));
+}
+/* The last column stays in view, because it has the actions. */
+.nf-overflow > .nf-row-actions thead th {
+  z-index: 1;
+}
+.nf-overflow > .nf-row-actions tr > :last-child {
+  position: sticky;
+  inset-inline-end: 0;
+  border-inline-start: 1px solid var(--nf-line);
+}
+.nf-overflow > .nf-row-actions thead th:is(:first-child, :last-child) {
+  z-index: 2;
+}
+.nf-row-actions tr > td:last-child {
+  background: var(--nf-surface);
+}
+.nf-row-actions tr:hover > td:last-child {
+  background: var(--nf-quiet);
+}
+.nf-row-actions [data-current],
+.nf-row-actions [data-current] > td:last-child {
+  background: var(--nf-tint);
+}
+.nf-overflow > .nf-row-actions .nf-wrap {
+  min-width: 140px;
+  padding-block: var(--nf-space-xs);
+  white-space: normal;
+}
+.nf-row-actions:has(th[scope="row"]) thead th:first-child {
+  left: 0;
+}
+.nf-key-prefix {
+  display: block;
+  font-size: var(--nf-text-xs);
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--nf-sub);
+}
+@media (pointer: coarse) {
+  .nf-overflow > .nf-row-actions :is(th, td) {
+    height: 53px;
+  }
+}
+/* Both ends cannot stay in view on a phone. */
+@container (max-width: 639px) {
+  .nf-overflow > .nf-row-actions th[scope="row"] {
+    position: static;
+  }
+  .nf-overflow > .nf-row-actions thead th:first-child {
+    left: auto;
+  }
+  .nf-row-actions td > .nf-secret-line > .nf-secret {
+    min-width: 110px;
+  }
+}
+.nf-root .nf-quiet:not(:hover) {
+  background: none;
+  border-color: transparent;
+}
+.nf-button[aria-expanded="true"].nf-quiet > .nf-icon > svg {
+  transform: rotate(180deg);
+}
 .nf-secret {
   display: block;
+  min-width: 0;
+  font-family: var(--nf-font-mono);
+  font-size: var(--nf-text-sm);
   overflow-wrap: anywhere;
   user-select: all;
+}
+.nf-secret-line {
+  display: flex;
+  gap: var(--nf-space-sm);
+  align-items: center;
+}
+.nf-secret-line > .nf-secret {
+  flex: 1;
+}
+.nf-dialog .nf-secret-line {
+  padding: var(--nf-space-sm) var(--nf-space-sm) var(--nf-space-sm)
+    var(--nf-space-md);
+  background: var(--nf-quiet);
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+}
+td > .nf-secret-line {
+  max-width: 280px;
+}
+td > .nf-secret-line > .nf-secret {
+  min-width: 160px;
+  white-space: normal;
+}
+td > .nf-secret-line > .nf-button {
+  flex: none;
+}
+.nf-secret-mask {
+  flex: 1;
+  white-space: nowrap;
+  color: var(--nf-sub);
+}
+.nf-audit-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: var(--nf-space-md);
+}
+.nf-audit-actions {
+  justify-content: flex-end;
+}
+.nf-audit-details {
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
 }
 .nf-box > strong:first-child,
 .nf-box .nf-row > strong:first-child,

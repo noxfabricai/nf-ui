@@ -2,16 +2,18 @@
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import * as english from "./catalog.js";
+import { CopyButton } from "./copy-button.js";
+import { keepFocus } from "./focus.js";
+import { IconButton } from "./icon-button.js";
 import { LiveMessage } from "./live-message.js";
 import { Timestamp, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { ConfirmDialog, Dialog } from "./dialog.js";
 import { Checkbox, Field, Select, TextArea, TextInput } from "./forms.js";
-import { Notice } from "./layout.js";
+import { EmptyState, Notice } from "./layout.js";
 import { reviewNetworks } from "./governance-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
-import { secretDialog } from "./shared-messages.js";
 
 type Choice = { id: string; label: string };
 export type ScopeChoice = Choice & {
@@ -116,17 +118,14 @@ function SecretDialog({
   secret,
   onClose,
   returnFocusRef,
-  owner,
   messages,
 }: {
   secret: string;
   onClose: () => void;
   returnFocusRef?: RefObject<HTMLElement | null>;
-  /** The component whose text it uses. */
-  owner: "ApiKeyManager" | "SecretManager";
-  messages?: MessageOverrides<"ApiKeyManager" | "SecretManager">;
+  messages?: MessageOverrides<"ApiKeyManager">;
 }) {
-  const { t } = useCopy(owner, secretDialog, messages);
+  const { t } = useCopy("ApiKeyManager", english.ApiKeyManager, messages);
   return (
     <Dialog
       title={t("valueTitle")}
@@ -135,7 +134,10 @@ function SecretDialog({
       returnFocusRef={returnFocusRef}
       footer={<Button onClick={onClose}>{t("dismissValue")}</Button>}
     >
-      <code className="nf-secret">{secret}</code>
+      <div className="nf-secret-line">
+        <code className="nf-secret">{secret}</code>
+        <CopyButton text={secret} label={t("copyValue")} />
+      </div>
     </Dialog>
   );
 }
@@ -172,6 +174,12 @@ export type ApiKeyManagerProps = RootProps & {
   onRevoke: (id: string) => Promise<void>;
   messages?: MessageOverrides<"ApiKeyManager">;
 };
+type KeyField = "name" | "environment" | "expiresAt" | "scopes" | "networks";
+const rotation = {
+  current: "success",
+  due: "warning",
+  revoked: "neutral",
+} as const;
 const keyHeadings = [
   "key",
   "environment",
@@ -206,9 +214,20 @@ export function ApiKeyManager({
   }>();
   const [shown, setShown] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<
-    "" | "incomplete" | "reviewNetworks" | "invalidNetworks" | "missingAllowlist" | "expiryTooLong" | "failed"
-  >("");
+  const [creating, setCreating] = useState(false);
+  const [errors, setErrors] = useState<Partial<Record<KeyField, string>>>({});
+  const [failed, setFailed] = useState(false);
+  const formId = useId();
+  const formNode = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!Object.keys(errors).length) return;
+    const field = formNode.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"], [data-invalid] input',
+    );
+    field?.focus();
+    // The focus alone can leave the label out of view.
+    field?.closest(".nf-field")?.scrollIntoView({ block: "nearest" });
+  }, [errors]);
   const [revoked, setRevoked] = useState(false);
   const running = useRef(false);
   // The control that opened a dialog, or the table once that control is disabled.
@@ -220,60 +239,64 @@ export function ApiKeyManager({
     (k) => k.id === confirmation?.id && k.rotationState !== "revoked",
   );
   const revoking = confirmation?.action === "revoke";
+  /** The input for the host, or null when a field has to be corrected. */
+  function readDraft(): ApiKeyDraft | null {
+    const found: typeof errors = {};
+    if (!form.name.trim()) found.name = t("nameMissing");
+    if (!environments.some((e) => e.id === form.environment))
+      found.environment = t("environmentMissing");
+    const expiry = Date.parse(form.expiresAt + "T23:59:59Z");
+    if (!Number.isFinite(expiry) || expiry <= Date.now())
+      found.expiresAt = t("expiryMissing");
+    else if (
+      creationPolicy?.maximumExpiryDays !== undefined &&
+      !(expiry - Date.now() <= creationPolicy.maximumExpiryDays * 86400000)
+    )
+      found.expiresAt = t("expiryTooLong");
+    const missing = creationPolicy?.requiredScopes?.filter(
+      (scope) => !validIds.includes(scope),
+    );
+    if (missing?.length)
+      found.scopes = t("requiredScopes", {
+        scopes: missing
+          .map((id) => scopes.find((s) => s.id === id)?.label ?? id)
+          .join(", "),
+      });
+    else if (!validIds.length) found.scopes = t("scopesMissing");
+    let allowlist: string[] = [];
+    try {
+      const result = reviewNetworks(
+        form.networks
+          .split(/[\n,]+/)
+          .map((x) => x.trim())
+          .filter(Boolean),
+      );
+      allowlist = result.networks;
+      if (creationPolicy?.requireAllowlist && !allowlist.length)
+        found.networks = t("missingAllowlist");
+      else if (result.issues.length || result.unrestricted)
+        found.networks = t("reviewNetworks");
+    } catch {
+      found.networks = t("invalidNetworks");
+    }
+    setErrors(found);
+    if (Object.keys(found).length) return null;
+    return {
+      name: form.name.trim(),
+      environment: form.environment,
+      expiresAt: new Date(expiry).toISOString(),
+      scopes: validIds,
+      allowlist,
+    };
+  }
   async function execute(mode: "create" | "rotate" | "revoke") {
     if (running.current || shown) return;
     if (mode !== "create" && !key) return;
-    let draft: ApiKeyDraft | undefined;
-    if (mode === "create") {
-      const expiry = Date.parse(form.expiresAt + "T23:59:59Z");
-      if (
-        !form.name.trim() ||
-        !environments.some((e) => e.id === form.environment) ||
-        !validIds.length ||
-        creationPolicy?.requiredScopes?.some((scope) => !validIds.includes(scope)) ||
-        !Number.isFinite(expiry) ||
-        expiry <= Date.now()
-      ) {
-        setError("incomplete");
-        return;
-      }
-      if (
-        creationPolicy?.maximumExpiryDays !== undefined &&
-        !(expiry - Date.now() <= creationPolicy.maximumExpiryDays * 86400000)
-      ) {
-        setError("expiryTooLong");
-        return;
-      }
-      try {
-        const result = reviewNetworks(
-          form.networks
-            .split(/[\n,]+/)
-            .map((x) => x.trim())
-            .filter(Boolean),
-        );
-        if (creationPolicy?.requireAllowlist && !result.networks.length) {
-          setError("missingAllowlist");
-          return;
-        }
-        if (result.issues.length || result.unrestricted) {
-          setError("reviewNetworks");
-          return;
-        }
-        draft = {
-          name: form.name.trim(),
-          environment: form.environment,
-          expiresAt: new Date(expiry).toISOString(),
-          scopes: validIds,
-          allowlist: result.networks,
-        };
-      } catch {
-        setError("invalidNetworks");
-        return;
-      }
-    }
+    const draft = mode === "create" ? readDraft() : null;
+    if (mode === "create" && !draft) return;
     running.current = true;
     setBusy(true);
-    setError("");
+    setFailed(false);
     setRevoked(false);
     try {
       if (mode === "revoke") {
@@ -294,6 +317,7 @@ export function ApiKeyManager({
         if (mode === "create") {
           setForm({ name: "", environment: "", expiresAt: "", networks: "" });
           setSelected([]);
+          setCreating(false);
         }
         setShown(result.secret);
       }
@@ -301,16 +325,40 @@ export function ApiKeyManager({
     } catch (reason) {
       // The confirmation dialog shows its own message.
       if (mode !== "create") throw reason;
-      setError("failed");
+      setFailed(true);
     } finally {
       running.current = false;
       setBusy(false);
     }
   }
+  /** A field that people correct no longer shows its error. */
+  function edit(field: KeyField, apply: () => void) {
+    apply();
+    if (errors[field] === undefined) return;
+    const { [field]: _, ...rest } = errors;
+    setErrors(rest);
+  }
   return (
-    <div {...rootAttributes(host, "api-key-manager", "nf-box nf-stack nf-life")}>
+    <div
+      {...rootAttributes(host, "api-key-manager", "nf-box nf-life nf-keyring")}
+    >
+      <div className="nf-editor-head">
+        <strong>{t("label")}</strong>
+        <Button
+          tone="primary"
+          onClick={(e) => {
+            origin.current = e.currentTarget;
+            setRevoked(false);
+            setFailed(false);
+            setErrors({});
+            setCreating(true);
+          }}
+        >
+          {t("create")}
+        </Button>
+      </div>
       <div className="nf-overflow" ref={table} tabIndex={-1}>
-        <table aria-label={t("label")}>
+        <table aria-label={t("label")} className="nf-row-actions">
           <thead>
             <tr>
               {keyHeadings.map((key) => (
@@ -324,10 +372,10 @@ export function ApiKeyManager({
             {keys.map((k) => (
               <tr key={k.id}>
                 <th scope="row">
-                  {k.name} · <code>{k.prefix}</code>
+                  {k.name} <code className="nf-key-prefix">{k.prefix}</code>
                 </th>
                 <td>{k.environment}</td>
-                <td>{k.scopes.join(", ")}</td>
+                <td className="nf-wrap">{k.scopes.join(", ")}</td>
                 <td>
                   {k.expiresAt == null ? (
                     t("noExpiry")
@@ -342,10 +390,16 @@ export function ApiKeyManager({
                     <Timestamp value={k.lastUsedAt} />
                   )}
                 </td>
-                <td>{t(k.rotationState)}</td>
                 <td>
-                  <div className="nf-row">
+                  <StatusIndicator status={rotation[k.rotationState]}>
+                    {t(k.rotationState)}
+                  </StatusIndicator>
+                </td>
+                <td>
+                  <div className="nf-tools">
                     <Button
+                      size="small"
+                      aria-label={t("rotate", { name: k.name })}
                       disabled={k.rotationState === "revoked"}
                       onClick={(e) => {
                         origin.current = e.currentTarget;
@@ -353,9 +407,12 @@ export function ApiKeyManager({
                         setConfirmation({ id: k.id, action: "rotate" });
                       }}
                     >
-                      {t("rotate", { name: k.name })}
+                      {t("rotateAction")}
                     </Button>
                     <Button
+                      size="small"
+                      data-destructive
+                      aria-label={t("revoke", { name: k.name })}
                       disabled={k.rotationState === "revoked"}
                       onClick={(e) => {
                         origin.current = e.currentTarget;
@@ -363,7 +420,7 @@ export function ApiKeyManager({
                         setConfirmation({ id: k.id, action: "revoke" });
                       }}
                     >
-                      {t("revoke", { name: k.name })}
+                      {t("revokeAction")}
                     </Button>
                   </div>
                 </td>
@@ -371,6 +428,9 @@ export function ApiKeyManager({
             ))}
           </tbody>
         </table>
+        {!keys.length && (
+          <EmptyState title={t("empty")} description={t("emptyHint")} />
+        )}
       </div>
       {confirmation && key && (
         <ConfirmDialog
@@ -389,72 +449,124 @@ export function ApiKeyManager({
       {confirmation && !key && !busy && (
         <p role="status">{t("keyUnavailable")}</p>
       )}
-      <form
-        className="nf-stack"
-        onSubmit={(e) => {
-          e.preventDefault();
-          origin.current = (e.nativeEvent as SubmitEvent).submitter;
-          void execute("create");
-        }}
-      >
-        <fieldset className="nf-stack" disabled={busy}>
-          <legend>{t("create")}</legend>
-          <Field label={t("name")} required>
-            <TextInput
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </Field>
-          <Field label={t("environment")} required>
-            <Select
-              value={form.environment}
-              onChange={(e) =>
-                setForm({ ...form, environment: e.target.value })
-              }
-            >
-              <option value="">{t("chooseEnvironment")}</option>
-              {environments.map((env) => (
-                <option key={env.id} value={env.id}>
-                  {env.label}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <Field label={t("expiryDate")} required>
-            <TextInput
-              type="date"
-              value={form.expiresAt}
-              onChange={(e) => setForm({ ...form, expiresAt: e.target.value })}
-            />
-          </Field>
-          <ScopePicker
-            scopes={scopes}
-            selected={validIds}
-            onChange={setSelected}
-          />
-          <Field
-            label={t("networks")}
-            optional={!creationPolicy?.requireAllowlist}
-            required={creationPolicy?.requireAllowlist}
-            hint={t("networksHint")}
+      {creating && (
+        <Dialog
+          title={t("create")}
+          isBusy={busy}
+          onClose={() => setCreating(false)}
+          returnFocusRef={origin}
+          footer={
+            <>
+              <Button disabled={busy} onClick={() => setCreating(false)}>
+                {t("cancel")}
+              </Button>
+              <Button
+                type="submit"
+                form={formId}
+                tone="primary"
+                isLoading={busy}
+              >
+                {t("submit")}
+              </Button>
+            </>
+          }
+        >
+          <form
+            id={formId}
+            ref={formNode}
+            noValidate
+            className="nf-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void execute("create");
+            }}
           >
-            <TextArea
-              code
-              value={form.networks}
-              onChange={(e) => setForm({ ...form, networks: e.target.value })}
-            />
-          </Field>
-          <div>
-            <Button type="submit" tone="primary">
-              {t("submit")}
-            </Button>
-          </div>
-        </fieldset>
-      </form>
-      {error && (
-        <Notice role="alert" tone="danger">
-          {t(error)}
-        </Notice>
+            <Field label={t("name")} required error={errors.name}>
+              <TextInput
+                autoComplete="off"
+                disabled={busy}
+                value={form.name}
+                onChange={(e) =>
+                  edit("name", () => setForm({ ...form, name: e.target.value }))
+                }
+              />
+            </Field>
+            <Field label={t("environment")} required error={errors.environment}>
+              <Select
+                disabled={busy}
+                value={form.environment}
+                onChange={(e) =>
+                  edit("environment", () =>
+                    setForm({ ...form, environment: e.target.value }),
+                  )
+                }
+              >
+                <option value="">{t("chooseEnvironment")}</option>
+                {environments.map((env) => (
+                  <option key={env.id} value={env.id}>
+                    {env.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label={t("expiryDate")} required error={errors.expiresAt}>
+              <TextInput
+                type="date"
+                disabled={busy}
+                value={form.expiresAt}
+                onChange={(e) =>
+                  edit("expiresAt", () =>
+                    setForm({ ...form, expiresAt: e.target.value }),
+                  )
+                }
+              />
+            </Field>
+            <div
+              className="nf-field"
+              data-invalid={errors.scopes ? "" : undefined}
+            >
+              <ScopePicker
+                scopes={scopes}
+                selected={validIds}
+                disabled={busy}
+                aria-describedby={errors.scopes && formId + "-scopes"}
+                onChange={(next) => edit("scopes", () => setSelected(next))}
+              />
+              {errors.scopes && (
+                <div
+                  className="nf-field-error"
+                  id={formId + "-scopes"}
+                  role="alert"
+                >
+                  {errors.scopes}
+                </div>
+              )}
+            </div>
+            <Field
+              label={t("networks")}
+              optional={!creationPolicy?.requireAllowlist}
+              required={creationPolicy?.requireAllowlist}
+              hint={t("networksHint")}
+              error={errors.networks}
+            >
+              <TextArea
+                code
+                disabled={busy}
+                value={form.networks}
+                onChange={(e) =>
+                  edit("networks", () =>
+                    setForm({ ...form, networks: e.target.value }),
+                  )
+                }
+              />
+            </Field>
+          </form>
+          {failed && (
+            <Notice role="alert" tone="danger">
+              {t("failed")}
+            </Notice>
+          )}
+        </Dialog>
       )}
       {revoked && (
         <Notice role="status" tone="success">
@@ -463,7 +575,6 @@ export function ApiKeyManager({
       )}
       {shown && (
         <SecretDialog
-          owner="ApiKeyManager"
           messages={messages}
           secret={shown}
           onClose={destroy}
@@ -507,19 +618,23 @@ function SecretHistory({
 }: SecretManagerProps) {
   const { t } = useCopy("SecretManager", english.SecretManager, messages);
   const [shown, setShown] = useState<{ version: string; value: string }>();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState(false);
   const running = useRef(false);
+  const root = useRef<HTMLDivElement>(null);
+  const reveals = useRef(new Map<string, HTMLButtonElement | null>());
   const visible =
     shown && versions.some((v) => v.id === shown.version) ? shown : undefined;
   useEffect(() => {
     if (shown && !visible) setShown(undefined);
   }, [shown, visible]);
   async function reveal(version: string) {
-    if (!onReveal || running.current || shown) return;
+    if (!onReveal || running.current) return;
     running.current = true;
-    setBusy(true);
+    setBusy(version);
     setError(false);
+    // One value at a time is on the page.
+    setShown(undefined);
     try {
       const value = await onReveal(version);
       if (typeof value !== "string" || !value) throw Error();
@@ -528,14 +643,23 @@ function SecretHistory({
       setError(true);
     } finally {
       running.current = false;
-      setBusy(false);
+      setBusy("");
     }
   }
+  const hide = (version: string) =>
+    keepFocus(
+      root.current,
+      async () => setShown(undefined),
+      () => reveals.current.get(version),
+    );
   return (
-    <div {...rootAttributes(host, "secret-manager", "nf-box nf-stack nf-life")}>
+    <div
+      {...rootAttributes(host, "secret-manager", "nf-box nf-life nf-keyring")}
+      ref={root}
+    >
       <strong>{name}</strong>
       <div className="nf-overflow">
-        <table aria-label={t("label")}>
+        <table aria-label={t("label")} className="nf-row-actions">
           <thead>
             <tr>
               {secretHeadings.map((key) => (
@@ -574,28 +698,79 @@ function SecretHistory({
                   </StatusIndicator>
                 </td>
                 <td>
-                  {onReveal && (
-                    <Button
-                      disabled={busy || !!shown}
-                      onClick={() => reveal(v.id)}
+                  {visible?.version === v.id ? (
+                    <div
+                      role="group"
+                      aria-label={t("valueTitle")}
+                      className="nf-secret-line"
+                      onKeyDown={(e) => {
+                        if (e.key !== "Escape") return;
+                        // Escape hides the value, and not a dialog around it.
+                        e.preventDefault();
+                        e.stopPropagation();
+                        void hide(v.id);
+                      }}
                     >
-                      {t("reveal", { version: v.id })}
-                    </Button>
+                      <code className="nf-secret">{visible.value}</code>
+                      <CopyButton
+                        iconOnly
+                        size="small"
+                        text={visible.value}
+                        label={t("copyValue")}
+                      />
+                      <IconButton
+                        icon="hide"
+                        tip={t("dismissValue")}
+                        label={t("dismissValue")}
+                        data-hide
+                        onClick={() => hide(v.id)}
+                      />
+                    </div>
+                  ) : (
+                    <div className="nf-secret-line">
+                      <span aria-hidden="true" className="nf-secret-mask">
+                        ••••••••
+                      </span>
+                      <span className="nf-visually-hidden">{t("hidden")}</span>
+                      {onReveal && (
+                        <Button
+                          size="small"
+                          ref={(node) => {
+                            reveals.current.set(v.id, node);
+                          }}
+                          aria-label={t("reveal", { version: v.id })}
+                          isLoading={busy === v.id}
+                          disabled={!!busy}
+                          onClick={() =>
+                            keepFocus(
+                              root.current,
+                              () => reveal(v.id),
+                              () =>
+                                root.current?.querySelector<HTMLElement>(
+                                  "[data-hide]",
+                                ) ?? reveals.current.get(v.id),
+                            )
+                          }
+                        >
+                          {t("revealAction")}
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        {!versions.length && <EmptyState title={t("empty")} />}
       </div>
-      {error && <p role="alert">{t("failed")}</p>}
-      {visible && (
-        <SecretDialog
-          owner="SecretManager"
-          messages={messages}
-          secret={visible.value}
-          onClose={() => setShown(undefined)}
-        />
+      <LiveMessage className="nf-supporting">
+        {visible && t("valueDescription")}
+      </LiveMessage>
+      {error && (
+        <Notice role="alert" tone="danger">
+          {t("failed")}
+        </Notice>
       )}
     </div>
   );

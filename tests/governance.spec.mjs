@@ -124,12 +124,23 @@ test("audit filters are shareable and no export is offered without permission", 
   await button(el, "Apply filters").click();
   await expect(page).toHaveURL(/audit.actor=Avery/);
   await page.reload();
-  await expect(el.locator("[aria-live]")).toHaveText("1 matching events");
+  await expect(el.locator("[aria-live]")).toHaveText("1 matching event");
   await expect(button(el, "Export audit events")).toHaveCount(0);
   await button(el, "Inspect req_role").click();
   await expect(
     el.getByRole("region", { name: "Audit event details" }),
   ).toContainText("192.0.2.10");
+  await button(el, "Close details").click();
+  await expect(button(el, "Inspect req_role")).toBeFocused();
+  await expect(button(el, "Inspect req_role")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+  await el.getByLabel("Actor", { exact: true }).fill("Nobody");
+  await page.keyboard.press("Enter");
+  await expect(el).toContainText("No matching events");
+  await button(el, "Clear filters").click();
+  await expect(el.getByRole("row")).toHaveCount(5);
 });
 
 test("credentials reveal on demand and remove plaintext on dismissal", async ({
@@ -147,10 +158,35 @@ test("credentials reveal on demand and remove plaintext on dismissal", async ({
   el = await preview(page, "SecretManager");
   await expect(el).not.toContainText("nf_demo_secret");
   await button(el, "Reveal v3").click();
-  await expect(el.getByRole("dialog")).toContainText("nf_demo_secret_v3");
+  const row = el.getByRole("row", { name: /^v3/ });
+  await expect(row).toContainText("nf_demo_secret_v3");
+  await expect(button(row, "Hide value")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(el).not.toContainText("nf_demo_secret");
   await expect(button(el, "Reveal v3")).toBeFocused();
+  // Only one value is on the page at a time.
+  await button(el, "Reveal v3").click();
+  await button(el, "Reveal v2").click();
+  await expect(el).toContainText("nf_demo_secret_v2");
+  await expect(el).not.toContainText("nf_demo_secret_v3");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await button(el, "Copy value").click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    "nf_demo_secret_v2",
+  );
+  await button(el, "Hide value").click();
+  await expect(button(el, "Reveal v2")).toBeFocused();
+});
+
+test("row actions of keys stay in view on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const el = await preview(page, "ApiKeyManager");
+  const table = await el.locator(".nf-overflow").boundingBox();
+  for (const name of ["Rotate Mail worker", "Revoke Mail worker"]) {
+    const box = await button(el, name).boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(table.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(table.x + table.width);
+  }
 });
 
 test("approval requires a reason and refreshes stale decisions", async ({

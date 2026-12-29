@@ -183,14 +183,28 @@ test("credential dialogs name the action and return focus", async ({
     el.locator(".nf-overflow", { has: page.getByRole("table") }),
   ).toBeFocused();
 
-  await el.getByRole("textbox", { name: "Key name" }).fill("Billing");
-  await el.getByLabel("Environment").selectOption("sandbox");
-  await el.getByLabel("Expiry date (UTC)").fill("2099-01-01");
-  await el.getByLabel("Read delivery events").check();
-  await button(el, "Create key").click();
+  const create = button(el, "Create an API key");
+  await create.click();
+  await expect(dialog).toHaveAccessibleName("Create an API key");
+  const name = dialog.getByRole("textbox", { name: "Key name" });
+  await name.press("Enter");
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAccessibleDescription("Enter a name.");
+  await expect(dialog.getByRole("group", { name: "Scopes" })).toHaveAccessibleDescription(
+    "Choose at least one scope.",
+  );
+  await name.fill("Billing");
+  await expect(name).toHaveAccessibleDescription("");
+  await dialog.getByLabel("Environment").selectOption("sandbox");
+  await dialog.getByLabel("Expiry date (UTC)").fill("2099-01-01");
+  await dialog.getByLabel("Read delivery events").check();
+  await button(dialog, "Create key").click();
   await expect(dialog).toContainText("nf_demo_created_value");
   await page.keyboard.press("Escape");
-  await expect(button(el, "Create key")).toBeFocused();
+  await expect(create).toBeFocused();
+  await expect(el.getByRole("row", { name: /^Billing/ })).toContainText(
+    "Jan 1, 2099, 23:59 UTC",
+  );
 });
 
 test("tabs move with the keyboard and show one panel", async ({ page }) => {

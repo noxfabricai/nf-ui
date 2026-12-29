@@ -79,12 +79,12 @@ for (const base of ["/locale", "/locale-classic"]) {
       await to.fill("2026-01-31");
       await apply.click();
       await expect(page).toHaveURL(/from=2026-01-31/);
-      await expect(events).toContainText("req_7H2KQ9");
+      await expect(button(events, "req_7H2KQ9 ansehen")).toBeVisible();
       await expect(page.getByText("1 passendes Ereignis")).toBeVisible();
       await from.fill("2026-02-01");
       await to.fill("2026-02-01");
       await apply.click();
-      await expect(events).not.toContainText("req_7H2KQ9");
+      await expect(button(events, "req_7H2KQ9 ansehen")).toHaveCount(0);
       await expect(page.getByText("0 passende Ereignisse")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {

@@ -73,10 +73,17 @@ for (const [name, inputs] of Object.entries(palettes))
           .map((el) => [
             label(el),
             window.contrast(getComputedStyle(el).color, el),
-          ]);
+          ])
+          .concat(
+            // No border until they are in use, so the text has to stand out.
+            all(scope + ".nf-permission-select:enabled").map((el) => [
+              label(el),
+              window.contrast(getComputedStyle(el).color, el),
+            ]),
+          );
         const edges = all(
           scope +
-            ".nf-box :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea):enabled",
+            ".nf-box :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.nf-permission-select), textarea):enabled",
         ).map((el) => {
           const color = getComputedStyle(el).borderTopColor;
           return [
