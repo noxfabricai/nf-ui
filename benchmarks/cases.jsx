@@ -190,7 +190,7 @@ const cases = [
     size: "10,000 records",
     interaction: "Receive 100 records",
     element: <LiveLogViewer subscribe={subscribe} capacity={10000} />,
-    ready: () => all(".nf-log > div").length === 10000,
+    ready: () => root.textContent.includes("Request 9999 "),
     stream: () => sink.append(logs(10000, 100)),
     done: () => root.textContent.includes("Request 10099 "),
   },

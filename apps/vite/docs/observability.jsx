@@ -242,10 +242,13 @@ function SeriesDemo({ name }) {
     </div>
   );
 }
+const trail =
+  " · the upstream service closed the connection before it sent a response, so the gateway tried the next healthy replica in the same region and kept the original request ID for the trace";
 function Logs({ service }) {
   const sink = useRef(null),
     counter = useRef(0);
-  const [stream, setStream] = useState(false);
+  const [stream, setStream] = useState(false),
+    [long, setLong] = useState(false);
   const emit = useCallback(
     (n) => {
       sink.current?.append(
@@ -258,13 +261,16 @@ function Logs({ service }) {
             message:
               (service || services[i % 4].label) +
               " · " +
-              (i % 4 === 3 ? "Retry requested" : "Request accepted"),
+              (i % 4 === 3 ? "Retry requested" : "Request accepted") +
+              (long ? " · request " + i : "") +
+              // Long messages wrap, so the records differ in height.
+              (long && i % 10 === 9 ? trail : ""),
             data: { request: "req_" + i, region: "East" },
           };
         }),
       );
     },
-    [service],
+    [service, long],
   );
   useEffect(() => {
     if (!stream) return;
@@ -274,12 +280,13 @@ function Logs({ service }) {
   const subscribe = useCallback(
     (next) => {
       sink.current = next;
-      emit(6);
+      // Reconnecting goes on with a few new records.
+      emit(long && !counter.current ? 10000 : 6);
       return () => {
         sink.current = null;
       };
     },
-    [emit],
+    [emit, long],
   );
   return (
     <div className="wide nf-stack">
@@ -289,6 +296,15 @@ function Logs({ service }) {
         </Button>
         <Button onClick={() => emit(30)}>Stream 30 entries</Button>
         <Button
+          aria-pressed={long}
+          onClick={() => {
+            counter.current = 0;
+            setLong(!long);
+          }}
+        >
+          10,000 entries
+        </Button>
+        <Button
           onClick={() => {
             sink.current?.disconnected();
             sink.current = null;
@@ -297,7 +313,11 @@ function Logs({ service }) {
           Disconnect
         </Button>
       </div>
-      <LiveLogViewer capacity={20} subscribe={subscribe} />
+      <LiveLogViewer
+        key={String(long)}
+        capacity={long ? 10000 : 20}
+        subscribe={subscribe}
+      />
     </div>
   );
 }

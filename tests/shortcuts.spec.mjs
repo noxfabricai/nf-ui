@@ -301,10 +301,11 @@ for (const theme of ["light", "dark"])
       await expect(use("Next error")).not.toBeChecked();
       await expect(region).not.toHaveAttribute("aria-busy", "true");
       // The controls of a changed shortcut stay on one line.
-      const [a, b] = await Promise.all(
-        [change("Clear the view"), use("Clear the view")].map((node) =>
-          node.boundingBox(),
-        ),
+      // Measured in one step, as the page can still scroll in between.
+      const [a, b] = await change("Clear the view").evaluate(
+        (node, other) =>
+          [node, other].map((item) => item.getBoundingClientRect().toJSON()),
+        await use("Clear the view").elementHandle(),
       );
       expect(b.x).toBeGreaterThan(a.x + a.width);
       expect(Math.abs(a.y + a.height / 2 - b.y - b.height / 2)).toBeLessThan(2);

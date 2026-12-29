@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-28",
+  "measured": "2026-12-29",
   "runs": 9,
   "environment": {
     "cpu": "13th Gen Intel(R) Core(TM) i5-13600K",
@@ -13,73 +13,73 @@
       "component": "DataTable",
       "size": "10,000 rows, virtual scrolling",
       "interaction": "Scroll to the middle",
-      "renderMs": 4.8,
-      "interactionMs": 4.9,
-      "elements": 452
+      "renderMs": 3.2,
+      "interactionMs": 3.4,
+      "elements": 476
     },
     {
       "component": "DataTable",
       "size": "1,000 rows on one page",
       "interaction": "Select a row",
-      "renderMs": 86,
-      "interactionMs": 15,
-      "elements": 20047
+      "renderMs": 93.8,
+      "interactionMs": 16.9,
+      "elements": 20070
     },
     {
       "component": "LiveLogViewer",
       "size": "10,000 records",
       "interaction": "Receive 100 records",
-      "renderMs": 315.7,
-      "interactionMs": 13.7,
-      "elements": 40008
+      "renderMs": 6.1,
+      "interactionMs": 2.9,
+      "elements": 143
     },
     {
       "component": "TraceWaterfall",
       "size": "2,000 spans",
       "interaction": "Select a span",
-      "renderMs": 50.2,
-      "interactionMs": 5.8,
-      "elements": 10043
+      "renderMs": 59.2,
+      "interactionMs": 8.4,
+      "elements": 12091
     },
     {
       "component": "JSONInspector",
       "size": "4,802 values",
       "interaction": "Search for a value",
-      "renderMs": 2.3,
-      "interactionMs": 8.2,
-      "elements": 1231
+      "renderMs": 2.4,
+      "interactionMs": 14,
+      "elements": 2453
     },
     {
       "component": "ResourceTree",
       "size": "5,000 rows",
       "interaction": "Move the focus",
-      "renderMs": 27.8,
-      "interactionMs": 4.2,
-      "elements": 5002
+      "renderMs": 58.1,
+      "interactionMs": 5.5,
+      "elements": 10002
     },
     {
       "component": "ChartPanel",
       "size": "6 series of 20,000 samples",
       "interaction": "Move the pointer",
-      "renderMs": 5.4,
-      "interactionMs": 2.8,
-      "elements": 719
+      "renderMs": 8.2,
+      "interactionMs": 3.1,
+      "elements": 769
     },
     {
       "component": "ServiceTopology",
       "size": "500 services, 2,000 calls",
       "interaction": "Select a service",
-      "renderMs": 24.7,
-      "interactionMs": 4.6,
-      "elements": 4513
+      "renderMs": 26.7,
+      "interactionMs": 4,
+      "elements": 4815
     },
     {
       "component": "DiffViewer",
       "size": "2,002 lines, 50 changed",
       "interaction": "Go to the next change",
-      "renderMs": 79.2,
-      "interactionMs": 3.8,
-      "elements": 14284
+      "renderMs": 88.9,
+      "interactionMs": 1.6,
+      "elements": 14141
     }
   ]
 }
