@@ -100,8 +100,10 @@ export function DependencyGraph({
         >
           −
         </Button>
-        <Button aria-label={t("resetZoom")} onClick={() => setZoom(2)}>
+        {/* The visible text is part of the name, so speech input can use it. */}
+        <Button onClick={() => setZoom(2)}>
           {number(scale * 100)}%
+          <span className="nf-visually-hidden">{t("resetZoom")}</span>
         </Button>
         <Button
           aria-label={t("zoomIn")}

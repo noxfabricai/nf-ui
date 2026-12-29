@@ -91,7 +91,7 @@ test("dependency graph zooms and rules report matches, in dark compact", async (
 }) => {
   let el = await demo(page, "DependencyGraph");
   await button(el, "Zoom in").click();
-  await expect(button(el, "Reset zoom")).toHaveText("125%");
+  await expect(button(el, "125% Reset zoom")).toBeVisible();
   await expect(el).toContainText("Affected dependents · Worker, Scheduler");
   await button(page, "Toggle theme").click();
   await button(page, "Switch to compact").click();

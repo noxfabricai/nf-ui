@@ -39,6 +39,7 @@ import {
   Terminal,
   Box,
   Gauge,
+  PersonStanding,
   BookOpen,
   Check,
   Copy,
@@ -112,6 +113,7 @@ const sections = [
     [
       ["Templates", BookOpen],
       ["Performance", Gauge],
+      ["Accessibility", PersonStanding],
       ["Agent tools", Code2],
     ],
   ],
@@ -1189,6 +1191,23 @@ const matches = matchFilter(query, {region: "East", count: 12}, fields)`}
               between the first and the last change has more than about 2,000
               lines on both sides.
             </p>
+          </section>
+          <section id="Accessibility">
+            <small>RESOURCES</small>
+            <h2>Accessibility</h2>
+            <p>
+              nf-ui does not claim a WCAG conformance level. CI checks every
+              component on this page against the automated WCAG 2.2 rules for
+              levels A and AA, in both themes and densities. It also checks
+              that Tab reaches every control and shows the focus.
+            </p>
+            <p>
+              Automated rules find only some problems. The check with a screen
+              reader has not been done yet.
+            </p>
+            <a href={repo + "/blob/main/docs/accessibility.md"}>
+              What was tested, and the known gaps ↗
+            </a>
           </section>
           <section id="Agent-tools">
             <small>RESOURCES</small>

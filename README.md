@@ -175,6 +175,10 @@ Run `npm run bench` to measure the data components at documented sizes. It saves
 
 The [changelog](CHANGELOG.md) covers every release. The [versioning policy](docs/versioning.md) says which parts are public API, what a release can change and how deprecations work.
 
+## Accessibility
+
+[Accessibility](docs/accessibility.md) says what was tested, how, and the known gaps.
+
 ## License
 
 [MIT](LICENSE) · [Framework marks and attribution](docs/assets/README.md)

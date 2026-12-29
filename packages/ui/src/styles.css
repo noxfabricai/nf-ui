@@ -764,19 +764,22 @@
 }
 .nf-head button[aria-pressed] {
   margin-left: auto;
+  min-width: 24px;
   color: var(--nf-sub);
 }
 .nf-head button[aria-pressed="false"]:not(:hover, :focus-visible) {
   opacity: 0.75;
 }
 .nf-box .nf-width[type="range"] {
-  width: 8px;
-  height: 22px;
+  /* The line is thin, but the target is not. */
+  width: 24px;
+  height: 24px;
+  flex: none;
   touch-action: none;
   appearance: none;
   cursor: col-resize;
   background: linear-gradient(var(--nf-control-edge), var(--nf-control-edge))
-    center/1px 16px no-repeat;
+    right 3px center/1px 16px no-repeat;
   border: 0;
   padding: 0;
   margin: 0;
