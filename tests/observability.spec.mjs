@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 async function demo(page, name) {
-  await page.goto("/docs/#" + name);
+  await page.goto("/docs/reference.html#" + name);
   const el = page.locator("#" + name + " .preview");
   await el.scrollIntoViewIfNeeded();
   return el;

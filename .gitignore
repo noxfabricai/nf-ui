@@ -8,6 +8,7 @@ dist/
 next-env.d.ts
 /apps/vite/docs/public/
 /apps/vite/docs/generated.json
+/apps/vite/docs/landing/site.json
 test-results/
 playwright-report/
 

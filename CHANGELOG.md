@@ -23,6 +23,7 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **Progress bars** in these components use the colors of the theme instead of those of the browser. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **Timestamps** in ApprovalPanel, AuditLogExplorer, ApiKeyManager and SecretManager are formatted in UTC when LocaleProvider sets no `timeZone`. They were shown as the ISO text, which is now in the title. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **New message keys** to translate are in ChangePreview, DeploymentManager, DeleteDialog and ApprovalPanel. The `description` of DeleteDialog also receives `{resource}`. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
+- **Website.** The [home page](https://noxfabricai.github.io/nf-ui/) now shows what the components do, with a walkthrough of a failed webhook. The component reference moved to [`reference.html`](https://noxfabricai.github.io/nf-ui/reference.html), and old links to its sections still work. The packages do not change. [#153](https://github.com/noxfabricai/nf-ui/issues/153)
 
 ### Accessibility corrections
 

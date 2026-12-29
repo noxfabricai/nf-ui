@@ -153,7 +153,7 @@ test("a failed refresh keeps the last known notifications", async ({
 for (const theme of ["light", "dark"])
   test(`notifications stay readable at 375px in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/docs/#NotificationCenter");
+    await page.goto("/docs/reference.html#NotificationCenter");
     const preview = page.locator("#NotificationCenter .preview");
     await preview.scrollIntoViewIfNeeded();
     await setTheme(page, theme);

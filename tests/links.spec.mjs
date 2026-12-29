@@ -166,7 +166,7 @@ test("the Vite console routes in place and opens new tabs", async ({
 test("command links close the palette, restore focus and then navigate", async ({
   page,
 }) => {
-  await page.goto("/docs/#CommandPalette");
+  await page.goto("/docs/reference.html#CommandPalette");
   const el = page.locator("#CommandPalette .preview");
   const trigger = button(el, "Commands");
   await trigger.click();
@@ -193,7 +193,7 @@ test("documented links work before the page is hydrated", async ({
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
-    await page.goto("http://127.0.0.1:4217/docs/#Navigation");
+    await page.goto("http://127.0.0.1:4217/docs/reference.html#Navigation");
     const crumbs = page
       .locator("#Navigation .preview")
       .getByRole("navigation", { name: "Breadcrumbs" });

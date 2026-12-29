@@ -135,7 +135,7 @@ for (const base of ["/locale", "/locale-classic"]) {
 }
 
 test("the docs show each part of the localization guide", async ({ page }) => {
-  await page.goto("/docs/#LocaleProvider");
+  await page.goto("/docs/reference.html#LocaleProvider");
   const preview = page.locator("#LocaleProvider .preview");
   await expect(button(preview, "Kopieren")).toBeVisible();
   await expect(preview.locator("time").first()).toHaveText("00:30:00");
@@ -146,7 +146,7 @@ test("the docs show each part of the localization guide", async ({ page }) => {
 test("page arrows stay centered next to their hidden names", async ({
   page,
 }) => {
-  await page.goto("/docs/#DataTable");
+  await page.goto("/docs/reference.html#DataTable");
   const next = page
     .locator("#DataTable")
     .getByRole("link", { name: "Next page", exact: true });

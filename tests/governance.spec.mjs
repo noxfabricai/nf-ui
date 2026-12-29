@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 async function preview(page, name) {
-  await page.goto("/docs/#" + name);
+  await page.goto("/docs/reference.html#" + name);
   return page.locator("#" + name + " .preview");
 }
 
@@ -120,7 +120,7 @@ test("desktop outline follows the current group, navigates anchors and hides on 
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/docs/#RoleEditor");
+  await page.goto("/docs/reference.html#RoleEditor");
   const outline = page.locator(".layout > .nf-page-outline");
   await expect(outline).toBeVisible();
   await expect(

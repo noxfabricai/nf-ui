@@ -281,7 +281,7 @@ for (const theme of ["light", "dark"])
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/docs/#DashboardBuilder");
+    await page.goto("/docs/reference.html#DashboardBuilder");
     await setTheme(page, theme);
     await installContrast(page);
     const { board, press } = parts(page);

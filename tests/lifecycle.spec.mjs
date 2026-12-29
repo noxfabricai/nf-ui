@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 async function demo(page, name) {
-  await page.goto("/docs/#" + name);
+  await page.goto("/docs/reference.html#" + name);
   const el = page.locator("#" + name + " .preview");
   await el.scrollIntoViewIfNeeded();
   return el;
@@ -207,13 +207,13 @@ test("documentation follows system theme even before hydration", async ({
   });
   try {
     const staticPage = await context.newPage();
-    await staticPage.goto("http://127.0.0.1:4217/docs/");
+    await staticPage.goto("http://127.0.0.1:4217/docs/reference.html");
     await expect(staticPage.locator(".site")).toHaveCSS("color-scheme", "dark");
   } finally {
     await context.close();
   }
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/docs/");
+  await page.goto("/docs/reference.html");
   const site = page.locator(".site");
   await expect(site).toHaveAttribute("data-theme", "system");
   await expect(site).toHaveCSS("color-scheme", "dark");

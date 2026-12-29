@@ -76,7 +76,7 @@ const setMode = (page, { theme, density }) =>
   );
 async function open(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/docs/", { waitUntil: "networkidle" });
+  await page.goto("/docs/reference.html", { waitUntil: "networkidle" });
   await page.addScriptTag({ path: axePath });
 }
 

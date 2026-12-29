@@ -27,7 +27,7 @@ test("host utilities override nf-ui in the documented layer order", async ({ pag
 for (const url of [
   "http://127.0.0.1:3217/budgets",
   "http://127.0.0.1:3217/budgets-classic",
-  "/docs/#BudgetManager",
+  "/docs/reference.html#BudgetManager",
 ])
   test(`host attributes reach the root of a component on ${url}`, async ({ page }) => {
     const problems = [];

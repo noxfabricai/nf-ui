@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 const button = (p, name) => p.getByRole("button", { name, exact: true });
 const link = (p, name) => p.getByRole("link", { name, exact: true });
 const docs = async (page, id) => {
-  await page.goto("/docs/#" + id);
+  await page.goto("/docs/reference.html#" + id);
   const el = page.locator("#" + id + " .preview");
   await el.scrollIntoViewIfNeeded();
   return el;

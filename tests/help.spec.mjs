@@ -189,7 +189,7 @@ test("missing, failed and broken help keep the page working", async ({
 for (const theme of ["light", "dark"])
   test(`help stays readable at 375px in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/docs/#HelpPanel");
+    await page.goto("/docs/reference.html#HelpPanel");
     await setTheme(page, theme);
     await installContrast(page);
     const preview = page.locator("#HelpPanel .preview");
