@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const chapters = ["Inspect", "Trace", "Review a fix"];
 /** What each chapter shows after its last step. */
-const results = ['"upstream_timeout"', '"slowestReplyMs"', "Simulated. Nothing was deployed."];
+const results = ['"upstream_timeout"', "slowestReplyMs", "Simulated. Nothing was deployed."];
 
 async function open(page, path = "/docs/") {
   const errors = [];
@@ -107,7 +107,7 @@ test("the walkthrough plays, pauses, resumes and replays", async ({ page }) => {
   await page.waitForTimeout(3000);
   expect(await frame.innerHTML()).toBe(paused);
   await button("Play").click();
-  await expect(frame.getByText('["type"]')).toBeVisible({ timeout: 8000 });
+  await expect(frame.getByText("type:")).toBeVisible({ timeout: 8000 });
   await button("Replay").click();
   await expect(frame.getByText("Last hour, production")).toBeVisible();
   await expect(frame.getByText("Event timeline")).toBeVisible({ timeout: 8000 });

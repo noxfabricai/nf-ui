@@ -88,6 +88,7 @@ test("bounded logs pause through overflow, highlight search and recover after di
   await button(el, "Stream 30 entries").click();
   await expect(el).toContainText("16 dropped");
   await expect(el.locator(".nf-log>div")).toHaveCount(6);
+  await expect(el).toContainText("new records wait");
   await button(el, "Resume").click();
   await expect(el.locator(".nf-log>div")).toHaveCount(20);
   // The button says it, so only a pause without the button is announced.
@@ -98,9 +99,12 @@ test("bounded logs pause through overflow, highlight search and recover after di
   await expect(news).toHaveText("Paused");
   await expect(el.locator(".nf-json")).toContainText("request");
   await button(el, "Disconnect").click();
+  await expect(el.locator('[data-nf-part="status-indicator"]')).toHaveText(
+    "Disconnected",
+  );
   await button(el, "Reconnect").click();
   await expect(el.getByRole("alert")).toHaveCount(0);
-  await expect(el).toContainText("1 reconnects");
+  await expect(el).toContainText("1 reconnect");
 });
 test("select nodes from the graph then drill through to trace and log", async ({
   page,
@@ -121,6 +125,56 @@ test("select nodes from the graph then drill through to trace and log", async ({
   await expect(trace.locator("button.nf-span")).toHaveCount(1);
   await trace.getByText("View logs").click();
   await expect(page.locator("#LiveLogViewer .nf-log")).toContainText("storage");
+});
+test("log records share their columns, and reconnecting keeps the focus", async ({
+  page,
+}) => {
+  const el = await demo(page, "LiveLogViewer");
+  const left = (selector) =>
+    el
+      .locator(".nf-log>div>button>" + selector)
+      .evaluateAll((nodes) =>
+        [...new Set(nodes.map((node) => node.getBoundingClientRect().left))],
+      );
+  await el.getByLabel("Search logs").fill("e");
+  expect(await left("time")).toHaveLength(1);
+  expect(await left("b")).toHaveLength(1);
+  expect(await left("span")).toHaveLength(1);
+  await expect(el.getByText("WARN").first()).toHaveAttribute(
+    "data-level",
+    "warning",
+  );
+  await button(el, "Disconnect").click();
+  await button(el, "Reconnect").press("Enter");
+  await expect(button(el, "Pause")).toBeFocused();
+});
+test("the ruler, the lines and the bars of a trace share one scale", async ({
+  page,
+}) => {
+  const el = await demo(page, "TraceWaterfall");
+  for (const zoom of ["1", "4"]) {
+    await el.getByLabel("Zoom").selectOption(zoom);
+    const { tick, track, line, bar } = await el.evaluate((node) => {
+      const box = (selector) =>
+        node.querySelector(selector).getBoundingClientRect();
+      const tick = node.querySelectorAll(".nf-ruler > div > span")[1];
+      const { left, width } = tick.getBoundingClientRect();
+      return {
+        tick: { at: left + width / 2, ms: parseFloat(tick.textContent) },
+        track: box("button .nf-track"),
+        bar: box("button:nth-of-type(3) .nf-track i"),
+        line: parseFloat(
+          getComputedStyle(node.querySelector("button .nf-track"))
+            .backgroundSize,
+        ),
+      };
+    });
+    const at = (ms) => track.left + (track.width * ms) / 486;
+    expect(Math.abs(tick.at - at(tick.ms))).toBeLessThan(1);
+    expect(line).toBeCloseTo((100 * tick.ms) / 486, 1);
+    // Delivery starts at 72 ms.
+    expect(Math.abs(bar.left - at(72))).toBeLessThan(1);
+  }
 });
 test("waterfall zoom, failed spans and orphan details", async ({ page }) => {
   const el = await demo(page, "TraceWaterfall");
@@ -174,6 +228,9 @@ test("timeline selects correlated payload and follows browser history", async ({
   await expect(page).toHaveURL(/timelineEvent=evt-1/);
   await el.getByRole("button", { name: /Retry/ }).click();
   await expect(el.locator(".nf-json")).toContainText("attempt");
+  await expect(el.getByRole("group", { name: "msg_481" })).toContainText(
+    "3 events",
+  );
   await page.goBack();
   await expect(el.locator(".nf-json")).toContainText("Queued");
 });
@@ -182,8 +239,13 @@ test("failed replay does not append, confirmed attempts have individual payloads
 }) => {
   const el = await demo(page, "MessageInspector");
   await el.getByLabel("Simulate replay failure").check();
-  await button(el, "Replay webhook").click();
-  await button(el, "Confirm replay").click();
+  await button(el, "Replay webhook").press("Enter");
+  await expect(button(el, "Confirm replay")).toBeFocused();
+  await button(el, "Cancel").press("Enter");
+  await expect(button(el, "Replay webhook")).toBeFocused();
+  await button(el, "Replay webhook").press("Enter");
+  await button(el, "Confirm replay").press("Enter");
+  await expect(button(el, "Confirm replay")).toBeFocused();
   await expect(el.getByRole("alert")).toContainText("not confirmed");
   await expect(el).toContainText("Webhook attempts (1)");
   await el.getByLabel("Simulate replay failure").uncheck();
@@ -191,6 +253,13 @@ test("failed replay does not append, confirmed attempts have individual payloads
   await expect(el).toContainText("Webhook attempts (2)");
   await el.getByRole("button", { name: /Webhook #2/ }).click();
   await expect(el.locator(".nf-json")).toContainText("attempt");
+  await expect(page).toHaveURL(/deliveryEvent=webhook/);
+  await el.getByRole("tab", { name: "Payload" }).press("ArrowRight");
+  await expect(el.getByRole("tab", { name: "Webhooks" })).toBeFocused();
+  await expect(page).not.toHaveURL(/deliveryEvent/);
+  await el.getByText("#1 · HTTP 503").click();
+  await button(el, "Inspect payload").first().press("Enter");
+  await expect(el.getByRole("tab", { name: "Payload" })).toBeFocused();
   await expect(page).toHaveURL(/deliveryEvent=webhook/);
 });
 test("console replay is reloadable from the URL and audit history", async ({
@@ -205,7 +274,7 @@ test("console replay is reloadable from the URL and audit history", async ({
   await el.getByRole("button", { name: /Webhook #2/ }).click();
   await page.reload();
   await expect(el.locator(".nf-json")).toContainText("200");
-  await button(el, "Headers").click();
+  await el.getByRole("tab", { name: "Headers" }).click();
   await expect(el.locator("pre")).toContainText("Message-ID");
   await button(page, "Activity log").click();
   await expect(page.getByRole("dialog")).toContainText("Replay webhook");
@@ -264,6 +333,14 @@ test("JSON search steps between matching keys and copies the complete escaped pa
   await expect(el.locator("output")).toContainText("2 of");
   await button(el, "Previous").click();
   await expect(el.locator("output")).toContainText("1 of");
+  await el.getByLabel("Search JSON").press("Enter");
+  await expect(el.locator("output")).toContainText("2 of");
+  await el.getByLabel("Search JSON").press("Shift+Enter");
+  await expect(el.locator("output")).toContainText("1 of");
+  await expect(button(el, "request Object · 2")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await el.getByLabel("Search JSON").fill("West");
   await button(el, "Copy path").click();
   expect(await page.evaluate(() => window.copied)).toBe('$["edge.route"][1]');

@@ -38,6 +38,12 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **RulesEditor** reads as "If" conditions, "Then" action, and shows nested groups with a line. The sample and the result have labels, and the result names the rules that match. FilterBuilder shows groups of conditions in the same way. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **PolicyEditor** edits actions and resources as separate values instead of comma text. An empty field has its own error, and a JSON syntax error marks its line. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **NetworkAllowlistEditor** has a hint and line numbers, and says which lines are not valid. The preview lists each range as added, unchanged, removed or with its error. It now also appears when a range is not valid, and Confirm is not available then. The field is labelled "Network ranges". [#73](https://github.com/noxfabricai/nf-ui/issues/73)
+- **LiveLogViewer** aligns the time, level and message in columns and colors the usual level names. A badge shows Live, Paused or Disconnected. The counts of dropped records and reconnects appear only when there are any. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
+- **TraceWaterfall** has round times on its ruler, with lines through the rows at the same places. Lines show the nesting in place of arrows, and the details of the selected span have their own section. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
+- **JSONInspector** shows keys without brackets and quotes, and colors keys and values by type. Copy path and Copy value are icons on the selected row with the same names, and the path itself is no longer shown. Enter in the search goes to the next match and Shift+Enter to the previous one. Previous and next are icons with the same names. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
+- **EventTimeline** joins the events of a group with a line. The header of a group shows its number of events, and the payload has the name of its event. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
+- **MessageInspector** has tabs in place of the buttons for Overview, Headers, Payload and Webhooks. Tests that find them by role need `tab` instead of `button`. The arrow keys move between them. The columns line up, and the payload has one frame less. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
+- **Messages** to translate are new in LiveLogViewer, TraceWaterfall, EventTimeline and MessageInspector. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
 - **More new message keys** are in all seven components. `added` and `removed` of NetworkAllowlistEditor now receive a number of ranges in `{ranges}`, and `normalized` receives one range. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **New message keys** to translate are in ChangePreview, DeploymentManager, DeleteDialog and ApprovalPanel. The `description` of DeleteDialog also receives `{resource}`. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **Website.** The [home page](https://noxfabricai.github.io/nf-ui/) now shows what the components do, with a walkthrough of a failed webhook. The component reference moved to [`reference.html`](https://noxfabricai.github.io/nf-ui/reference.html), and old links to its sections still work. The packages do not change. [#153](https://github.com/noxfabricai/nf-ui/issues/153)
@@ -47,6 +53,7 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **ResourceWizard** moves the focus to the new step, or to the first field with an error. **PolicyEditor** keeps the focus in the editor when a statement is removed, and moves it to an empty field. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **ChangePreview and ApprovalPanel** keep the focus when the button in use is disabled or removed after a failed or finished request. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **AlertRuleEditor** links each error to its field and moves the focus to the first one. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
+- **MessageInspector** exposes its views as tabs. It keeps the focus when a replay starts, is confirmed or canceled, and on Inspect payload. **LiveLogViewer** keeps the focus after Reconnect. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
 
 ### Deprecated
 
@@ -54,6 +61,7 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 
 ### Fixed
 
+- **MessageInspector** without `urlKey` or `tab` stayed on Payload after an event was selected, and its other tabs did nothing. All tabs now work. An app that sets `tab` only for this reason can remove it. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
 - **ConfigurationEditor** reported the last line for some JSON syntax errors in Chrome and Firefox. It now reports the line and column of the error in every browser. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **ChartPanel** legends no longer look like keyboard keys. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 
