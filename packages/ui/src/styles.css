@@ -1595,7 +1595,7 @@ div.nf-foot {
 }
 /* Marks what can be opened. Closed it points to the text. */
 :is(.nf-json, .nf-log) > div > button::before,
-.nf-attempts summary::before {
+:is(.nf-attempts details, .nf-disclosure) > summary::before {
   content: "";
   flex: none;
   box-sizing: border-box;
@@ -1607,7 +1607,7 @@ div.nf-foot {
   transform: rotate(-45deg);
 }
 :is(.nf-json, .nf-log) > div > [aria-expanded="true"]::before,
-.nf-attempts [open] > summary::before {
+:is(.nf-attempts [open], .nf-disclosure[open]) > summary::before {
   transform: translateY(-1px) rotate(45deg);
 }
 .nf-json > div > button::before {
@@ -1813,13 +1813,25 @@ div.nf-foot {
   ):hover {
   background: var(--nf-quiet);
 }
-.nf-attempts summary {
+:is(.nf-attempts details, .nf-disclosure) > summary {
   display: flex;
   align-items: center;
   gap: var(--nf-space-sm);
   list-style: none;
 }
-.nf-attempts summary::-webkit-details-marker {
+.nf-disclosure > summary {
+  width: fit-content;
+  min-height: 24px;
+  font-size: var(--nf-text-sm);
+  cursor: pointer;
+}
+.nf-observe .nf-disclosure > summary {
+  width: auto;
+}
+.nf-disclosure[open] > summary {
+  margin-bottom: var(--nf-space-sm);
+}
+:is(.nf-attempts details, .nf-disclosure) > summary::-webkit-details-marker {
   display: none;
 }
 .nf-attempts details:last-child {
@@ -3376,6 +3388,30 @@ td > .nf-secret-line > .nf-button {
 }
 .nf-cost-filters .nf-input {
   width: 100%;
+}
+.nf-requests,
+.nf-relations {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-requests > li,
+.nf-relations > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+  padding-block: var(--nf-space-sm);
+  font-size: var(--nf-text-sm);
+  line-height: 20px;
+}
+:is(.nf-requests, .nf-relations) > li + li {
+  border-top: 1px solid var(--nf-line);
+}
+.nf-root .nf-requests p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--nf-sub);
 }
 .nf-cost-totals em {
   display: block;

@@ -12,12 +12,13 @@ const requests: QuotaManagerProps["requests"] = [
   { id: "q3", scopeId: "west", desiredLimit: 20, status: "approved" },
 ];
 const onRequest: NonNullable<QuotaManagerProps["onRequest"]> = async (request) => {
+  await new Promise((resolve) => setTimeout(resolve, 200));
   if (request.desiredLimit === 99) throw Error("Unavailable");
 };
 
 export function QuotaDemo() {
   return (
-    <div className="nf-stack">
+    <div className="nf-stack wide">
       <Theme theme="light" density="comfortable">
         <QuotaManager scopes={scopes} requests={requests} onRequest={onRequest} />
       </Theme>

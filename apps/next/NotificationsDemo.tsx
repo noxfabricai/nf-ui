@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Button, Checkbox, NotificationCenter } from "@noxfabric/ui";
 import { arrival, notifications } from "./notification-data";
+import { Demo } from "./Demo";
 
 /** The host owns the feeds and saves what the user has read. */
 export function NotificationsDemo() {
@@ -9,28 +10,31 @@ export function NotificationsDemo() {
     [stale, setStale] = useState(false),
     [fail, setFail] = useState(false);
   return (
-    <div className="nf-stack">
-      <div className="nf-row">
-        <Checkbox
-          label="Simulate save failure"
-          checked={fail}
-          onChange={(e) => setFail(e.target.checked)}
-        />
-        <Checkbox
-          label="Simulate refresh failure"
-          checked={stale}
-          onChange={(e) => setStale(e.target.checked)}
-        />
-        <Button
-          size="small"
-          onClick={() => setItems((saved) => [...saved, arrival])}
-        >
-          Receive an event
-        </Button>
-        <Button size="small" onClick={() => setItems(notifications)}>
-          Start over
-        </Button>
-      </div>
+    <Demo
+      controls={
+        <>
+          <Checkbox
+            label="Simulate save failure"
+            checked={fail}
+            onChange={(e) => setFail(e.target.checked)}
+          />
+          <Checkbox
+            label="Simulate refresh failure"
+            checked={stale}
+            onChange={(e) => setStale(e.target.checked)}
+          />
+          <Button
+            size="small"
+            onClick={() => setItems((saved) => [...saved, arrival])}
+          >
+            Receive an event
+          </Button>
+          <Button size="small" onClick={() => setItems(notifications)}>
+            Start over
+          </Button>
+        </>
+      }
+    >
       <NotificationCenter
         notifications={items}
         onReadChange={async (changed, read) => {
@@ -47,6 +51,6 @@ export function NotificationsDemo() {
         }
         onRetry={() => setStale(false)}
       />
-    </div>
+    </Demo>
   );
 }

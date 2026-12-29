@@ -24,6 +24,7 @@ import {
   TextInput,
   Toast,
 } from "@noxfabric/ui";
+import { Demo } from "../../next/Demo.tsx";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -71,9 +72,12 @@ function RestartDialog() {
   const [open, setOpen] = useState(false),
     [attempts, setAttempts] = useState(0);
   return (
-    <>
-      <Button onClick={() => setOpen(true)}>Restart worker-2</Button>
-      <span className="nf-supporting">The first attempt fails.</span>
+    <Demo
+      controls={<span className="nf-supporting">The first attempt fails.</span>}
+    >
+      <div className="nf-row demo-center">
+        <Button onClick={() => setOpen(true)}>Restart worker-2</Button>
+      </div>
       {open && (
         <ConfirmDialog
           title="Restart worker-2?"
@@ -89,7 +93,7 @@ function RestartDialog() {
           }}
         />
       )}
-    </>
+    </Demo>
   );
 }
 function ToastDemo() {
@@ -477,6 +481,6 @@ const demos = {
   Pagination: PagedRecords,
 };
 export function PrimitivePreview({ name }) {
-  const Demo = demos[name];
-  return <Demo />;
+  const Sample = demos[name];
+  return <Sample />;
 }

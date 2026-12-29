@@ -18,6 +18,7 @@ import {
   StatusIndicator,
   TextInput,
 } from "@noxfabric/ui";
+import { Demo } from "../../next/Demo.tsx";
 import { AnnouncementsDemo } from "../../next/AnnouncementsDemo.tsx";
 import { SessionDemo } from "../../next/SessionDemo.tsx";
 import { DashboardDemo } from "../../next/DashboardDemo.tsx";
@@ -236,14 +237,20 @@ export function CollectionPreview({ name }) {
   switch (name) {
     case "DataTable":
       return (
-        <div className="nf-stack wide">
-          <div className="nf-row">
-            {["Ready", "Loading", "First load", "Error", "Empty"].map((mode) => (
-              <Button key={mode} onClick={() => setText(mode)}>
+        <Demo
+          controls={["Ready", "Loading", "First load", "Error", "Empty"].map(
+            (mode) => (
+              <Button
+                key={mode}
+                size="small"
+                aria-pressed={(text || "Ready") === mode}
+                onClick={() => setText(mode)}
+              >
                 {mode}
               </Button>
-            ))}
-          </div>
+            ),
+          )}
+        >
           <DataTable
             virtual
             label="Workers"
@@ -311,7 +318,7 @@ export function CollectionPreview({ name }) {
             }
           />
           <ServerInvoices />
-        </div>
+        </Demo>
       );
     case "FilterBuilder":
       return (
@@ -341,18 +348,24 @@ export function CollectionPreview({ name }) {
       );
     case "ResourceTree":
       return (
-        <div className="nf-stack wide">
-          <div className="nf-row">
-            <Button onClick={() => setPage(page + 1)}>Refresh tree</Button>
-            <Button
-              onClick={() => {
-                first.current = false;
-                setPage(page + 1);
-              }}
-            >
-              Simulate failure
-            </Button>
-          </div>
+        <Demo
+          controls={
+            <>
+              <Button size="small" onClick={() => setPage(page + 1)}>
+                Refresh tree
+              </Button>
+              <Button
+                size="small"
+                onClick={() => {
+                  first.current = false;
+                  setPage(page + 1);
+                }}
+              >
+                Simulate failure
+              </Button>
+            </>
+          }
+        >
           <ResourceTree
             revision={page}
             roots={[{ id: "acme", label: "Acme", branch: true }]}
@@ -368,7 +381,7 @@ export function CollectionPreview({ name }) {
             value={value}
             onChange={setValue}
           />
-        </div>
+        </Demo>
       );
     case "SplitPanel":
       return (
@@ -412,10 +425,13 @@ export function CollectionPreview({ name }) {
       );
     case "ResourcePicker":
       return (
-        <div className="nf-stack wide">
-          <div className="nf-row">
-            <Button onClick={() => setShow(!show)}>Switch region</Button>
-          </div>
+        <Demo
+          controls={
+            <Button size="small" onClick={() => setShow(!show)}>
+              Switch region
+            </Button>
+          }
+        >
           <ResourcePicker
             multiple
             scope={show ? "East" : "West"}
@@ -431,7 +447,7 @@ export function CollectionPreview({ name }) {
               };
             }}
           />
-        </div>
+        </Demo>
       );
     case "ComparisonTable":
       return (

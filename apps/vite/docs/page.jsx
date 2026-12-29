@@ -285,7 +285,7 @@ function Preview({ name }) {
           Metric: { empty: "Keine Daten" },
         }}
       >
-        <div lang="de" className="nf-stack">
+        <div lang="de" className="nf-box nf-stack form-sample">
           <Metric label="Offene Rechnungen" value={null} />
           <EventTimeline
             hidePayload

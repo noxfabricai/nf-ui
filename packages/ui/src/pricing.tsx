@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import * as english from "./catalog.js";
 import { Field, Select } from "./forms.js";
-import { formatDate } from "./format-message.js";
+import { describeTime } from "./format-message.js";
 import { DescriptionList, Notice, Panel } from "./layout.js";
 import { useCopy, useLocale } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
@@ -88,7 +88,7 @@ export function PricingCalculator({
   const money = (amount: number) =>
     formatValue(amount, currency ? { type: "currency", currency } : undefined, locale ?? "en-US");
   const date = (epoch: number) =>
-    formatDate(epoch, locale ?? "en-US", { timeZone: timeZone ?? "UTC", dateStyle: "medium", timeStyle: "short" });
+    describeTime(epoch, locale ?? "en-US", timeZone ?? "UTC")?.date ?? "";
   const rateColumns: Column<PricingRate>[] = [
     { id: "item", label: t("item"), render: (rate) => rate.label },
     { id: "unit", label: t("unit"), render: (rate) => rate.unit },
@@ -131,7 +131,7 @@ export function PricingCalculator({
           )}
           {quote?.status === "estimated" && (
             <>
-              <div className="nf-row">
+              <div className="nf-cost-totals">
                 <Metric label={t("recurring")} value={money(quote.recurring)} detail={quote.interval} />
                 <Metric label={t("oneTime")} value={money(quote.oneTime)} />
               </div>

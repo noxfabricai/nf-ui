@@ -12,6 +12,7 @@ import {
   type HelpTarget,
 } from "@noxfabric/ui";
 import { docsHome, topics, views, type View } from "./help-data";
+import { Demo } from "./Demo";
 
 function Broken(): never {
   throw Error("The help could not be rendered");
@@ -46,15 +47,18 @@ export function HelpDemo({
   );
   const empty = mode === "loading" || mode === "error";
   return (
-    <div className="nf-stack">
-      <div className="nf-row">
-        {simulate("Simulate loading", "loading")}
-        {simulate("Simulate a failed request", "error")}
-        {simulate("Simulate broken content", "broken")}
-        <Button size="small" onClick={() => show({ topic: "replicas" })}>
-          Open a removed topic
-        </Button>
-      </div>
+    <Demo
+      controls={
+        <>
+          {simulate("Simulate loading", "loading")}
+          {simulate("Simulate a failed request", "error")}
+          {simulate("Simulate broken content", "broken")}
+          <Button size="small" onClick={() => show({ topic: "replicas" })}>
+            Open a removed topic
+          </Button>
+        </>
+      }
+    >
       <HelpPanel
         open={open}
         onClose={() => {
@@ -144,6 +148,6 @@ export function HelpDemo({
           />
         </Panel>
       </HelpPanel>
-    </div>
+    </Demo>
   );
 }

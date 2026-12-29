@@ -7,6 +7,7 @@ import {
   type AnnouncementDismissal,
 } from "@noxfabric/ui";
 import { announcements, escalated } from "./announcement-data";
+import { Demo } from "./Demo";
 
 /** The host owns the feeds and saves what the user dismissed. */
 export function AnnouncementsDemo() {
@@ -15,27 +16,30 @@ export function AnnouncementsDemo() {
     [stale, setStale] = useState(false),
     [fail, setFail] = useState(false);
   return (
-    <div className="nf-stack">
-      <div className="nf-row">
-        <Checkbox
-          label="Escalate the incident"
-          checked={critical}
-          onChange={(e) => setCritical(e.target.checked)}
-        />
-        <Checkbox
-          label="Simulate dismissal failure"
-          checked={fail}
-          onChange={(e) => setFail(e.target.checked)}
-        />
-        <Checkbox
-          label="Simulate refresh failure"
-          checked={stale}
-          onChange={(e) => setStale(e.target.checked)}
-        />
-        <Button size="small" onClick={() => setDismissals([])}>
-          Restore dismissed
-        </Button>
-      </div>
+    <Demo
+      controls={
+        <>
+          <Checkbox
+            label="Escalate the incident"
+            checked={critical}
+            onChange={(e) => setCritical(e.target.checked)}
+          />
+          <Checkbox
+            label="Simulate dismissal failure"
+            checked={fail}
+            onChange={(e) => setFail(e.target.checked)}
+          />
+          <Checkbox
+            label="Simulate refresh failure"
+            checked={stale}
+            onChange={(e) => setStale(e.target.checked)}
+          />
+          <Button size="small" onClick={() => setDismissals([])}>
+            Restore dismissed
+          </Button>
+        </>
+      }
+    >
       <ServiceAnnouncements
         announcements={critical ? escalated : announcements}
         dismissals={dismissals}
@@ -59,6 +63,6 @@ export function AnnouncementsDemo() {
         }
         onRetry={() => setStale(false)}
       />
-    </div>
+    </Demo>
   );
 }

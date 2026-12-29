@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import * as english from "./catalog.js";
+import { keepFocus } from "./focus.js";
 import { Field, Select } from "./forms.js";
 import { DescriptionList, EmptyState, Notice, Panel } from "./layout.js";
 import { useCopy } from "./locale.js";
@@ -80,18 +81,24 @@ function InvoiceCard({ invoice, period, onDownload, messages, locale }: {
   const { t } = useCopy("InvoiceExplorer", english.InvoiceExplorer, messages);
   const [state, setState] = useState<"pending" | "ready" | "failed">();
   const pending = useRef(false);
-  const download = async () => {
+  const download = async (button: HTMLElement) => {
     if (!onDownload || !invoice.documentAvailable || pending.current) return;
     pending.current = true;
     setState("pending");
-    try {
-      await onDownload(invoice.id);
-      setState("ready");
-    } catch {
-      setState("failed");
-    } finally {
-      pending.current = false;
-    }
+    await keepFocus(
+      button,
+      async () => {
+        try {
+          await onDownload(invoice.id);
+          setState("ready");
+        } catch {
+          setState("failed");
+        } finally {
+          pending.current = false;
+        }
+      },
+      () => button,
+    );
   };
   const money = (amount: number) => formatValue(
     amount,
@@ -102,7 +109,7 @@ function InvoiceCard({ invoice, period, onDownload, messages, locale }: {
     <Panel headingLevel={3} title={t("invoice", { id: invoice.id })} description={period}>
       <div className="nf-stack">
         <Metric label={t("total")} value={money(invoice.total)} />
-        <details>
+        <details className="nf-disclosure">
           <summary>{t("breakdown")}</summary>
           {(["charge", "credit", "tax"] as const).map((kind) => {
             const lines = invoice.lines.filter((line) => line.kind === kind);
@@ -121,17 +128,19 @@ function InvoiceCard({ invoice, period, onDownload, messages, locale }: {
           {!invoice.lines.length && <Notice>{t("noLines")}</Notice>}
         </details>
         {invoice.documentAvailable && onDownload ? (
-          <div>
-            <Button
-              aria-label={t("downloadInvoice", { id: invoice.id })}
-              isLoading={state === "pending"}
-              onClick={() => void download()}
-            >
-              {t("download")}
-            </Button>
-            {state === "ready" && <Notice role="status">{t("ready")}</Notice>}
+          <>
+            <div>
+              <Button
+                aria-label={t("downloadInvoice", { id: invoice.id })}
+                isLoading={state === "pending"}
+                onClick={(event) => void download(event.currentTarget)}
+              >
+                {t("download")}
+              </Button>
+            </div>
+            {state === "ready" && <Notice tone="success" role="status">{t("ready")}</Notice>}
             {state === "failed" && <Notice role="alert" tone="danger">{t("failed")}</Notice>}
-          </div>
+          </>
         ) : (
           <Notice>{t("documentUnavailable")}</Notice>
         )}

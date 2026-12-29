@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import * as english from "./catalog.js";
+import { keepFocus } from "./focus.js";
 import { Field, Select, TextInput } from "./forms.js";
 import { formatDate } from "./format-message.js";
 import { Notice, Panel } from "./layout.js";
@@ -53,24 +54,33 @@ export function BudgetManager({
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving.current) return;
+    const form = event.currentTarget;
+    const focused = document.activeElement;
     if (!validThreshold || !validRecipients) {
       setFeedback("validation");
+      requestAnimationFrame(() => form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
       return;
     }
     saving.current = true;
     setFeedback("pending");
-    try {
-      await onSave({
-        thresholdPercent: percent,
-        recipients: Array.from(new Set(addresses)),
-        delivery,
-      });
-      setFeedback("saved");
-    } catch {
-      setFeedback("failed");
-    } finally {
-      saving.current = false;
-    }
+    await keepFocus(
+      form,
+      async () => {
+        try {
+          await onSave({
+            thresholdPercent: percent,
+            recipients: Array.from(new Set(addresses)),
+            delivery,
+          });
+          setFeedback("saved");
+        } catch {
+          setFeedback("failed");
+        } finally {
+          saving.current = false;
+        }
+      },
+      () => focused as HTMLElement | null,
+    );
   }
 
   const periodLabel = t("period", { start: date(period.start), end: date(period.end) });
@@ -84,7 +94,7 @@ export function BudgetManager({
       description={periodLabel}
     >
       <div className="nf-stack">
-        <div className="nf-row">
+        <div className="nf-cost-totals">
           <Metric label={t("actual")} value={money(actual)} />
           <Metric label={t("projected")} value={money(projected)} />
           <Metric label={t("limit")} value={money(limit)} />
@@ -123,9 +133,11 @@ export function BudgetManager({
           {validThreshold && <Notice title={t("preview", { value: money(value) })}>
             {timing}{" "}{delivery === "daily" ? t("dailyPreview") : t("immediatePreview")}
           </Notice>}
-          <div><Button type="submit" isLoading={feedback === "pending"}>{t("save")}</Button></div>
           {feedback === "failed" && <Notice tone="danger" role="alert">{t("failed")}</Notice>}
-          {feedback === "saved" && <Notice role="status">{t("saved")}</Notice>}
+          {feedback === "saved" && <Notice tone="success" role="status">{t("saved")}</Notice>}
+          <div className="nf-panel-foot">
+            <Button type="submit" tone="primary" isLoading={feedback === "pending"}>{t("save")}</Button>
+          </div>
         </form>
       </div>
     </Panel>

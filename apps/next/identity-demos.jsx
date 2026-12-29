@@ -9,6 +9,7 @@ import {
   PageOutline,
 } from "@noxfabric/ui";
 import { useState } from "react";
+import { Demo } from "./Demo.tsx";
 import {
   EffectiveAccessInspector,
   Field,
@@ -73,12 +74,15 @@ function MatrixDemo() {
   const [resources, setResources] = useState(initial);
   const [readOnly, setReadOnly] = useState(false);
   return (
-    <div className="nf-stack">
-      <Switch
-        label="Read only"
-        checked={readOnly}
-        onChange={(event) => setReadOnly(event.target.checked)}
-      />
+    <Demo
+      controls={
+        <Switch
+          label="Read only"
+          checked={readOnly}
+          onChange={(event) => setReadOnly(event.target.checked)}
+        />
+      }
+    >
       <PermissionsMatrix
         actions={actions}
         resources={resources}
@@ -88,7 +92,7 @@ function MatrixDemo() {
             : (edit) => setResources((rows) => withEdits(rows, [edit]))
         }
       />
-    </div>
+    </Demo>
   );
 }
 
@@ -135,17 +139,20 @@ const assignments = [
 function InspectorDemo() {
   const [decision, setDecision] = useState("denied");
   return (
-    <div className="nf-stack wide">
-      <Field label="Sample decision">
-        <Select
-          value={decision}
-          onChange={(event) => setDecision(event.target.value)}
-        >
-          <option value="denied">Denied</option>
-          <option value="allowed">Allowed</option>
-          <option value="unknown">Unknown</option>
-        </Select>
-      </Field>
+    <Demo
+      controls={
+        <Field label="Sample decision">
+          <Select
+            value={decision}
+            onChange={(event) => setDecision(event.target.value)}
+          >
+            <option value="denied">Denied</option>
+            <option value="allowed">Allowed</option>
+            <option value="unknown">Unknown</option>
+          </Select>
+        </Field>
+      }
+    >
       <EffectiveAccessInspector
         principal="Operations team"
         resource="Production webhooks"
@@ -159,7 +166,7 @@ function InspectorDemo() {
               )
         }
       />
-    </div>
+    </Demo>
   );
 }
 

@@ -32,7 +32,7 @@ const onQuote: PricingCalculatorProps["onQuote"] = async (id) => {
 
 export function PricingDemo() {
   return (
-    <div className="nf-stack">
+    <div className="nf-stack wide">
       <Theme theme="light" density="comfortable">
         <PricingCalculator configurations={configurations} onQuote={onQuote} />
       </Theme>

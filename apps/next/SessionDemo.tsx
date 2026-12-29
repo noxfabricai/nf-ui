@@ -10,6 +10,7 @@ import {
   TextArea,
   type SessionState,
 } from "@noxfabric/ui";
+import { Demo } from "./Demo";
 
 const minute = 60000;
 const saved = "Sends receipts and password resets.";
@@ -31,26 +32,29 @@ export function SessionDemo() {
     if (failing.current) throw Error("Request failed");
   }
   return (
-    <div className="nf-stack">
-      <div className="nf-row">
-        <Button size="small" onClick={() => start(5 * minute)}>
-          Expire in 5 minutes
-        </Button>
-        <Button size="small" onClick={() => setSession({ status: "expired" })}>
-          Expire now
-        </Button>
-        <Button
-          size="small"
-          onClick={() => setSession({ status: "signed-out" })}
-        >
-          Sign out in another tab
-        </Button>
-        <Checkbox
-          label="Simulate request failure"
-          checked={fail}
-          onChange={(e) => setFail(e.target.checked)}
-        />
-      </div>
+    <Demo
+      controls={
+        <>
+          <Button size="small" onClick={() => start(5 * minute)}>
+            Expire in 5 minutes
+          </Button>
+          <Button size="small" onClick={() => setSession({ status: "expired" })}>
+            Expire now
+          </Button>
+          <Button
+            size="small"
+            onClick={() => setSession({ status: "signed-out" })}
+          >
+            Sign out in another tab
+          </Button>
+          <Checkbox
+            label="Simulate request failure"
+            checked={fail}
+            onChange={(e) => setFail(e.target.checked)}
+          />
+        </>
+      }
+    >
       <SessionGuard
         session={session}
         account="maya@acme.example"
@@ -114,6 +118,6 @@ export function SessionDemo() {
           </Field>
         </Dialog>
       )}
-    </div>
+    </Demo>
   );
 }
