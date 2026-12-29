@@ -1,9 +1,9 @@
 {
   "@noxfabric/ui": {
     "AlertRuleEditor": 4350,
-    "ApiKeyManager": 6580,
+    "ApiKeyManager": 8590,
     "ApprovalPanel": 6480,
-    "AuditLogExplorer": 7080,
+    "AuditLogExplorer": 8700,
     "Breadcrumbs": 1000,
     "BudgetManager": 4040,
     "BulkActionBar": 2550,
@@ -50,7 +50,7 @@
     "PageOutline": 2220,
     "Pagination": 1900,
     "Panel": 400,
-    "PermissionsMatrix": 2240,
+    "PermissionsMatrix": 2560,
     "PolicyEditor": 5660,
     "PricingCalculator": 8220,
     "QuotaAlerts": 3000,
@@ -59,12 +59,12 @@
     "ResourcePicker": 2010,
     "ResourceTree": 2060,
     "ResourceWizard": 5130,
-    "RoleEditor": 4080,
+    "RoleEditor": 4720,
     "RulesEditor": 4960,
     "SavedViews": 4240,
     "ScopePicker": 2100,
     "ScopeSwitcher": 1400,
-    "SecretManager": 2830,
+    "SecretManager": 4020,
     "Select": 460,
     "ServiceAnnouncements": 3880,
     "ServiceTopology": 2760,
@@ -87,7 +87,7 @@
   },
   "@noxfabric/ui/messages": {
     "formatMessage": 390,
-    "messages": 11820
+    "messages": 13140
   },
   "@noxfabric/ui/models": {
     "affectedResources": 230,

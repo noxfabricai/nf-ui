@@ -11,14 +11,17 @@ import {
 import { useState } from "react";
 import {
   EffectiveAccessInspector,
+  Field,
   PermissionsMatrix,
   RoleEditor,
+  Select,
   Switch,
 } from "@noxfabric/ui";
 
 const actions = [
   { id: "read", label: "Read" },
   { id: "write", label: "Write" },
+  { id: "delete", label: "Delete" },
 ];
 const initial = [
   {
@@ -27,6 +30,7 @@ const initial = [
     permissions: {
       read: { state: "inherited", source: "Operations role" },
       write: { state: "unavailable" },
+      delete: { state: "unavailable" },
     },
   },
   {
@@ -35,9 +39,19 @@ const initial = [
     permissions: {
       read: { state: "granted" },
       write: { state: "denied" },
+      delete: { state: "denied" },
     },
   },
   { id: "domains", label: "Domains", permissions: {} },
+  {
+    id: "suppressions",
+    label: "Suppressions",
+    permissions: {
+      read: { state: "inherited", source: "Acme organization" },
+      write: { state: "inherited", source: "Operations role" },
+      delete: { state: "denied" },
+    },
+  },
 ];
 
 /** The resources with the edited cells. */
@@ -95,20 +109,43 @@ function RoleDemo() {
   );
 }
 
+const assignments = [
+  {
+    id: "parent",
+    name: "Operator grant",
+    scope: "Acme organization",
+    effect: "grant",
+    inheritedVia: ["Operations", "Email operator"],
+  },
+  {
+    id: "webhooks",
+    name: "Webhook maintainers",
+    scope: "Production webhooks",
+    effect: "grant",
+  },
+  {
+    id: "production",
+    name: "Production change freeze",
+    scope: "Production",
+    effect: "deny",
+    href: "#PermissionsMatrix",
+  },
+];
+
 function InspectorDemo() {
   const [decision, setDecision] = useState("denied");
   return (
     <div className="nf-stack wide">
-      <label>
-        Sample decision{" "}
-        <select
+      <Field label="Sample decision">
+        <Select
           value={decision}
           onChange={(event) => setDecision(event.target.value)}
         >
           <option value="denied">Denied</option>
+          <option value="allowed">Allowed</option>
           <option value="unknown">Unknown</option>
-        </select>
-      </label>
+        </Select>
+      </Field>
       <EffectiveAccessInspector
         principal="Operations team"
         resource="Production webhooks"
@@ -117,22 +154,9 @@ function InspectorDemo() {
         assignments={
           decision === "unknown"
             ? []
-            : [
-                {
-                  id: "parent",
-                  name: "Operator grant",
-                  scope: "Acme organization",
-                  effect: "grant",
-                  inheritedVia: ["Operations", "Email operator"],
-                },
-                {
-                  id: "production",
-                  name: "Production change freeze",
-                  scope: "Production",
-                  effect: "deny",
-                  href: "#PermissionsMatrix",
-                },
-              ]
+            : assignments.filter(
+                (item) => decision === "denied" || item.effect === "grant",
+              )
         }
       />
     </div>
@@ -159,11 +183,30 @@ const sampleKeys = [
   {
     id: "mail",
     name: "Mail worker",
-    prefix: "nf_sample",
+    prefix: "nf_live_8Kd2",
     environment: "Production",
-    scopes: ["events:read"],
-    lastUsedAt: "2026-12-27",
+    scopes: ["events:read", "events:write"],
+    expiresAt: "2027-01-31T23:59:59Z",
+    lastUsedAt: "2026-12-27T14:32:00Z",
     rotationState: "due",
+  },
+  {
+    id: "status",
+    name: "Status page",
+    prefix: "nf_live_Q7rA",
+    environment: "Production",
+    scopes: ["endpoints:read"],
+    expiresAt: "2027-09-30T23:59:59Z",
+    lastUsedAt: "2026-12-29T09:05:00Z",
+    rotationState: "current",
+  },
+  {
+    id: "ci",
+    name: "CI smoke tests",
+    prefix: "nf_test_m4Xw",
+    environment: "Sandbox",
+    scopes: ["events:read", "endpoints:read"],
+    rotationState: "revoked",
   },
 ];
 const scopes = [
@@ -199,15 +242,22 @@ const environments = [
 const versions = [
   {
     id: "v3",
-    createdAt: "2026-12-20",
-    expiresAt: "2027-01-20",
+    createdAt: "2026-12-20T10:15:00Z",
+    expiresAt: "2027-03-20T10:15:00Z",
     active: true,
     rotationHealth: "healthy",
   },
   {
     id: "v2",
-    createdAt: "2026-11-20",
-    expiresAt: "2026-12-20",
+    createdAt: "2026-09-20T08:40:00Z",
+    expiresAt: "2027-01-03T08:40:00Z",
+    active: false,
+    rotationHealth: "due",
+  },
+  {
+    id: "v1",
+    createdAt: "2026-06-18T16:05:00Z",
+    expiresAt: "2026-09-18T16:05:00Z",
     active: false,
     rotationHealth: "expired",
   },
@@ -215,7 +265,7 @@ const versions = [
 const audits = [
   {
     id: "1",
-    time: "2026-12-27T08:00:00Z",
+    time: "2026-12-27T09:00:00Z",
     actor: "Avery",
     operation: "Update role",
     resource: "Email operator",
@@ -227,13 +277,34 @@ const audits = [
   },
   {
     id: "2",
-    time: "2026-12-27T09:00:00Z",
+    time: "2026-12-27T08:12:00Z",
     actor: "Jordan",
     operation: "Rotate key",
     resource: "Mail worker",
     requestId: "req_key",
     sourceAddress: "198.51.100.5",
     outcome: "denied",
+  },
+  {
+    id: "3",
+    time: "2026-12-26T16:48:00Z",
+    actor: "Deploy bot",
+    operation: "Update webhook",
+    resource: "Order events",
+    requestId: "req_hook",
+    outcome: "failed",
+    before: { retries: 3, timeout: 10 },
+    after: { retries: 5, timeout: 10 },
+  },
+  {
+    id: "4",
+    time: "2026-12-26T11:20:00Z",
+    actor: "Morgan",
+    operation: "Verify domain",
+    resource: "example.com",
+    requestId: "req_domain",
+    sourceAddress: "203.0.113.24",
+    outcome: "succeeded",
   },
 ];
 const approval = {
@@ -310,7 +381,9 @@ export function GovernancePreview({ name }) {
                 id: "demo_" + old.length,
                 name: input.name,
                 prefix: "nf_demo",
-                environment: input.environment,
+                environment: environments.find(
+                  ({ id }) => id === input.environment,
+                ).label,
                 scopes: input.scopes,
                 expiresAt: input.expiresAt,
                 rotationState: "current",

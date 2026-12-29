@@ -54,6 +54,14 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **BulkActionBar** shows the number of selected records as text, with a button to select all that match. Clear selection is apart from the actions, and Cancel comes before Confirm. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
 - **SplitPanel** has a handle on the divider, and a header with a title and the close button above the detail. Home and End also resize it. The panes are now side by side from 640px instead of 760px. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
 - **New message keys** to translate are also in FilterBuilder, SavedViews, ComparisonTable, BulkActionBar and SplitPanel. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **PermissionsMatrix** has a legend, keeps the header and the resources in view, and shows the source of an inherited grant beside it, so every row has the same height. Editable cells look like the read-only ones until people point at them or focus them. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
+- **RoleEditor** has sections for the permissions and the bulk edit, and one footer. Review changes makes room for Save changes once the changes are listed. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
+- **EffectiveAccessInspector** starts with the decision and then lists the denies and the grants apart, beginning with the ones that match the decision. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
+- **ApiKeyManager** creates a key in a dialog that "Create an API key" opens, with an error under each field. Tests that fill in the form need to open it first. The Rotate and Revoke buttons stay in view, and the value of a new key can be copied. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
+- **SecretManager** shows a revealed value in its row instead of a dialog, with buttons to copy and hide it. Escape also hides it. One value is shown at a time. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
+- **AuditLogExplorer** has its filters in a grid with Clear and Apply together, and an empty state. The details of an event open below the table and can be closed. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
+- **Dates without a time** in these components are formatted, such as "Jan 31, 2026". The names of outcomes, rotation states and secret health start with a capital letter. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
+- **New message keys** to translate are also in PermissionsMatrix, EffectiveAccessInspector, ApiKeyManager, SecretManager and AuditLogExplorer. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
 - **New message keys** to translate are in ChangePreview, DeploymentManager, DeleteDialog and ApprovalPanel. The `description` of DeleteDialog also receives `{resource}`. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **Website.** The [home page](https://noxfabricai.github.io/nf-ui/) now shows what the components do, with a walkthrough of a failed webhook. The component reference moved to [`reference.html`](https://noxfabricai.github.io/nf-ui/reference.html), and old links to its sections still work. The packages do not change. [#153](https://github.com/noxfabricai/nf-ui/issues/153)
 
@@ -64,11 +72,13 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **AlertRuleEditor** links each error to its field and moves the focus to the first one. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **MessageInspector** exposes its views as tabs. It keeps the focus when a replay starts, is confirmed or canceled, and on Inspect payload. **LiveLogViewer** keeps the focus after Reconnect. [#78](https://github.com/noxfabricai/nf-ui/issues/78)
 - **BulkActionBar** keeps the focus when a step replaces its buttons, and reads out the number of selected records. **FilterBuilder** links its error to the field. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **ApiKeyManager** links each error to its field and moves the focus to the first one. **RoleEditor** moves the focus to the listed changes, and keeps it after saving. **SecretManager** and **AuditLogExplorer** return it to the button that showed the value or the details. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
 
 ### Deprecated
 
 - **Messages.** `invalid` in AlertRuleEditor and `services` in ServiceTopology are no longer shown. [#77](https://github.com/noxfabricai/nf-ui/issues/77)
 - **More messages.** `newView` and `apply` in SavedViews are no longer shown. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **Another message.** `incomplete` in ApiKeyManager is no longer shown. Each field has its own message. [#76](https://github.com/noxfabricai/nf-ui/issues/76)
 
 ### Fixed
 

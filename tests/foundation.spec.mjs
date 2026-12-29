@@ -37,7 +37,7 @@ for (const theme of ["light", "dark"]) {
       const edges = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            ".preview .nf-box :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea):enabled",
+            ".preview .nf-box :is(input:not([type=checkbox], [type=radio], [type=range]), select:not(.nf-permission-select), textarea):enabled",
           ),
         ]
           .filter((el) => el.checkVisibility())
@@ -53,6 +53,28 @@ for (const theme of ["light", "dark"]) {
       expect(edges.length).toBeGreaterThan(10);
       for (const [label, inside, outside] of edges)
         expect(Math.min(inside, outside), label).toBeGreaterThanOrEqual(3);
+      // Cells of the matrix have no border until they are in use. Their text and
+      // arrow, which have the same color, show that they are controls.
+      const cells = page.locator("#PermissionsMatrix .nf-permission-select");
+      for (const cell of await cells.all()) {
+        const [ink, arrow] = await cell.evaluate((el) => {
+          const { color, backgroundImage } = getComputedStyle(el);
+          return [
+            window.contrast(color, el),
+            backgroundImage.split(color).length - 1,
+          ];
+        });
+        expect(ink).toBeGreaterThanOrEqual(4.5);
+        expect(arrow).toBe(2);
+      }
+      await cells.first().focus();
+      expect(
+        await cells
+          .first()
+          .evaluate((el) =>
+            window.contrast(getComputedStyle(el).borderTopColor, el),
+          ),
+      ).toBeGreaterThanOrEqual(3);
     },
   );
 
