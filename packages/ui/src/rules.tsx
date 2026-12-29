@@ -1,9 +1,13 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as english from "./catalog.js";
 import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
+import { IconButton } from "./editor-parts.js";
+import { keepFocus } from "./focus.js";
+import { Field, Select, TextArea, TextInput } from "./forms.js";
+import { EmptyState } from "./layout.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import { PredicateEditor } from "./filter.js";
 import { ruleConflicts, type Rule, type RuleSet } from "./lifecycle-models.js";
@@ -36,17 +40,21 @@ export function RulesEditor({
 }: RulesEditorProps) {
   const { t, describe } = useCopy("RulesEditor", english.RulesEditor, messages);
   const root = useRef<HTMLDivElement>(null),
+    submit = useRef<HTMLButtonElement>(null),
     focus = useRef<string | null>(null),
     run = useRef(0);
+  const id = useId();
   const [sample, setSample] = useState("");
   const [result, setResult] = useState<RuleResult>();
   const [error, setError] = useState<unknown>(null);
+  const [running, setRunning] = useState(false);
   const conflicts = useMemo(() => ruleConflicts(value.rules), [value.rules]);
   // A result describes one rule set and sample. Drop it, and any pending run, when either changes.
   useEffect(() => {
     run.current++;
     setResult(undefined);
     setError(null);
+    setRunning(false);
   }, [value, sample]);
   useEffect(() => {
     if (focus.current === null) return;
@@ -58,6 +66,7 @@ export function RulesEditor({
   async function test() {
     const current = ++run.current;
     setError(null);
+    setRunning(true);
     try {
       const next = await evaluate(sample, value);
       if (current === run.current) setResult(next);
@@ -65,6 +74,8 @@ export function RulesEditor({
       if (current !== run.current) return;
       setResult(undefined);
       setError(e ?? true);
+    } finally {
+      if (current === run.current) setRunning(false);
     }
   }
   // Matching rules that disagree with each other, as reported by the host evaluator.
@@ -74,12 +85,22 @@ export function RulesEditor({
       .size > 1;
   const update = (rules: Rule[]) => onChange({ ...value, rules });
   const options = actions.map((a) => <option key={a}>{a}</option>);
+  const names = value.rules.flatMap((rule, i) =>
+    matched.has(rule.id) ? [rule.name || t("rule", { number: i + 1 })] : [],
+  );
   return (
     <div
       ref={root}
-      {...rootAttributes(host, "rules-editor", "nf-box nf-stack nf-life")}
+      {...rootAttributes(host, "rules-editor", "nf-box nf-editor nf-life")}
     >
-      <ol className="nf-stack nf-rules">
+      {!value.rules.length && (
+        <EmptyState
+          className="nf-editor-empty"
+          title={t("empty")}
+          description={t("emptyHint")}
+        />
+      )}
+      <ol className="nf-rules">
         {value.rules.map((rule, i) => {
           const set = (patch: Partial<Rule>) =>
             update(
@@ -94,39 +115,15 @@ export function RulesEditor({
           };
           const name = rule.name || t("rule", { number: i + 1 });
           return (
-            <li key={rule.id} className="nf-stack" aria-label={name}>
-              <div className="nf-row">
-                <input
+            <li key={rule.id} aria-label={name}>
+              <div className="nf-editor-head">
+                <TextInput
                   data-rule-focus={rule.id}
                   aria-label={t("ruleName", { number: i + 1 })}
+                  placeholder={t("rule", { number: i + 1 })}
                   value={rule.name}
                   onChange={(e) => set({ name: e.target.value })}
                 />
-                <Button
-                  aria-label={t("moveUp", { rule: name })}
-                  disabled={!i}
-                  onClick={() => move(i - 1)}
-                >
-                  ↑
-                </Button>
-                <Button
-                  aria-label={t("moveDown", { rule: name })}
-                  disabled={i === value.rules.length - 1}
-                  onClick={() => move(i + 1)}
-                >
-                  ↓
-                </Button>
-                <Button
-                  aria-label={t("removeRule", { rule: name })}
-                  onClick={() => {
-                    const rest = value.rules.filter((r) => r !== rule);
-                    focus.current =
-                      rest[Math.min(i, rest.length - 1)]?.id ?? "";
-                    update(rest);
-                  }}
-                >
-                  {t("remove")}
-                </Button>
                 {conflicts.has(rule.id) && (
                   <StatusIndicator status="warning">
                     {t("conflict")}
@@ -137,43 +134,74 @@ export function RulesEditor({
                     {t(overlapping ? "overlapping" : "matched")}
                   </StatusIndicator>
                 )}
+                <div className="nf-tools">
+                  <IconButton
+                    icon="up"
+                    tip={t("up")}
+                    label={t("moveUp", { rule: name })}
+                    disabled={!i}
+                    onClick={() => move(i - 1)}
+                  />
+                  <IconButton
+                    icon="down"
+                    tip={t("down")}
+                    label={t("moveDown", { rule: name })}
+                    disabled={i === value.rules.length - 1}
+                    onClick={() => move(i + 1)}
+                  />
+                  <IconButton
+                    icon="remove"
+                    tip={t("remove")}
+                    label={t("removeRule", { rule: name })}
+                    onClick={() => {
+                      const rest = value.rules.filter((r) => r !== rule);
+                      focus.current =
+                        rest[Math.min(i, rest.length - 1)]?.id ?? "";
+                      update(rest);
+                    }}
+                  />
+                </div>
               </div>
-              <div className="nf-row">
-                <PredicateEditor
-                  fields={fields}
-                  node={rule.when}
-                  change={(when) => set({ when })}
-                  owner="RulesEditor"
-                  messages={messages}
-                />
-                {!("children" in rule.when) && (
-                  <Button
-                    onClick={() =>
-                      set({ when: { join: "AND", children: [rule.when] } })
-                    }
-                  >
-                    {t("groupConditions")}
-                  </Button>
-                )}
+              <div className="nf-clause">
+                <span>{t("if")}</span>
+                <div className="nf-stack">
+                  <PredicateEditor
+                    fields={fields}
+                    node={rule.when}
+                    change={(when) => set({ when })}
+                    owner="RulesEditor"
+                    messages={messages}
+                  />
+                  {!("children" in rule.when) && (
+                    <div>
+                      <Button
+                        size="small"
+                        onClick={() =>
+                          set({ when: { join: "AND", children: [rule.when] } })
+                        }
+                      >
+                        {t("groupConditions")}
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
-              <label>
-                {t("then")}{" "}
-                <select
+              <div className="nf-clause">
+                <span>{t("then")}</span>
+                <Select
                   aria-label={t("actionFor", { rule: name })}
                   value={rule.action}
                   onChange={(e) => set({ action: e.target.value })}
                 >
                   {options}
-                </select>
-              </label>
+                </Select>
+              </div>
             </li>
           );
         })}
       </ol>
-      <div className="nf-row">
-        <button
-          type="button"
-          className="nf-button"
+      <div className="nf-editor-head">
+        <Button
           data-rule-focus=""
           onClick={() => {
             const rule = newRule();
@@ -182,10 +210,10 @@ export function RulesEditor({
           }}
         >
           {t("add")}
-        </button>
-        <label>
-          {t("otherwise")}{" "}
-          <select
+        </Button>
+        <div className="nf-row">
+          <span className="nf-supporting">{t("otherwise")}</span>
+          <Select
             aria-label={t("defaultAction")}
             value={value.defaultAction}
             onChange={(e) =>
@@ -193,27 +221,58 @@ export function RulesEditor({
             }
           >
             {options}
-          </select>
-        </label>
+          </Select>
+        </div>
       </div>
-      <textarea
-        aria-label={t("sample")}
-        rows={3}
-        value={sample}
-        spellCheck={false}
-        onChange={(e) => setSample(e.target.value)}
-      />
-      <div className="nf-row">
-        <Button onClick={test}>{t("evaluate")}</Button>
-        <LiveMessage>
-          {result && t("result", { action: result.action })}
-        </LiveMessage>
+      <div className="nf-rule-test">
+        <Field label={t("sample")}>
+          <TextArea
+            code
+            rows={4}
+            value={sample}
+            spellCheck={false}
+            onChange={(e) => setSample(e.target.value)}
+          />
+        </Field>
+        <div className="nf-field" role="group" aria-labelledby={id}>
+          <span className="nf-field-label" id={id}>
+            {t("resultLabel")}
+          </span>
+          <div className="nf-result">
+            <LiveMessage>
+              {result && (
+                <>
+                  <strong>{t("result", { action: result.action })}</strong>
+                  <div className="nf-supporting">
+                    {names.length
+                      ? t("matchedRules", { rules: names.join(", ") })
+                      : t("noMatch")}
+                  </div>
+                </>
+              )}
+            </LiveMessage>
+            {!!error && (
+              <div role="alert" className="nf-field-error">
+                {error instanceof Error ? describe(error) : t("failed")}
+              </div>
+            )}
+            {!result && !error && (
+              <span className="nf-supporting">{t("resultHint")}</span>
+            )}
+          </div>
+        </div>
+        <div>
+          <Button
+            ref={submit}
+            isLoading={running}
+            onClick={() =>
+              keepFocus(root.current, test, () => submit.current)
+            }
+          >
+            {t("evaluate")}
+          </Button>
+        </div>
       </div>
-      {!!error && (
-        <span role="alert">
-          {error instanceof Error ? describe(error) : t("failed")}
-        </span>
-      )}
     </div>
   );
 }

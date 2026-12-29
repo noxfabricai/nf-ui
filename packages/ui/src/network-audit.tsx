@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import * as english from "./catalog.js";
+import { CodeArea } from "./editor-parts.js";
+import { keepFocus } from "./focus.js";
+import { Field } from "./forms.js";
 import { LiveMessage } from "./live-message.js";
 import { Timestamp, useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { Button, StatusIndicator } from "./primitives.js";
 import {
+  normalizeNetwork,
   readAuditFilters,
   reviewNetworks,
   writeAuditFilters,
   type AuditFilters,
 } from "./governance-models.js";
-import { Pagination } from "./layout.js";
+import { Notice, Pagination } from "./layout.js";
 import { DiffViewer } from "./configuration.js";
 import { rootAttributes, type RootProps } from "./root.js";
 
@@ -33,42 +37,49 @@ export function NetworkAllowlistEditor({
     messages,
   );
   const [draft, setDraft] = useState(networks.join("\n"));
-  const [reviewed, setReviewed] = useState<string[]>();
+  const root = useRef<HTMLDivElement>(null),
+    input = useRef<HTMLTextAreaElement>(null);
+  const [reviewed, setReviewed] = useState(false);
+  /** Errors show once people ask for the preview, and then while they type. */
+  const [checked, setChecked] = useState(false);
   const [message, setMessage] = useState<"" | "confirmed" | "failed">("");
-  const [invalid, setInvalid] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const baseline = JSON.stringify(networks);
   useEffect(() => {
     setDraft(networks.join("\n"));
-    setReviewed(undefined);
+    setReviewed(false);
+    setChecked(false);
     setMessage("");
-    setInvalid(null);
   }, [baseline]);
-  // The ranges were valid when they were stored, so this cannot throw.
-  const preview = reviewed && reviewNetworks(reviewed, t);
+  const id = useId();
+  const entries = useMemo(() => readRanges(draft), [draft]);
+  const invalid = checked ? entries.filter((entry) => entry.error) : [];
+  /** The issue of each range, by the range that repeats or overlaps another. */
+  const notes = new Map<string, string>();
+  const preview = reviewed
+    ? reviewNetworks(
+        entries.flatMap((entry) => entry.cidr ?? []),
+        (key, ...params) => {
+          const text = t(key, ...(params as never));
+          const at = params[0] as { range?: string; second?: string };
+          notes.set(String(at.range ?? at.second), text);
+          return text;
+        },
+      )
+    : undefined;
   function review() {
-    setInvalid(null);
     setMessage("");
-    const ranges = draft
-      .split(/[\n,]+/)
-      .map((x) => x.trim())
-      .filter(Boolean);
-    try {
-      reviewNetworks(ranges);
-      setReviewed(ranges);
-    } catch (error) {
-      setReviewed(undefined);
-      setInvalid(error);
-    }
+    setChecked(true);
+    setReviewed(true);
   }
+  const blocked = !!preview?.issues.length || entries.some((e) => e.error);
   async function confirm() {
-    if (!preview || preview.issues.length || busy) return;
+    if (!preview || blocked || busy) return;
     setBusy(true);
     setMessage("");
-    setInvalid(null);
     try {
       await onConfirm(preview.networks);
-      setReviewed(undefined);
+      setReviewed(false);
       setMessage("confirmed");
     } catch {
       setMessage("failed");
@@ -85,65 +96,179 @@ export function NetworkAllowlistEditor({
       }
     }),
   );
-  const added = preview?.networks.filter((n) => !previous.has(n)) ?? [];
-  const removed = [...previous].filter((n) => !preview?.networks.includes(n));
-  const list = (ranges: string[]) => ranges.join(", ") || t("none");
+  const next = new Set(preview?.networks);
+  const added = [...next].filter((n) => !previous.has(n));
+  const removed = [...previous].filter((n) => !next.has(n));
+  const lastOf = new Map(entries.map((entry, i) => [entry.cidr, i]));
   return (
     <div
       {...rootAttributes(
         host,
         "network-allowlist-editor",
-        "nf-box nf-stack nf-life",
+        "nf-box nf-editor nf-life",
       )}
+      ref={root}
     >
-      <label>
-        {t("ranges")}{" "}
-        <textarea
-          aria-label={t("label")}
-          rows={5}
+      <Field
+        label={t("label")}
+        hint={t("hint")}
+        controlId={id}
+        error={
+          invalid.length > 0 && (
+            <ul className="nf-line-errors">
+              {invalid.map((entry, i) => (
+                <li key={i}>
+                  {t("lineError", {
+                    line: entry.line,
+                    error: describe(entry.error),
+                  })}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      >
+        <CodeArea
+          ref={input}
+          rows={6}
           value={draft}
           disabled={busy}
+          errorLines={invalid.map((entry) => entry.line)}
           onChange={(e) => {
             setDraft(e.target.value);
-            setReviewed(undefined);
-            setInvalid(null);
+            setReviewed(false);
             setMessage("");
           }}
         />
-      </label>
+      </Field>
       <div>
         <Button disabled={busy} onClick={review}>
           {t("preview")}
         </Button>
       </div>
-      {!!invalid && <p role="alert">{describe(invalid)}</p>}
       {message && (
-        <p role={message === "failed" ? "alert" : "status"}>{t(message)}</p>
+        <Notice
+          role={message === "failed" ? "alert" : "status"}
+          tone={message === "failed" ? "danger" : "success"}
+        >
+          {t(message)}
+        </Notice>
       )}
       {preview && (
-        <div className="nf-stack">
-          {preview.unrestricted && <p role="alert">{t("unrestricted")}</p>}
-          {preview.issues.map((issue, i) => (
-            <div role="alert" key={i}>
-              {issue}
+        <>
+          {preview.unrestricted && (
+            <Notice role="alert" tone="warning">
+              {t("unrestricted")}
+            </Notice>
+          )}
+          <div className="nf-field">
+            <div className="nf-editor-head">
+              <span className="nf-field-label" id={id + "-list"}>
+                {t("ranges")}
+              </span>
+              <span className="nf-supporting">
+                {t("added", { ranges: added.length })}
+                {" · "}
+                {t("removed", { ranges: removed.length })}
+              </span>
             </div>
-          ))}
-          <div>{t("added", { ranges: list(added) })}</div>
-          <div>{t("removed", { ranges: list(removed) })}</div>
-          <div>{t("normalized", { ranges: list(preview.networks) })}</div>
-          <div>
+            <ul
+              className="nf-ranges"
+              aria-labelledby={id + "-list"}
+              tabIndex={0}
+            >
+              {entries.map(({ text, cidr, error }, i) => {
+                const note =
+                  cidr && lastOf.get(cidr) === i
+                    ? notes.get(cidr)
+                    : undefined;
+                return (
+                  <li key={i}>
+                    <div>
+                      <code>{text}</code>
+                      {cidr && cidr !== text && (
+                        <div className="nf-supporting">
+                          {t("normalized", { ranges: cidr })}
+                        </div>
+                      )}
+                      {!!error && (
+                        <div className="nf-field-error">{describe(error)}</div>
+                      )}
+                      {note && (
+                        <div className="nf-field-error" role="alert">
+                          {note}
+                        </div>
+                      )}
+                    </div>
+                    {error || note ? (
+                      <StatusIndicator status="danger">
+                        {t("rangeError")}
+                      </StatusIndicator>
+                    ) : previous.has(cidr!) ? (
+                      <StatusIndicator status="neutral">
+                        {t("rangeKept")}
+                      </StatusIndicator>
+                    ) : (
+                      <StatusIndicator status="success">
+                        {t("rangeAdded")}
+                      </StatusIndicator>
+                    )}
+                  </li>
+                );
+              })}
+              {removed.map((range) => (
+                <li key={"removed " + range}>
+                  <s>
+                    <code>{range}</code>
+                  </s>
+                  <StatusIndicator status="warning">
+                    {t("rangeRemoved")}
+                  </StatusIndicator>
+                </li>
+              ))}
+              {!entries.length && !removed.length && <li>{t("none")}</li>}
+            </ul>
+          </div>
+          <div className="nf-panel-foot">
             <Button
               tone="primary"
               isLoading={busy}
-              disabled={!!preview.issues.length}
-              onClick={confirm}
+              disabled={blocked}
+              onClick={() =>
+                keepFocus(root.current, confirm, () => input.current)
+              }
             >
               {t("confirm")}
             </Button>
           </div>
-        </div>
+        </>
       )}
     </div>
+  );
+}
+
+type RangeEntry = {
+  line: number;
+  text: string;
+  cidr?: string;
+  error?: unknown;
+};
+/** Commas separate ranges too, so one line can have several. */
+function readRanges(text: string): RangeEntry[] {
+  return text.split("\n").flatMap((line, i) =>
+    line
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .map((text) => {
+        const entry: RangeEntry = { line: i + 1, text };
+        try {
+          entry.cidr = normalizeNetwork(text).cidr;
+        } catch (error) {
+          entry.error = error;
+        }
+        return entry;
+      }),
   );
 }
 

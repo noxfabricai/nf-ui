@@ -1420,21 +1420,10 @@ div.nf-foot {
 }
 .nf-fields {
   display: grid;
-  gap: 10px;
+  gap: var(--nf-space-md);
 }
 .nf-root .nf-fields .nf-input {
   width: min(100%, 320px);
-}
-.nf-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: var(--nf-text-sm);
-  color: var(--nf-sub);
-}
-.nf-steps [aria-current="step"] {
-  color: var(--nf-ink);
-  font-weight: 600;
 }
 .nf-review {
   margin: 0;
@@ -1712,16 +1701,6 @@ div.nf-foot {
   background: var(--nf-line);
   border-radius: 0;
 }
-.nf-rules {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.nf-rules > li {
-  padding: 10px;
-  border: 1px solid var(--nf-line);
-  border-radius: var(--nf-radius);
-}
 .nf-graph .nf-map button[data-change],
 .nf-graph .nf-key > i {
   border: 1px solid var(--nf-warning);
@@ -1828,6 +1807,490 @@ div.nf-foot {
 .nf-page-title,
 .nf-page-outline > strong {
   font-family: var(--nf-font-heading, inherit);
+}
+
+/* Wizard and editors */
+.nf-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-lg);
+  padding: var(--nf-space-lg);
+  container-type: inline-size;
+  /* A container has no width of its own, such as in a flex row. */
+  min-width: min(100%, 320px);
+}
+.nf-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nf-space-sm);
+}
+/* It stays on the page, or its first text is not read out. */
+.nf-editor-message:empty {
+  margin-top: calc(-1 * var(--nf-space-lg));
+}
+.nf-editor-empty {
+  border: 1px dashed var(--nf-edge);
+  border-radius: var(--nf-radius);
+}
+.nf-segments {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--nf-quiet);
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+}
+.nf-root .nf-segments .nf-button {
+  color: var(--nf-sub);
+  background: none;
+  border-width: 0;
+  border-radius: var(--nf-radius-sm);
+}
+.nf-root .nf-segments .nf-button[aria-pressed="true"] {
+  color: var(--nf-ink);
+  background: var(--nf-surface);
+  border-color: var(--nf-edge);
+}
+.nf-tools {
+  display: flex;
+  flex: none;
+  gap: var(--nf-space-xs);
+}
+/* Covers the button, so the tooltip shows on all of it. */
+.nf-tip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.nf-tip > svg {
+  width: 14px;
+  height: 14px;
+}
+.nf-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--nf-text-sm);
+  line-height: 20px;
+  color: var(--nf-sub);
+}
+.nf-steps > li {
+  display: flex;
+  align-items: center;
+  gap: var(--nf-space-sm);
+  min-width: 0;
+}
+.nf-steps > li:not(:last-child)::after {
+  content: "";
+  width: 24px;
+  border-top: 1px solid var(--nf-edge);
+}
+.nf-steps > [data-done] {
+  color: var(--nf-ink);
+}
+.nf-steps > [data-done]:not(:last-child)::after {
+  border-color: var(--nf-accent-ink);
+}
+.nf-steps > [aria-current="step"] {
+  font-weight: 600;
+  color: var(--nf-ink);
+}
+.nf-step-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  font-size: var(--nf-text-xs);
+  border: 1px solid var(--nf-control-edge);
+  border-radius: 50%;
+}
+.nf-step-mark > svg {
+  width: 14px;
+  height: 14px;
+}
+.nf-steps > [data-done] > .nf-step-mark {
+  background: var(--nf-tint);
+  border-color: var(--nf-accent-ink);
+}
+.nf-steps > [aria-current="step"] > .nf-step-mark {
+  color: var(--nf-on-accent);
+  background: var(--nf-accent);
+  border-color: var(--nf-accent);
+}
+/* Only the current step keeps its title in view. */
+@container (max-width: 479px) {
+  .nf-steps > li:not([aria-current]) > :last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nf-steps > li:not(:last-child)::after {
+    width: 12px;
+  }
+}
+.nf-step:focus {
+  outline: none;
+}
+.nf-root .nf-box .nf-step:focus-visible {
+  outline: var(--nf-focus-width) solid var(--nf-focus);
+  outline-offset: 6px;
+  border-radius: var(--nf-radius-xs);
+}
+.nf-total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--nf-space-md);
+}
+.nf-code {
+  --nf-code-mark: color-mix(in srgb, var(--nf-danger) 14%, var(--nf-surface));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.nf-code-gutter {
+  box-sizing: border-box;
+  height: 0;
+  min-width: 36px;
+  min-height: 100%;
+  padding: var(--nf-space-sm);
+  overflow: hidden;
+  font: var(--nf-text-xs) / 18px var(--nf-font-mono);
+  text-align: end;
+  white-space: pre;
+  color: var(--nf-sub);
+  background: var(--nf-quiet);
+  border: 1px solid var(--nf-control-edge);
+  border-inline-end: 0;
+  border-start-start-radius: var(--nf-radius);
+  border-end-start-radius: var(--nf-radius);
+}
+.nf-code-gutter > mark {
+  display: block;
+  margin-inline: calc(-1 * var(--nf-space-sm));
+  padding-inline: var(--nf-space-sm);
+  font-weight: 700;
+  color: var(--nf-ink);
+  background: var(--nf-code-mark);
+  box-shadow: inset 3px 0 var(--nf-danger);
+}
+.nf-root .nf-code > textarea.nf-input {
+  font-size: var(--nf-text-xs);
+  line-height: 18px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  background-repeat: no-repeat;
+  background-attachment: local;
+  background-size: 100% 18px;
+}
+.nf-entries {
+  display: grid;
+  gap: var(--nf-space-sm);
+}
+.nf-entries-head,
+.nf-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--nf-space-xs) var(--nf-space-sm);
+  align-items: center;
+}
+.nf-entries-head {
+  font-size: var(--nf-text-xs);
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--nf-sub);
+}
+.nf-root .nf-entry > .nf-input {
+  width: 100%;
+  font-family: var(--nf-font-mono);
+  font-size: var(--nf-text-sm);
+}
+.nf-entry > .nf-tools {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+.nf-entry > [role="alert"] {
+  grid-column: 1 / -1;
+}
+@container (min-width: 480px) {
+  .nf-entries-head,
+  .nf-entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 116px;
+  }
+  .nf-entry > .nf-tools {
+    grid-column: auto;
+  }
+}
+@media (pointer: coarse) {
+  .nf-entries-head,
+  .nf-entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .nf-entry > .nf-tools {
+    grid-column: 1 / -1;
+  }
+}
+.nf-box .nf-conditions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-sm);
+  padding: 0 0 0 var(--nf-space-md);
+  border: 0;
+  border-inline-start: 2px solid var(--nf-edge);
+  border-radius: 0;
+}
+.nf-conditions > legend {
+  float: inline-start;
+  padding: 0;
+  font-size: var(--nf-text-sm);
+}
+.nf-conditions > legend + * {
+  clear: both;
+}
+.nf-condition {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--nf-space-sm);
+  align-items: start;
+}
+.nf-condition > .nf-button {
+  margin-top: 3px;
+}
+.nf-condition-fields {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--nf-space-sm);
+}
+.nf-condition-fields > :first-child {
+  flex: 1 1 80px;
+}
+.nf-condition-fields > :nth-child(2) {
+  flex: 0 0 64px;
+}
+.nf-condition-fields > :last-child {
+  flex: 2 1 160px;
+}
+.nf-rules {
+  display: grid;
+  gap: var(--nf-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-rules:empty {
+  display: none;
+}
+.nf-rules > li,
+.nf-statement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-md);
+  padding: var(--nf-space-md);
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+}
+.nf-rules .nf-editor-head > .nf-input {
+  flex: 1 1 140px;
+  max-width: 320px;
+  margin-inline-end: auto;
+  font-weight: 600;
+}
+.nf-clause {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--nf-space-sm);
+}
+@container (min-width: 480px) {
+  .nf-clause {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+}
+.nf-clause > :first-child {
+  font-size: var(--nf-text-sm);
+  font-weight: 600;
+  line-height: var(--nf-control);
+}
+.nf-clause > .nf-select {
+  justify-self: start;
+}
+.nf-rule-test {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--nf-space-md);
+  padding-top: var(--nf-space-lg);
+  border-top: 1px solid var(--nf-line);
+}
+.nf-rule-test > .nf-field {
+  grid-template-rows: auto 1fr;
+}
+.nf-result {
+  box-sizing: border-box;
+  min-height: 90px;
+  padding: var(--nf-space-sm) var(--nf-space-md);
+  background: var(--nf-paper);
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+}
+.nf-statement-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nf-space-md);
+}
+@container (min-width: 600px) {
+  .nf-statement-fields {
+    grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.nf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nf-space-xs);
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--nf-control);
+  padding: 2px;
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-control-edge);
+  border-radius: var(--nf-radius);
+}
+.nf-chips:has(> [aria-invalid="true"]) {
+  border-color: var(--nf-danger);
+}
+.nf-root .nf-chips > .nf-input {
+  flex: 1 1 48px;
+  width: 48px;
+  min-height: calc(var(--nf-control) - 6px);
+  padding-inline: 6px;
+  font-family: var(--nf-font-mono);
+  font-size: var(--nf-text-sm);
+  background: none;
+  border-width: 0;
+  border-radius: var(--nf-radius-sm);
+}
+.nf-chip-value {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font: var(--nf-text-xs) / 18px var(--nf-font-mono);
+  background: var(--nf-tint);
+  border-radius: var(--nf-radius-sm);
+}
+.nf-chip-value > span {
+  min-width: 0;
+  padding: 3px 0 3px var(--nf-space-sm);
+  overflow-wrap: anywhere;
+}
+.nf-box .nf-chip-value > button:not(.nf-button) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: var(--nf-radius-sm);
+}
+.nf-box .nf-chip-value > button:hover {
+  background: var(--nf-hover);
+}
+.nf-chip-value svg {
+  width: 12px;
+  height: 12px;
+}
+.nf-line-errors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf-notice ul {
+  margin: 0;
+  padding-inline-start: var(--nf-space-lg);
+}
+.nf-ranges {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+}
+.nf-ranges > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nf-space-md);
+  padding: var(--nf-space-sm) var(--nf-space-md);
+  font-size: var(--nf-text-sm);
+  line-height: 20px;
+}
+.nf-ranges > li + li {
+  border-top: 1px solid var(--nf-line);
+}
+.nf-ranges .nf-status {
+  flex: none;
+}
+.nf-ranges code {
+  font-family: var(--nf-font-mono);
+}
+.nf-root .nf-scopes {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.nf-scopes > legend {
+  padding-bottom: var(--nf-space-xs);
+}
+.nf-scopes-box {
+  color: var(--nf-ink);
+  background: var(--nf-surface);
+  border: 1px solid var(--nf-line);
+  border-radius: var(--nf-radius);
+}
+.nf-scopes-box > * {
+  padding: var(--nf-space-sm) var(--nf-space-md);
+}
+.nf-scopes-box > * + * {
+  border-top: 1px solid var(--nf-line);
+}
+.nf-scopes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--nf-space-md);
+}
+.nf-scope-group > strong {
+  display: block;
+  font-size: var(--nf-text-sm);
+  font-weight: 600;
+  line-height: 24px;
+}
+.nf-scope-group > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--nf-space-xs) var(--nf-space-lg);
+}
+@media (forced-colors: active) {
+  .nf-root .nf-segments .nf-button[aria-pressed="true"],
+  .nf-steps > [aria-current="step"] > .nf-step-mark,
+  .nf-code-gutter > mark {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
 }
 
 /* Cost and usage */

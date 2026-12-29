@@ -86,6 +86,25 @@ const block = {
   action: "hold",
 };
 
+const partner = {
+  id: "partner",
+  name: "Partner mail",
+  when: {
+    join: "AND",
+    children: [
+      { field: "to", operator: ":", value: "partner.example" },
+      {
+        join: "OR",
+        children: [
+          { field: "size", operator: "<", value: "50" },
+          { field: "size", operator: ">", value: "5000" },
+        ],
+      },
+    ],
+  },
+  action: "reject",
+};
+
 function Wizard() {
   const [count, setCount] = useState(0);
   return (
@@ -186,7 +205,7 @@ function Guard() {
 }
 function Rules() {
   const [value, setValue] = useState({
-    rules: [block],
+    rules: [block, partner],
     defaultAction: "deliver",
   });
   return (

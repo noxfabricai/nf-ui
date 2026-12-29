@@ -167,8 +167,30 @@ const sampleKeys = [
   },
 ];
 const scopes = [
-  { id: "events:read", label: "Read delivery events" },
-  { id: "events:write", label: "Write delivery events" },
+  {
+    id: "events:read",
+    label: "Read delivery events",
+    description: "See messages, attempts and their responses.",
+    group: "Events",
+  },
+  {
+    id: "events:write",
+    label: "Write delivery events",
+    description: "Replay messages and change suppressions.",
+    group: "Events",
+  },
+  {
+    id: "endpoints:read",
+    label: "Read endpoints",
+    description: "List endpoints and their health.",
+    group: "Endpoints",
+  },
+  {
+    id: "endpoints:write",
+    label: "Manage endpoints",
+    description: "Create, pause and delete endpoints.",
+    group: "Endpoints",
+  },
 ];
 const environments = [
   { id: "production", label: "Production" },
@@ -242,12 +264,17 @@ const outlineItems = [
 export function GovernancePreview({ name }) {
   const [policy, setPolicy] = useState({
     statements: [
+      {
+        effect: "allow",
+        actions: ["events:read", "events:replay"],
+        resources: ["production", "sandbox"],
+      },
       { effect: "deny", actions: ["keys:rotate"], resources: ["production"] },
     ],
   });
   const [networks, setNetworks] = useState(["192.0.2.0/24", "2001:db8::/48"]);
   const [keys, setKeys] = useState(sampleKeys);
-  const [chosen, setChosen] = useState([]);
+  const [chosen, setChosen] = useState(["events:read"]);
   const [stale, setStale] = useState(false);
   switch (name) {
     case "PolicyEditor":

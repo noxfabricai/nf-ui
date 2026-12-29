@@ -3,9 +3,12 @@ import { useState, useRef, useEffect, useId, type ReactNode } from "react";
 import * as english from "./catalog.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
+import { Icon, IconButton } from "./editor-parts.js";
+import { keepFocus } from "./focus.js";
+import { LiveMessage } from "./live-message.js";
 import { Button } from "./primitives.js";
 import { Checkbox, Field, Select, TextInput } from "./forms.js";
-import { DescriptionList } from "./layout.js";
+import { DescriptionList, EmptyState, Notice } from "./layout.js";
 import {
   draftValues,
   isSensitiveField,
@@ -134,7 +137,20 @@ function Wizard({
     [message, setMessage] = useState<WizardMessage>(""),
     [created, setCreated] = useState(false);
   const lock = useRef(false),
-    restored = useRef(false);
+    restored = useRef(false),
+    root = useRef<HTMLDivElement>(null),
+    panel = useRef<HTMLDivElement>(null),
+    submit = useRef<HTMLButtonElement>(null),
+    move = useRef<"" | "panel" | "error">("");
+  // A new step replaces the control in use, so the focus goes to the step.
+  useEffect(() => {
+    const target =
+      move.current === "error"
+        ? panel.current?.querySelector<HTMLElement>("[aria-invalid=true]")
+        : move.current && panel.current;
+    move.current = "";
+    if (target) target.focus();
+  });
   const all = steps.flatMap((s) => s.fields);
   useEffect(() => {
     if (!draft || restored.current) return;
@@ -186,34 +202,42 @@ function Wizard({
       if (!current)
         setStep(visible.findIndex((s) => s.fields.some((f) => errors[f.key])));
       setValidate(true);
+      move.current = "error";
       return;
     }
     setValidate(false);
     setMessage("");
     if (current) {
       setStep(index + 1);
+      move.current = "panel";
       return;
     }
     lock.current = true;
     setBusy(true);
-    try {
-      await onCreate(active);
-      setCreated(true);
-      try {
-        if (draft)
-          draft.storage.setItem(
-            draft.key,
-            JSON.stringify({ version: draft.version, values: null }),
-          );
-      } catch {
-        setMessage("draftNotCleared");
-      }
-    } catch {
-      lock.current = false;
-      setMessage("failed");
-    } finally {
-      setBusy(false);
-    }
+    await keepFocus(
+      root.current,
+      async () => {
+        try {
+          await onCreate(active);
+          setCreated(true);
+          try {
+            if (draft)
+              draft.storage.setItem(
+                draft.key,
+                JSON.stringify({ version: draft.version, values: null }),
+              );
+          } catch {
+            setMessage("draftNotCleared");
+          }
+        } catch {
+          lock.current = false;
+          setMessage("failed");
+        } finally {
+          setBusy(false);
+        }
+      },
+      () => submit.current ?? panel.current,
+    );
   }
   if (!visible.length)
     return (
@@ -221,69 +245,130 @@ function Wizard({
         {t("noSteps")}
       </div>
     );
+  const titles = [...visible.map((s) => s.title), t("review")];
+  const position = created ? titles.length : index;
   return (
-    <div {...rootAttributes(host, "resource-wizard", "nf-box nf-stack nf-life")}>
-      <ol className="nf-row nf-steps">
-        {[...visible.map((s) => s.title), t("review")].map((name, i) => (
-          <li key={i} aria-current={i === index ? "step" : undefined}>
-            {i + 1}. {name}
+    <div
+      {...rootAttributes(host, "resource-wizard", "nf-box nf-editor nf-life")}
+      ref={root}
+      onKeyDown={(e) => {
+        const target = e.target as HTMLInputElement;
+        if (
+          e.key !== "Enter" ||
+          e.nativeEvent.isComposing ||
+          target.tagName !== "INPUT" ||
+          target.type === "checkbox" ||
+          !panel.current?.contains(target)
+        )
+          return;
+        e.preventDefault();
+        void next();
+      }}
+    >
+      <ol className="nf-steps">
+        {titles.map((name, i) => (
+          <li
+            key={i}
+            aria-current={i === position ? "step" : undefined}
+            data-done={i < position || undefined}
+          >
+            <span className="nf-step-mark" aria-hidden="true">
+              {i < position ? <Icon name="check" /> : i + 1}
+            </span>
+            <span>
+              {name}
+              {i !== position && (
+                <span className="nf-visually-hidden">
+                  {" "}
+                  {t(i < position ? "done" : "upcoming")}
+                </span>
+              )}
+            </span>
           </li>
         ))}
       </ol>
-      {created ? (
-        <strong role="status">{t("created")}</strong>
-      ) : (
-        <>
-          {current ? (
-            <FieldInputs
-              fields={current.fields}
-              values={values}
-              onChange={(v) => {
-                setValues(v);
-                setMessage("");
-              }}
-              errors={validate ? errors : {}}
-              choose={t("choose")}
-            />
-          ) : (
-            <>
-              <DescriptionList
-                items={fields.map((f) => ({
-                  id: f.key,
-                  term: f.label,
-                  description: isSensitiveField(f)
-                    ? "••••••"
+      <div
+        ref={panel}
+        tabIndex={-1}
+        role="group"
+        aria-label={created ? t("created") : titles[index]}
+        className="nf-stack nf-step"
+      >
+        {created ? (
+          <Notice role="status" tone="success">
+            {t("created")}
+          </Notice>
+        ) : current ? (
+          <FieldInputs
+            fields={current.fields}
+            values={values}
+            onChange={(v) => {
+              setValues(v);
+              setMessage("");
+            }}
+            errors={validate ? errors : {}}
+            choose={t("choose")}
+          />
+        ) : (
+          <>
+            <DescriptionList
+              items={fields.map((f) => ({
+                id: f.key,
+                term: f.label,
+                description: isSensitiveField(f)
+                  ? "••••••"
+                  : typeof active[f.key] === "boolean"
+                    ? t(active[f.key] ? "yes" : "no")
                     : String(active[f.key] ?? "—"),
-                }))}
-              />
-              {estimate && (
-                <strong>{t("estimatedCost")} · {estimate(active)}</strong>
-              )}
-            </>
-          )}
-          <div className="nf-row">
-            <Button
-              disabled={busy || index === 0}
-              onClick={() => {
-                setStep(index - 1);
-                setValidate(false);
-                setMessage("");
-              }}
-            >
-              {t("back")}
-            </Button>
-            {draft && (
-              <Button disabled={busy} onClick={save}>
-                {t("saveDraft")}
-              </Button>
+              }))}
+            />
+            {estimate && (
+              <div className="nf-total">
+                <span>{t("estimatedCost")}</span>
+                <strong>{estimate(active)}</strong>
+              </div>
             )}
-            <Button tone="primary" isLoading={busy} onClick={next}>
-              {t(current ? "continue" : "create")}
-            </Button>
-          </div>
-        </>
+          </>
+        )}
+      </div>
+      {message === "failed" ? (
+        <Notice role="alert" tone="danger">
+          {t(message)}
+        </Notice>
+      ) : (
+        <LiveMessage className="nf-supporting nf-editor-message">
+          {message && t(message)}
+        </LiveMessage>
       )}
-      {message && <div role="status">{t(message)}</div>}
+      {!created && (
+        <div className="nf-panel-foot">
+          <Button
+            className="nf-spacer"
+            disabled={busy || index === 0}
+            onClick={() => {
+              setStep(index - 1);
+              setValidate(false);
+              setMessage("");
+              move.current = "panel";
+            }}
+          >
+            {t("back")}
+          </Button>
+          {draft && (
+            <Button disabled={busy} onClick={save}>
+              {t("saveDraft")}
+            </Button>
+          )}
+          <Button
+            ref={submit}
+            tone="primary"
+            isLoading={busy}
+            onClick={next}
+          >
+            {t(current ? "continue" : "create")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
@@ -331,84 +416,109 @@ export function KeyValueEditor({
   return (
     <div
       ref={root}
-      {...rootAttributes(host, "key-value-editor", "nf-box nf-stack nf-life")}
+      {...rootAttributes(host, "key-value-editor", "nf-box nf-editor nf-life")}
     >
-      {rows.map((r, i) => {
-        const error =
-          validate?.(r) ||
-          (duplicates !== "allow" && r.key && counts.get(normalize(r.key))! > 1
-            ? t("duplicate")
-            : "");
-        const row = { number: i + 1 };
-        function update(patch: Partial<KeyValueEntry>) {
-          onChange(rows.map((x) => (x.id === r.id ? { ...x, ...patch } : x)));
-        }
-        function move(to: number) {
-          const next = rows.slice();
-          next.splice(i, 1);
-          next.splice(to, 0, r);
-          focus.current = to;
-          onChange(next);
-        }
-        return (
-          <div key={r.id}>
-            <div className="nf-row">
-              <TextInput
-                data-entry-focus
-                aria-label={t("key", row)}
-                aria-invalid={!!error}
-                aria-describedby={error ? errorId + "-" + i : undefined}
-                value={r.key}
-                onChange={(e) => update({ key: e.target.value })}
-              />
-              <TextInput
-                type={r.masked ? "password" : "text"}
-                aria-label={t("value", row)}
-                value={r.value}
-                onChange={(e) => update({ value: e.target.value })}
-              />
-              <Button
-                aria-label={t(r.masked ? "revealValue" : "maskValue", row)}
-                onClick={() => update({ masked: !r.masked })}
-              >
-                {t(r.masked ? "reveal" : "mask")}
-              </Button>
-              <Button
-                aria-label={t("moveUp", row)}
-                disabled={!i}
-                onClick={() => move(i - 1)}
-              >
-                ↑
-              </Button>
-              <Button
-                aria-label={t("moveDown", row)}
-                disabled={i === rows.length - 1}
-                onClick={() => move(i + 1)}
-              >
-                ↓
-              </Button>
-              <Button
-                aria-label={t("removeRow", row)}
-                onClick={() => {
-                  focus.current = Math.min(i, Math.max(0, rows.length - 2));
-                  onChange(rows.filter((x) => x.id !== r.id));
-                }}
-              >
-                {t("remove")}
-              </Button>
-            </div>
-            {error && (
-              <span role="alert" id={errorId + "-" + i}>
-                {error}
-              </span>
-            )}
+      {rows.length ? (
+        <div className="nf-entries">
+          {/* The fields have names of their own, with the row number. */}
+          <div className="nf-entries-head" aria-hidden="true">
+            <span>{t("keyHeading")}</span>
+            <span>{t("valueHeading")}</span>
           </div>
-        );
-      })}
+          {rows.map((r, i) => {
+            const error =
+              validate?.(r) ||
+              (duplicates !== "allow" &&
+              r.key &&
+              counts.get(normalize(r.key))! > 1
+                ? t("duplicate")
+                : "");
+            const row = { number: i + 1 };
+            function update(patch: Partial<KeyValueEntry>) {
+              onChange(
+                rows.map((x) => (x.id === r.id ? { ...x, ...patch } : x)),
+              );
+            }
+            function move(to: number) {
+              const next = rows.slice();
+              next.splice(i, 1);
+              next.splice(to, 0, r);
+              focus.current = to;
+              onChange(next);
+            }
+            return (
+              <div key={r.id} className="nf-entry">
+                <TextInput
+                  data-entry-focus
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label={t("key", row)}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? errorId + "-" + i : undefined}
+                  value={r.key}
+                  onChange={(e) => update({ key: e.target.value })}
+                />
+                <TextInput
+                  type={r.masked ? "password" : "text"}
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label={t("value", row)}
+                  value={r.value}
+                  onChange={(e) => update({ value: e.target.value })}
+                />
+                <div className="nf-tools">
+                  <IconButton
+                    icon={r.masked ? "show" : "hide"}
+                    tip={t(r.masked ? "reveal" : "mask")}
+                    label={t(r.masked ? "revealValue" : "maskValue", row)}
+                    onClick={() => update({ masked: !r.masked })}
+                  />
+                  <IconButton
+                    icon="up"
+                    tip={t("up")}
+                    label={t("moveUp", row)}
+                    disabled={!i}
+                    onClick={() => move(i - 1)}
+                  />
+                  <IconButton
+                    icon="down"
+                    tip={t("down")}
+                    label={t("moveDown", row)}
+                    disabled={i === rows.length - 1}
+                    onClick={() => move(i + 1)}
+                  />
+                  <IconButton
+                    icon="remove"
+                    tip={t("remove")}
+                    label={t("removeRow", row)}
+                    onClick={() => {
+                      focus.current = Math.min(i, Math.max(0, rows.length - 2));
+                      onChange(rows.filter((x) => x.id !== r.id));
+                    }}
+                  />
+                </div>
+                {error && (
+                  <div
+                    role="alert"
+                    className="nf-field-error"
+                    id={errorId + "-" + i}
+                  >
+                    {error}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <EmptyState
+          className="nf-editor-empty"
+          title={t("empty")}
+          description={t("emptyHint")}
+        />
+      )}
       <div>
-        <button
-          type="button"
-          className="nf-button"
+        <Button
           data-entry-focus
           onClick={() => {
             focus.current = rows.length;
@@ -416,7 +526,7 @@ export function KeyValueEditor({
           }}
         >
           {t("add")}
-        </button>
+        </Button>
       </div>
     </div>
   );
