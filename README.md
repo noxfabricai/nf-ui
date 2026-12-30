@@ -6,7 +6,7 @@
 </h1>
 
 <p>
-  <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v0.10.0"><img src="docs/assets/chip-release.svg" alt="Release v0.10.0"></a>
+  <a href="https://github.com/noxfabricai/nf-ui/releases/tag/v1.0.0"><img src="docs/assets/chip-release.svg" alt="Release v1.0.0"></a>
   <a href="https://www.npmjs.com/package/@noxfabric/ui"><img src="docs/assets/chip-npm.svg" alt="npm package @noxfabric/ui"></a>
   <a href="https://github.com/noxfabricai/nf-ui/actions/workflows/check.yml"><img src="https://github.com/noxfabricai/nf-ui/actions/workflows/check.yml/badge.svg?branch=main" alt="Foundation workflow"></a>
   <a href="https://github.com/noxfabricai/nf-ui/actions/workflows/pages.yml"><img src="https://github.com/noxfabricai/nf-ui/actions/workflows/pages.yml/badge.svg?branch=main" alt="Documentation workflow"></a>
@@ -47,7 +47,7 @@ The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. CI t
 | Firefox | 121 | December 2023 |
 | Safari, also on iOS | 16.4 | March 2023 |
 
-Later versions work too. The styles need `:has()`, `:dir()`, container queries, subgrid and `color-mix()`, and nf-ui adds no replacements for older browsers. CI runs the browser tests in current versions of Chromium and Firefox. Chrome 120 and Firefox 121 were tested once, for 1.0. Safari is not tested, and its version comes from the features that nf-ui uses. Raising a version is a breaking change.
+Later versions work too. The styles need `:has()`, `:dir()`, container queries, subgrid and `color-mix()`, and nf-ui adds no replacements for older browsers. CI runs the browser tests in current versions of Chromium and Firefox. Chrome 120 was tested once, for 1.0, and Firefox 121 only in part. Safari is not tested, and its version comes from the features that nf-ui uses. Raising a version is a breaking change.
 
 ### Templates
 
