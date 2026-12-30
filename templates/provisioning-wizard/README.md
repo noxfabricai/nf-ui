@@ -7,9 +7,9 @@ the configuration with its estimated cost, and watch the creation run. A draft
 can be saved, a failed stage can be retried, and every resource has a link that
 also works while it is created.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/provisioning-wizard/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/provisioning-wizard/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/provisioning-wizard/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/provisioning-wizard/>, with its
+  [empty](https://ui.noxfabric.com/templates/provisioning-wizard/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/provisioning-wizard/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/provisioning-wizard>
 - Manifest: [template.json](template.json)

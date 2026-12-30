@@ -7,9 +7,9 @@ cannot do something, manage API keys with scopes, and search the audit history
 of all of it. A saved role changes the next answer, and every change is in the
 history.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/identity-access-console/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/identity-access-console/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/identity-access-console/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/identity-access-console/>, with its
+  [empty](https://ui.noxfabric.com/templates/identity-access-console/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/identity-access-console/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/identity-access-console>
 - Manifest: [template.json](template.json)

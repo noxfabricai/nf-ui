@@ -6,9 +6,9 @@ It browses any collection of records. People filter with text or fields, save
 views, choose columns, run actions on a selection or on every match, and open a
 record beside the table. The sample collection is an email log.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/collection-explorer/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/collection-explorer/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/collection-explorer/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/collection-explorer/>, with its
+  [empty](https://ui.noxfabric.com/templates/collection-explorer/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/collection-explorer/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/collection-explorer>
 - Manifest: [template.json](template.json)

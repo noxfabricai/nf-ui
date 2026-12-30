@@ -52,6 +52,6 @@
     "Delete src/fixtures.ts, src/shell/sample.ts and the sample data links in src/shell/Frame.tsx once the adapter calls a real service.",
     "Brand the console with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
   ],
-  "preview": "https://noxfabricai.github.io/nf-ui/templates/observability-workspace/",
+  "preview": "https://ui.noxfabric.com/templates/observability-workspace/",
   "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/observability-workspace"
 }

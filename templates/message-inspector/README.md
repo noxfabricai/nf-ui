@@ -7,9 +7,9 @@ headers, payloads they can search, and webhook attempts they can replay. The
 suppression history says why an address receives messages or not. Links open the
 same message, tab and event.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/message-inspector/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/message-inspector/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/message-inspector/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/message-inspector/>, with its
+  [empty](https://ui.noxfabric.com/templates/message-inspector/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/message-inspector/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/message-inspector>
 - Manifest: [template.json](template.json)

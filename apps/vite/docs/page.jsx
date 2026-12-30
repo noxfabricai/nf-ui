@@ -7,6 +7,7 @@ import { PrimitivePreview } from "./primitives.jsx";
 import { Code } from "./code.jsx";
 import { playgrounds } from "./playground-data.js";
 import { PlaygroundLinks, PlaygroundSections } from "./playground.jsx";
+import { useSiteTheme } from "./theme.js";
 import React, { Fragment, useEffect, useState, useRef, useMemo } from "react";
 import {
   Theme,
@@ -452,7 +453,7 @@ const oneDecimal = {
 };
 const registryConfig = `{
   "registries": {
-    "@nf-ui": "https://noxfabricai.github.io/nf-ui/r/{name}.json"
+    "@nf-ui": "https://ui.noxfabric.com/r/{name}.json"
   }
 }`;
 const registryExample = `import "@/components/nf-ui/styles.css"
@@ -467,21 +468,12 @@ const registryMcp = `{
   }
 }`;
 export function Page() {
-  const [systemDark, setSystemDark] = useState(false),
-    [overrideDark, setOverrideDark] = useState(null),
-    [dense, H] = useState(false),
+  const { choice, isDark, choose } = useSiteTheme();
+  const [dense, H] = useState(false),
     [q, Q] = useState(""),
     [active, A] = useState("Overview"),
     [open, O] = useState(false);
-  const dark = overrideDark ?? systemDark;
   const search = useRef(null);
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setSystemDark(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll("main > section[id]"));
     const passed = new Set();
@@ -549,7 +541,7 @@ export function Page() {
   return (
     <Theme
       className="site"
-      theme={overrideDark === null ? "system" : dark ? "dark" : "light"}
+      theme="inherit"
       density={dense ? "compact" : "comfortable"}
     >
       <header>
@@ -593,16 +585,14 @@ export function Page() {
           </a>
           <button
             title={
-              overrideDark === null
-                ? "Override system theme"
-                : "Use system theme"
+              choice === null ? "Override system theme" : "Use system theme"
             }
             aria-label="Toggle theme"
             onClick={() =>
-              setOverrideDark(overrideDark === null ? !dark : null)
+              choose(choice ? null : isDark ? "light" : "dark")
             }
           >
-            {dark ? <Sun /> : <Moon />}
+            {isDark ? <Sun /> : <Moon />}
           </button>
         </div>
       </header>
@@ -793,7 +783,7 @@ export function Page() {
               element.
             </p>
             <div className="colors">
-              {Object.entries(tokens[dark ? "dark" : "light"])
+              {Object.entries(tokens[isDark ? "dark" : "light"])
                 .filter(([k]) => !nonColorToken.test(k))
                 .map(([k, v]) => (
                   <div key={k}>
@@ -933,7 +923,7 @@ export function Page() {
               raised and overlaid surfaces. The focus ring has its own color, so
               changing the accent never hides it.
             </p>
-            {Object.entries(tokens[dark ? "dark" : "light"])
+            {Object.entries(tokens[isDark ? "dark" : "light"])
               .filter(([k]) =>
                 /^--nf-(space|text|radius|font|shadow|focus)/.test(k),
               )

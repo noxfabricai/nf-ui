@@ -58,7 +58,7 @@ Then put components inside Theme:
     <StatusIndicator status="success">Ready</StatusIndicator>
   </Theme>
 
-Components and examples: https://noxfabricai.github.io/nf-ui/
+Components and examples: https://ui.noxfabric.com/
 `;
 
 /** Shows the banner and adds @noxfabric/ui to the project. Returns an exit code. */

@@ -1,7 +1,7 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import catalog from "@noxfabric/ui/components.json" with { type: "json" };
 import { measure } from "../../../packages/bundle-sizes.mjs";
-import { writeRegistry } from "../../../packages/registry.mjs";
+import { site as base, writeRegistry } from "../../../packages/registry.mjs";
 import { tokens as defaults } from "../../../packages/theme-tokens.mjs";
 const pkg = JSON.parse(readFileSync("../../packages/ui/package.json"));
 const typography = {
@@ -10,7 +10,6 @@ const typography = {
   sizes: { heading: 32, metric: 24, body: 14, button: 13, status: 12 },
 };
 const tokens = { ...defaults, typography };
-const base = "https://noxfabricai.github.io/nf-ui/";
 const reference = base + "reference.html";
 const catalogData = {
   ...catalog,
@@ -24,6 +23,7 @@ const catalogData = {
 };
 const out = "docs/public/";
 mkdirSync(out, { recursive: true });
+cpSync("docs/static", out, { recursive: true });
 for (const [file, data] of Object.entries({
   "components.json": catalogData,
   "tokens.json": tokens,
@@ -157,7 +157,8 @@ const collections = [
   "BulkActionBar",
   "CommandPalette",
 ];
-const unknown = collections.filter(
+const newest = ["Inbox", "DashboardBuilder", "NotificationCenter"];
+const unknown = [...collections, ...newest].filter(
   (name) => !catalog.components.some((c) => c.name === name),
 );
 if (unknown.length) throw Error("Not in the catalog: " + unknown.join(", "));
@@ -172,6 +173,7 @@ writeFileSync(
       Lifecycle: names("Lifecycle"),
       Identity: names("Identity"),
       Billing: names("Billing"),
+      Newest: newest,
     },
   }),
 );

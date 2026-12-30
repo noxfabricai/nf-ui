@@ -100,7 +100,7 @@ test("the shadcn registry is published with the docs", async ({ request }) => {
   expect(index.items.length).toBeGreaterThan(80);
   const table = await (await request.get("/docs/r/data-table.json")).json();
   expect(table.registryDependencies).toEqual([
-    "https://noxfabricai.github.io/nf-ui/r/foundation.json",
+    "https://ui.noxfabric.com/r/foundation.json",
   ]);
   expect(table.files.map((file) => file.path)).toContain("nf-ui/table.tsx");
 });

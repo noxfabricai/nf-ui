@@ -41,6 +41,6 @@
     "Swap the synthetic generator in src/fixtures.ts for your fixtures, or delete it once the adapter calls a real service.",
     "Brand the console with @noxfabric/ui tokens instead of new colors or fonts, so both themes and densities keep working."
   ],
-  "preview": "https://noxfabricai.github.io/nf-ui/starter/",
+  "preview": "https://ui.noxfabric.com/starter/",
   "source": "https://github.com/noxfabricai/nf-ui/tree/main/templates/vite-react-starter"
 }

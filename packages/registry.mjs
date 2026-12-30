@@ -6,7 +6,7 @@ const read = (path) => readFileSync(file(path), "utf8");
 const catalog = JSON.parse(read("ui/components.json"));
 const pkg = JSON.parse(read("ui/package.json"));
 
-export const site = "https://noxfabricai.github.io/nf-ui/";
+export const site = "https://ui.noxfabric.com/";
 /** Folder of the installed files, inside the components folder of the app. */
 export const folder = "nf-ui";
 
@@ -128,7 +128,7 @@ export function buildRegistry(base = site + "r/") {
           component.example,
         meta: {
           boundary: component.boundary,
-          reference: site + "#" + component.name,
+          reference: site + "reference.html#" + component.name,
         },
       }),
     ),
