@@ -375,6 +375,17 @@ test("a phone shows the list or the message, and keeps the place", async ({
   expect(await width()).toBe(375);
 });
 
+test("the list of shortcuts shows its keys on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const p = await docs(page);
+  await button(p.inbox, "Keyboard shortcuts").click();
+  const keys = page
+    .getByRole("dialog", { name: "Keyboard shortcuts" })
+    .locator("kbd.nf-key");
+  await expect(keys.first()).toBeVisible();
+  await expect(keys.filter({ hasText: "Esc" })).toBeVisible();
+});
+
 test("the panes follow the space of the inbox", async ({ page }) => {
   const p = await open(page);
   await expect(p.folders).toBeVisible();

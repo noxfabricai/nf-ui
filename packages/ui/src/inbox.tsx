@@ -1242,7 +1242,7 @@ export function Inbox({
                   <div key={key}>
                     <dt>{label}</dt>
                     <dd>
-                      <kbd>{key}</kbd>
+                      <kbd className="nf-key">{key}</kbd>
                     </dd>
                   </div>
                 ),
