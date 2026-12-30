@@ -137,9 +137,9 @@ test("a resource is created with the keyboard", async ({ page }) => {
   await name.press("Enter");
   await expect(dialog).toHaveCount(0);
   await expect(create).toBeFocused();
-  await expect(page.getByRole("status").filter({ hasText: value })).toHaveText(
-    `Created ${value} in us-east-1.`,
-  );
+  await expect(
+    page.getByText(`Created ${value} in us-east-1.`),
+  ).toBeVisible();
   await expect(page).toHaveURL(url + "/");
   await expect(table(page).locator("tbody tr").first()).toContainText(value);
 });

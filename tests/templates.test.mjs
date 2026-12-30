@@ -59,6 +59,10 @@ test("the template manifest matches the project and its entry points exist", () 
   assert.ok(manifest.customization.length >= 3);
   for (const step of manifest.customization) assert.equal(typeof step, "string");
   assert.match(manifest.source, /templates\/vite-react-starter$/);
+  assert.match(
+    readFileSync(root(template + "/.gitignore"), "utf8"),
+    /^node_modules\/$/m,
+  );
   assert.match(manifest.preview, /^https:\/\//);
 });
 

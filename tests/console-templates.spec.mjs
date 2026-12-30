@@ -225,12 +225,14 @@ test("the explorer filters by text and fields, and says what is wrong", async ({
 
 test("saved views and columns change the table", async ({ page }) => {
   await page.goto(vite("collection-explorer"));
-  await page.getByRole("button", { name: "Saved views" }).press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Saved views" });
-  await dialog.getByLabel("Saved views").selectOption("Bounced messages");
-  await dialog.getByRole("button", { name: "Apply view" }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Saved views" })).toBeFocused();
+  const trigger = page.getByRole("button", { name: /^Saved views/ });
+  const views = page.getByRole("group", { name: "Saved views" });
+  const view = (name) => views.getByRole("button", { name, exact: true });
+  await trigger.press("Enter");
+  await view("Bounced messages").press("Enter");
+  await expect(views).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toContainText("Bounced messages");
   await expect(
     page.getByText("Applied the view Bounced messages."),
   ).toBeVisible();
@@ -243,14 +245,13 @@ test("saved views and columns change the table", async ({ page }) => {
     page.getByRole("columnheader", { name: "Attempts" }),
   ).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Saved views" }).click();
-  await dialog.getByLabel("View name").fill("Bounces, short");
-  await dialog.getByRole("button", { name: "Save view" }).click();
+  await trigger.click();
+  await views.getByLabel("View name").fill("Bounces, short");
+  await view("Save view").click();
   await page.keyboard.press("Escape");
   await page.goto(vite("collection-explorer"));
-  await page.getByRole("button", { name: "Saved views" }).click();
-  await dialog.getByLabel("Saved views").selectOption("Bounces, short");
-  await dialog.getByRole("button", { name: "Apply view" }).click();
+  await trigger.click();
+  await view("Bounces, short").click();
   await expect(page).toHaveURL(/columns=/);
   await expect(
     page.getByRole("columnheader", { name: "Attempts" }),
@@ -263,9 +264,8 @@ test("the selection spans pages and every match", async ({ page }) => {
   await page.getByRole("link", { name: "Next page" }).click();
   await expect(page.getByText("11–13 of 13")).toBeVisible();
   await page.locator("tbody").getByRole("checkbox").first().check();
-  const scope = page.getByRole("main").getByRole("combobox").first();
-  await expect(scope).toContainText("11 selected");
-  await scope.selectOption("all");
+  await expect(page.getByText("11 selected", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Select all 13 matching" }).click();
   await page.getByRole("button", { name: "Retry delivery" }).click();
   await page.getByRole("button", { name: /Confirm/ }).click();
   await expect(page.getByText(/succeeded · 0 failed/)).toBeVisible();
@@ -317,7 +317,7 @@ test("messages are found, and links open one event", async ({ page }) => {
   );
   await page.getByLabel("Search JSON").fill("transactional");
   await expect(page.locator("output")).toContainText("1");
-  await page.getByRole("button", { name: "Headers", exact: true }).click();
+  await page.getByRole("tab", { name: "Headers" }).click();
   await expect(page).toHaveURL(/tab=Headers/);
   await expect(page.getByText("Authentication-Results")).toBeVisible();
   await page.goto(
@@ -368,5 +368,7 @@ test("a change of the suppression is saved with its reason", async ({
   await expect(rows(page, "Suppression history").first()).toContainText(
     "The mailbox exists again",
   );
-  await expect(page.getByText("Recipient · Active")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Delivery" }).getByText("Active"),
+  ).toBeVisible();
 });

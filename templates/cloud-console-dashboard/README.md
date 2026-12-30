@@ -1,7 +1,7 @@
 # Cloud console dashboard
 
 A standalone Vite 8 and React 19 template built on the published
-[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.7.0`.
+[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.10.0`.
 It shows one scope at a time: an organization, project, environment and
 region. Usage metrics, quotas, recent activity and incident banners follow the
 scope, and each panel loads and fails on its own.
@@ -36,7 +36,7 @@ The build uses `base: "./"`, so the same output also runs from a subfolder.
 
 | Package | Version | Why |
 | --- | --- | --- |
-| `@noxfabric/ui` | `0.7.0` | The components, styles and tokens |
+| `@noxfabric/ui` | `0.10.0` | The components, styles and tokens |
 | `react`, `react-dom` | `^19.2.0` | Peers of `@noxfabric/ui` |
 | `@fontsource-variable/instrument-sans` | `^6` | The UI typeface |
 | `@fontsource/commit-mono` | `^6` | The monospace typeface |
