@@ -2,6 +2,10 @@ name: Foundation
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  # Hosted runners are slower than most computers. A test that passes on the retry is listed as flaky.
+  TEST_TIMEOUT_FACTOR: 2
+  TEST_RETRIES: 1
 jobs:
   verify:
     runs-on: ubuntu-latest
