@@ -3,8 +3,9 @@
 nf-ui is a React design system for cloud consoles. Contributions should keep its
 components usable in Vite and both Next.js routers, with application data and
 side effects owned by the host. Read [AGENTS.md](AGENTS.md) for the complete
-working rules and [the versioning policy](docs/versioning.md) before changing a
-public API.
+working rules, [CONVENTIONS.md](CONVENTIONS.md) for how to name things and write
+code, and [the versioning policy](docs/versioning.md) before changing a public
+API.
 
 ## Ask a question or report a problem
 
@@ -64,8 +65,7 @@ commit generated build output, package tarballs or credentials.
 - Use only documented package exports in apps and templates. Import
   `@noxfabric/ui/styles.css` once and mount `Theme` around the UI.
 - Keep universal components deterministic and server compatible. Put browser
-  APIs and hooks behind client boundaries. Keep fetching, authorization,
-  persistence and other side effects in the host application.
+  APIs and hooks behind client boundaries.
 - Preserve native HTML attributes, text labels, keyboard use and visible
   focus. Check light and dark themes and comfortable and compact densities.
   Style with scoped `--nf-*` variables rather than fixed application colors.

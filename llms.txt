@@ -9,6 +9,7 @@
 - [Public entry](packages/ui/src/index.ts)
 - [Theme tokens](packages/ui/src/styles.css)
 - [Contributor instructions](AGENTS.md)
+- [Naming and coding conventions](CONVENTIONS.md)
 
 ## Examples
 
