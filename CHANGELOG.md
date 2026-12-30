@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## 1.0.0
+
+2026-12-30 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v1.0.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/10)
+
 ### Breaking changes
 
 **Follow [Upgrade to 1.0](docs/upgrade-1.0.md).** It lists every old and new name.

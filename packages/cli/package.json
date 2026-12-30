@@ -1,6 +1,6 @@
 {
   "name": "@noxfabric/cli",
-  "version": "0.10.0",
+  "version": "1.0.0",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -31,7 +31,7 @@
     "noxfabric": "./cli.mjs"
   },
   "dependencies": {
-    "@noxfabric/ui-sdk": "0.10.0"
+    "@noxfabric/ui-sdk": "1.0.0"
   },
   "files": [
     "cli.mjs",
