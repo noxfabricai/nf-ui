@@ -4,7 +4,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as ui from "@noxfabric/ui";
 import { messages } from "@noxfabric/ui/messages";
+import * as models from "@noxfabric/ui/models";
 import ts from "typescript";
+import { findUnusedMessages } from "./message-usage.mjs";
 
 /** Released types with one word. They stay. Do not add to this list. */
 const olderTypes =
@@ -170,6 +172,17 @@ test("message keys are in camelCase", () => {
   for (const [component, texts] of Object.entries(messages))
     for (const key of Object.keys(texts))
       assert.match(key, /^[a-z][a-zA-Z0-9]*$/, component);
+});
+
+test("every message key is in use", () => {
+  assert.deepEqual(findUnusedMessages(), []);
+});
+
+test("the package README explains every function of the models", () => {
+  const readme = readFileSync(`${root}README.md`, "utf8");
+  const [section] = readme.split("## Functions without React\n")[1].split("\n## ");
+  const documented = [...section.matchAll(/`(\w+)\(/g)].map(([, name]) => name);
+  assert.deepEqual(documented.sort(), Object.keys(models).sort());
 });
 
 test("source files follow the naming and coding rules", () => {

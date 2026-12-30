@@ -134,18 +134,20 @@ function ScopedPicker({
       hasNext: data.hasNext,
     };
   const input = useRef<HTMLInputElement>(null),
+    foot = useRef<HTMLDivElement>(null),
     previous = useRef<HTMLButtonElement>(null),
     next = useRef<HTMLButtonElement>(null);
   const isFirst = page === 1,
     isLast = !last.current.hasNext;
-  useEffect(() => {
-    // The first and last page disable the button that led to them.
-    const active = document.activeElement;
-    if (isFirst && active === previous.current)
-      (isLast ? input : next).current?.focus();
-    else if (isLast && active === next.current)
-      (isFirst ? input : previous).current?.focus();
-  }, [isFirst, isLast]);
+  /** The first and last page disable the button that led to them. */
+  const turn = (to: number) =>
+    keepFocus(
+      foot.current,
+      async () => setPage(to),
+      () =>
+        [next, previous].find(({ current }) => !current?.disabled)?.current ??
+        input.current,
+    );
   const name = useId();
   const invalid = value.filter((v) => v.scope !== scope);
   return (
@@ -230,7 +232,7 @@ function ScopedPicker({
           })}
         </div>
       )}
-      <div className="nf-picker-foot">
+      <div className="nf-picker-foot" ref={foot}>
         <span>
           {t("page", { page: number(page) })}
           {value.length > 0 &&
@@ -243,7 +245,7 @@ function ScopedPicker({
           onClick={() => {
             // The page after the previous one exists, so Next can be used.
             last.current.hasNext = true;
-            setPage(page - 1);
+            turn(page - 1);
           }}
         >
           {t("previous")}
@@ -252,7 +254,7 @@ function ScopedPicker({
           size="small"
           ref={next}
           disabled={isLast}
-          onClick={() => data && setPage(page + 1)}
+          onClick={() => data && turn(page + 1)}
         >
           {t("next")}
         </Button>

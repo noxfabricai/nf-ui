@@ -1,13 +1,68 @@
-export * from "./collection-models.js";
-export * from "./observability.js";
-export * from "./lifecycle-models.js";
-export * from "./governance-models.js";
-export * from "./usage-models.js";
-export * from "./cost-models.js";
+/**
+ * Functions that an app calls outside a component, for example on a server, and
+ * the types of their data. Everything here is public, so add a name only when an
+ * app needs it. Components import the files directly.
+ */
 export {
-  announcementStates,
-  mergeAnnouncements,
+  decodeView,
+  encodeView,
+  matchFilter,
+  parseFilter,
+  safeHref,
+  type CollectionView,
+  type Condition,
+  type Fields,
+  type Filter,
+  type Group,
+  type PageLink,
+  type StorageAdapter,
+} from "./collection-models.js";
+export {
+  aggregateSamples,
+  decodeTimeRange,
+  encodeTimeRange,
+  timeBuckets,
+  type Aggregation,
+  type AlertRule,
+  type Granularity,
+  type MetricSeries,
+  type Sample,
+  type TimeBucket,
+  type TimeRange,
+  type TimeWindow,
+} from "./observability.js";
+export type {
+  ChangePlan,
+  PlanChange,
+  ResourceField,
+  ResourceNode,
+  ResourceValue,
+  ResourceValues,
+  Rule,
+  RuleSet,
+} from "./lifecycle-models.js";
+export { readAuditFilters, type AuditFilters } from "./governance-models.js";
+export {
+  summarizeUsage,
+  type UsageQuota,
+  type UsageState,
+  type UsageSummary,
+  type UsageThreshold,
+} from "./usage-models.js";
+export {
+  costCsv,
+  summarizeCosts,
+  type CostEntry,
+  type CostGroup,
+  type CostQuery,
+  type CostRow,
+  type CostSummary,
+  type CostTotal,
+  type CostView,
+} from "./cost-models.js";
+export {
   applyDismissals,
+  mergeAnnouncements,
   type AnnouncementDismissal,
   type AnnouncementSeverity,
   type ServiceAnnouncement,

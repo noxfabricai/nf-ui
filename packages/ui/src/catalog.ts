@@ -105,10 +105,6 @@ export const SavedViews = {
   removeView: "Remove {name}",
   confirmRemove: "Remove the view {name}?",
   cancel: "Cancel",
-  /** No longer shown. */
-  newView: "New view",
-  /** No longer shown. */
-  apply: "Apply view",
   loadFailed: "Cannot load saved views. Check storage access.",
   uniqueName: "Enter a unique view name.",
   saveFailed: "Unable to save views. Check storage access.",
@@ -258,8 +254,6 @@ export const ChartPanel = /* @__PURE__ */ (() =>
     comparisonSeries: "{series} · comparison",
     comparison: "Comparison",
     showTable: "Show table",
-    /** @deprecated The button keeps the text of showTable in both states. */
-    hideTable: "Hide table",
     inspect: "Inspect {chart}",
     time: "Time",
     comparisonTime: "Comparison time",
@@ -303,9 +297,6 @@ export const AlertRuleEditor = {
   invalidThreshold: "Enter a number.",
   invalidWindow: "Enter a whole number of 1 or more.",
   invalidDestination: "Enter an email address or an HTTPS URL.",
-  /** @deprecated Each field has a message of its own. */
-  invalid:
-    "Enter a valid threshold, positive window and email or HTTPS destination.",
   saved: "Rule saved",
   saveFailed: "Save failed. Check the destination and retry.",
 } as const;
@@ -399,8 +390,6 @@ export const ServiceTopology = {
   graph: "Dependency graph",
   degraded: "Degraded",
   unhealthy: "Unhealthy",
-  /** @deprecated The nodes of the graph replace the list of buttons. */
-  services: "Services",
   calls: "Calls {services}",
   noCalls: "Calls no downstream services",
   viewTraces: "View filtered traces",
@@ -771,9 +760,6 @@ export const ApiKeyManager = /* @__PURE__ */ (() =>
     expiryMissing: "Choose a date that has not passed.",
     scopesMissing: "Choose at least one scope.",
     requiredScopes: "Choose the required scopes: {scopes}.",
-    /** No longer shown. Each field has its own message. */
-    incomplete:
-      "Enter a name, environment, at least one scope and a future UTC expiry.",
     reviewNetworks: "Review overlapping or unrestricted network entries.",
     invalidNetworks: "Enter valid IPv4 or IPv6 ranges.",
     keyRevoked: "Key revoked.",

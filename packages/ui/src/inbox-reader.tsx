@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type ReactNode } from "react";
+import type * as english from "./catalog.js";
 import { keepFocus } from "./focus.js";
 import { describeTime, formatNumber } from "./format-message.js";
 import {
@@ -13,8 +14,9 @@ import {
   type InboxThread,
   type InboxThreadMessage,
 } from "./inbox-models.js";
-import { MailIcon, type InboxText } from "./inbox-parts.js";
+import { MailIcon } from "./inbox-parts.js";
 import { useLocale } from "./locale.js";
+import type { Translate } from "./model-messages.js";
 import { Button } from "./primitives.js";
 
 type Download = (
@@ -22,7 +24,7 @@ type Download = (
   message: InboxThreadMessage,
 ) => void | Promise<void>;
 type Shared = {
-  t: InboxText;
+  t: Translate<typeof english.Inbox>;
   onDownload?: Download;
   remoteImages: "block" | "ask";
 };
@@ -295,7 +297,7 @@ function Attachments({
   attachments,
   onDownload,
 }: {
-  t: InboxText;
+  t: Translate<typeof english.Inbox>;
   message: InboxThreadMessage;
   attachments: readonly InboxAttachment[];
   onDownload?: Download;

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { createElement as h } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import * as ui from "@noxfabric/ui";
-import { pageHref, safeHref } from "@noxfabric/ui/models";
+import { safeHref } from "@noxfabric/ui/models";
+import { pageHref } from "../packages/ui/dist/collection-models.js";
 
 const RouterLink = (props) => h("a", { ...props, "data-router": "" });
 const invoices = [

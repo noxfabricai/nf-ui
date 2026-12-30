@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { allowClipboard } from "./clipboard.mjs";
 
 const open = async (page, id) => {
   const errors = [];
@@ -25,7 +26,7 @@ test("data, theme and density change the preview and the code", async ({
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   const { section, errors } = await open(page, "Trace-playground");
   const view = section.locator(".playground-view");
   const code = section.getByRole("region", {

@@ -2,7 +2,7 @@
 
 nf-ui should read as if one person wrote it. These rules decide what to call something, how to write it and whether to add it at all. [AGENTS.md](AGENTS.md) covers setup, checks and releases, and [customization](docs/customization.md) covers the design tokens.
 
-Version 1.0 renamed the props and options that were older than these rules. From then on, the [versioning policy](docs/versioning.md) decides when a released name can change. Rules marked ✓ are checked by [`tests/conventions.test.mjs`](tests/conventions.test.mjs). It lists the released one-word types, such as `Rule`, which keep their names.
+Version 1.0 [renamed the props and options](docs/upgrade-1.0.md) that were older than these rules. From then on, the [versioning policy](docs/versioning.md) decides when a released name can change. Rules marked ✓ are checked by [`tests/conventions.test.mjs`](tests/conventions.test.mjs). It lists the released one-word types, such as `Rule`, which keep their names.
 
 ## Before you add something
 
@@ -58,7 +58,7 @@ Use one name for each idea. Before you name a prop, look for the same idea in `c
 
 - **String options** are in lower case, with a hyphen between words: `"server"`, `"ignore-case"`. They are IDs, so the visible text comes from the message catalog. `"AND"` and `"OR"` are words of the filter language ✓.
 - **Types** for props are named `<Component>Props` and exported ✓. Export every other type that a public prop uses ✓. New names have two words or more, so that they are clear in the imports of an app: `BulkAction`, not `Action` ✓.
-- **Message keys** are in camelCase ✓ and name the purpose, not the English words: `emptyHint`, not `checkTheSpelling`. A failed action is `failed`, or `saveFailed` when there are several. Name a placeholder after its value: `{count}`, `{resource}`. Write a whole sentence as one message, and give a count its plural forms.
+- **Message keys** are in camelCase ✓, all in use ✓, and name the purpose, not the English words: `emptyHint`, not `checkTheSpelling`. A failed action is `failed`, or `saveFailed` when there are several. Name a placeholder after its value: `{count}`, `{resource}`. Write a whole sentence as one message, and give a count its plural forms.
 
 ```ts
 // Right
@@ -77,7 +77,7 @@ found: "Found", commandsWord: "commands",
 ## What is public
 
 - `@noxfabric/ui` has the components, their props types and the types those props use.
-- `@noxfabric/ui/models` has functions that an app calls outside a component, for example on a server. They use no React and no browser API.
+- `@noxfabric/ui/models` has functions that an app calls outside a component, for example on a server, and the types of their data. They use no React and no browser API. `models.ts` names each export, and the package README says what each function is for ✓.
 - Everything else is internal. `index.ts` exports whole files with `export *`, so an `export` in one of them is public. Put a helper that several files share in a module that `index.ts` does not export, such as `focus.ts`.
 
 ## Code

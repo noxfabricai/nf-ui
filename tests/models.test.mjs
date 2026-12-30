@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   parseFilter,
-  formatFilter,
   matchFilter,
   encodeView,
   decodeView,
 } from "@noxfabric/ui/models";
+import { formatFilter } from "../packages/ui/dist/collection-models.js";
 const fields = { region: "text", count: "number", active: "boolean" };
 test("operators, quoting, grouping and AND precedence survive round trips", () => {
   const tree = parseFilter(

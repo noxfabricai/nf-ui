@@ -6,8 +6,6 @@ import type { Translate } from "./model-messages.js";
 import { usePopover } from "./popover.js";
 import { Button, type ButtonProps } from "./primitives.js";
 
-export type InboxText = Translate<(typeof english)["Inbox"]>;
-
 const folder = "M2 4.5V13h12V5H8L6.5 3H2v1.5Z";
 const icons = {
   inbox: "M2 9.5 4 3h8l2 6.5V13H2V9.5Zm0 0h3.5l1 1.5h3l1-1.5H14",
@@ -81,7 +79,7 @@ export function MoveMenu({
   busy,
   onMove,
 }: {
-  t: InboxText;
+  t: Translate<typeof english.Inbox>;
   targets: readonly InboxFolder[];
   busy: boolean;
   onMove: (folder: InboxFolder, trigger: HTMLButtonElement | null) => void;

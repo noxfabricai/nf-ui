@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { allowClipboard } from "./clipboard.mjs";
 const button = (scope, name) =>
   scope.getByRole("button", { name, exact: true });
 async function preview(page, name) {
@@ -106,7 +107,9 @@ test("allowlist normalizes prefixes and blocks overlaps before confirmation", as
 
 test("audit filters keep text that is typed while the page starts", async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName !== "chromium", "Only Chromium can slow down the CPU");
   const session = await page.context().newCDPSession(page);
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
   const el = await preview(page, "AuditLogExplorer");
@@ -169,7 +172,7 @@ test("credentials reveal on demand and remove plaintext on dismissal", async ({
   await button(el, "Reveal v2").click();
   await expect(el).toContainText("nf_demo_secret_v2");
   await expect(el).not.toContainText("nf_demo_secret_v3");
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(page.context());
   await button(el, "Copy value").click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "nf_demo_secret_v2",

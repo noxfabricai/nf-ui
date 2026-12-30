@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 // Slower runners raise these with environment variables. Unset keeps the usual values.
 const slow = Number(process.env.TEST_TIMEOUT_FACTOR || 1);
+const browserName = process.env.TEST_BROWSER || "chromium";
 
 export default defineConfig({
   testMatch: "**/tests/*.spec.mjs",
@@ -10,7 +11,13 @@ export default defineConfig({
   retries: Number(process.env.TEST_RETRIES || 0),
   use: {
     baseURL: "http://127.0.0.1:4217",
-    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+    browserName,
+    launchOptions: {
+      executablePath:
+        browserName === "chromium" ? process.env.CHROMIUM_PATH : undefined,
+      // Firefox has no permission for the clipboard that a test can grant.
+      firefoxUserPrefs: { "dom.events.testing.asyncClipboard": true },
+    },
     viewport: { width: 1380, height: 900 },
   },
   webServer: [

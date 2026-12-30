@@ -3,20 +3,21 @@ import assert from "node:assert/strict";
 import { createElement as h } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import * as ui from "@noxfabric/ui";
-import {
-  affectedResources,
-  configurationDiff,
-  dependencyLevels,
-  draftValues,
-  maskedConfig,
-  ruleConflicts,
-  validateFields,
-} from "@noxfabric/ui/models";
 import { yamlCodec } from "@noxfabric/ui/yaml";
 import {
   jsonErrorPosition,
   lineAndColumn,
 } from "../packages/ui/dist/json-position.js";
+import {
+  affectedResources,
+  configurationDiff,
+  dependencyLevels,
+  draftValues,
+  isSensitiveField,
+  maskedConfig,
+  ruleConflicts,
+  validateFields,
+} from "../packages/ui/dist/lifecycle-models.js";
 
 const node = (id, ...dependsOn) => ({ id, label: id, dependsOn });
 
@@ -138,8 +139,7 @@ test("yaml stays optional and reports the source position", () => {
   assert.match(html(yamlCodec), />YAML</);
 });
 
-test("field masking covers ordinary fields with sensitive names", async () => {
-  const { isSensitiveField } = await import("@noxfabric/ui/models");
+test("field masking covers ordinary fields with sensitive names", () => {
   assert.equal(isSensitiveField({ key: "apiKey", label: "API key" }), true);
   assert.equal(isSensitiveField({ key: "name", label: "Name" }), false);
 });

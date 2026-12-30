@@ -12,7 +12,8 @@ for (const path of ["/budgets", "/budgets-classic"]) {
         .evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
       expect(figures).toHaveLength(3);
       for (const [i, { left }] of figures.slice(1).entries())
-        expect(left - figures[i].right).toBeGreaterThanOrEqual(16);
+        // Firefox places boxes at fractions of a pixel.
+        expect(Math.round(left - figures[i].right)).toBeGreaterThanOrEqual(16);
       const threshold = scope.getByLabel("Alert threshold");
       await threshold.fill("110");
       await threshold.press("Enter");

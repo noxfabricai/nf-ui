@@ -6,13 +6,11 @@ import { renderToStaticMarkup as render } from "react-dom/server";
 import * as ui from "@noxfabric/ui";
 import { formatMessage, messages } from "@noxfabric/ui/messages";
 import * as messageExports from "@noxfabric/ui/messages";
-import {
-  parseFilter,
-  reviewNetworks,
-  validateFields,
-} from "@noxfabric/ui/models";
+import { parseFilter } from "@noxfabric/ui/models";
 import manifest from "@noxfabric/ui/components.json" with { type: "json" };
 import { findFixedCopy } from "./fixed-copy.mjs";
+import { reviewNetworks } from "../packages/ui/dist/governance-models.js";
+import { validateFields } from "../packages/ui/dist/lifecycle-models.js";
 
 const localized = (props, ...children) =>
   render(h(ui.LocaleProvider, props, ...children));
