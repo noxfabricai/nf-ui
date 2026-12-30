@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
+const styles = readFileSync(
+  new URL("../packages/ui/dist/styles.css", import.meta.url),
+  "utf8",
+);
 const layered = readFileSync(
   new URL("../packages/ui/dist/styles.layer.css", import.meta.url),
   "utf8",
@@ -22,6 +26,23 @@ test("host utilities override nf-ui in the documented layer order", async ({ pag
   const panel = page.locator('[data-nf-part="panel"]');
   await expect(panel).toHaveCSS("border-radius", "12px");
   await expect(panel).toHaveCSS("border-top-style", "solid");
+});
+
+test("links and buttons have the same height without a CSS reset", async ({ page }) => {
+  for (const density of ["comfortable", "compact"])
+    for (const size of ["medium", "small"]) {
+      await page.setContent(`
+        <style>${styles}</style>
+        <div class="nf-root" data-theme="light" data-density="${density}">
+          <a class="nf-button" data-size="${size}" href="#docs">Docs</a>
+          <button class="nf-button" data-size="${size}">Save</button>
+        </div>
+      `);
+      const [link, button] = await page
+        .locator(".nf-button")
+        .evaluateAll((nodes) => nodes.map((node) => node.offsetHeight));
+      expect(link, density + " " + size).toBe(button);
+    }
 });
 
 for (const url of [

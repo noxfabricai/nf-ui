@@ -322,6 +322,7 @@
 }
 .nf-button {
   --nf-button-ink: var(--nf-ink);
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -348,7 +349,6 @@
 }
 .nf-button[data-icon-only] {
   position: relative;
-  box-sizing: border-box;
   min-width: var(--nf-control);
   padding: 0;
 }

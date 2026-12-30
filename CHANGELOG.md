@@ -10,6 +10,11 @@
 - **npm packages** have the site as their homepage, and keywords. [#180](https://github.com/noxfabricai/nf-ui/issues/180)
 - **Website.** The theme you choose stays after a reload and applies to the home page and the reference. The pages have icons, a preview image for shared links and a sitemap. The home page shows the newest components. [#179](https://github.com/noxfabricai/nf-ui/issues/179) [#181](https://github.com/noxfabricai/nf-ui/issues/181)
 
+### Fixed
+
+- **LiveLogViewer, ResourceWizard, BudgetManager, QuotaManager, InvoiceExplorer** and the other components that disable or remove the button in use keep the keyboard focus on slow computers too. After Reconnect in LiveLogViewer, for example, the focus could be lost instead of moving to Pause. [#169](https://github.com/noxfabricai/nf-ui/issues/169)
+- **LinkButton** has the same height as Button in an app without a CSS reset. It was 2px taller. The page links of Pagination had the same problem. [#170](https://github.com/noxfabricai/nf-ui/issues/170)
+
 ## 0.10.0
 
 2026-12-30 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.10.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/9)
