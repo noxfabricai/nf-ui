@@ -15,7 +15,7 @@ Pull requests assigned to the milestone do not count as issues. Leave unfinished
 
 ## Enable npm trusted publishing
 
-For each of `@noxfabric/ui`, `@noxfabric/ui-sdk` and `@noxfabric/cli`, add a trusted publisher under the package settings on npmjs.com. Select **GitHub Actions**, owner **noxfabricai**, repository **nf-ui**, workflow **release.yml**, and environment **npm-release**. Enable **npm publish** for this publisher. npm accepts trusted publishing only from GitHub-hosted runners, so the publish job always uses one. The other jobs use the runner named in the `CI_RUNNER` repository variable when it is set. The workflow requests an OIDC token and uses no npm publishing secret.
+For each of `@noxfabric/ui`, `@noxfabric/ui-sdk` and `@noxfabric/cli`, add a trusted publisher under the package settings on npmjs.com. Select **GitHub Actions**, owner **noxfabricai**, repository **nf-ui**, workflow **release.yml**, and environment **npm-release**. Enable **npm publish** for this publisher. npm accepts trusted publishing only from GitHub-hosted runners, and every job in this repository uses one. The workflow requests an OIDC token and uses no npm publishing secret.
 
 The equivalent CLI command needs npm 11.15 or newer and account-level 2FA. Run it once per package from outside the workspace.
 

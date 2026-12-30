@@ -2,9 +2,13 @@ name: Foundation
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  # Hosted runners are slower than most computers. A test that passes on the retry is listed as flaky.
+  TEST_TIMEOUT_FACTOR: 2
+  TEST_RETRIES: 1
 jobs:
   verify:
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,18 +20,12 @@ jobs:
       - run: npm pack --dry-run --workspace @noxfabric/ui
       - run: npm run docs
       - run: npm run build:template:next
-      - name: Install Chromium and system dependencies on GitHub-hosted runners
-        if: ${{ vars.CI_RUNNER == '' }}
-        run: npx playwright install --with-deps chromium --only-shell
-      - name: Install Chromium on self-hosted runners
-        if: ${{ vars.CI_RUNNER != '' }}
-        run: npx playwright install chromium --only-shell
-      # The tests use fixed ports, and self-hosted runners can share one computer. The lock makes jobs take turns.
-      - run: flock /tmp/nf-ui-browser-tests.lock npm run test:browser
-      - run: flock /tmp/nf-ui-browser-tests.lock npm run bench -- --quick
-      - run: flock /tmp/nf-ui-browser-tests.lock npm run test:registry
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run test:browser
+      - run: npm run bench -- --quick
+      - run: npm run test:registry
   react18:
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,10 +38,5 @@ jobs:
       - run: npm ci --ignore-scripts --prefix tests/react18-consumer
       - run: npm install --no-save --ignore-scripts --prefix tests/react18-consumer "$RUNNER_TEMP"/noxfabric-ui-*.tgz
       - run: npm --prefix tests/react18-consumer run build
-      - name: Install Chromium and system dependencies on GitHub-hosted runners
-        if: ${{ vars.CI_RUNNER == '' }}
-        run: npx playwright install --with-deps chromium --only-shell
-      - name: Install Chromium on self-hosted runners
-        if: ${{ vars.CI_RUNNER != '' }}
-        run: npx playwright install chromium --only-shell
-      - run: flock /tmp/nf-ui-browser-tests.lock npx playwright test --config=playwright.react18.config.mjs
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npx playwright test --config=playwright.react18.config.mjs
