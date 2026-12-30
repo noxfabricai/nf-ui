@@ -58,11 +58,11 @@ export type ShortcutKeysProps = {
   shortcuts: readonly Shortcut[];
   scopes: readonly ShortcutScope[];
   /** The exclusive scope that people are in, such as the current page. */
-  activeScope?: string | null;
+  currentScope?: string | null;
   /** The saved changes of this person. */
   preferences?: ShortcutPreferences | null;
   /** Runs the action. Fixed shortcuts are left to the code that handles them. */
-  onShortcut: (id: string) => void;
+  onPress: (id: string) => void;
 };
 /**
  * Listens for the shortcuts and shows nothing. Mount it once, near the root of
@@ -76,7 +76,7 @@ export function ShortcutKeys(props: ShortcutKeysProps) {
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing) return;
-      const { shortcuts, scopes, activeScope, preferences, onShortcut } =
+      const { shortcuts, scopes, currentScope, preferences, onPress } =
         latest.current;
       const keys = pressedKeys(event, onApple());
       const found =
@@ -84,7 +84,7 @@ export function ShortcutKeys(props: ShortcutKeysProps) {
         matchShortcut(
           resolveShortcuts(shortcuts, preferences),
           scopes,
-          activeScope,
+          currentScope,
           keys,
         );
       if (!found || found.fixed) return;
@@ -96,7 +96,7 @@ export function ShortcutKeys(props: ShortcutKeysProps) {
       if (document.querySelector("dialog:modal,[aria-modal=true]")) return;
       // Holding the keys must not reach the browser either.
       event.preventDefault();
-      if (!event.repeat) onShortcut(found.id);
+      if (!event.repeat) onPress(found.id);
     };
     document.addEventListener("keydown", press);
     return () => document.removeEventListener("keydown", press);

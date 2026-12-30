@@ -6,7 +6,7 @@ authorization and writes in the host.
 - Use EventTimeline's `groupBy` to map events to group labels and
   `eventDetail` to render an event ID in a custom details area. The default
   grouping uses the correlation ID. Use MessageInspector's `tabs` to choose
-  and order the built-in tabs. `tabFooter` receives the active tab name. Slots
+  and order the built-in tabs. `tabFooter` receives the ID of the active tab. Slots
   receive identifiers so hosts can supply already authorized content.
 - Set TimeRangePicker's `presets` to a list of positive whole-minute durations
   and labels. Absolute ranges are still available. Use
@@ -18,7 +18,7 @@ authorization and writes in the host.
   them again when creating a key. The default still requires an environment,
   a future expiry and at least one allowed scope, and rejects unrestricted CIDRs.
 - Set AuditLogExplorer's `filterControls` to choose which built-in fields are
-  available. In paged mode `paging.onQuery` receives the cleaned filters and a
+  available. In paged mode `paging.onQueryChange` receives the cleaned filters and a
   one-based page number. Pass already filtered rows and the current page back
   after fetching them. Date filters are inclusive UTC days. Existing URL
   fields retain their names and date representation.

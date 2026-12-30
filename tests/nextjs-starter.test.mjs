@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as ui from "@noxfabric/ui";
 import catalog from "@noxfabric/ui/components.json" with { type: "json" };
+import { published } from "./nf-ui-paths.mjs";
 
 const template = "templates/nextjs-app-router-starter";
 const root = (path) =>
@@ -26,7 +27,7 @@ const options = {
   types: ["node"],
 };
 /** Type-checks real files plus one virtual module, and returns the errors. */
-function check(roots, source) {
+function check(roots, source, nfUi) {
   const host = ts.createCompilerHost(options);
   const { readFile, fileExists } = host;
   if (source) {
@@ -34,7 +35,7 @@ function check(roots, source) {
     host.fileExists = (file) => file === "example.tsx" || fileExists(file);
     roots = [...roots, "example.tsx"];
   }
-  const program = ts.createProgram(roots, options, host);
+  const program = ts.createProgram(roots, { ...options, ...nfUi }, host);
   return ts.formatDiagnostics(ts.getPreEmitDiagnostics(program), host);
 }
 const sources = ["app", "components", "lib"].flatMap((folder) =>
@@ -75,9 +76,13 @@ test("the catalog documents the Next.js template with a type-checked example", (
   );
 });
 
-test("the Next.js template works with the components in this checkout", () => {
+test("the Next.js template works with the published nf-ui", () => {
   assert.equal(
-    check([...sources, root("proxy.ts"), root("next.config.ts")]),
+    check(
+      [...sources, root("proxy.ts"), root("next.config.ts")],
+      undefined,
+      published,
+    ),
     "",
   );
 });

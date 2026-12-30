@@ -76,7 +76,7 @@ export function Localized({ language }: { language: Language }) {
               {
                 field: "issued",
                 label: text.issued,
-                format: { type: "dateTime" },
+                format: { type: "date-time" },
                 width: 220,
               },
               { field: "paid", label: text.paid, format: { type: "date" } },

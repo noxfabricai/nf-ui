@@ -110,7 +110,7 @@ export function Inspect() {
         message={message}
         events={events}
         attempts={attempts}
-        tabs={["Overview", "Payload", "Webhooks"]}
+        tabs={["overview", "payload", "webhooks"]}
       />
     </>
   );
@@ -206,7 +206,7 @@ export function Review() {
         <ChangePreview
           revision="r18"
           preview={plan}
-          apply={() => wait(600)}
+          onApply={() => wait(600)}
           actionLabel="Approve (simulated)"
           messages={{ applied: "Simulated. Nothing was deployed." }}
         />

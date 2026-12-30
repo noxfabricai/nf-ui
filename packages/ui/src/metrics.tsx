@@ -42,7 +42,7 @@ import { rootAttributes, splitRoot, type RootProps } from "./root.js";
 import { formatAxis, formatMeasure, formatValue } from "./value-format.js";
 export type { ChartMode } from "./chart-marks.js";
 /** How bucket times are written. Exact times stay on hover. */
-export type TimeFormat = "time" | "dateTime" | "date" | "month";
+export type TimeFormat = "time" | "date-time" | "date" | "month";
 export type ChartSpan = { start: number; end: number; label: string };
 export type ChartPanelProps = RootProps & {
   title: string;
@@ -82,7 +82,7 @@ export type ChartPanelProps = RootProps & {
 };
 const timeFormats: Record<TimeFormat, Intl.DateTimeFormatOptions> = {
   time: { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
-  dateTime: {
+  "date-time": {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -93,8 +93,8 @@ const timeFormats: Record<TimeFormat, Intl.DateTimeFormatOptions> = {
   month: { year: "numeric", month: "short" },
 };
 const granularityFormats: Record<Granularity, TimeFormat> = {
-  minute: "dateTime",
-  hour: "dateTime",
+  minute: "date-time",
+  hour: "date-time",
   day: "date",
   week: "date",
   month: "month",
@@ -262,7 +262,7 @@ function Chart({
       ...(timeFormat
         ? timeFormats[timeFormat]
         : {
-            ...timeFormats.dateTime,
+            ...timeFormats["date-time"],
             year: "numeric",
             ...(hasSeconds && { second: "2-digit" }),
           }),
@@ -732,7 +732,7 @@ export function MetricsExplorer({
 export type AlertRuleEditorProps = RootProps & {
   query: string;
   samples: (number | null)[];
-  initial: AlertRule;
+  defaultValue: AlertRule;
   onSave: (rule: AlertRule) => Promise<void>;
   messages?: MessageOverrides<"AlertRuleEditor">;
 };
@@ -828,7 +828,7 @@ const problemText = {
 export function AlertRuleEditor({
   query,
   samples,
-  initial,
+  defaultValue,
   onSave,
   messages,
   ...host
@@ -839,7 +839,7 @@ export function AlertRuleEditor({
     messages,
   );
   const root = useRef<HTMLDivElement>(null);
-  const [rule, setRule] = useState(initial),
+  const [rule, setRule] = useState(defaultValue),
     [status, setStatus] = useState<"" | "saved" | "saveFailed">(""),
     [checked, setChecked] = useState(false),
     [busy, setBusy] = useState(false);

@@ -2,7 +2,7 @@
 
 nf-ui should read as if one person wrote it. These rules decide what to call something, how to write it and whether to add it at all. [AGENTS.md](AGENTS.md) covers setup, checks and releases, and [customization](docs/customization.md) covers the design tokens.
 
-Some names are older than these rules. Follow the rules and not the nearest example. Version 1.0 removes the older prop names and options without aliases, and the changelog has the steps to upgrade. After that, the [versioning policy](docs/versioning.md) decides when a released name can change. Rules marked ✓ are checked by [`tests/conventions.test.mjs`](tests/conventions.test.mjs), which also lists the older names.
+Version 1.0 renamed the props and options that were older than these rules. From then on, the [versioning policy](docs/versioning.md) decides when a released name can change. Rules marked ✓ are checked by [`tests/conventions.test.mjs`](tests/conventions.test.mjs). It lists the released one-word types, such as `Rule`, which keep their names.
 
 ## Before you add something
 
@@ -28,11 +28,11 @@ Use one name for each idea. Before you name a prop, look for the same idea in `c
 | Something a native element also has | The native name: `disabled`, `required`, `multiple`, `open` | `isDisabled`, `isOpen` |
 | Something only the host knows | `hasNext`, `canExport` | `next`, `exportable` |
 | Any other option | What it does: `iconOnly`, `submitOnEnter` | `isIconOnly`, `enterFlag` |
-| The value that the host controls | `value` with `onChange` | `data` with `onUpdate` |
+| The value that the host controls, also when it is a list | `value` with `onChange` | `data` with `onUpdate` |
 | One of several controlled values ✓ | `page` with `onPageChange` | `onPage` |
 | The starting value, which the component then keeps ✓ | `defaultValue`, or `defaultView` for one of several | `initial`, `initialView` |
 | The one item that is open or highlighted ✓ | `selected`, an ID, with `onSelect` | `selected` with a list |
-| The set of items that people checked ✓ | `selection`, a list of IDs, with `onSelectionChange` | `onSelection` |
+| The items that people checked in a list of data ✓ | `selection`, a list of IDs, with `onSelectionChange` | `onSelection` |
 | The page or version in use now ✓ | `current` | `active` |
 | A link target ✓ | `rowHref`, `pageHref` | `getHref`, `rowUrl` |
 | A place for content | The place: `footer`, `toolbar`, `actions` | `renderFooter` |
@@ -57,7 +57,7 @@ Use one name for each idea. Before you name a prop, look for the same idea in `c
 ## Values, types and messages
 
 - **String options** are in lower case, with a hyphen between words: `"server"`, `"ignore-case"`. They are IDs, so the visible text comes from the message catalog. `"AND"` and `"OR"` are words of the filter language ✓.
-- **Types** for props are named `<Component>Props` and exported ✓. Export every other type that a public prop uses. New names have two words or more, so that they are clear in the imports of an app: `BulkAction`, not `Action` ✓.
+- **Types** for props are named `<Component>Props` and exported ✓. Export every other type that a public prop uses ✓. New names have two words or more, so that they are clear in the imports of an app: `BulkAction`, not `Action` ✓.
 - **Message keys** are in camelCase ✓ and name the purpose, not the English words: `emptyHint`, not `checkTheSpelling`. A failed action is `failed`, or `saveFailed` when there are several. Name a placeholder after its value: `{count}`, `{resource}`. Write a whole sentence as one message, and give a count its plural forms.
 
 ```ts

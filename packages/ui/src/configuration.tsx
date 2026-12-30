@@ -31,7 +31,8 @@ import {
 } from "./model-messages.js";
 import { rootAttributes, type RootProps } from "./root.js";
 
-type Config = Record<string, unknown>;
+/** The content of a configuration, such as a parsed JSON or YAML object. */
+export type ConfigDocument = Record<string, unknown>;
 type Mode = "Form" | "JSON" | "YAML";
 /** Supplies YAML mode. `@noxfabric/ui/yaml` provides one built on the optional `yaml` peer. */
 export type ConfigCodec = {
@@ -39,19 +40,19 @@ export type ConfigCodec = {
   stringify: (value: unknown) => string;
 };
 export type ConfigState = {
-  value: Config;
+  value: ConfigDocument;
   dirty: boolean;
   valid: boolean;
   errors: Record<string, string>;
 };
 export type ConfigurationEditorProps = RootProps & {
-  initial: Config;
+  defaultValue: ConfigDocument;
   fields: ResourceField[];
   yaml?: ConfigCodec;
   onChange: (state: ConfigState) => void;
   messages?: MessageOverrides<"ConfigurationEditor">;
 };
-function parse(text: string, mode: Mode, yaml?: ConfigCodec): Config {
+function parse(text: string, mode: Mode, yaml?: ConfigCodec): ConfigDocument {
   let parsed: unknown;
   if (mode === "JSON") {
     try {
@@ -72,10 +73,10 @@ function parse(text: string, mode: Mode, yaml?: ConfigCodec): Config {
       throw modelError(Error, configErrors, "finiteNumbers");
     return v;
   });
-  return parsed as Config;
+  return parsed as ConfigDocument;
 }
 export function ConfigurationEditor({
-  initial,
+  defaultValue,
   fields,
   yaml,
   onChange,
@@ -87,15 +88,15 @@ export function ConfigurationEditor({
     english.ConfigurationEditor,
     messages,
   );
-  const [value, setValue] = useState(initial),
+  const [value, setValue] = useState(defaultValue),
     [mode, setMode] = useState<Mode>("Form"),
     [source, setSource] = useState(""),
     [problem, setProblem] = useState<unknown>(null);
   const errorId = useId();
-  const baseline = useRef(JSON.stringify(initial));
+  const baseline = useRef(JSON.stringify(defaultValue));
   const dirty = !!problem || JSON.stringify(value) !== baseline.current;
   const errors = validateFields(fields, value as ResourceValues, t);
-  function change(next: Config) {
+  function change(next: ConfigDocument) {
     const validation = validateFields(fields, next as ResourceValues, t);
     setProblem(null);
     setValue(next);
@@ -108,7 +109,7 @@ export function ConfigurationEditor({
   }
   function edit(text: string) {
     setSource(text);
-    let next: Config;
+    let next: ConfigDocument;
     try {
       next = parse(text, mode, yaml);
     } catch (e) {
@@ -336,8 +337,8 @@ function Arrow({ name }: { name: keyof typeof arrows }) {
 }
 
 export type DiffViewerProps = RootProps & {
-  before: Config;
-  after: Config;
+  before: ConfigDocument;
+  after: ConfigDocument;
   mask?: string[];
   messages?: MessageOverrides<"DiffViewer">;
 };

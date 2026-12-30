@@ -23,22 +23,22 @@ import {
 import { EmptyState, Notice } from "./layout.js";
 import type { StorageAdapter } from "./collection-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
-type Action = {
+export type BulkAction = {
   label: string;
   run: (id: string) => Promise<void>;
   /** Marks an action that deletes or stops something. */
   destructive?: boolean;
 };
 export type BulkActionBarProps = RootProps & {
-  selected: string[];
+  selection: string[];
   matching: string[];
-  actions: Action[];
+  actions: BulkAction[];
   onComplete?: (label: string, ids: string[]) => void;
   onClear: () => void;
   messages?: MessageOverrides<"BulkActionBar">;
 };
 export function BulkActionBar({
-  selected,
+  selection,
   matching,
   actions,
   onClear,
@@ -48,12 +48,12 @@ export function BulkActionBar({
 }: BulkActionBarProps) {
   const { t } = useCopy("BulkActionBar", english.BulkActionBar, messages);
   const [all, setAll] = useState(false),
-    [plan, setPlan] = useState<{ ids: string[]; action: Action }>(),
+    [plan, setPlan] = useState<{ ids: string[]; action: BulkAction }>(),
     [busy, setBusy] = useState(false),
     [results, setResults] = useState<Map<string, "succeeded" | "failed">>(
       new Map(),
     );
-  async function run(ids: string[], action: Action) {
+  async function run(ids: string[], action: BulkAction) {
     setBusy(true);
     const next = new Map(results);
     let index = 0;
@@ -77,10 +77,10 @@ export function BulkActionBar({
       ids.filter((id) => next.get(id) === "succeeded"),
     );
   }
-  const chosen = new Set(selected);
+  const chosen = new Set(selection);
   const ids = Array.from(all ? new Set(matching) : chosen);
   const failed = [...results].filter(([, v]) => v === "failed").map(([k]) => k);
-  const last = useRef<Action | null>(null),
+  const last = useRef<BulkAction | null>(null),
     root = useRef<HTMLDivElement>(null);
   const [limit, setLimit] = useState(25);
   /** Each step replaces the buttons, so the focus goes to the first new one. */
@@ -183,13 +183,13 @@ export function BulkActionBar({
               <strong>
                 {all
                   ? t("allMatching", { count: matching.length })
-                  : t("selected", { count: selected.length })}
+                  : t("selected", { count: selection.length })}
               </strong>
             </LiveMessage>
             {(all || matching.some((id) => !chosen.has(id))) && (
               <Button size="small" onClick={() => setAll(!all)}>
                 {all
-                  ? t("selectOnly", { count: selected.length })
+                  ? t("selectOnly", { count: selection.length })
                   : t("selectMatching", { count: matching.length })}
               </Button>
             )}
@@ -353,7 +353,7 @@ export type NavItem = {
 };
 export type NavigationProps = RootProps & {
   items: NavItem[];
-  active: string;
+  current: string;
   /**
    * Handles unmodified clicks in place of the link. Leave it out to let href
    * and linkComponent navigate. Items without href or onNavigate are headings.
@@ -374,7 +374,7 @@ export function Navigation(props: NavigationProps) {
 }
 function WorkspaceNav({
   items,
-  active,
+  current,
   onNavigate,
   linkComponent,
   workspace,
@@ -397,7 +397,7 @@ function WorkspaceNav({
     }
   }
   collect(items, []);
-  const path = flat.get(active) || [];
+  const path = flat.get(current) || [];
   const key = "nf-nav:" + workspace;
   const [pins, setPins] = useState<string[]>([]),
     [recent, setRecent] = useState<string[]>([]),
@@ -422,9 +422,9 @@ function WorkspaceNav({
     if (!ready) return;
     setPins((old) => old.filter((id) => flat.has(id)));
     setRecent((old) =>
-      [...new Set([active, ...old])].filter((id) => flat.has(id)).slice(0, 5),
+      [...new Set([current, ...old])].filter((id) => flat.has(id)).slice(0, 5),
     );
-  }, [active, access, ready]);
+  }, [current, access, ready]);
   useEffect(() => {
     if (ready)
       try {
@@ -473,11 +473,11 @@ function WorkspaceNav({
     // The name stays the label, so a changing count never renames the control.
     const shared = {
       title: item.label,
-      "aria-current": item.id === active ? ("page" as const) : undefined,
+      "aria-current": item.id === current ? ("page" as const) : undefined,
       "aria-describedby": badge && badgeId,
       className: !main
         ? ""
-        : item.id === active
+        : item.id === current
           ? "current"
           : path.includes(item)
             ? "nf-nav-path"
@@ -551,7 +551,7 @@ function WorkspaceNav({
       </div>
     ));
   }
-  const pinned = pins.includes(active);
+  const pinned = pins.includes(current);
   const pinLabel = t(pinned ? "unpinCurrent" : "pinCurrent");
   const pin = (id: string) =>
     setPins(pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id]);
@@ -651,10 +651,10 @@ function WorkspaceNav({
                     icon={pinned ? "remove" : "pin"}
                     tip={pinLabel}
                     label={pinLabel}
-                    onClick={() => pin(active)}
+                    onClick={() => pin(current)}
                   />
                 ) : (
-                  <Button size="small" onClick={() => pin(active)}>
+                  <Button size="small" onClick={() => pin(current)}>
                     {pinLabel}
                   </Button>
                 ))}
@@ -662,7 +662,7 @@ function WorkspaceNav({
               {/* The active page is always the latest one, so it adds nothing. */}
               {saved(
                 "recent",
-                recent.filter((id) => id !== active),
+                recent.filter((id) => id !== current),
               )}
             </div>
           )}
@@ -683,15 +683,15 @@ export type Job = {
 export type OperationsCenterProps = RootProps & {
   ids: string[];
   subscribe: (id: string, update: (job: Job) => void) => () => void;
-  cancel?: (id: string) => void | Promise<void>;
-  retry?: (id: string) => void | Promise<void>;
+  onCancel?: (id: string) => void | Promise<void>;
+  onRetry?: (id: string) => void | Promise<void>;
   messages?: MessageOverrides<"OperationsCenter">;
 };
 export function OperationsCenter({
   ids,
   subscribe,
-  cancel,
-  retry,
+  onCancel,
+  onRetry,
   messages,
   ...host
 }: OperationsCenterProps) {
@@ -700,7 +700,7 @@ export function OperationsCenter({
     english.OperationsCenter,
     messages,
   );
-  const shared = { subscribe, cancel, retry, messages };
+  const shared = { subscribe, onCancel, onRetry, messages };
   return (
     <div
       {...rootAttributes(
@@ -731,8 +731,8 @@ const jobTones: Record<Job["state"], StatusIndicatorProps["status"]> = {
 function Operation({
   id,
   subscribe,
-  cancel,
-  retry,
+  onCancel,
+  onRetry,
   messages,
 }: Omit<OperationsCenterProps, "ids"> & { id: string }) {
   const { t, locale } = useCopy(
@@ -776,7 +776,7 @@ function Operation({
       ? formatNumber(value / 100, locale, { style: "percent" })
       : value + "%";
   /** Cancel and Retry replace each other, so the focus goes to the new one. */
-  const button = (label: string, action: typeof cancel) =>
+  const button = (label: string, action: typeof onCancel) =>
     action && (
       <Button
         size="small"
@@ -809,10 +809,10 @@ function Operation({
       <div className="nf-operation-action">
         {job?.canCancel &&
           (state === "queued" || state === "running") &&
-          button(t("cancel"), cancel)}
+          button(t("cancel"), onCancel)}
         {job?.canRetry &&
           (state === "failed" || state === "canceled") &&
-          button(t("retry"), retry)}
+          button(t("retry"), onRetry)}
       </div>
       {error && (
         <div role="alert">

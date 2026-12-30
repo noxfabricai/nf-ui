@@ -6,7 +6,7 @@ import { Links, placeNodes } from "./graph-marks.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
 import { StatusIndicator } from "./primitives.js";
-import { JSONInspector, type JSONInspectorProps } from "./payload.js";
+import { JSONInspector, type PayloadRedactor } from "./payload.js";
 import { rootAttributes, type RootProps } from "./root.js";
 export type TraceSpan = {
   id: string;
@@ -21,7 +21,7 @@ export type TraceSpan = {
 export type TraceWaterfallProps = RootProps & {
   spans: TraceSpan[];
   onSelect?: (span: TraceSpan) => void;
-  redact?: JSONInspectorProps["redact"];
+  redact?: PayloadRedactor;
   messages?: MessageOverrides<"TraceWaterfall">;
 };
 function orderSpans(spans: TraceSpan[]) {

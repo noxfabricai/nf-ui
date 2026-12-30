@@ -107,7 +107,7 @@ test("unpaged tables state what is missing and have no pager", () => {
 
 test("client tables keep their pager and column controls", () => {
   const rows = Array.from({ length: 1500 }, (_, i) => ({ id: "r" + i }));
-  const paged = table({ rows, page: 2, onPage() {} });
+  const paged = table({ rows, page: 2, onPageChange() {} });
   assert.equal(footer(paged), "26–50 of 1500");
   assert.match(paged, /<button[^>]*><span[^>]*>Next page</);
   assert.match(paged, /aria-label="Pin Invoice"/);
@@ -151,7 +151,7 @@ test("field columns format values, link safe URLs and mark missing values", () =
     'dateTime="2026-12-01T23:30:00.000Z" title="2026-12-01T23:30:00.000Z"';
   for (const value of [time, new Date(time), "2026-12-01T23:30:00Z"])
     assert.equal(
-      cell(value, { type: "dateTime" }),
+      cell(value, { type: "date-time" }),
       `<time ${stamp}>Dec 1, 2026, 23:30 UTC</time>`,
     );
   assert.match(cell(new Date(time)), /Dec 1, 2026, 23:30 UTC/);
@@ -208,7 +208,7 @@ test("navigation renders links, buttons or headings and describes counts", () =>
   ];
   const nav = (props) =>
     render(
-      h(ui.Navigation, { items, active: "logs", workspace: "test", ...props }),
+      h(ui.Navigation, { items, current: "logs", workspace: "test", ...props }),
     );
   const html = nav({ linkComponent: RouterLink });
   const [tag] = html.match(/<a [^>]*aria-describedby[^>]*>/);
@@ -250,7 +250,7 @@ test("link primitives accept a framework link and stay native without one", () =
     h(ui.Pagination, {
       page: 1,
       hasNext: true,
-      getHref: String,
+      pageHref: String,
       linkComponent,
     }),
   ])

@@ -4,6 +4,55 @@
 
 ## Unreleased
 
+### Breaking changes
+
+Props, options and types now follow [one set of naming rules](CONVENTIONS.md). The old names are gone, without aliases. TypeScript reports each one that is left, except in saved links and in JavaScript files. What the components do has not changed. [#173](https://github.com/noxfabricai/nf-ui/issues/173), [#174](https://github.com/noxfabricai/nf-ui/issues/174), [#175](https://github.com/noxfabricai/nf-ui/issues/175)
+
+**1. Rename the props**
+
+| Component | Old name | New name |
+| --- | --- | --- |
+| AlertRuleEditor, BudgetManager, ConfigurationEditor, ResourceWizard | `initial` | `defaultValue` |
+| AuditLogExplorer | `paging.onQuery` | `paging.onQueryChange` |
+| BulkActionBar | `selected` | `selection` |
+| ChangePreview | `apply` | `onApply` |
+| DataTable | `loading` | `isLoading` |
+| DataTable | `onPage` | `onPageChange` |
+| DataTable | `onSort` | `onSortChange` |
+| DataTable | `onSelection` | `onSelectionChange` |
+| DataTable | `activeKey` | `selected` |
+| DeploymentManager | `rollback` | `onRollback` |
+| Inbox | `openId` | `selected` |
+| Inbox | `onOpenChange` | `onSelect` |
+| Inbox | `onThreadRetry` | `onRetryThread` |
+| KeyValueEditor | `rows` | `value` |
+| KeyValueEditor | `newRow` | `createRow` |
+| MessageInspector | `onSuppression` | `onManageSuppression` |
+| Navigation | `active` | `current` |
+| OperationsCenter | `cancel`, `retry` | `onCancel`, `onRetry` |
+| Pagination | `getHref` | `pageHref` |
+| Pagination | `onPage` | `onPageChange` |
+| PricingCalculator | `onQuote` | `loadQuote` |
+| RulesEditor | `newRule` | `createRule` |
+| ScopePicker | `selected` | `value` |
+| ShortcutKeys | `activeScope` | `currentScope` |
+| ShortcutKeys | `onShortcut` | `onPress` |
+
+**2. Rename the fields and options in your data**
+
+| Where | Old | New |
+| --- | --- | --- |
+| Result of `search` in ResourcePicker | `more` | `hasNext` |
+| `versions` of SecretManager | `active` | `current` |
+| `format.type` of a DataTable column, and `timeFormat` of ChartPanel and MetricsExplorer | `"dateTime"` | `"date-time"` |
+| `tab`, `tabs`, `tabFooter` and `onNavigate` of MessageInspector | `"Overview"`, `"Payload"`, `"Headers"`, `"Webhooks"` | `"overview"`, `"payload"`, `"headers"`, `"webhooks"` |
+
+**3. Accept old links to a MessageInspector tab.** This applies when your app keeps the tab in its URLs. An old ID such as `Payload` opens the first tab, so convert it when you read the URL: `searchParams.get("tab")?.toLowerCase()`. The names on the tabs stay the same.
+
+### Added
+
+- **Types of public props** can be imported: `BulkAction`, `ConfigDocument`, `EnvironmentChoice`, `HeadingLevel`, `InboxActionResult`, `PayloadRedactor` and `ResourcePage`. [#175](https://github.com/noxfabricai/nf-ui/issues/175)
+
 ### Changed
 
 - **Registry items** link their component in `meta.reference` at `https://ui.noxfabric.com/reference.html`. The README files, the CLI, the catalog and the templates use the new address of the site too. The old address redirects. [#180](https://github.com/noxfabricai/nf-ui/issues/180)

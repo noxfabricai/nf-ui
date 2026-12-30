@@ -48,8 +48,8 @@ export type {
   InboxThreadMessage,
 } from "./inbox-models.js";
 
-type Result = void | InboxOutcome | Promise<void | InboxOutcome>;
-type OnMessage = (message: InboxThreadMessage) => void;
+/** What an action resolves with: nothing, or the IDs that failed. */
+export type InboxActionResult = void | InboxOutcome | Promise<void | InboxOutcome>;
 export type InboxProps = RootProps & {
   /** Folders and labels in the order to show, with the unread counts. */
   folders: readonly InboxFolder[];
@@ -67,9 +67,9 @@ export type InboxProps = RootProps & {
   filters?: readonly InboxFilter[];
 
   /** ID of the open message, or null. Omit it to let the component keep it. */
-  openId?: string | null;
+  selected?: string | null;
   /** Load the conversation and pass it back in thread. */
-  onOpenChange?: (id: string | null) => void;
+  onSelect?: (id: string | null) => void;
   /** Search parameter that keeps the open message in the URL. */
   urlKey?: string;
   /** Makes the rows links, so that they open in a new tab as well. */
@@ -79,7 +79,7 @@ export type InboxProps = RootProps & {
   thread?: InboxThread | null;
   isThreadLoading?: boolean;
   threadError?: ReactNode;
-  onThreadRetry?: () => void;
+  onRetryThread?: () => void;
 
   isLoading?: boolean;
   /** Shown above the last known messages. */
@@ -94,10 +94,10 @@ export type InboxProps = RootProps & {
    * before the promise resolves. Reject when nothing changed, or resolve with
    * the IDs that failed.
    */
-  onReadChange?: (ids: readonly string[], read: boolean) => Result;
-  onStarChange?: (ids: readonly string[], starred: boolean) => Result;
-  onArchive?: (ids: readonly string[]) => Result;
-  onMove?: (ids: readonly string[], folderId: string) => Result;
+  onReadChange?: (ids: readonly string[], read: boolean) => InboxActionResult;
+  onStarChange?: (ids: readonly string[], starred: boolean) => InboxActionResult;
+  onArchive?: (ids: readonly string[]) => InboxActionResult;
+  onMove?: (ids: readonly string[], folderId: string) => InboxActionResult;
   /**
    * People confirm it first. It is permanent inside a folder with the role
    * "trash" and when there is no such folder. Move the messages there otherwise.
@@ -105,14 +105,14 @@ export type InboxProps = RootProps & {
   onDelete?: (
     ids: readonly string[],
     details: { permanent: boolean },
-  ) => Result;
+  ) => InboxActionResult;
 
   onCompose?: () => void;
   /** These receive the last message of the conversation. */
-  onReply?: OnMessage;
-  onReplyAll?: OnMessage;
-  onForward?: OnMessage;
-  onEditDraft?: OnMessage;
+  onReply?: (message: InboxThreadMessage) => void;
+  onReplyAll?: (message: InboxThreadMessage) => void;
+  onForward?: (message: InboxThreadMessage) => void;
+  onEditDraft?: (message: InboxThreadMessage) => void;
   /** Your editor for a new message. It covers the reading panel. */
   newMessage?: ReactNode;
   /** Your editor for a reply, under the open conversation. */
@@ -158,15 +158,15 @@ export function Inbox({
   total,
   hasNext,
   filters = allFilters,
-  openId: givenOpen,
-  onOpenChange,
+  selected: givenOpen,
+  onSelect,
   urlKey,
   messageHref,
   linkComponent,
   thread,
   isThreadLoading = false,
   threadError,
-  onThreadRetry,
+  onRetryThread,
   isLoading = false,
   error,
   onRetry,
@@ -205,7 +205,7 @@ export function Inbox({
   const [openId, choose] = useUrlSelection(
     urlKey,
     givenOpen === null ? "" : givenOpen,
-    (restored) => onOpenChange?.(restored || null),
+    (restored) => onSelect?.(restored || null),
   );
   const [ownSelection, setOwnSelection] = useState<readonly string[]>([]),
     [cursor, setCursor] = useState(""),
@@ -308,7 +308,7 @@ export function Inbox({
     byPerson.current = true;
     if (next) place.current = mail.findIndex((m) => m.id === next);
     choose(next ?? "");
-    onOpenChange?.(next);
+    onSelect?.(next);
   }
   const isReading = !!openId || newMessage != null;
   const wasOpen = useRef("");
@@ -364,7 +364,7 @@ export function Inbox({
       isBusy ? running.current.add(each) : running.current.delete(each);
     setPending(new Set(running.current));
   }
-  const send = ({ kind, folder }: Change, ids: string[]): Result => {
+  const send = ({ kind, folder }: Change, ids: string[]): InboxActionResult => {
     switch (kind) {
       case "read":
       case "unread":
@@ -1039,7 +1039,7 @@ export function Inbox({
           label={t("pages")}
           page={query.page}
           hasNext={more}
-          onPage={(page) => change({ page })}
+          onPageChange={(page) => change({ page })}
           summary={
             isEmpty
               ? undefined
@@ -1107,8 +1107,8 @@ export function Inbox({
                 tone="danger"
                 role="alert"
                 actions={
-                  onThreadRetry && (
-                    <Button size="small" onClick={onThreadRetry}>
+                  onRetryThread && (
+                    <Button size="small" onClick={onRetryThread}>
                       {t("retry")}
                     </Button>
                   )

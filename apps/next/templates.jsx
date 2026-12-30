@@ -20,8 +20,8 @@ const templates = {
   "identity-access-console": IdentityAccessConsole,
   "billing-usage-portal": BillingUsagePortal,
 };
-/** The source of a template, with the components in this checkout. */
-export function Template({ name }: { name: string }) {
-  const App = templates[name as keyof typeof templates];
+/** The source of a template, with the published nf-ui that it is written for. */
+export function Template({ name }) {
+  const App = templates[name];
   return <App />;
 }

@@ -355,7 +355,7 @@ function DeliveryDemo() {
         events={events}
         attempts={[first]}
         urlKey="deliveryEvent"
-        onSuppression={() => setManage(true)}
+        onManageSuppression={() => setManage(true)}
         onReplay={async () => {
           if (fail) throw Error();
           const n = ++count.current;
@@ -480,7 +480,7 @@ export function ObservabilityPreview({ name }) {
       return (
         <AlertRuleEditor
           query="delivery.latency.p95 · ms"
-          initial={{
+          defaultValue={{
             threshold: 200,
             direction: "above",
             window: 2,

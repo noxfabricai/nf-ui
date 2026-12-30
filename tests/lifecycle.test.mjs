@@ -128,7 +128,7 @@ test("yaml stays optional and reports the source position", () => {
   const html = (yaml) =>
     render(
       h(ui.ConfigurationEditor, {
-        initial: {},
+        defaultValue: {},
         fields: [],
         yaml,
         onChange() {},

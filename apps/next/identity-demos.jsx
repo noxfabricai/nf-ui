@@ -251,21 +251,21 @@ const versions = [
     id: "v3",
     createdAt: "2026-12-20T10:15:00Z",
     expiresAt: "2027-03-20T10:15:00Z",
-    active: true,
+    current: true,
     rotationHealth: "healthy",
   },
   {
     id: "v2",
     createdAt: "2026-09-20T08:40:00Z",
     expiresAt: "2027-01-03T08:40:00Z",
-    active: false,
+    current: false,
     rotationHealth: "due",
   },
   {
     id: "v1",
     createdAt: "2026-06-18T16:05:00Z",
     expiresAt: "2026-09-18T16:05:00Z",
-    active: false,
+    current: false,
     rotationHealth: "expired",
   },
 ];
@@ -367,7 +367,7 @@ export function GovernancePreview({ name }) {
       return <AuditLogExplorer records={audits} />;
     case "ScopePicker":
       return (
-        <ScopePicker scopes={scopes} selected={chosen} onChange={setChosen} />
+        <ScopePicker scopes={scopes} value={chosen} onChange={setChosen} />
       );
     case "SecretManager":
       return (

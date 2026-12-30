@@ -111,7 +111,7 @@ function ServerInvoices() {
       pageSize={5}
       total={invoices.length}
       pageHref={{ href: "#DataTable", param: "invoices" }}
-      onPage={setPage}
+      onPageChange={setPage}
       rows={invoices.slice((page - 1) * 5, page * 5)}
       rowKey="number"
       toolbar={<strong>Invoices from a server</strong>}
@@ -190,7 +190,7 @@ function Regions() {
         mode="unpaged"
         rows={regions}
         rowKey="id"
-        activeKey={id}
+        selected={id}
         onPreview={(r) => setId(r.id)}
         columns={[
           { field: "id", label: "Region", width: 80 },
@@ -301,16 +301,16 @@ export function CollectionPreview({ name }) {
             rowKey={(r) => r}
             ascending={show}
             sort={sort || ""}
-            onSort={(id, asc) => {
+            onSortChange={(id, asc) => {
               setSort(id);
               setShow(asc);
             }}
             page={page}
-            onPage={setPage}
+            onPageChange={setPage}
             pageSize={5}
             selection={value}
-            onSelection={setValue}
-            loading={text === "Loading" || text === "First load"}
+            onSelectionChange={setValue}
+            isLoading={text === "Loading" || text === "First load"}
             error={
               text === "Error"
                 ? "Refresh failed. Showing previous data."
@@ -443,7 +443,7 @@ export function CollectionPreview({ name }) {
                 items: list
                   .slice((page - 1) * 3, page * 3)
                   .map((id) => ({ id, label: id, scope })),
-                more: page * 3 < list.length,
+                hasNext: page * 3 < list.length,
               };
             }}
           />
@@ -484,7 +484,7 @@ export function CollectionPreview({ name }) {
       return show ? (
         <BulkActionBar
           className="wide"
-          selected={workers.slice(0, 2)}
+          selection={workers.slice(0, 2)}
           matching={workers.slice(0, 5)}
           actions={[
             {
@@ -558,7 +558,7 @@ export function CollectionPreview({ name }) {
             { id: "keys", label: "API keys", href: "?nav=keys#Navigation" },
             { id: "team", label: "Team", href: "?nav=team#Navigation" },
           ]}
-          active={text || "logs"}
+          current={text || "logs"}
           onNavigate={setText}
         />
       );
@@ -612,8 +612,8 @@ export function CollectionPreview({ name }) {
           className="wide"
           ids={["export", "import", "restore", "rotate"]}
           subscribe={subscribe}
-          cancel={() => setJob("canceled")}
-          retry={() => setJob("running")}
+          onCancel={() => setJob("canceled")}
+          onRetry={() => setJob("running")}
         />
       );
   }

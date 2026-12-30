@@ -33,7 +33,7 @@ export type Column<T> = {
   render: (row: T) => ReactNode;
   width?: number;
   align?: "start" | "end";
-  /** Set it to false to leave one column out of onSort. */
+  /** Set it to false to leave one column out of onSortChange. */
   sortable?: boolean;
 };
 /** A column described with plain data, for use from server components. */
@@ -88,20 +88,21 @@ export type DataTableProps<T> = Omit<ComponentPropsWithoutRef<"div">, "children"
   locale?: string;
   sort?: string;
   ascending?: boolean;
-  onSort?: (id: string, ascending: boolean) => void;
+  onSortChange?: (id: string, ascending: boolean) => void;
   page?: number;
   pageSize?: number;
-  onPage?: (page: number) => void;
+  onPageChange?: (page: number) => void;
   selection?: string[];
-  onSelection?: (keys: string[]) => void;
+  onSelectionChange?: (keys: string[]) => void;
   onPreview?: (row: T) => void;
   onOpen?: (row: T) => void;
   actions?: (row: T) => ReactNode;
   virtual?: boolean;
-  loading?: boolean;
+  isLoading?: boolean;
   error?: string;
   empty?: ReactNode;
-  activeKey?: string;
+  /** Key of the row that is open, for example in a SplitPanel. */
+  selected?: string;
   messages?: MessageOverrides<"DataTable">;
 };
 const read = <T,>(row: T, field: FieldKey<T>) =>
@@ -166,20 +167,20 @@ export function DataTable<T>({
   locale: ownLocale,
   sort,
   ascending,
-  onSort,
+  onSortChange,
   page: requestedPage = 1,
   pageSize = 25,
-  onPage,
+  onPageChange,
   selection = [],
-  onSelection,
+  onSelectionChange,
   onPreview,
   onOpen,
   actions,
   virtual = false,
-  loading,
+  isLoading,
   error,
   empty,
-  activeKey,
+  selected: openKey,
   messages,
   testId,
   className = "",
@@ -198,7 +199,7 @@ export function DataTable<T>({
   const Link = linkComponent ?? "a";
   const isClient = mode === "client",
     windowed = isClient && virtual && virtualized,
-    linked = !!(onPage || pageHref);
+    linked = !!(onPageChange || pageHref);
   const count = rows.length,
     size = Math.max(1, Math.floor(pageSize) || 25),
     paged = mode === "server" || (isClient && (linked || virtual) && !windowed);
@@ -209,7 +210,7 @@ export function DataTable<T>({
   const page = isClient
     ? Math.max(1, Math.min(wantedPage, Math.ceil(count / size)))
     : wantedPage;
-  const changePage = onPage ?? navigate;
+  const changePage = onPageChange ?? navigate;
   const start = windowed
     ? Math.min(Math.max(0, count - 20), offset)
     : paged
@@ -272,11 +273,11 @@ export function DataTable<T>({
       {error}
     </div>
   );
-  const isBare = loading && !count && loadingContent == null;
+  const isBare = isLoading && !count && loadingContent == null;
   const hasActions = !!(actions || onPreview || onOpen || rowHref);
   const actionsWidth =
     (actions ? 130 : onPreview || !rowHref ? 52 : 0) + (rowHref ? 64 : 0);
-  const span = columns.length + Number(!!onSelection) + Number(hasActions);
+  const span = columns.length + Number(!!onSelectionChange) + Number(hasActions);
   const gap = (n: number) =>
     n > 0 && windowed ? (
       <tr aria-hidden="true">
@@ -307,7 +308,7 @@ export function DataTable<T>({
       {...rootProps}
       className={`nf-box nf-grid ${className}`}
       data-nf-part="data-table"
-      aria-busy={loading || ariaBusy}
+      aria-busy={isLoading || ariaBusy}
     >
       {(toolbar != null || (isClient && virtual)) && (
         <div className="nf-toolbar">
@@ -323,7 +324,7 @@ export function DataTable<T>({
         </div>
       )}
       <LiveMessage>
-        {loading
+        {isLoading
           ? (loadingContent ?? (
               <span className="nf-visually-hidden">{t("loading")}</span>
             ))
@@ -348,12 +349,12 @@ export function DataTable<T>({
             width: "100%",
             minWidth: cols.reduce(
               (n, c) => n + width(c),
-              (onSelection ? 44 : 0) + (hasActions ? actionsWidth : 0),
+              (onSelectionChange ? 44 : 0) + (hasActions ? actionsWidth : 0),
             ),
           }}
         >
           <colgroup>
-            {onSelection && <col style={{ width: 44 }} />}
+            {onSelectionChange && <col style={{ width: 44 }} />}
             {cols.map((c) => (
               <col key={c.id} style={{ width: width(c) }} />
             ))}
@@ -361,7 +362,7 @@ export function DataTable<T>({
           </colgroup>
           <thead>
             <tr>
-              {onSelection && (
+              {onSelectionChange && (
                 <th scope="col">
                   <input
                     type="checkbox"
@@ -376,7 +377,7 @@ export function DataTable<T>({
                     onChange={() => {
                       for (const id of ids)
                         all ? selected.delete(id) : selected.add(id);
-                      onSelection([...selected]);
+                      onSelectionChange([...selected]);
                     }}
                   />
                 </th>
@@ -399,13 +400,13 @@ export function DataTable<T>({
                   }
                 >
                   <div className="nf-head" data-align={c.align}>
-                    {onSort && c.sortable !== false ? (
+                    {onSortChange && c.sortable !== false ? (
                       <button
                         type="button"
                         className="nf-sort"
                         data-sorted={sort === c.id || undefined}
                         onClick={() =>
-                          onSort(c.id, sort === c.id ? !ascending : true)
+                          onSortChange(c.id, sort === c.id ? !ascending : true)
                         }
                       >
                         <span>{c.label}</span>
@@ -480,8 +481,8 @@ export function DataTable<T>({
                 <tr
                   key={k}
                   aria-rowindex={start + i + 2}
-                  aria-selected={onSelection ? selected.has(k) : undefined}
-                  data-current={activeKey === k}
+                  aria-selected={onSelectionChange ? selected.has(k) : undefined}
+                  data-current={openKey === k}
                   style={windowed ? { height: 48 } : undefined}
                   onClick={(e) => {
                     if (
@@ -504,14 +505,14 @@ export function DataTable<T>({
                       onOpen?.(r);
                   }}
                 >
-                  {onSelection && (
+                  {onSelectionChange && (
                     <td>
                       <input
                         type="checkbox"
                         checked={selected.has(k)}
                         aria-label={t("selectRow", { row: k })}
                         onChange={() =>
-                          onSelection(
+                          onSelectionChange(
                             selected.has(k)
                               ? selection.filter((id) => id !== k)
                               : [...selection, k],
@@ -569,7 +570,7 @@ export function DataTable<T>({
         </table>
       </div>
       <LiveMessage className="nf-grid-blank">
-        {!loading &&
+        {!isLoading &&
           !count &&
           (failure || (empty ?? <EmptyState title={t("empty")} />))}
       </LiveMessage>
@@ -586,13 +587,13 @@ export function DataTable<T>({
           linkComponent={linkComponent}
           {...(pageHref
             ? {
-                onPage,
-                getHref:
+                onPageChange,
+                pageHref:
                   typeof pageHref === "function"
                     ? pageHref
                     : (n: number) => pageUrl(pageHref, n),
               }
-            : { onPage: changePage })}
+            : { onPageChange: changePage })}
           showPages={false}
           summary={summary}
         />

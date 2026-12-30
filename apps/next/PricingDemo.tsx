@@ -13,7 +13,7 @@ const configurations: PricingCalculatorProps["configurations"] = [
   { id: "offline", label: "Unavailable price source" },
 ];
 
-const onQuote: PricingCalculatorProps["onQuote"] = async (id) => {
+const loadQuote: PricingCalculatorProps["loadQuote"] = async (id) => {
   if (id === "archive") return { status: "unsupported" };
   if (id === "offline") throw new Error("Price source unavailable");
   if (id === "large") await new Promise((resolve) => setTimeout(resolve, 250));
@@ -34,10 +34,10 @@ export function PricingDemo() {
   return (
     <div className="nf-stack wide">
       <Theme theme="light" density="comfortable">
-        <PricingCalculator configurations={configurations} onQuote={onQuote} />
+        <PricingCalculator configurations={configurations} loadQuote={loadQuote} />
       </Theme>
       <Theme theme="dark" density="compact">
-        <PricingCalculator configurations={configurations} onQuote={onQuote} />
+        <PricingCalculator configurations={configurations} loadQuote={loadQuote} />
       </Theme>
     </div>
   );

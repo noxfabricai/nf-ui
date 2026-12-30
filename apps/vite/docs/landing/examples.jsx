@@ -77,10 +77,10 @@ function Endpoints() {
       columnFeatures={[]}
       page={page}
       pageSize={5}
-      onPage={setPage}
+      onPageChange={setPage}
       sort={id}
       ascending={ascending}
-      onSort={(...next) => {
+      onSortChange={(...next) => {
         setSort(next);
         setPage(1);
       }}

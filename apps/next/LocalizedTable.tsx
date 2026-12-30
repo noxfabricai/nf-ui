@@ -35,10 +35,10 @@ export function LocalizedTable({
         mode="server"
         rowKey="number"
         selection={selection}
-        onSelection={setSelection}
+        onSelectionChange={setSelection}
       />
       <BulkActionBar
-        selected={selection}
+        selection={selection}
         matching={table.rows.map((row) => String(row.number))}
         actions={[{ label: action, run: wait }]}
         onClear={() => setSelection([])}

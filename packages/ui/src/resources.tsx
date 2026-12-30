@@ -19,7 +19,8 @@ import { Button, Skeleton } from "./primitives.js";
 import { rootAttributes, type RootProps } from "./root.js";
 import { search as searchCopy } from "./shared-messages.js";
 export type Resource = { id: string; label: string; scope: string };
-type Page = { items: Resource[]; more: boolean };
+/** One page of search results. */
+export type ResourcePage = { items: Resource[]; hasNext: boolean };
 export type ResourcePickerProps = RootProps & {
   scope: string;
   multiple?: boolean;
@@ -30,7 +31,7 @@ export type ResourcePickerProps = RootProps & {
     query: string,
     page: number,
     signal: AbortSignal,
-  ) => Promise<Page>;
+  ) => Promise<ResourcePage>;
   messages?: MessageOverrides<"ResourcePicker">;
 };
 function useResults<T>(
@@ -126,17 +127,17 @@ function ScopedPicker({
   );
   // Loading keeps the number of rows and the state of Next, so that nothing
   // moves and the button in use keeps the focus.
-  const last = useRef({ rows: 3, more: false });
+  const last = useRef({ rows: 3, hasNext: false });
   if (data)
     last.current = {
       rows: Math.min(10, Math.max(3, data.items.length)),
-      more: data.more,
+      hasNext: data.hasNext,
     };
   const input = useRef<HTMLInputElement>(null),
     previous = useRef<HTMLButtonElement>(null),
     next = useRef<HTMLButtonElement>(null);
   const isFirst = page === 1,
-    isLast = !last.current.more;
+    isLast = !last.current.hasNext;
   useEffect(() => {
     // The first and last page disable the button that led to them.
     const active = document.activeElement;
@@ -241,7 +242,7 @@ function ScopedPicker({
           disabled={isFirst}
           onClick={() => {
             // The page after the previous one exists, so Next can be used.
-            last.current.more = true;
+            last.current.hasNext = true;
             setPage(page - 1);
           }}
         >

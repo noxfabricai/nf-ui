@@ -152,7 +152,7 @@ The host validates, authorizes and saves. Browser validation is a convenience, s
 
 The last column is the rollout order. Each component moves over in the release that reworks it, and a new variant is added only when two of these consumers need it.
 
-Use NavTabs when every tab has a URL, and Tabs for views inside one page. Pagination takes `getHref` for real links or `onPage` for paging in place. With both, unmodified clicks call `onPage`. Dialog and ConfirmDialog are open while rendered, so render them only when needed. Illustrations come from your app.
+Use NavTabs when every tab has a URL, and Tabs for views inside one page. Pagination takes `pageHref` for real links or `onPageChange` for paging in place. With both, unmodified clicks call `onPageChange`. Dialog and ConfirmDialog are open while rendered, so render them only when needed. Illustrations come from your app.
 
 ## Links and routing
 
@@ -169,7 +169,7 @@ export { default as AppLink } from 'next/link'
 ```tsx
 <Navigation
   workspace="acme"
-  active="invoices"
+  current="invoices"
   linkComponent={AppLink}
   items={[
     { id: 'invoices', label: 'Invoices', href: '/invoices' },
@@ -180,7 +180,7 @@ export { default as AppLink } from 'next/link'
 
 The Pages Router can pass `next/link` directly. For a router whose link takes another prop, write a small adapter, such as `({ href, ...props }) => <RouterLink to={href} {...props} />`.
 
-- **Handling clicks yourself.** When `onNavigate`, `onPage` or `onOpen` is set together with a URL, it replaces the navigation for unmodified clicks. Clicks with Ctrl, Command, Shift or Alt still go to the browser. Leave the callback out when the link or `linkComponent` should navigate.
+- **Handling clicks yourself.** When `onNavigate`, `onPageChange` or `onOpen` is set together with a URL, it replaces the navigation for unmodified clicks. Clicks with Ctrl, Command, Shift or Alt still go to the browser. Leave the callback out when the link or `linkComponent` should navigate.
 - **Items without a URL.** A Navigation item without `href` is a button when `onNavigate` is set, and a heading for its children otherwise.
 - **Counts.** `badge.label` is read as the description of the item, so its name stays the same when the count changes.
 - **Commands.** CommandPalette results with `run` are buttons. Results with `href` are links. Choosing one closes the palette and returns focus to the control that opened it, then follows the link.
@@ -192,8 +192,8 @@ DataTable has three modes:
 
 | Mode | Rows you pass | Footer |
 | --- | --- | --- |
-| `client` (default) | All of them | A pager when `onPage`, `pageHref` or `virtual` is set |
-| `server` | One page, with `page` and `pageSize` | A pager when `pageHref` or `onPage` is set, or the range alone |
+| `client` (default) | All of them | A pager when `onPageChange`, `pageHref` or `virtual` is set |
+| `server` | One page, with `page` and `pageSize` | A pager when `pageHref` or `onPageChange` is set, or the range alone |
 | `unpaged` | The ones to show | The count, when `total` or `hasNext` says there are more |
 
 Pass `total` when you know it. Otherwise pass `hasNext`, and the footer reads "11–20 of more than 20" until the last page.
@@ -219,10 +219,10 @@ Everything in this table is plain data, so it can come straight from a server co
 />
 ```
 
-- **Formats.** `code`, `number`, `currency`, `percent`, `date`, `dateTime`, `boolean` and `status`. Dates show the exact ISO time on hover. The locale and zone come from [LocaleProvider](#localization), or are `en-US` and UTC, so the server and the browser produce the same text. Missing values show a dash that is read as "No value".
+- **Formats.** `code`, `number`, `currency`, `percent`, `date`, `date-time`, `boolean` and `status`. Dates show the exact ISO time on hover. The locale and zone come from [LocaleProvider](#localization), or are `en-US` and UTC, so the server and the browser produce the same text. Missing values show a dash that is read as "No value".
 - **Links.** `hrefField` links a cell to the URL in another field. `rowHref` adds an Open link to each row. Rows are never wrapped in links, so buttons and inputs in cells keep working. `pageHref` sets one query parameter, `page` unless you name another, and keeps the rest of the URL.
 - **Custom cells.** Columns with `render` still work. They are functions, so define them in a client module.
-- **Column features.** Pinning and resizing are on in client mode and off in the other modes. Turn them on with `columnFeatures={["pin", "resize"]}`, or off with an empty array. `sortable: false` leaves a column out of `onSort`.
+- **Column features.** Pinning and resizing are on in client mode and off in the other modes. Turn them on with `columnFeatures={["pin", "resize"]}`, or off with an empty array. `sortable: false` leaves a column out of `onSortChange`.
 - **Slots.** `toolbar` holds controls above the table. `loadingContent` replaces the loading message.
 - **Small screens.** The table scrolls sideways. There is no stacked layout, because it would separate values from their headers for screen readers.
 - **Exports.** Put the export link in `toolbar` only when the user may export, and check the permission again in the route that returns the file. `apps/next/app/audit-export` shows both.
@@ -293,7 +293,7 @@ ChartPanel and MetricsExplorer draw bars, lines or areas. All of these props are
 | `stacked` | `false` | Bars of one period on top of each other. Negative values go below zero |
 | `buckets` | `24` | Equal parts of the range |
 | `granularity` | None | `"minute"`, `"hour"`, `"day"`, `"week"` or `"month"` in the zone of the range. It replaces `buckets` |
-| `timeFormat` | From `granularity` | `"time"`, `"dateTime"`, `"date"` or `"month"`. Equal buckets show the exact time |
+| `timeFormat` | From `granularity` | `"time"`, `"date-time"`, `"date"` or `"month"`. Equal buckets show the exact time |
 | `completeThrough` | None | Marks buckets that end later as partial |
 | `spans` | None | Labels periods, such as estimated values |
 | `differentiate` | `true` | A pattern, or a dash and marker, for every series after the first |
@@ -476,8 +476,8 @@ Inbox shows mail or support messages with folders, a list and a reading panel. Y
   query={query}
   onQueryChange={setQuery}
   isLoading={isLoading}
-  openId={openId}
-  onOpenChange={setOpenId}
+  selected={openId}
+  onSelect={setOpenId}
   thread={thread}
   isThreadLoading={isThreadLoading}
   onReadChange={async (ids, read) => {
@@ -558,9 +558,9 @@ const shortcuts = [
 <ShortcutKeys
   shortcuts={shortcuts}
   scopes={scopes}
-  activeScope={page}
+  currentScope={page}
   preferences={preferences}
-  onShortcut={(id) => actions[id]()}
+  onPress={(id) => actions[id]()}
 />
 
 // On a settings page, or in a dialog.
@@ -576,7 +576,7 @@ const shortcuts = [
 ```
 
 - **Keys.** `mod` is Command on Apple devices and Ctrl elsewhere. Add `alt` and `shift`, then one key: `mod+shift+k`, `alt+arrowup`, `f2`. Write the character that Shift gives, so `?` and not `shift+/`, and `plus` for the plus sign. Enter, Space, the arrows and similar keys need `mod` or `alt`, and Tab and Escape cannot be used, so the keyboard keeps working. Keys that are not valid count as no keys.
-- **Scopes.** Shortcuts work everywhere unless their scope is `exclusive`. An exclusive scope works only while it is the `activeScope`, so two pages can use the same keys.
+- **Scopes.** Shortcuts work everywhere unless their scope is `exclusive`. An exclusive scope works only while it is the `currentScope`, so two pages can use the same keys.
 - **Conflicts.** When people press keys that another shortcut uses at the same time, they choose to move them or press others. Conflicts that come from a new version of your app are shown in the list. Until they are solved, a fixed shortcut goes first, then one whose keys the person chose, then the order of `shortcuts`.
 - **Typing.** Nothing runs while the focus is in a text field, a select or editable content, unless a shortcut has `allowInText` and its keys include `mod`. Nothing runs during text composition, while a modal is open, or when another handler has called `preventDefault`.
 - **Fixed shortcuts.** Set `fixed` for keys that other code handles, such as those of CommandPalette. They are listed and protected from conflicts. ShortcutKeys does not run them, and they cannot be turned off here.

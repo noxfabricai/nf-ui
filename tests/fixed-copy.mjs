@@ -4,11 +4,10 @@ import { messages } from "@noxfabric/ui/messages";
 /** Attributes that people read or hear. */
 const copyAttributes =
   /^(aria-(label|description|valuetext|roledescription|placeholder)|title|placeholder|alt|label|description|hint|term|choose|summary|\w+(Label|Message|Title|Text))$/;
-/** Values with a fixed spelling: key names, tab IDs and format names. */
+/** Values with a fixed spelling: key names, mode names and format names. */
 const fixedValues = new Set([
   ...["Enter", "Escape", "Tab", "Home", "End", "Backspace"],
-  ...["Overview", "Payload", "Headers", "Webhooks", "Form"],
-  ...["JSON", "YAML", "UTC"],
+  ...["Form", "JSON", "YAML", "UTC"],
   ...Object.keys(messages),
 ]);
 /** Errors for developers that no component shows. */

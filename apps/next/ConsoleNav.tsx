@@ -16,7 +16,7 @@ export function ConsoleNav({ base, active }: { base: string; active: string }) {
       <div className={styles.nav} data-open={open}>
         <Navigation
           workspace="billing-console"
-          active={active}
+          current={active}
           linkComponent={AppLink}
           breadcrumbs={false}
           mobile={open}

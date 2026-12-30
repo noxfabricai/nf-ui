@@ -24,21 +24,21 @@ export type BudgetManagerProps = RootProps & {
   projected: number;
   /** Start and end of the forecast period, in UTC epoch milliseconds. */
   period: { start: number; end: number };
-  initial?: BudgetRule;
+  defaultValue?: BudgetRule;
   /** The host validates recipients, authorizes the save and schedules alerts. */
   onSave: (rule: BudgetRule) => Promise<void>;
   messages?: MessageOverrides<"BudgetManager">;
 };
 
 export function BudgetManager({
-  currency, limit, actual, projected, period, initial, onSave, messages,
+  currency, limit, actual, projected, period, defaultValue, onSave, messages,
   ...host
 }: BudgetManagerProps) {
   const { t, locale } = useCopy("BudgetManager", english.BudgetManager, messages);
   const { timeZone } = useLocale();
-  const [threshold, setThreshold] = useState(String(initial?.thresholdPercent ?? 80));
-  const [recipients, setRecipients] = useState(initial?.recipients.join(", ") ?? "");
-  const [delivery, setDelivery] = useState<BudgetRule["delivery"]>(initial?.delivery ?? "immediate");
+  const [threshold, setThreshold] = useState(String(defaultValue?.thresholdPercent ?? 80));
+  const [recipients, setRecipients] = useState(defaultValue?.recipients.join(", ") ?? "");
+  const [delivery, setDelivery] = useState<BudgetRule["delivery"]>(defaultValue?.delivery ?? "immediate");
   const [feedback, setFeedback] = useState<"validation" | "pending" | "failed" | "saved">();
   const saving = useRef(false);
   const percent = Number(threshold);

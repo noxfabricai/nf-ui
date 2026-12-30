@@ -27,7 +27,7 @@
       "manifest": "templates/nextjs-app-router-starter/template.json",
       "source": "templates/nextjs-app-router-starter",
       "preview": "https://stackblitz.com/github/noxfabricai/nf-ui/tree/main/templates/nextjs-app-router-starter",
-      "example": "<Theme theme=\"system\" density=\"comfortable\"><DataTable label=\"Resources\" mode=\"server\" page={2} pageSize={10} total={42} pageHref={{href:\"/?region=us-west-2\"}} rowKey=\"id\" rows={[{id:\"vm-1000\",name:\"billing-api-1\",href:\"/resources/vm-1000\",status:\"running\",updatedAt:\"2026-11-30T12:32:00Z\"}]} columns={[{field:\"name\",label:\"Name\",hrefField:\"href\"},{field:\"status\",label:\"Status\",format:{type:\"status\",values:{running:{label:\"Running\",status:\"success\"}}}},{field:\"updatedAt\",label:\"Updated\",format:{type:\"dateTime\"}}]} /></Theme>"
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><DataTable label=\"Resources\" mode=\"server\" page={2} pageSize={10} total={42} pageHref={{href:\"/?region=us-west-2\"}} rowKey=\"id\" rows={[{id:\"vm-1000\",name:\"billing-api-1\",href:\"/resources/vm-1000\",status:\"running\",updatedAt:\"2026-11-30T12:32:00Z\"}]} columns={[{field:\"name\",label:\"Name\",hrefField:\"href\"},{field:\"status\",label:\"Status\",format:{type:\"status\",values:{running:{label:\"Running\",status:\"success\"}}}},{field:\"updatedAt\",label:\"Updated\",format:{type:\"date-time\"}}]} /></Theme>"
     },
     {
       "name": "cloud-console-dashboard",
@@ -51,7 +51,7 @@
       "manifest": "templates/collection-explorer/template.json",
       "source": "templates/collection-explorer",
       "preview": "https://ui.noxfabric.com/templates/collection-explorer/",
-      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><SplitPanel onClose={() => {}} detail={<DescriptionList items={[{term:\"Status\",description:\"Delivered\"}]} />}><DataTable label=\"Email logs\" mode=\"server\" page={1} pageSize={10} total={1} rowKey=\"id\" rows={[{id:\"msg_90148\",recipient:\"james@contoso.example\",attempts:1}]} columns={[{field:\"recipient\",label:\"Recipient\"},{field:\"attempts\",label:\"Attempts\",format:{type:\"number\"}}]} selection={[]} onSelection={() => {}} onPreview={() => {}} /></SplitPanel></LocaleProvider></Theme>"
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><SplitPanel onClose={() => {}} detail={<DescriptionList items={[{term:\"Status\",description:\"Delivered\"}]} />}><DataTable label=\"Email logs\" mode=\"server\" page={1} pageSize={10} total={1} rowKey=\"id\" rows={[{id:\"msg_90148\",recipient:\"james@contoso.example\",attempts:1}]} columns={[{field:\"recipient\",label:\"Recipient\"},{field:\"attempts\",label:\"Attempts\",format:{type:\"number\"}}]} selection={[]} onSelectionChange={() => {}} onPreview={() => {}} /></SplitPanel></LocaleProvider></Theme>"
     },
     {
       "name": "message-inspector",
@@ -63,7 +63,7 @@
       "manifest": "templates/message-inspector/template.json",
       "source": "templates/message-inspector",
       "preview": "https://ui.noxfabric.com/templates/message-inspector/",
-      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><MessageInspector message={{id:\"msg_7036\",subject:\"Your invoice\",from:\"hello@acme.example\",to:\"james@contoso.example\",status:\"Delivered\",tone:\"success\",headers:\"From: hello@acme.example\"}} events={[{id:\"accepted\",correlationId:\"msg_7036\",time:Date.UTC(2026,11,1),label:\"Accepted\",status:\"info\",payload:{type:\"message.accepted\"}}]} attempts={[]} tab=\"Payload\" selected=\"accepted\" onNavigate={() => {}} /></LocaleProvider></Theme>"
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><MessageInspector message={{id:\"msg_7036\",subject:\"Your invoice\",from:\"hello@acme.example\",to:\"james@contoso.example\",status:\"Delivered\",tone:\"success\",headers:\"From: hello@acme.example\"}} events={[{id:\"accepted\",correlationId:\"msg_7036\",time:Date.UTC(2026,11,1),label:\"Accepted\",status:\"info\",payload:{type:\"message.accepted\"}}]} attempts={[]} tab=\"payload\" selected=\"accepted\" onNavigate={() => {}} /></LocaleProvider></Theme>"
     },
     {
       "name": "observability-workspace",
@@ -87,7 +87,7 @@
       "manifest": "templates/deployment-console/template.json",
       "source": "templates/deployment-console",
       "preview": "https://ui.noxfabric.com/templates/deployment-console/",
-      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><OperationsCenter ids={[\"dep_1204:canary\"]} subscribe={(id, update) => {update({id,label:\"Canary, 10% of traffic\",state:\"running\",progress:40});return () => {};}} /><DiffViewer before={{image:\"checkout-api:2.14.0\",replicas:6}} after={{image:\"checkout-api:2.13.0\",replicas:4}} /><ChangePreview revision=\"r45\" label=\"r47 → r45\" actionLabel=\"Roll back to r45\" preview={async () => ({id:\"plan_1\",changes:[{resource:\"checkout-api/deployment\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:-42,currency:\"USD\"})} apply={async () => {}} /><DependencyGraph resources={[{id:\"checkout-api\",label:\"Checkout API\",dependsOn:[]},{id:\"web\",label:\"Web storefront\",dependsOn:[\"checkout-api\"]}]} proposed={[\"checkout-api\"]} /></LocaleProvider></Theme>"
+      "example": "<Theme theme=\"system\" density=\"comfortable\"><LocaleProvider locale=\"en-US\" timeZone=\"UTC\"><OperationsCenter ids={[\"dep_1204:canary\"]} subscribe={(id, update) => {update({id,label:\"Canary, 10% of traffic\",state:\"running\",progress:40});return () => {};}} /><DiffViewer before={{image:\"checkout-api:2.14.0\",replicas:6}} after={{image:\"checkout-api:2.13.0\",replicas:4}} /><ChangePreview revision=\"r45\" label=\"r47 → r45\" actionLabel=\"Roll back to r45\" preview={async () => ({id:\"plan_1\",changes:[{resource:\"checkout-api/deployment\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:-42,currency:\"USD\"})} onApply={async () => {}} /><DependencyGraph resources={[{id:\"checkout-api\",label:\"Checkout API\",dependsOn:[]},{id:\"web\",label:\"Web storefront\",dependsOn:[\"checkout-api\"]}]} proposed={[\"checkout-api\"]} /></LocaleProvider></Theme>"
     },
     {
       "name": "topology-explorer",
@@ -738,8 +738,8 @@
       "category": "Console",
       "boundary": "universal",
       "useWhen": "Move through pages of records.",
-      "description": "Pass getHref for real links with one URL per page, or onPage for paging in place. With both, unmodified clicks call onPage and other clicks follow the link. The current page has aria-current=\"page\" and the summary is announced when it changes. Numbered pages need pageCount and can be turned off with showPages={false}. When the total is unknown, omit pageCount and set hasNext.",
-      "example": "<Pagination page={2} pageCount={8} getHref={page=>\"/invoices?page=\"+page} />",
+      "description": "Pass pageHref for real links with one URL per page, or onPageChange for paging in place. With both, unmodified clicks call onPageChange and other clicks follow the link. The current page has aria-current=\"page\" and the summary is announced when it changes. Numbered pages need pageCount and can be turned off with showPages={false}. When the total is unknown, omit pageCount and set hasNext.",
+      "example": "<Pagination page={2} pageCount={8} pageHref={page=>\"/invoices?page=\"+page} />",
       "required": [
         "page"
       ],
@@ -750,8 +750,8 @@
         "hasNext": "boolean",
         "summary": "ReactNode",
         "showPages": "boolean",
-        "getHref": "(page: number) → string",
-        "onPage": "(page: number) → void",
+        "pageHref": "(page: number) → string",
+        "onPageChange": "(page: number) → void",
         "linkComponent": "component that renders href as a native anchor",
         "messages": "MessageOverrides<\"Pagination\">"
       }
@@ -767,7 +767,7 @@
       "file": "table",
       "boundary": "client",
       "useWhen": "Display a sorted collection, or one page of it from a server, with stable row keys.",
-      "description": "mode defaults to \"client\": pass the full filtered and sorted array and supply onPage for controlled, one-based paging. With \"server\", pass the rows of one page with page, pageSize and either total or hasNext. With \"unpaged\", all supplied rows show without a pager. pageHref makes the pager use links, and rowHref adds an Open link to each row. Columns with field and format are plain data, so a server component can pass them. Columns with render need a client module. locale and the zone of dates default to the ones of LocaleProvider, or \"en-US\" and UTC. columnFeatures defaults to pin and resize in client mode and to none in the other modes. Resize with the handle or arrow keys. Virtual mode needs client mode, assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus. Without rows, loading shows placeholder rows. Narrow screens scroll the table sideways.",
+      "description": "mode defaults to \"client\": pass the full filtered and sorted array and supply onPageChange for controlled, one-based paging. With \"server\", pass the rows of one page with page, pageSize and either total or hasNext. With \"unpaged\", all supplied rows show without a pager. pageHref makes the pager use links, and rowHref adds an Open link to each row. Columns with field and format are plain data, so a server component can pass them. Columns with render need a client module. locale and the zone of dates default to the ones of LocaleProvider, or \"en-US\" and UTC. columnFeatures defaults to pin and resize in client mode and to none in the other modes. Resize with the handle or arrow keys. Virtual mode needs client mode, assumes 48px rows and includes a standard table fallback. Retain rows during refresh to preserve focus. Without rows, loading shows placeholder rows. Narrow screens scroll the table sideways.",
       "example": "<DataTable label=\"Invoices\" mode=\"server\" page={2} pageSize={25} total={61} pageHref={{href:\"/invoices\"}} rows={[{id:\"INV-2048\",amount:1284.6}]} rowKey=\"id\" columns={[{field:\"id\",label:\"Invoice\"},{field:\"amount\",label:\"Amount\",format:{type:\"currency\",currency:\"USD\"}}]} />",
       "required": [
         "rows",
@@ -790,22 +790,22 @@
         "total": "number",
         "hasNext": "boolean",
         "pageHref": "PageLink or (page: number) → string",
-        "onPage": "page callback",
+        "onPageChange": "page callback",
         "sort": "column ID",
         "ascending": "boolean",
-        "onSort": "ID and direction callback",
+        "onSortChange": "ID and direction callback",
         "selection": "string[]",
-        "onSelection": "ID list callback",
+        "onSelectionChange": "ID list callback",
         "onPreview": "row callback",
         "onOpen": "row callback",
         "rowHref": "field name or (row: T) → string",
         "linkComponent": "component that renders href as a native anchor",
         "actions": "row renderer",
-        "activeKey": "string",
+        "selected": "string",
         "virtual": "boolean",
         "columnFeatures": "(\"pin\" | \"resize\")[]",
         "toolbar": "ReactNode",
-        "loading": "boolean",
+        "isLoading": "boolean",
         "loadingContent": "ReactNode",
         "error": "string",
         "empty": "ReactNode",
@@ -926,7 +926,7 @@
       "boundary": "client",
       "useWhen": "Choose a single resource or a set across paged results.",
       "description": "Use a stable scope key including account, project and region. Each resource carries its scope. Changing scope invalidates older selections and restarts search at page one.",
-      "example": "<ResourcePicker scope=\"prod\" value={[]} onChange={console.log} search={async scope=>({items:[{id:\"1\",scope,label:\"API\"}],more:false})} />",
+      "example": "<ResourcePicker scope=\"prod\" value={[]} onChange={console.log} search={async scope=>({items:[{id:\"1\",scope,label:\"API\"}],hasNext:false})} />",
       "required": [
         "scope",
         "value",
@@ -967,15 +967,15 @@
       "boundary": "client",
       "useWhen": "Confirm a selection or all matching records and follow per-item outcomes.",
       "description": "Supply all matching IDs and a promise per action. Reject on failure. Set destructive on an action that deletes or stops something. Confirmed targets are frozen and retries skip successes. The demo fails once on worker-2.",
-      "example": "<BulkActionBar selected={[\"a\"]} matching={[\"a\",\"b\"]} actions={[{label:\"Restart\",run:async id=>console.log(id)}]} onClear={()=>{}} />",
+      "example": "<BulkActionBar selection={[\"a\"]} matching={[\"a\",\"b\"]} actions={[{label:\"Restart\",run:async id=>console.log(id)}]} onClear={()=>{}} />",
       "required": [
-        "selected",
+        "selection",
         "matching",
         "actions",
         "onClear"
       ],
       "props": {
-        "selected": "string[]",
+        "selection": "string[]",
         "matching": "string[]",
         "actions": "array of label, run and optional destructive",
         "onClear": "clear callback",
@@ -1012,15 +1012,15 @@
       "boundary": "client",
       "useWhen": "Render nested workspace routes, breadcrumbs, pins and recent resources.",
       "description": "Provide authorized items only. Items with an href are native links, and linkComponent renders them with a framework link. onNavigate replaces the navigation for unmodified clicks, so leave it out when the link should navigate. Items without an href are buttons for onNavigate, or headings without it. badge shows a count and describes the item without changing its name. Set mobile when showing the menu on small screens and handle onDismiss. Storage keys are isolated by workspace. breadcrumbs defaults to true and renders a labelled navigation landmark with an ordered list. The active item is marked as the current page.",
-      "example": "<Navigation workspace=\"demo\" items={[{id:\"home\",label:\"Home\",href:\"/\"},{id:\"alerts\",label:\"Alerts\",href:\"/alerts\",badge:{value:3,label:\"3 open alerts\"}}]} active=\"home\" />",
+      "example": "<Navigation workspace=\"demo\" items={[{id:\"home\",label:\"Home\",href:\"/\"},{id:\"alerts\",label:\"Alerts\",href:\"/alerts\",badge:{value:3,label:\"3 open alerts\"}}]} current=\"home\" />",
       "required": [
         "items",
-        "active",
+        "current",
         "workspace"
       ],
       "props": {
           "items": "NavItem[]",
-          "active": "string",
+          "current": "string",
           "onNavigate": "ID callback",
           "workspace": "string",
           "storage": "StorageAdapter",
@@ -1048,8 +1048,8 @@
       "props": {
         "ids": "string[]",
         "subscribe": "job ID and update callback → unsubscribe",
-        "cancel": "job ID callback",
-        "retry": "job ID callback",
+        "onCancel": "job ID callback",
+        "onRetry": "job ID callback",
         "messages": "MessageOverrides<\"OperationsCenter\">"
       }
     },
@@ -1168,8 +1168,8 @@
       "file": "inbox",
       "boundary": "client",
       "useWhen": "Read, search and organize mail or support messages inside a console or customer portal.",
-      "description": "A mailbox with folders, a message list and a reading panel. Your app owns all data: pass one page of mail for query, and load again in onQueryChange. openId names the open message and thread holds its content, which can arrive later. Omit openId to let the component keep it, or set urlKey to keep it in the URL. Each change callback, such as onArchive or onReadChange, adds its controls. Save first and pass the new data back before the promise resolves. Reject when nothing changed, or resolve with { failed } when some IDs did not. The component then keeps those selected and offers a retry. Deleting always asks first. The folder column shows from 960px, and below 640px the list and the message take turns. Set layout to \"compact\" to never show the folder column. Plain text is shown as text. sanitizedHtml needs HTML that your server has sanitized, and is shown in a sandboxed frame without scripts, forms or remote images. newMessage and replyEditor are slots for your editor. The component sends, stores and downloads nothing.",
-      "example": "<Inbox folders={[{id:\"inbox\",label:\"Inbox\",role:\"inbox\",unread:1}]} mail={[{id:\"m1\",from:{name:\"Priya Nair\",address:\"priya@acme.example\"},subject:\"Migration window\",snippet:\"Tuesday at 02:00 UTC works for us.\",sentAt:\"2026-12-28T15:12:00Z\"}]} query={{folder:\"inbox\",search:\"\",filters:[],sort:\"newest\",page:1}} onQueryChange={(query)=>console.log(query)} total={1} onOpenChange={(id)=>console.log(id)} onReadChange={async(ids,read)=>{console.log(ids,read)}} />",
+      "description": "A mailbox with folders, a message list and a reading panel. Your app owns all data: pass one page of mail for query, and load again in onQueryChange. selected names the open message and thread holds its content, which can arrive later. Omit selected to let the component keep it, or set urlKey to keep it in the URL. Each change callback, such as onArchive or onReadChange, adds its controls. Save first and pass the new data back before the promise resolves. Reject when nothing changed, or resolve with { failed } when some IDs did not. The component then keeps those selected and offers a retry. Deleting always asks first. The folder column shows from 960px, and below 640px the list and the message take turns. Set layout to \"compact\" to never show the folder column. Plain text is shown as text. sanitizedHtml needs HTML that your server has sanitized, and is shown in a sandboxed frame without scripts, forms or remote images. newMessage and replyEditor are slots for your editor. The component sends, stores and downloads nothing.",
+      "example": "<Inbox folders={[{id:\"inbox\",label:\"Inbox\",role:\"inbox\",unread:1}]} mail={[{id:\"m1\",from:{name:\"Priya Nair\",address:\"priya@acme.example\"},subject:\"Migration window\",snippet:\"Tuesday at 02:00 UTC works for us.\",sentAt:\"2026-12-28T15:12:00Z\"}]} query={{folder:\"inbox\",search:\"\",filters:[],sort:\"newest\",page:1}} onQueryChange={(query)=>console.log(query)} total={1} onSelect={(id)=>console.log(id)} onReadChange={async(ids,read)=>{console.log(ids,read)}} />",
       "required": ["folders", "mail", "query", "onQueryChange"],
       "props": {
         "folders": "readonly InboxFolder[]",
@@ -1180,15 +1180,15 @@
         "total": "number",
         "hasNext": "boolean",
         "filters": "readonly (\"unread\" | \"starred\" | \"attachments\")[]",
-        "openId": "message ID or null",
-        "onOpenChange": "(id: string | null) → void",
+        "selected": "message ID or null",
+        "onSelect": "(id: string | null) → void",
         "urlKey": "search parameter",
         "messageHref": "(id: string) → string",
         "linkComponent": "component that renders href as a native anchor",
         "thread": "InboxThread or null",
         "isThreadLoading": "boolean",
         "threadError": "ReactNode",
-        "onThreadRetry": "retry callback",
+        "onRetryThread": "retry callback",
         "isLoading": "boolean",
         "error": "ReactNode",
         "onRetry": "retry callback",
@@ -1256,19 +1256,19 @@
       "file": "shortcuts",
       "boundary": "client",
       "useWhen": "Run the keyboard shortcuts of your console, with the changes that each person made.",
-      "description": "Renders nothing. Mount it once, near the root of your app, with the same shortcuts, scopes and preferences as ShortcutManager. onShortcut gets the ID, and your app runs the action. Shortcuts work in every scope that is not exclusive and in the activeScope. They never run while a modal is open, while people type (unless allowInText is set and the keys include mod), when another handler has used the key, or when the person turned them off. Fixed shortcuts are left to the code that handles them. mod is Command on Apple devices and Ctrl elsewhere.",
-      "example": "<ShortcutKeys activeScope=\"logs\" onShortcut={(id)=>console.log(id)} scopes={[{id:\"all\",label:\"Everywhere\"},{id:\"logs\",label:\"Logs\",exclusive:true}]} shortcuts={[{id:\"deploy\",label:\"Create a deployment\",scope:\"all\",keys:\"c\"},{id:\"clear\",label:\"Clear the logs\",scope:\"logs\",keys:\"mod+shift+l\"}]} />",
+      "description": "Renders nothing. Mount it once, near the root of your app, with the same shortcuts, scopes and preferences as ShortcutManager. onPress gets the ID, and your app runs the action. Shortcuts work in every scope that is not exclusive and in the currentScope. They never run while a modal is open, while people type (unless allowInText is set and the keys include mod), when another handler has used the key, or when the person turned them off. Fixed shortcuts are left to the code that handles them. mod is Command on Apple devices and Ctrl elsewhere.",
+      "example": "<ShortcutKeys currentScope=\"logs\" onPress={(id)=>console.log(id)} scopes={[{id:\"all\",label:\"Everywhere\"},{id:\"logs\",label:\"Logs\",exclusive:true}]} shortcuts={[{id:\"deploy\",label:\"Create a deployment\",scope:\"all\",keys:\"c\"},{id:\"clear\",label:\"Clear the logs\",scope:\"logs\",keys:\"mod+shift+l\"}]} />",
       "required": [
         "shortcuts",
         "scopes",
-        "onShortcut"
+        "onPress"
       ],
       "props": {
         "shortcuts": "readonly Shortcut[]",
         "scopes": "readonly ShortcutScope[]",
-        "activeScope": "string or null",
+        "currentScope": "string or null",
         "preferences": "ShortcutPreferences or null",
-        "onShortcut": "(id: string) → void"
+        "onPress": "(id: string) → void"
       }
     },
     {
@@ -1355,7 +1355,7 @@
         "aggregation": "sum, average, min or max",
         "timeFormat": [
           "time",
-          "dateTime",
+          "date-time",
           "date",
           "month"
         ],
@@ -1408,7 +1408,7 @@
         "aggregation": "sum, average, min or max",
         "timeFormat": [
           "time",
-          "dateTime",
+          "date-time",
           "date",
           "month"
         ],
@@ -1531,7 +1531,7 @@
           "onNavigate": "tab and event ID callback",
           "urlKey": "search parameter",
           "onReplay": "message ID \u2192 Promise<WebhookAttempt>",
-          "onSuppression": "recipient callback",
+          "onManageSuppression": "recipient callback",
           "redact": "payload transform",
           "messages": "MessageOverrides<\"MessageInspector\">",
           "tabs": "readonly MessageTab[]",
@@ -1546,17 +1546,17 @@
       "boundary": "client",
       "useWhen": "Preview an alert against ordered samples before saving.",
       "description": "The window counts consecutive samples. Missing samples can hold the count, breach or recover. A non-breaching sample resets the count. Use null for gaps. A timeline shows the state of each sample against the threshold. The host saves the rule and validates notification permissions.",
-      "example": "<AlertRuleEditor query=\"cpu.avg\" samples={[0,75,null,92]} initial={{direction:\"above\",threshold:70,window:2,missing:\"ignore\",destination:\"ops@example.com\"}} onSave={async rule=>console.log(rule)} />",
+      "example": "<AlertRuleEditor query=\"cpu.avg\" samples={[0,75,null,92]} defaultValue={{direction:\"above\",threshold:70,window:2,missing:\"ignore\",destination:\"ops@example.com\"}} onSave={async rule=>console.log(rule)} />",
       "required": [
         "query",
         "samples",
-        "initial",
+        "defaultValue",
         "onSave"
       ],
       "props": {
         "query": "string",
         "samples": "array of numbers or null",
-        "initial": "AlertRule",
+        "defaultValue": "AlertRule",
         "onSave": "rule → Promise<void>",
         "messages": "MessageOverrides<\"AlertRuleEditor\">"
       }
@@ -1648,15 +1648,15 @@
       "description": "The host owns price lookup and supplies configurations, unit rates, quote freshness and unsupported states. Results from canceled requests are discarded. Callback identity should remain stable unless the price source changes.",
       "props": {
         "configurations": "readonly PricingConfiguration[]",
-        "onQuote": "(id: string, signal: AbortSignal) => Promise<PricingQuote>",
+        "loadQuote": "(id: string, signal: AbortSignal) => Promise<PricingQuote>",
         "defaultConfiguration": "string",
         "messages": "MessageOverrides<\"PricingCalculator\">"
       },
       "required": [
         "configurations",
-        "onQuote"
+        "loadQuote"
       ],
-      "example": "<PricingCalculator configurations={[{id:\"small\",label:\"Small\"}]} onQuote={async () => ({status:\"estimated\",currency:\"USD\",recurring:18,oneTime:5,interval:\"Monthly\",pricedAt:1735689600000,rates:[{id:\"compute\",label:\"Compute\",unit:\"instance hour\",amount:0.025}]})} />"
+      "example": "<PricingCalculator configurations={[{id:\"small\",label:\"Small\"}]} loadQuote={async () => ({status:\"estimated\",currency:\"USD\",recurring:18,oneTime:5,interval:\"Monthly\",pricedAt:1735689600000,rates:[{id:\"compute\",label:\"Compute\",unit:\"instance hour\",amount:0.025}]})} />"
     },
     {
       "name": "InvoiceExplorer",
@@ -1712,7 +1712,7 @@
         "actual": "number",
         "projected": "number",
         "period": "{ start: number; end: number }",
-        "initial": "BudgetRule",
+        "defaultValue": "BudgetRule",
         "onSave": "(rule: BudgetRule) => Promise<void>",
         "messages": "MessageOverrides<\"BudgetManager\">"
       },
@@ -1788,7 +1788,7 @@
       ],
       "props": {
         "steps": "WizardStep[]",
-        "initial": "values",
+        "defaultValue": "values",
         "draft": "storage, key and version",
         "estimate": "values → ReactNode",
         "onCreate": "values → Promise<void>",
@@ -1802,17 +1802,17 @@
       "category": "Lifecycle",
       "boundary": "client",
       "useWhen": "Edit tags, headers and environment variables.",
-      "description": "Controlled rows with stable IDs. Masking only hides the value on screen; the host still holds it.",
-      "example": "<KeyValueEditor rows={[{id:\"1\",key:\"REGION\",value:\"eu-west\"}]} onChange={rows=>console.log(rows)} newRow={()=>({id:crypto.randomUUID(),key:\"\",value:\"\"})} />",
+      "description": "value holds the rows, with stable IDs. Masking only hides the value on screen; the host still holds it.",
+      "example": "<KeyValueEditor value={[{id:\"1\",key:\"REGION\",value:\"eu-west\"}]} onChange={rows=>console.log(rows)} createRow={()=>({id:crypto.randomUUID(),key:\"\",value:\"\"})} />",
       "required": [
-        "rows",
+        "value",
         "onChange",
-        "newRow"
+        "createRow"
       ],
       "props": {
-        "rows": "KeyValueEntry[]",
+        "value": "KeyValueEntry[]",
         "onChange": "rows callback",
-        "newRow": "() → KeyValueEntry",
+        "createRow": "() → KeyValueEntry",
         "duplicates": "allow, exact or ignore-case",
         "validate": "entry → error",
         "messages": "MessageOverrides<\"KeyValueEditor\">"
@@ -1825,15 +1825,15 @@
       "category": "Lifecycle",
       "boundary": "client",
       "useWhen": "Edit settings as a form, JSON or YAML.",
-      "description": "Unknown fields survive mode changes. YAML mode appears when a codec is supplied: install yaml and pass yamlCodec from @noxfabric/ui/yaml. initial is read once; change the key to load another resource.",
-      "example": "<ConfigurationEditor initial={{name:\"api\"}} fields={[{key:\"name\",label:\"Name\",required:true,persist:true}]} onChange={state=>console.log(state.valid)} />",
+      "description": "Unknown fields survive mode changes. YAML mode appears when a codec is supplied: install yaml and pass yamlCodec from @noxfabric/ui/yaml. defaultValue is read once; change the key to load another resource.",
+      "example": "<ConfigurationEditor defaultValue={{name:\"api\"}} fields={[{key:\"name\",label:\"Name\",required:true,persist:true}]} onChange={state=>console.log(state.valid)} />",
       "required": [
-        "initial",
+        "defaultValue",
         "fields",
         "onChange"
       ],
       "props": {
-        "initial": "object",
+        "defaultValue": "object",
         "fields": "ResourceField[]",
         "yaml": "ConfigCodec",
         "onChange": "value, dirty, valid and errors",
@@ -1868,16 +1868,16 @@
       "boundary": "client",
       "useWhen": "Explain the impact of a plan before applying it.",
       "description": "Apply stays disabled until the current plan is reviewed. A summary counts the changes by action, with downtime and cost apart. A new revision discards the plan and aborts the preview. The server must reject stale plan IDs.",
-      "example": "<ChangePreview revision=\"r2\" preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} apply={async(planId,revision)=>console.log(planId,revision)} />",
+      "example": "<ChangePreview revision=\"r2\" preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} onApply={async(planId,revision)=>console.log(planId,revision)} />",
       "required": [
         "revision",
         "preview",
-        "apply"
+        "onApply"
       ],
       "props": {
         "revision": "string",
         "preview": "revision, signal → Promise<ChangePlan>",
-        "apply": "plan ID, revision → Promise<void>",
+        "onApply": "plan ID, revision → Promise<void>",
         "actionLabel": "string",
         "label": "ReactNode",
         "messages": "MessageOverrides<\"ChangePreview\">"
@@ -1891,13 +1891,13 @@
       "boundary": "client",
       "useWhen": "Inspect a rollout and choose a recovery revision.",
       "description": "Shows the current revision, the stages and the recovery as three sections. A stage with failure text is marked with it and its operation link. Compares the current and chosen revision, then requires a reviewed rollback plan. The host supplies stage progress and operation links.",
-      "example": "<DeploymentManager current={{id:\"r2\",config:{replicas:2}}} versions={[{id:\"r1\",config:{replicas:1}}]} stages={[]} preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} rollback={async(from,to,planId)=>console.log(from,to,planId)} />",
+      "example": "<DeploymentManager current={{id:\"r2\",config:{replicas:2}}} versions={[{id:\"r1\",config:{replicas:1}}]} stages={[]} preview={async()=>({id:\"plan-1\",changes:[{resource:\"api\",action:\"update\"}],downtimeMinutes:0,monthlyDelta:4,currency:\"USD\"})} onRollback={async(from,to,planId)=>console.log(from,to,planId)} />",
       "required": [
         "current",
         "versions",
         "stages",
         "preview",
-        "rollback"
+        "onRollback"
       ],
       "props": {
         "current": "Revision",
@@ -1905,7 +1905,7 @@
         "stages": "DeploymentStage[]",
         "mask": "extra key names",
         "preview": "from, to, signal → Promise<ChangePlan>",
-        "rollback": "from, to, plan ID → Promise<void>",
+        "onRollback": "from, to, plan ID → Promise<void>",
         "messages": "MessageOverrides<\"DeploymentManager\">"
       }
     },
@@ -1988,13 +1988,13 @@
       "boundary": "client",
       "useWhen": "Compose ordered routing or policy rules.",
       "description": "Controlled rules with nested AND/OR predicates and an explicit default action. The host evaluator decides matches; rules with identical predicates and different actions are flagged.",
-      "example": "<RulesEditor fields={{to:\"text\"}} actions={[\"allow\",\"block\"]} value={{rules:[],defaultAction:\"allow\"}} onChange={v=>console.log(v)} newRule={()=>({id:crypto.randomUUID(),name:\"\",when:{field:\"to\",operator:\":\",value:\"\"},action:\"block\"})} evaluate={()=>({matched:[],action:\"allow\"})} />",
+      "example": "<RulesEditor fields={{to:\"text\"}} actions={[\"allow\",\"block\"]} value={{rules:[],defaultAction:\"allow\"}} onChange={v=>console.log(v)} createRule={()=>({id:crypto.randomUUID(),name:\"\",when:{field:\"to\",operator:\":\",value:\"\"},action:\"block\"})} evaluate={()=>({matched:[],action:\"allow\"})} />",
       "required": [
         "fields",
         "actions",
         "value",
         "onChange",
-        "newRule",
+        "createRule",
         "evaluate"
       ],
       "props": {
@@ -2002,7 +2002,7 @@
         "actions": "string[]",
         "value": "RuleSet",
         "onChange": "rule set callback",
-        "newRule": "() → Rule",
+        "createRule": "() → Rule",
         "evaluate": "sample, rules → matched IDs and action",
         "messages": "MessageOverrides<\"RulesEditor\">"
       }
@@ -2137,7 +2137,7 @@
           "onExport": "Authorized export callback",
           "messages": "MessageOverrides<\"AuditLogExplorer\">",
           "filterControls": "readonly (keyof AuditFilters)[]",
-          "paging": "{ page: number; pageCount?: number; hasNext?: boolean; onQuery: ({ filters, page }) => void }"
+          "paging": "{ page: number; pageCount?: number; hasNext?: boolean; onQueryChange: ({ filters, page }) => void }"
       },
       "required": [
         "records"
@@ -2151,17 +2151,17 @@
       "boundary": "client",
       "useWhen": "Select named API credential scopes.",
       "description": "Provide authorized scope choices and manage the selection in the host. A scope can have a description, and scopes with the same group are listed together. Select all leaves selected IDs that are not among the choices as they are.",
-      "example": "<ScopePicker scopes={[{id:\"read\",label:\"Read events\",description:\"See messages and attempts.\",group:\"Events\"}]} selected={[]} onChange={()=>{}} />",
+      "example": "<ScopePicker scopes={[{id:\"read\",label:\"Read events\",description:\"See messages and attempts.\",group:\"Events\"}]} value={[]} onChange={()=>{}} />",
       "props": {
         "scopes": "ScopeChoice[]",
-        "selected": "string[]",
+        "value": "string[]",
         "onChange": "Selection callback",
         "disabled": "boolean",
         "messages": "MessageOverrides<\"ScopePicker\">"
       },
       "required": [
         "scopes",
-        "selected",
+        "value",
         "onChange"
       ]
     },
@@ -2177,7 +2177,7 @@
       "props": {
           "keys": "ApiKeyRecord[]",
           "scopes": "ScopeChoice[]",
-          "environments": "Choice[]",
+          "environments": "EnvironmentChoice[]",
           "onCreate": "Host creation callback",
           "onRotate": "Host rotation callback",
           "onRevoke": "Host revocation callback",
