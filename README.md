@@ -17,7 +17,7 @@ Engineered by [NoxFabric](https://noxfabric.com/?ref=github)
 
 nf-ui is NoxFabric’s React design system for cloud consoles and developer tools. It pairs typed components with scoped CSS variables so a dense log table and a resource detail view can share the same typography, colors and spacing.
 
-[Website](https://noxfabricai.github.io/nf-ui/) · [Documentation](https://noxfabricai.github.io/nf-ui/reference.html) · [Playgrounds](#playgrounds) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Templates roadmap](https://github.com/noxfabricai/nf-ui/milestone/7) · [Changelog](CHANGELOG.md)
+[Website](https://noxfabricai.github.io/nf-ui/) · [Documentation](https://noxfabricai.github.io/nf-ui/reference.html) · [Playgrounds](#playgrounds) · [Console demo](https://noxfabricai.github.io/nf-ui/console/) · [Roadmap](https://github.com/noxfabricai/nf-ui/milestones) · [Changelog](CHANGELOG.md)
 
 ## Playgrounds
 

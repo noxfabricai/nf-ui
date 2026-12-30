@@ -1,5 +1,6 @@
 # Working on nf-ui
 
+- Read [CONVENTIONS.md](CONVENTIONS.md) before you change code. It has the rules for names, for code and for when to add something.
 - Use Node 24 and npm workspaces. Install from the root with `npm ci`.
 - Read `packages/ui/components.json` for component intent, examples and rendering boundaries. Check exported types in `packages/ui/src` for the definitive prop contracts.
 - Consume only the package exports. Import `@noxfabric/ui/styles.css` once and mount Theme. Keep application styles and sample data in apps.
