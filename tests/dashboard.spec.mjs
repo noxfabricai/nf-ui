@@ -208,7 +208,7 @@ test("move and resize with a pointer, and cancel with Escape", async ({
   await page.keyboard.press("Escape");
   await page.mouse.up();
   await expect(board.getByLabel("Width of Traffic")).toHaveValue("6");
-  await drag("Traffic", "resize", (x, y) => [x - 9 * column, y]);
+  await drag("Traffic", "resize", (x, y) => [Math.max(1, x - 9 * column), y]);
   await page.mouse.up();
   await expect(news).toHaveText(
     "Traffic is now 3 columns wide and 3 rows high.",

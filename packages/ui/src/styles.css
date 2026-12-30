@@ -1693,6 +1693,8 @@ div.nf-foot {
   container-type: inline-size;
 }
 .nf-box .nf-log > div > button:not(.nf-button) {
+  /* Firefox 121 leaves the text of a button out of a selection. */
+  user-select: text;
   display: grid;
   grid-template-columns: max-content max-content var(--nf-level) minmax(
       0,

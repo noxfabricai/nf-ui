@@ -46,11 +46,15 @@ export function Dialog({
   children,
   ...rest
 }: DialogProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null),
+    used = useRef<HTMLElement>(null);
   const id = useId();
   useEffect(() => {
     const node = dialog.current!;
     const opener = document.activeElement as HTMLElement | null;
+    node.addEventListener("focusin", (event) => {
+      used.current = event.target as HTMLElement;
+    });
     // showModal reads the attribute, so the focus moves only once.
     initialFocusRef?.current?.setAttribute("autofocus", "");
     node.showModal();
@@ -63,8 +67,10 @@ export function Dialog({
     if (!isBusy) return;
     // The pressed button is now disabled. Hold focus here until it returns.
     const node = dialog.current!;
-    const last = document.activeElement as HTMLElement | null;
-    if (!node.contains(last)) return;
+    const active = document.activeElement;
+    // Older browsers have already dropped the focus of the button.
+    if (active !== document.body && !node.contains(active)) return;
+    const last = used.current;
     node.focus();
     return () => last?.focus();
   }, [isBusy]);

@@ -24,6 +24,7 @@ import { EmptyState } from "./layout.js";
 import { LiveMessage } from "./live-message.js";
 import { useCopy } from "./locale.js";
 import type { MessageOverrides } from "./messages.js";
+import type { Translate } from "./model-messages.js";
 import { Button, Skeleton, StatusIndicator } from "./primitives.js";
 import {
   aggregateSamples,
@@ -769,7 +770,7 @@ function Evaluation({
   rule: AlertRule;
   label: string;
   number: (value: number) => string;
-  t: (state: AlertState) => string;
+  t: Translate<Pick<typeof english.AlertRuleEditor, AlertState>>;
 }) {
   const states = evaluateAlert(samples, rule);
   const known = samples.filter((n): n is number => Number.isFinite(n));

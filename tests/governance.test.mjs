@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { PageOutline } from "@noxfabric/ui";
+import { readAuditFilters } from "@noxfabric/ui/models";
 import {
   normalizeNetwork,
   reviewNetworks,
-  readAuditFilters,
   writeAuditFilters,
-} from "@noxfabric/ui/models";
+} from "../packages/ui/dist/governance-models.js";
 
 test("network normalization checks family, host bits and equivalent ranges", () => {
   assert.equal(normalizeNetwork("192.0.2.129/25").cidr, "192.0.2.128/25");

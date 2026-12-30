@@ -24,6 +24,27 @@ jobs:
       - run: npm run test:browser
       - run: npm run bench -- --quick
       - run: npm run test:registry
+  # In two parts beside verify, so that a pull request does not wait longer.
+  firefox:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npm run build:distribution
+      - run: npm run docs
+      - run: npm run build:template:next
+      - run: npx playwright install --with-deps firefox
+      - run: npm run test:browser -- --shard=${{ matrix.part }}/2
+        env:
+          TEST_BROWSER: firefox
   react18:
     runs-on: ubuntu-latest
     steps:

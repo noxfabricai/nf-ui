@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { allowClipboard } from "./clipboard.mjs";
 import { installContrast, setTheme } from "./contrast.mjs";
 
 const next = "http://127.0.0.1:3217";
@@ -107,7 +108,7 @@ test("related topics open in the panel, and code can be copied", async ({
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await allowClipboard(context);
   const { help, toggle, title } = await open(page);
   await toggle.press("Enter");
   await help.getByRole("link", { name: "Back up and restore" }).press("Enter");

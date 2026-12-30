@@ -6,48 +6,11 @@
 
 ### Breaking changes
 
-Props, options and types now follow [one set of naming rules](CONVENTIONS.md). The old names are gone, without aliases. TypeScript reports each one that is left, except in saved links and in JavaScript files. What the components do has not changed. [#173](https://github.com/noxfabricai/nf-ui/issues/173), [#174](https://github.com/noxfabricai/nf-ui/issues/174), [#175](https://github.com/noxfabricai/nf-ui/issues/175)
+**Follow [Upgrade to 1.0](docs/upgrade-1.0.md).** It lists every old and new name.
 
-**1. Rename the props**
-
-| Component | Old name | New name |
-| --- | --- | --- |
-| AlertRuleEditor, BudgetManager, ConfigurationEditor, ResourceWizard | `initial` | `defaultValue` |
-| AuditLogExplorer | `paging.onQuery` | `paging.onQueryChange` |
-| BulkActionBar | `selected` | `selection` |
-| ChangePreview | `apply` | `onApply` |
-| DataTable | `loading` | `isLoading` |
-| DataTable | `onPage` | `onPageChange` |
-| DataTable | `onSort` | `onSortChange` |
-| DataTable | `onSelection` | `onSelectionChange` |
-| DataTable | `activeKey` | `selected` |
-| DeploymentManager | `rollback` | `onRollback` |
-| Inbox | `openId` | `selected` |
-| Inbox | `onOpenChange` | `onSelect` |
-| Inbox | `onThreadRetry` | `onRetryThread` |
-| KeyValueEditor | `rows` | `value` |
-| KeyValueEditor | `newRow` | `createRow` |
-| MessageInspector | `onSuppression` | `onManageSuppression` |
-| Navigation | `active` | `current` |
-| OperationsCenter | `cancel`, `retry` | `onCancel`, `onRetry` |
-| Pagination | `getHref` | `pageHref` |
-| Pagination | `onPage` | `onPageChange` |
-| PricingCalculator | `onQuote` | `loadQuote` |
-| RulesEditor | `newRule` | `createRule` |
-| ScopePicker | `selected` | `value` |
-| ShortcutKeys | `activeScope` | `currentScope` |
-| ShortcutKeys | `onShortcut` | `onPress` |
-
-**2. Rename the fields and options in your data**
-
-| Where | Old | New |
-| --- | --- | --- |
-| Result of `search` in ResourcePicker | `more` | `hasNext` |
-| `versions` of SecretManager | `active` | `current` |
-| `format.type` of a DataTable column, and `timeFormat` of ChartPanel and MetricsExplorer | `"dateTime"` | `"date-time"` |
-| `tab`, `tabs`, `tabFooter` and `onNavigate` of MessageInspector | `"Overview"`, `"Payload"`, `"Headers"`, `"Webhooks"` | `"overview"`, `"payload"`, `"headers"`, `"webhooks"` |
-
-**3. Accept old links to a MessageInspector tab.** This applies when your app keeps the tab in its URLs. An old ID such as `Payload` opens the first tab, so convert it when you read the URL: `searchParams.get("tab")?.toLowerCase()`. The names on the tabs stay the same.
+- **Props, options and types** follow [one set of naming rules](CONVENTIONS.md). The old names are gone, without aliases. What the components do has not changed. [#173](https://github.com/noxfabricai/nf-ui/issues/173), [#174](https://github.com/noxfabricai/nf-ui/issues/174), [#175](https://github.com/noxfabricai/nf-ui/issues/175)
+- **`@noxfabric/ui/models`** exports the 20 functions that apps call. 21 helpers of single components are internal now. [#177](https://github.com/noxfabricai/nf-ui/issues/177)
+- **Message keys** that no longer show are gone: `hideTable` in ChartPanel, `invalid` in AlertRuleEditor, `services` in ServiceTopology, `newView` and `apply` in SavedViews, and `incomplete` in ApiKeyManager. [#176](https://github.com/noxfabricai/nf-ui/issues/176)
 
 ### Added
 
@@ -55,6 +18,8 @@ Props, options and types now follow [one set of naming rules](CONVENTIONS.md). T
 
 ### Changed
 
+- **Supported browsers** are stated: Chrome and Edge 120, Firefox 121, Safari 16.4, and later versions. CI now runs the browser tests in Firefox too. [#178](https://github.com/noxfabricai/nf-ui/issues/178)
+- **Versioning policy.** After 1.0, only a major release breaks the public API. Message keys can also change in a minor release. [#177](https://github.com/noxfabricai/nf-ui/issues/177)
 - **Registry items** link their component in `meta.reference` at `https://ui.noxfabric.com/reference.html`. The README files, the CLI, the catalog and the templates use the new address of the site too. The old address redirects. [#180](https://github.com/noxfabricai/nf-ui/issues/180)
 - **npm packages** have the site as their homepage, and keywords. [#180](https://github.com/noxfabricai/nf-ui/issues/180)
 - **Website.** The theme you choose stays after a reload and applies to the home page and the reference. The pages have icons, a preview image for shared links and a sitemap. The home page shows the newest components. [#179](https://github.com/noxfabricai/nf-ui/issues/179) [#181](https://github.com/noxfabricai/nf-ui/issues/181)
@@ -63,6 +28,11 @@ Props, options and types now follow [one set of naming rules](CONVENTIONS.md). T
 
 - **LiveLogViewer, ResourceWizard, BudgetManager, QuotaManager, InvoiceExplorer** and the other components that disable or remove the button in use keep the keyboard focus on slow computers too. After Reconnect in LiveLogViewer, for example, the focus could be lost instead of moving to Pause. [#169](https://github.com/noxfabricai/nf-ui/issues/169)
 - **LinkButton** has the same height as Button in an app without a CSS reset. It was 2px taller. The page links of Pagination had the same problem. [#170](https://github.com/noxfabricai/nf-ui/issues/170)
+- **LiveLogViewer** records can be selected and copied in Firefox 121. [#178](https://github.com/noxfabricai/nf-ui/issues/178)
+
+### Accessibility corrections
+
+- **Dialogs and ResourcePicker** also keep the focus in browsers that drop it as soon as a button is disabled, such as Chrome 120. It returns to the confirm button after a failed action, and moves to the other button on the first and last page. [#178](https://github.com/noxfabricai/nf-ui/issues/178)
 
 ## 0.10.0
 

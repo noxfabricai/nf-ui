@@ -39,7 +39,19 @@ Change the data, theme and density of these components in your browser, then cop
 
 The [package](packages/ui/package.json) accepts React `^18.2.0 || ^19.0.0`. CI tests React 18.2 with the packed UI package, including types, server rendering, hydration, refs and browser interactions. The examples and main build use React 19 with Next.js 16 (App Router and Pages Router) and Vite 8.
 
-**Templates** · The standalone [Vite React starter](templates/vite-react-starter) and [Next.js App Router starter](templates/nextjs-app-router-starter) install the published package and keep their data host-controlled. The Next.js one renders on the server, with client islands for the theme, the filters and a create dialog. The [cloud console dashboard](templates/cloud-console-dashboard), [Collection Explorer](templates/collection-explorer), [Message Inspector](templates/message-inspector), [observability workspace](templates/observability-workspace), [deployment and rollback console](templates/deployment-console), [topology explorer](templates/topology-explorer), [provisioning wizard](templates/provisioning-wizard), [identity and access console](templates/identity-access-console) and [billing and usage portal](templates/billing-usage-portal) are complete Vite screens with steps for Next.js.
+### Browsers
+
+| Browser | Lowest version | Released |
+| --- | --- | --- |
+| Chrome and Edge | 120 | December 2023 |
+| Firefox | 121 | December 2023 |
+| Safari, also on iOS | 16.4 | March 2023 |
+
+Later versions work too. The styles need `:has()`, `:dir()`, container queries, subgrid and `color-mix()`, and nf-ui adds no replacements for older browsers. CI runs the browser tests in current versions of Chromium and Firefox. Chrome 120 and Firefox 121 were tested once, for 1.0. Safari is not tested, and its version comes from the features that nf-ui uses. Raising a version is a breaking change.
+
+### Templates
+
+The standalone [Vite React starter](templates/vite-react-starter) and [Next.js App Router starter](templates/nextjs-app-router-starter) install the published package and keep their data host-controlled. The Next.js one renders on the server, with client islands for the theme, the filters and a create dialog. The [cloud console dashboard](templates/cloud-console-dashboard), [Collection Explorer](templates/collection-explorer), [Message Inspector](templates/message-inspector), [observability workspace](templates/observability-workspace), [deployment and rollback console](templates/deployment-console), [topology explorer](templates/topology-explorer), [provisioning wizard](templates/provisioning-wizard), [identity and access console](templates/identity-access-console) and [billing and usage portal](templates/billing-usage-portal) are complete Vite screens with steps for Next.js.
 
 ## Install
 
@@ -193,7 +205,7 @@ Use the [agent index](https://ui.noxfabric.com/llms.txt) for discovery or the [f
 
 ## Development
 
-Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds. Then run `npm run docs`, `npx playwright install chromium --only-shell` and `npm run test:browser` to exercise the production console, docs and Next.js examples in Chromium. `npm run test:registry` installs the shadcn registry into a clean Vite app and a clean Next.js app.
+Read [AGENTS.md](AGENTS.md) before contributing. Run `npm run check` for tests and both production builds. Then run `npm run docs`, `npx playwright install chromium --only-shell` and `npm run test:browser` to exercise the production console, docs and Next.js examples in Chromium. For Firefox, install `firefox` and set `TEST_BROWSER=firefox`. `npm run test:registry` installs the shadcn registry into a clean Vite app and a clean Next.js app.
 
 Run `npm run docs` to build the landing page, the static reference (`reference.html`) and the console in `apps/vite/dist/docs`. GitHub Actions deploys that directory to Pages on pushes to main.
 

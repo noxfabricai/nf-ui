@@ -267,7 +267,7 @@ The Next.js examples show this at `/locale/de` and `/locale-classic/de`. `/local
 
 Version 0.2 adds DataTable, FilterBuilder, SavedViews, ResourceTree, SplitPanel, CommandPalette, ResourcePicker, ComparisonTable, BulkActionBar, ScopeSwitcher, Navigation and OperationsCenter. Use these in a client module when supplying callbacks. Keep authorization, storage, data fetching and mutations in the host application.
 
-Import query and URL helpers from `@noxfabric/ui/models`. Pass stable resource IDs, scope cache keys by workspace and abort obsolete searches using the supplied signal. Use the paged table for variable-height content.
+Import query and URL helpers from [`@noxfabric/ui/models`](#functions-without-react). Pass stable resource IDs, scope cache keys by workspace and abort obsolete searches using the supplied signal. Use the paged table for variable-height content.
 
 [Explore live examples and prop contracts](https://ui.noxfabric.com/#DataTable)
 
@@ -609,9 +609,32 @@ Pass sanitized records to `AuditLogExplorer` and `ApprovalPanel`. Export require
 
 Use `PageOutline` with unique target IDs and depth starting at zero. Set scroll margins on the target headings for the sticky header. The outline appears on screens 1200px and wider.
 
+## Functions without React
+
+`@noxfabric/ui/models` has the functions that an app calls outside a component, for example on a server. They use no React and no browser API. The types of their data are exported beside them.
+
+| Function | Use |
+| --- | --- |
+| `parseFilter(text, fields)` | Turns the query of FilterBuilder into a tree that a server can translate. It throws an error that people can read |
+| `matchFilter(filter, row, fields)` | Whether a record matches such a tree |
+| `encodeView(view)`, `decodeView(search, defaults)` | A view of SavedViews as URL parameters, and back |
+| `encodeTimeRange(range)`, `decodeTimeRange(search)` | A time range as URL parameters, and back |
+| `timeBuckets(window, granularity, zone)` | The windows of a chart, for your queries |
+| `aggregateSamples(points, range, buckets, method)` | One value for each bucket, as in ChartPanel |
+| `readAuditFilters(search, prefix?)` | The filters that AuditLogExplorer keeps in the URL |
+| `safeHref(url)` | The URL when it cannot run code, and undefined otherwise |
+| `summarizeUsage(quota)` | The state and the shares of a quota, as in UsageMeter |
+| `summarizeCosts(entries, query)`, `costCsv(rows, currency)` | The totals of CostExplorer, and its rows as CSV |
+| `mergeAnnouncements(announcements)`, `applyDismissals(announcements, dismissals)` | The banners that ServiceAnnouncements shows |
+| `mergeNotifications(notifications)` | The list of NotificationCenter, for a badge with the same count |
+| `sessionPhase(session, now, warnBefore?)` | The phase that SessionGuard shows |
+| `readDashboardLayout(saved, widgets)` | A saved layout that fits the widgets of today |
+| `findHelpTopic(topics, route)` | The topic that HelpPanel opens for a route |
+| `resolveShortcuts(shortcuts, preferences)` | The keys in use, for menus and tooltips |
+
 ## Versioning
 
-Exports, props, the tokens in `components.json`, message keys and catalog fields are public API. Class names are not. Before 1.0, a minor release can break the public API, and the [changelog](https://github.com/noxfabricai/nf-ui/blob/main/CHANGELOG.md) says how to upgrade. The [versioning policy](https://github.com/noxfabricai/nf-ui/blob/main/docs/versioning.md) covers deprecations, defaults, cascade layers and accessibility corrections.
+Exports, props, the tokens in `components.json` and catalog fields are public API. Class names are not. Only a major release breaks the public API. Message keys can also change in a minor release, and text for a key that is gone is ignored. The [versioning policy](https://github.com/noxfabricai/nf-ui/blob/main/docs/versioning.md) covers deprecations, defaults, cascade layers and accessibility corrections, and [Upgrade to 1.0](https://github.com/noxfabricai/nf-ui/blob/main/docs/upgrade-1.0.md) has the steps from 0.10.
 
 See [Content Security Policy](https://github.com/noxfabricai/nf-ui/blob/main/docs/content-security-policy.md) for deployment guidance and fallbacks for dynamic layouts.
 

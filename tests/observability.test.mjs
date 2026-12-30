@@ -4,13 +4,15 @@ import { createElement as h } from "react";
 import { renderToString } from "react-dom/server";
 import { JSONInspector, EventTimeline, TraceWaterfall } from "@noxfabric/ui";
 import {
-  localTime,
-  resolveTime,
   encodeTimeRange,
   decodeTimeRange,
   aggregateSamples,
-  evaluateAlert,
 } from "@noxfabric/ui/models";
+import {
+  localTime,
+  resolveTime,
+  evaluateAlert,
+} from "../packages/ui/dist/observability.js";
 
 test("DST gap, fold, non-hour offset and invalid wall clocks", () => {
   const zone = "America/New_York";
