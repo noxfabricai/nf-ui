@@ -124,14 +124,14 @@ function PagedRecords() {
         label="Delivery pages"
         page={page}
         pageCount={12}
-        onPage={setPage}
+        onPageChange={setPage}
       />
       <Pagination
         label="Invoice pages"
         page={2}
         pageCount={3}
         summary="26–50 of 61 invoices"
-        getHref={(n) => "?invoices=" + n + "#Pagination"}
+        pageHref={(n) => "?invoices=" + n + "#Pagination"}
       />
     </div>
   );

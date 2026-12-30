@@ -294,7 +294,7 @@ export type AuditLogExplorerProps = RootProps & {
     page: number;
     pageCount?: number;
     hasNext?: boolean;
-    onQuery: (query: { filters: AuditFilters; page: number }) => void;
+    onQueryChange: (query: { filters: AuditFilters; page: number }) => void;
   };
   canExport?: boolean;
   onExport?: (filters: AuditFilters) => Promise<void>;
@@ -355,12 +355,12 @@ export function AuditLogExplorer({
       controls.includes(key) ? next[key].replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 512) : "",
     ]),
   ) as AuditFilters;
-  const onQuery = useRef(paging?.onQuery);
+  const onQueryChange = useRef(paging?.onQueryChange);
   const currentPage = useRef(paging?.page ?? 1);
   useEffect(() => {
-    onQuery.current = paging?.onQuery;
+    onQueryChange.current = paging?.onQueryChange;
     currentPage.current = paging?.page ?? 1;
-  }, [paging?.onQuery, paging?.page]);
+  }, [paging?.onQueryChange, paging?.page]);
   useEffect(() => {
     const restore = (page: number, starting = false) => {
       const next = sanitized(readAuditFilters(location.search, urlPrefix));
@@ -370,7 +370,7 @@ export function AuditLogExplorer({
         setDraft(next);
       }
       setOpen("");
-      if (!invalidDates(next)) onQuery.current?.({ filters: next, page });
+      if (!invalidDates(next)) onQueryChange.current?.({ filters: next, page });
     };
     const popstate = () => restore(1);
     restore(currentPage.current, true);
@@ -385,7 +385,7 @@ export function AuditLogExplorer({
     setFilters(next);
     setDraft(next);
     setOpen("");
-    if (!invalidDates(next)) onQuery.current?.({ filters: next, page: 1 });
+    if (!invalidDates(next)) onQueryChange.current?.({ filters: next, page: 1 });
   }
   const from = parseUtcDay(filters.from);
   const to = parseUtcDay(filters.to);
@@ -570,9 +570,9 @@ export function AuditLogExplorer({
           page={paging.page}
           pageCount={paging.pageCount}
           hasNext={paging.hasNext}
-          onPage={(page) => {
+          onPageChange={(page) => {
             setOpen("");
-            paging.onQuery({ filters, page });
+            paging.onQueryChange({ filters, page });
           }}
         />
       )}

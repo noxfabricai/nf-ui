@@ -510,9 +510,9 @@ function App() {
       events={events}
       attempts={attempts}
       selected={p.event}
-      tab={p.tab || "Overview"}
+      tab={p.tab || "overview"}
       onNavigate={(tab, event) => go({ tab, event })}
-      onSuppression={() => M("Suppression manager")}
+      onManageSuppression={() => M("Suppression manager")}
       onReplay={async () => {
         const time = Date.now();
         A([
@@ -634,7 +634,7 @@ function App() {
           workspace="acme"
           storage={localStorage}
           breadcrumbs={false}
-          active={inMail ? "mail" : full ? "inspect" : p.view ? "" : "logs"}
+          current={inMail ? "mail" : full ? "inspect" : p.view ? "" : "logs"}
           linkComponent={AppLink}
           collapsed={collapsed && !mobile}
           mobile={mobile}
@@ -814,7 +814,7 @@ function App() {
               {sel.length > 0 && (
                 <>
                   <BulkActionBar
-                    selected={sel}
+                    selection={sel}
                     matching={rows.map((x) => x.id)}
                     onClear={() => S([])}
                     actions={["Add suppression", "Retry delivery"].map(
@@ -875,11 +875,11 @@ function App() {
                   label="Email logs"
                   rowKey={(x) => x.id}
                   page={page}
-                  onPage={(n) => go({ page: n, peek: "" })}
+                  onPageChange={(n) => go({ page: n, peek: "" })}
                   pageHref={(n) => urlFor({ page: n, peek: "" })}
                   sort={sort}
                   ascending={asc}
-                  onSort={(k, v) =>
+                  onSortChange={(k, v) =>
                     go({ sort: k, asc: v ? "1" : "", page: "" })
                   }
                   columns={cols.map((k) => ({
@@ -919,9 +919,9 @@ function App() {
                       return <span title={x[k]}>{x[k]}</span>;
                     },
                   }))}
-                  activeKey={p.peek}
+                  selected={p.peek}
                   selection={sel}
-                  onSelection={S}
+                  onSelectionChange={S}
                   onPreview={(x) =>
                     go({
                       peek: p.peek === x.id ? "" : x.id,

@@ -96,7 +96,7 @@ test("a messages prop wins over the provider, and missing text stays English", (
       h(ui.LocaleProvider, { messages: inner }, table(props)),
     );
   assert.match(nested(), /Inner</);
-  assert.match(nested({ loading: true }), /Outer load</);
+  assert.match(nested({ isLoading: true }), /Outer load</);
   assert.match(nested({ messages: { empty: "Prop" } }), /Prop</);
   assert.match(nested({ messages: { empty: undefined } }), /Inner</);
   assert.match(nested({ empty: "Host" }), /Host</);
@@ -109,7 +109,7 @@ test("a messages prop wins over the provider, and missing text stays English", (
   );
   // An English fallback keeps English plural forms in other locales.
   const bar = h(ui.BulkActionBar, {
-    selected: ["a"],
+    selection: ["a"],
     matching: [],
     actions: [],
     onClear() {},
@@ -192,8 +192,8 @@ const fixtures = {
   CopyButton: [{ text: "x" }, { text: "x", iconOnly: true }],
   Breadcrumbs: [{ items: [{ id: "a", label: host("a") }] }],
   Pagination: [
-    { page: 2, pageCount: 4, getHref: String },
-    { page: 1, hasNext: true, onPage: noop },
+    { page: 2, pageCount: 4, pageHref: String },
+    { page: 1, hasNext: true, onPageChange: noop },
   ],
   Field: [{ label: host("l"), optional: true, children: h(ui.TextInput) }],
   ConfirmDialog: [
@@ -206,7 +206,7 @@ const fixtures = {
   ],
   Toast: [{ message: host("m"), onDismiss: noop }],
   DataTable: [
-    { label: host("t"), rows: [], columns: [], rowKey: "id", loading: true },
+    { label: host("t"), rows: [], columns: [], rowKey: "id", isLoading: true },
     {
       label: host("t"),
       mode: "server",
@@ -215,7 +215,7 @@ const fixtures = {
       rowKey: "id",
       rows: [{ id: host("1"), on: true, blank: null }],
       rowHref: "id",
-      onSelection: noop,
+      onSelectionChange: noop,
       onPreview: noop,
       columnFeatures: ["pin", "resize"],
       columns: [
@@ -227,7 +227,7 @@ const fixtures = {
       label: host("t"),
       mode: "server",
       hasNext: true,
-      onPage: noop,
+      onPageChange: noop,
       rowKey: "id",
       rows: [{ id: host("1") }],
       columns: [],
@@ -270,7 +270,7 @@ const fixtures = {
   ],
   CommandPalette: [{ search: async }],
   BulkActionBar: [
-    { selected: ["1"], matching: ["1", "2"], actions: [], onClear: noop },
+    { selection: ["1"], matching: ["1", "2"], actions: [], onClear: noop },
   ],
   ScopeSwitcher: [
     {
@@ -287,7 +287,7 @@ const fixtures = {
   Navigation: [
     {
       items: [{ id: "a", label: host("a") }],
-      active: "a",
+      current: "a",
       workspace: "w",
       mobile: true,
       onNavigate: noop,
@@ -350,10 +350,10 @@ const fixtures = {
     },
   ],
   PricingCalculator: [
-    { configurations: [], onQuote: async },
+    { configurations: [], loadQuote: async },
     {
       configurations: [{ id: "base", label: host("configuration") }],
-      onQuote: async,
+      loadQuote: async,
     },
   ],
   InvoiceExplorer: [
@@ -490,7 +490,7 @@ const fixtures = {
         .map((name) => [name, async]),
     );
     const thread = (...messages) => ({
-      openId: "1",
+      selected: "1",
       thread: { id: "1", subject: host("s"), messages },
     });
     return [
@@ -508,9 +508,9 @@ const fixtures = {
           sanitizedHtml: '<img src="https://example.com/a.png">',
         }),
       },
-      { ...state, openId: "1", isThreadLoading: true },
-      { ...state, openId: "1", threadError: host("e"), onThreadRetry: noop },
-      { ...state, openId: "9" },
+      { ...state, selected: "1", isThreadLoading: true },
+      { ...state, selected: "1", threadError: host("e"), onRetryThread: noop },
+      { ...state, selected: "9" },
       { ...state, mail: [], isLoading: true },
       { ...state, mail: [], error: host("e"), onRetry: noop },
       { ...state, mail: [] },
@@ -603,7 +603,7 @@ const fixtures = {
     query: host("q"),
     samples: [1, null, 9, 9],
     onSave: async,
-    initial: {
+    defaultValue: {
       threshold: 5,
       direction: i ? "above" : "below",
       window: 2,
@@ -631,12 +631,12 @@ const fixtures = {
       ],
     },
   ],
-  MessageInspector: [undefined, "Payload", "Headers", "Webhooks"].map(
+  MessageInspector: [undefined, "payload", "headers", "webhooks"].map(
     (tab) => ({
       tab,
       events: [],
       onReplay: async,
-      onSuppression: noop,
+      onManageSuppression: noop,
       attempts: [
         {
           id: "1",
@@ -695,17 +695,17 @@ const fixtures = {
   ],
   KeyValueEditor: [
     {
-      rows: [
+      value: [
         { id: "1", key: "k", value: "v", masked: true },
         { id: "2", key: "k", value: "v" },
       ],
       onChange: noop,
-      newRow: noop,
+      createRow: noop,
     },
   ],
   ConfigurationEditor: [
     {
-      initial: {},
+      defaultValue: {},
       fields: [{ key: "k", label: host("k"), required: true }],
       onChange: noop,
     },
@@ -722,14 +722,14 @@ const fixtures = {
       })(),
     },
   ],
-  ChangePreview: [{ revision: host("r"), preview: async, apply: async }],
+  ChangePreview: [{ revision: host("r"), preview: async, onApply: async }],
   DeploymentManager: [
     {
       current: { id: host("r"), config: {} },
       versions: [],
       stages: [],
       preview: async,
-      rollback: async,
+      onRollback: async,
     },
   ],
   DeleteDialog: [
@@ -768,7 +768,7 @@ const fixtures = {
         defaultAction: host("x"),
       },
       onChange: noop,
-      newRule: noop,
+      createRule: noop,
       evaluate: noop,
     },
   ],
@@ -840,7 +840,7 @@ const fixtures = {
       ],
     },
   ],
-  ScopePicker: [{ scopes: [], selected: [], onChange: noop }],
+  ScopePicker: [{ scopes: [], value: [], onChange: noop }],
   ApiKeyManager: [
     {
       keys: [
@@ -868,7 +868,7 @@ const fixtures = {
         {
           id: host("v"),
           createdAt: host("c"),
-          active: false,
+          current: false,
           rotationHealth: "expired",
         },
       ],
@@ -995,7 +995,7 @@ test("timestamps stay in UTC until a time zone is set", () => {
       { timeZone: "America/New_York" },
       h(ui.SecretManager, {
         name: "n",
-        versions: [{ id: "v", createdAt, active: true, rotationHealth: "due" }],
+        versions: [{ id: "v", createdAt, current: true, rotationHealth: "due" }],
       }),
     );
   assert.match(

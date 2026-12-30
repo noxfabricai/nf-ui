@@ -231,7 +231,7 @@ test("the list renders on the server for both platforms", () => {
     /Keyboard shortcuts are off/,
   );
   assert.equal(
-    render(h(ShortcutKeys, { scopes, shortcuts: [], onShortcut() {} })),
+    render(h(ShortcutKeys, { scopes, shortcuts: [], onPress() {} })),
     "",
   );
 });

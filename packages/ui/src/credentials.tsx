@@ -15,8 +15,10 @@ import { EmptyState, Notice } from "./layout.js";
 import { reviewNetworks } from "./governance-models.js";
 import { rootAttributes, type RootProps } from "./root.js";
 
-type Choice = { id: string; label: string };
-export type ScopeChoice = Choice & {
+export type EnvironmentChoice = { id: string; label: string };
+export type ScopeChoice = {
+  id: string;
+  label: string;
   /** One short sentence on what the scope allows. */
   description?: string;
   /** Scopes with the same group are listed together under this heading. */
@@ -24,14 +26,14 @@ export type ScopeChoice = Choice & {
 };
 export type ScopePickerProps = RootProps & {
   scopes: ScopeChoice[];
-  selected: string[];
-  onChange: (scopes: string[]) => void;
+  value: string[];
+  onChange: (value: string[]) => void;
   disabled?: boolean;
   messages?: MessageOverrides<"ScopePicker">;
 };
 export function ScopePicker({
   scopes,
-  selected,
+  value: selected,
   onChange,
   disabled,
   messages,
@@ -162,7 +164,7 @@ export type ApiKeyDraft = {
 export type ApiKeyManagerProps = RootProps & {
   keys: ApiKeyRecord[];
   scopes: ScopeChoice[];
-  environments: Choice[];
+  environments: EnvironmentChoice[];
   /** Optional host restrictions. Existing required fields remain required. */
   creationPolicy?: {
     requiredScopes?: readonly string[];
@@ -527,7 +529,7 @@ export function ApiKeyManager({
             >
               <ScopePicker
                 scopes={scopes}
-                selected={validIds}
+                value={validIds}
                 disabled={busy}
                 aria-describedby={errors.scopes && formId + "-scopes"}
                 onChange={(next) => edit("scopes", () => setSelected(next))}
@@ -589,7 +591,8 @@ export type SecretVersion = {
   id: string;
   createdAt: string;
   expiresAt?: string;
-  active: boolean;
+  /** The version in use now. */
+  current: boolean;
   rotationHealth: "healthy" | "due" | "expired";
 };
 export type SecretManagerProps = RootProps & {
@@ -683,7 +686,7 @@ function SecretHistory({
                     <Timestamp value={v.expiresAt} />
                   )}
                 </td>
-                <td>{t(v.active ? "active" : "previous")}</td>
+                <td>{t(v.current ? "active" : "previous")}</td>
                 <td>
                   <StatusIndicator
                     status={

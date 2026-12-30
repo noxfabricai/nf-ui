@@ -468,7 +468,7 @@ export function CostExplorer({
             columnFeatures={[]}
             sort={sort.id}
             ascending={sort.ascending}
-            onSort={(id, ascending) => setSort({ id, ascending })}
+            onSortChange={(id, ascending) => setSort({ id, ascending })}
           />
         </>
       ) : (

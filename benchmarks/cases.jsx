@@ -50,7 +50,7 @@ const columns = [
   },
   { field: "requests", label: "Requests", format: { type: "number" } },
   { field: "cost", label: "Cost", format: { type: "currency", currency: "USD" } },
-  { field: "updated", label: "Updated", format: { type: "dateTime" } },
+  { field: "updated", label: "Updated", format: { type: "date-time" } },
 ];
 const logs = (from, count) =>
   list(count, (n) => ({
@@ -129,7 +129,7 @@ function Table(props) {
       rowKey="id"
       columns={columns}
       selection={selection}
-      onSelection={setSelection}
+      onSelectionChange={setSelection}
       {...props}
     />
   );

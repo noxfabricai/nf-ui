@@ -14,7 +14,7 @@ type Box<T extends "div" | "section" | "nav" | "dl"> = Omit<
   ComponentPropsWithoutRef<T>,
   "title" | "children"
 > & { testId?: string };
-type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 type HeadingTag = `h${HeadingLevel}`;
 
 export type NoticeProps = Box<"div"> & {
@@ -265,20 +265,20 @@ export type PaginationProps = Box<"nav"> & {
   summary?: ReactNode;
   /** Numbered pages. Needs pageCount. */
   showPages?: boolean;
-  /** Renders the page links. Only used with getHref. */
+  /** Renders the page links. Only used with pageHref. */
   linkComponent?: LinkComponent;
   messages?: MessageOverrides<"Pagination">;
 } & (
     | {
         /** Renders real links, one URL for each page. */
-        getHref: (page: number) => string;
+        pageHref: (page: number) => string;
         /** Replaces the navigation for unmodified clicks. */
-        onPage?: (page: number) => void;
+        onPageChange?: (page: number) => void;
       }
     | {
         /** Renders buttons for paging inside the page. */
-        onPage: (page: number) => void;
-        getHref?: undefined;
+        onPageChange: (page: number) => void;
+        pageHref?: undefined;
       }
   );
 /** First, last and nearby pages. A null stands for a gap of two or more. */
@@ -301,8 +301,8 @@ export function Pagination({
   summary,
   showPages = true,
   linkComponent: Link,
-  getHref,
-  onPage,
+  pageHref,
+  onPageChange,
   messages,
   testId,
   className = "",
@@ -333,12 +333,12 @@ export function Pagination({
       </>
     );
     const current = target === page ? ("page" as const) : undefined;
-    if (!getHref)
+    if (!pageHref)
       return (
         <Button
           aria-current={current}
           disabled={!enabled}
-          onClick={() => onPage(target)}
+          onClick={() => onPageChange(target)}
         >
           {content}
         </Button>
@@ -359,8 +359,8 @@ export function Pagination({
       <Tag
         {...shared}
         aria-current={current}
-        href={getHref(target)}
-        onClick={intercept(onPage && (() => onPage(target)))}
+        href={pageHref(target)}
+        onClick={intercept(onPageChange && (() => onPageChange(target)))}
       >
         {content}
       </Tag>

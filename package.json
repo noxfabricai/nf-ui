@@ -23,6 +23,7 @@
     "build:distribution": "node packages/build-distribution.mjs"
   },
   "devDependencies": {
+    "@noxfabric/ui-published": "npm:@noxfabric/ui@0.10.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^22",
     "@types/react": "^19",

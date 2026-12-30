@@ -97,7 +97,7 @@ export type WizardStep = {
 };
 export type ResourceWizardProps = RootProps & {
   steps: WizardStep[];
-  initial?: ResourceValues;
+  defaultValue?: ResourceValues;
   draft?: { storage: StorageAdapter; key: string; version: number };
   estimate?: (values: ResourceValues) => ReactNode;
   onCreate: (values: ResourceValues) => Promise<void>;
@@ -122,7 +122,7 @@ type WizardMessage =
   | "failed";
 function Wizard({
   steps,
-  initial = {},
+  defaultValue = {},
   draft,
   estimate,
   onCreate,
@@ -130,7 +130,7 @@ function Wizard({
   ...host
 }: ResourceWizardProps) {
   const { t } = useCopy("ResourceWizard", english.ResourceWizard, messages);
-  const [values, setValues] = useState(initial),
+  const [values, setValues] = useState(defaultValue),
     [step, setStep] = useState(0),
     [validate, setValidate] = useState(false),
     [busy, setBusy] = useState(false),
@@ -164,7 +164,7 @@ function Wizard({
         return;
       }
       if (saved.values) {
-        setValues({ ...initial, ...draftValues(all, saved.values) });
+        setValues({ ...defaultValue, ...draftValues(all, saved.values) });
         setMessage("draftRestored");
       }
     } catch {
@@ -380,17 +380,17 @@ export type KeyValueEntry = {
   masked?: boolean;
 };
 export type KeyValueEditorProps = RootProps & {
-  rows: KeyValueEntry[];
-  onChange: (rows: KeyValueEntry[]) => void;
-  newRow: () => KeyValueEntry;
+  value: KeyValueEntry[];
+  onChange: (value: KeyValueEntry[]) => void;
+  createRow: () => KeyValueEntry;
   duplicates?: "allow" | "exact" | "ignore-case";
   validate?: (entry: KeyValueEntry) => string | undefined;
   messages?: MessageOverrides<"KeyValueEditor">;
 };
 export function KeyValueEditor({
-  rows,
+  value: rows,
   onChange,
-  newRow,
+  createRow,
   duplicates = "exact",
   validate,
   messages,
@@ -522,7 +522,7 @@ export function KeyValueEditor({
           data-entry-focus
           onClick={() => {
             focus.current = rows.length;
-            onChange([...rows, newRow()]);
+            onChange([...rows, createRow()]);
           }}
         >
           {t("add")}

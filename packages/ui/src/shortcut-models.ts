@@ -4,7 +4,7 @@ export type ShortcutScope = {
   label: string;
   description?: string;
   /**
-   * Works only while it is the activeScope, like one page of several. Its keys
+   * Works only while it is the currentScope, like one page of several. Its keys
    * can be used again in another exclusive scope. Other scopes always work.
    */
   exclusive?: boolean;
@@ -231,14 +231,14 @@ export function shortcutConflicts(
 export function matchShortcut(
   shortcuts: readonly ResolvedShortcut[],
   scopes: readonly ShortcutScope[],
-  activeScope: string | null | undefined,
+  currentScope: string | null | undefined,
   keys: string,
 ): ResolvedShortcut | undefined {
   const found = shortcuts.filter(
     (shortcut) =>
       shortcut.enabled &&
       shortcut.keys === keys &&
-      (shortcut.scope === activeScope ||
+      (shortcut.scope === currentScope ||
         !scopes.some(
           ({ id, exclusive }) => exclusive && id === shortcut.scope,
         )),

@@ -45,7 +45,7 @@ export function Collection() {
           columns={[{ id: "name", label: "Endpoint", render: (r) => r }]}
           rowKey={(r) => r}
           selection={selected}
-          onSelection={set}
+          onSelectionChange={set}
           onPreview={show}
         />
       </SplitPanel>

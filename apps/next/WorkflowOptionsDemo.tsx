@@ -11,7 +11,7 @@ import {
   type AuditLogExplorerProps,
 } from "@noxfabric/ui";
 
-type Query = Parameters<NonNullable<AuditLogExplorerProps["paging"]>["onQuery"]>[0];
+type Query = Parameters<NonNullable<AuditLogExplorerProps["paging"]>["onQueryChange"]>[0];
 
 const sentAt = Date.UTC(2026, 2, 8, 6);
 const inspector = {
@@ -60,7 +60,7 @@ export function WorkflowOptionsDemo() {
           operation: "View", requestId: "request-" + query.page, outcome: "succeeded",
           time: "2026-12-20T12:00:00Z" }] : []}
         filterControls={["actor", "from"]}
-        paging={{ page: query?.page ?? 1, pageCount: 2, onQuery: setQuery }}
+        paging={{ page: query?.page ?? 1, pageCount: 2, onQueryChange: setQuery }}
       />
       <pre aria-label="Audit query">{JSON.stringify(query)}</pre>
       <TimeRangePicker
@@ -75,7 +75,7 @@ export function WorkflowOptionsDemo() {
         <Button onClick={() => setSelected("evt-0")}>Show the first event</Button>
         <MessageInspector {...inspector} selected={selected} onNavigate={(_, id) => setSelected(id)} />
       </section>
-      <section aria-label="Without payload"><MessageInspector {...inspector} tabs={["Overview", "Headers"]} /></section>
+      <section aria-label="Without payload"><MessageInspector {...inspector} tabs={["overview", "headers"]} /></section>
     </Theme>
   );
 }

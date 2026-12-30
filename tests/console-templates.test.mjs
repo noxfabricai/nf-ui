@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as ui from "@noxfabric/ui";
 import catalog from "@noxfabric/ui/components.json" with { type: "json" };
+import { checkout, published } from "./nf-ui-paths.mjs";
 
 const names = [
   "cloud-console-dashboard",
@@ -40,16 +41,9 @@ const options = {
   target: ts.ScriptTarget.ES2022,
   lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
   types: ["vite/client"],
-  // The nf-ui of this checkout, also when a template has its own node_modules.
-  paths: Object.fromEntries(
-    ["@noxfabric/ui", "@noxfabric/ui/models"].map((name) => [
-      name,
-      [fileURLToPath(import.meta.resolve(name)).replace(/\.js$/, ".d.ts")],
-    ]),
-  ),
 };
 /** Type-checks real files plus one virtual module, and returns the errors. */
-function check(roots, source) {
+function check(nfUi, roots, source) {
   const host = ts.createCompilerHost(options);
   const { readFile, fileExists } = host;
   if (source) {
@@ -61,7 +55,7 @@ function check(roots, source) {
   const program = ts.createProgram(
     roots,
     // The example imports every component and uses a few.
-    { ...options, noUnusedLocals: !source },
+    { ...options, ...nfUi, noUnusedLocals: !source },
     host,
   );
   return ts.formatDiagnostics(ts.getPreEmitDiagnostics(program), host);
@@ -107,19 +101,20 @@ for (const name of names) {
     assert.equal(entry.dataBoundary, "host-controlled");
     assert.ok(entry.description.includes(manifest.adapter.type));
     // The adapter is typed too, so an example of a host has to match it.
-    const source = `
-      import { ${Object.keys(ui).join(", ")} } from "@noxfabric/ui";
+    const host = `
       import { App } from ${JSON.stringify(root(name + "/src/App"))};
       import type { ${manifest.adapter.type} } from ${JSON.stringify(root(name + "/src/adapter"))};
       declare const adapter: ${manifest.adapter.type}${name === "collection-explorer" ? "<any>" : ""};
       export const host = <App createAdapter={() => adapter} />;
-      export const example = ${entry.example};
     `.replace(/^\s+/gm, "");
-    assert.equal(check([], source), "");
+    assert.equal(check(published, [], host), "");
+    const example = `import { ${Object.keys(ui).join(", ")} } from "@noxfabric/ui";
+      export const example = ${entry.example};`;
+    assert.equal(check(checkout, [], example), "");
   });
 
-  test(`${name}: it works with the components in this checkout`, () => {
-    assert.equal(check(sourcesOf(name)), "");
+  test(`${name}: it works with the published nf-ui`, () => {
+    assert.equal(check(published, sourcesOf(name)), "");
   });
 
   test(`${name}: it uses public exports and imports the styles once`, () => {

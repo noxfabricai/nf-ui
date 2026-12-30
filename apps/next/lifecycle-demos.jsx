@@ -111,7 +111,7 @@ function Wizard() {
     <ResourceWizard
       key={count}
       steps={steps}
-      initial={{ replicas: 2 }}
+      defaultValue={{ replicas: 2 }}
       draft={{ storage, key: "docs:wizard", version: 1 }}
       estimate={(values) => "$" + (values.replicas || 0) * 12 + " / month"}
       onCreate={async () => {
@@ -128,16 +128,16 @@ function Rows() {
   ]);
   return (
     <KeyValueEditor
-      rows={rows}
+      value={rows}
       onChange={setRows}
-      newRow={() => ({ id: crypto.randomUUID(), key: "", value: "" })}
+      createRow={() => ({ id: crypto.randomUUID(), key: "", value: "" })}
     />
   );
 }
 function Editor() {
   return (
     <ConfigurationEditor
-      initial={{ name: "api", replicas: 2, labels: { team: "core" } }}
+      defaultValue={{ name: "api", replicas: 2, labels: { team: "core" } }}
       fields={fields}
       yaml={yamlCodec}
       onChange={() => {}}
@@ -151,7 +151,7 @@ function Deployment() {
       versions={[{ id: "r17", config: before }]}
       stages={stages}
       preview={async () => plan("r17")}
-      rollback={async () => {}}
+      onRollback={async () => {}}
     />
   );
 }
@@ -214,7 +214,7 @@ function Rules() {
       actions={["deliver", "hold", "reject"]}
       value={value}
       onChange={setValue}
-      newRule={() => ({
+      createRule={() => ({
         id: crypto.randomUUID(),
         name: "",
         when: parseFilter("to:example.com", mailFields),
@@ -242,7 +242,7 @@ const demos = {
     <ChangePreview
       revision="r18"
       preview={async (revision) => plan(revision)}
-      apply={async () => {}}
+      onApply={async () => {}}
     />
   ),
   DeploymentManager: Deployment,

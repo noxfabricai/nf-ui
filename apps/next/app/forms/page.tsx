@@ -46,7 +46,7 @@ export default async function Forms({
             label="Delivery pages"
             page={page}
             pageCount={pageCount}
-            getHref={(n) => "/forms?page=" + n}
+            pageHref={(n) => "/forms?page=" + n}
           />
         </Panel>
       </div>

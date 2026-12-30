@@ -22,7 +22,7 @@ import { rootAttributes, type RootProps } from "./root.js";
 export type ChangePreviewProps = RootProps & {
   revision: string;
   preview: (revision: string, signal: AbortSignal) => Promise<ChangePlan>;
-  apply: (planId: string, revision: string) => Promise<void>;
+  onApply: (planId: string, revision: string) => Promise<void>;
   actionLabel?: string;
   label?: ReactNode;
   messages?: MessageOverrides<"ChangePreview">;
@@ -61,7 +61,7 @@ export function ChangePreview(props: ChangePreviewProps) {
 function Plan({
   revision,
   preview,
-  apply,
+  onApply,
   actionLabel,
   label = revision,
   messages,
@@ -91,7 +91,7 @@ function Plan({
     setStage(commit ? "apply" : "preview");
     try {
       if (commit && plan) {
-        await apply(plan.id, revision);
+        await onApply(plan.id, revision);
         if (!controller.signal.aborted) setStage("done");
       } else {
         setPlan(undefined);
@@ -225,7 +225,7 @@ export type DeploymentManagerProps = RootProps & {
     to: string,
     signal: AbortSignal,
   ) => Promise<ChangePlan>;
-  rollback: (from: string, to: string, planId: string) => Promise<void>;
+  onRollback: (from: string, to: string, planId: string) => Promise<void>;
   messages?: MessageOverrides<"DeploymentManager">;
 };
 export function DeploymentManager({
@@ -234,7 +234,7 @@ export function DeploymentManager({
   stages,
   mask,
   preview,
-  rollback,
+  onRollback,
   messages,
   ...host
 }: DeploymentManagerProps) {
@@ -332,10 +332,10 @@ export function DeploymentManager({
                 actionLabel={t("rollBack")}
                 label={current.id + " → " + chosen.id}
                 preview={(_, signal) => preview(current.id, chosen.id, signal)}
-                apply={async (id) => {
+                onApply={async (id) => {
                   setBusy(true);
                   try {
-                    await rollback(current.id, chosen.id, id);
+                    await onRollback(current.id, chosen.id, id);
                     setComplete(chosen.id);
                   } finally {
                     setBusy(false);

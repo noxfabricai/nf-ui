@@ -17,7 +17,7 @@ export type CellFormat =
   | ValueFormat
   | {
       /** Accepts a Date, epoch milliseconds or an ISO string with a zone. */
-      type: "date" | "dateTime";
+      type: "date" | "date-time";
       /** IANA zone. Defaults to the zone of LocaleProvider, or UTC. */
       timeZone?: string;
     }
@@ -95,8 +95,8 @@ export function cellFormatter(
       case "percent":
         return number(format);
       case "date":
-      case "dateTime":
-        return date(format.type === "dateTime", format.timeZone);
+      case "date-time":
+        return date(format.type === "date-time", format.timeZone);
       case "boolean":
         return flag(format.trueLabel, format.falseLabel);
       case "status":

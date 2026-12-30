@@ -42,7 +42,7 @@ export type PricingQuote =
 export type PricingCalculatorProps = RootProps & {
   configurations: readonly PricingConfiguration[];
   /** The host validates configuration IDs and owns the price source. */
-  onQuote: (id: string, signal: AbortSignal) => Promise<PricingQuote>;
+  loadQuote: (id: string, signal: AbortSignal) => Promise<PricingQuote>;
   defaultConfiguration?: string;
   messages?: MessageOverrides<"PricingCalculator">;
 };
@@ -53,7 +53,7 @@ type QuoteState =
 
 export function PricingCalculator({
   configurations,
-  onQuote,
+  loadQuote,
   defaultConfiguration,
   messages,
   ...host
@@ -72,7 +72,7 @@ export function PricingCalculator({
     const controller = new AbortController();
     async function load(configId: string) {
       try {
-        const quote = await onQuote(configId, controller.signal);
+        const quote = await loadQuote(configId, controller.signal);
         if (!controller.signal.aborted) setResult({ request, quote });
       } catch {
         if (!controller.signal.aborted) setResult({ request, failed: true });
@@ -80,7 +80,7 @@ export function PricingCalculator({
     }
     void load(id);
     return () => controller.abort();
-  }, [id, request, onQuote]);
+  }, [id, request, loadQuote]);
 
   const current = result?.request === request ? result : undefined;
   const quote = current && "quote" in current ? current.quote : undefined;

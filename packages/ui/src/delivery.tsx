@@ -11,7 +11,7 @@ import {
   type StatusIndicatorProps,
 } from "./primitives.js";
 import { CopyButton } from "./copy-button.js";
-import { JSONInspector, type JSONInspectorProps } from "./payload.js";
+import { JSONInspector, type PayloadRedactor } from "./payload.js";
 import { Tabs } from "./tabs.js";
 import { rootAttributes, type RootProps } from "./root.js";
 import { useUrlSelection } from "./url-selection.js";
@@ -29,7 +29,7 @@ export type EventTimelineProps = RootProps & {
   selected?: string;
   onSelect?: (event: TimelineEvent) => void;
   urlKey?: string;
-  redact?: JSONInspectorProps["redact"];
+  redact?: PayloadRedactor;
   hidePayload?: boolean;
   groupBy?: (event: TimelineEvent) => string;
   /** Slot beside the active event. Receives no event payload. */
@@ -125,13 +125,13 @@ export type DeliveryMessage = {
   requestId?: string;
   suppressed?: boolean;
 };
-export type MessageTab = "Overview" | "Payload" | "Headers" | "Webhooks";
+export type MessageTab = "overview" | "payload" | "headers" | "webhooks";
 export type MessageInspectorProps = RootProps & {
   message: DeliveryMessage;
   events: TimelineEvent[];
   attempts: WebhookAttempt[];
   onReplay?: (messageId: string) => Promise<WebhookAttempt>;
-  onSuppression?: (recipient: string) => void;
+  onManageSuppression?: (recipient: string) => void;
   selected?: string;
   tab?: MessageTab;
   tabs?: readonly MessageTab[];
@@ -139,17 +139,11 @@ export type MessageInspectorProps = RootProps & {
   tabFooter?: (tab: MessageTab) => ReactNode;
   onNavigate?: (tab: MessageTab, eventId: string) => void;
   urlKey?: string;
-  redact?: JSONInspectorProps["redact"];
+  redact?: PayloadRedactor;
   messages?: MessageOverrides<"MessageInspector">;
 };
 const statusOf = ({ code }: WebhookAttempt) =>
   code >= 200 && code < 300 ? "success" : "danger";
-const tabNames = {
-  Overview: "overview",
-  Headers: "headers",
-  Payload: "payload",
-  Webhooks: "webhooks",
-} as const;
 export function MessageInspector(props: MessageInspectorProps) {
   return <Delivery key={props.message.id} {...props} />;
 }
@@ -158,10 +152,10 @@ function Delivery({
   events,
   attempts,
   onReplay,
-  onSuppression,
+  onManageSuppression,
   selected,
   tab,
-  tabs = ["Overview", "Headers", "Payload", "Webhooks"],
+  tabs = ["overview", "headers", "payload", "webhooks"],
   tabFooter,
   onNavigate,
   urlKey,
@@ -176,7 +170,7 @@ function Delivery({
     confirmButton = useRef<HTMLButtonElement>(null);
   // The tab in use, and the selections that it was chosen for.
   const [picked, pick] = useState<{ tab: MessageTab; ids: string[] }>({
-      tab: "Overview",
+      tab: "overview",
       ids: [],
     }),
     [confirmed, append] = useState<WebhookAttempt[]>([]),
@@ -204,14 +198,14 @@ function Delivery({
     combined[0];
   // Another selection, from a link or the host, opens its payload.
   const opened =
-    id && !picked.ids.includes(id) && tabs.includes("Payload")
-      ? "Payload"
+    id && !picked.ids.includes(id) && tabs.includes("payload")
+      ? "payload"
       : picked.tab;
   const requested = tab ?? opened;
   const visible = tabs.includes(requested) ? requested : tabs[0];
   function navigate(next: MessageTab, eventId: string) {
     if (!tabs.includes(next)) return;
-    const kept = urlKey && next !== "Payload" ? "" : eventId;
+    const kept = urlKey && next !== "payload" ? "" : eventId;
     pick({
       tab: next,
       ids: selected === undefined ? [kept] : [selected, eventId],
@@ -330,11 +324,11 @@ function Delivery({
             <div className="nf-stack nf-flat">
               <div className="nf-row">
                 <CopyButton text={a.requestId} label={t("copyRequestId")} />
-                {tabs.includes("Payload") && (
+                {tabs.includes("payload") && (
                   <Button
                     onClick={() =>
                       act(
-                        () => navigate("Payload", "webhook:" + a.id),
+                        () => navigate("payload", "webhook:" + a.id),
                         () =>
                           root.current?.querySelector<HTMLElement>(
                             '[role="tab"][aria-selected="true"]',
@@ -355,7 +349,7 @@ function Delivery({
   );
   const content = () => {
     switch (visible) {
-      case "Overview":
+      case "overview":
         return (
           <>
             {m.reason && (
@@ -384,18 +378,18 @@ function Delivery({
               >
                 {t(m.suppressed ? "suppressed" : "active")}
               </StatusIndicator>
-              {onSuppression && (
-                <Button onClick={() => onSuppression(m.to)}>
+              {onManageSuppression && (
+                <Button onClick={() => onManageSuppression(m.to)}>
                   {t("manageSuppression")}
                 </Button>
               )}
             </div>
-            {tabs.includes("Webhooks") && webhook}
+            {tabs.includes("webhooks") && webhook}
           </>
         );
-      case "Webhooks":
+      case "webhooks":
         return webhook;
-      case "Headers":
+      case "headers":
         return (
           <>
             <div className="nf-row">
@@ -405,7 +399,7 @@ function Delivery({
             <pre>{m.headers}</pre>
           </>
         );
-      case "Payload":
+      case "payload":
         return active ? (
           <>
             <strong>{active.label}</strong>
@@ -438,7 +432,7 @@ function Delivery({
             events={combined}
             selected={active?.id}
             onSelect={(e) => {
-              if (tabs.includes("Payload")) navigate("Payload", e.id);
+              if (tabs.includes("payload")) navigate("payload", e.id);
               else choose(e.id);
             }}
             hidePayload
@@ -461,7 +455,7 @@ function Delivery({
               }
               items={[...new Set(tabs)].map((name) => ({
                 id: name,
-                label: t(tabNames[name]),
+                label: t(name),
                 content: name === visible && (
                   <div className="nf-stack nf-flat">
                     {content()}

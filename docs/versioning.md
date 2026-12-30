@@ -59,4 +59,6 @@ A deprecated part of the public API keeps working. Its type has a `@deprecated` 
 - **Before 1.0,** it stays for at least one more minor release. Something deprecated in 0.7.0 can be removed in 0.8.0 at the earliest. When keeping both forms is not possible, the change ships as a breaking change with upgrade steps.
 - **From 1.0,** it is removed only in a major release, after at least one minor release that marks it as deprecated.
 
+1.0.0 itself is the exception. It renames props, options and types without a deprecation first, and its changelog entry lists every old and new name.
+
 Security fixes can skip these steps. The changelog says so when that happens.

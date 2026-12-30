@@ -252,8 +252,8 @@ export function MailInbox({
         total={total}
         isLoading={loading}
         now={now}
-        openId={props.urlKey ? undefined : openId}
-        onOpenChange={(id) => {
+        selected={props.urlKey ? undefined : openId}
+        onSelect={(id) => {
           setOpenId(id);
           setDraft(null);
           void load(id);
@@ -261,7 +261,7 @@ export function MailInbox({
         thread={opened && toThread(opened)}
         isThreadLoading={!!openId && !opened && !threadFailed}
         threadError={threadFailed && "The message could not be loaded."}
-        onThreadRetry={() => load(openId)}
+        onRetryThread={() => load(openId)}
         onReadChange={async (ids, read) => {
           await answer();
           patch(ids, (item) => ({

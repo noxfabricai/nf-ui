@@ -97,7 +97,7 @@ test("form controls accept refs", () => {
 
 test("pagination renders links or buttons and marks the current page", () => {
   const links = render(
-    h(ui.Pagination, { page: 5, pageCount: 9, getHref: (n) => "?page=" + n }),
+    h(ui.Pagination, { page: 5, pageCount: 9, pageHref: (n) => "?page=" + n }),
   );
   assert.doesNotMatch(links, /<button/);
   assert.match(
@@ -114,11 +114,11 @@ test("pagination renders links or buttons and marks the current page", () => {
   assert.equal(links.match(/…/g).length, 2);
   // A gap of one page is filled in, because it is no wider than the ellipsis.
   const near = render(
-    h(ui.Pagination, { page: 4, pageCount: 5, getHref: (n) => "?" + n }),
+    h(ui.Pagination, { page: 4, pageCount: 5, pageHref: (n) => "?" + n }),
   );
   assert.doesNotMatch(near, /…/);
   const first = render(
-    h(ui.Pagination, { page: 1, hasNext: true, onPage() {} }),
+    h(ui.Pagination, { page: 1, hasNext: true, onPageChange() {} }),
   );
   assert.match(first, /<button[^>]*disabled=""[^>]*><span[^>]*>Previous page</);
   assert.doesNotMatch(
@@ -127,7 +127,7 @@ test("pagination renders links or buttons and marks the current page", () => {
   );
   assert.match(first, /aria-live="polite">Page 1</);
   const last = render(
-    h(ui.Pagination, { page: 2, pageCount: 2, getHref: (n) => "?" + n }),
+    h(ui.Pagination, { page: 2, pageCount: 2, pageHref: (n) => "?" + n }),
   );
   assert.match(last, /aria-disabled="true"[^>]*><span[^>]*>Next page</);
   assert.doesNotMatch(last, /href="\?3"/);

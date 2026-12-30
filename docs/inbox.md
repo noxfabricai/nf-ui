@@ -18,7 +18,7 @@ Try it in the [component reference](https://ui.noxfabric.com/reference.html#Inbo
 | `folders` | Folders and labels with unread counts. `role` picks the icon and the rules: deleting in `trash` is final, and `sent` and `drafts` show the recipients. `kind: "label"` puts an entry under Labels |
 | `mail` | One row per message or conversation, with a short `snippet`. Row IDs are what the callbacks receive |
 | `total` or `hasNext` | How far the pages go. Use `hasNext` when counting is expensive |
-| `thread` | The open conversation, oldest message first. Load it in `onOpenChange`. While it has another ID than the open message, it is not shown |
+| `thread` | The open conversation, oldest message first. Load it in `onSelect`. While it has another ID than the open message, it is not shown |
 
 Times are ISO text with a zone, or milliseconds. They follow [LocaleProvider](../packages/ui/README.md#localization), and UTC without one. Pass `now` from your server to show the time alone for messages of the same day.
 
@@ -106,8 +106,8 @@ export function Mail() {
       isLoading={state === "loading"}
       error={state === "failed" && "The mail could not be loaded."}
       onRetry={() => load()}
-      openId={openId}
-      onOpenChange={setOpenId}
+      selected={openId}
+      onSelect={setOpenId}
       thread={thread}
       isThreadLoading={thread?.id !== openId && !threadFailed}
       threadError={threadFailed && "The message could not be loaded."}
@@ -127,7 +127,7 @@ The three outcomes of an action are:
 
 Inbox shows no result before your backend confirms it. The affected rows are marked as busy until then.
 
-Opening a message does not mark it as read. Call your own function in `onOpenChange` if you want that.
+Opening a message does not mark it as read. Call your own function in `onSelect` if you want that.
 
 ## Write and reply
 

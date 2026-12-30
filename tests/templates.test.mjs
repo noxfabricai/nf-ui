@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as ui from "@noxfabric/ui";
 import catalog from "@noxfabric/ui/components.json" with { type: "json" };
+import { published } from "./nf-ui-paths.mjs";
 
 const root = (path) => fileURLToPath(new URL("../" + path, import.meta.url));
 const read = (path) => JSON.parse(readFileSync(root(path), "utf8"));
@@ -21,14 +22,18 @@ const options = {
   lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
 };
 /** Type-checks virtual sources plus any real files, and returns the errors. */
-function diagnostics(sources, roots = []) {
+function diagnostics(sources, roots = [], nfUi) {
   const host = ts.createCompilerHost(options);
   const files = new Map(Object.entries(sources));
   const read = host.readFile;
   const exists = host.fileExists;
   host.readFile = (file) => files.get(file) ?? read(file);
   host.fileExists = (file) => files.has(file) || exists(file);
-  const program = ts.createProgram([...files.keys(), ...roots], options, host);
+  const program = ts.createProgram(
+    [...files.keys(), ...roots],
+    { ...options, ...nfUi },
+    host,
+  );
   return { program, errors: ts.getPreEmitDiagnostics(program), host };
 }
 
@@ -87,6 +92,6 @@ test("the template source and typed adapter type-check", () => {
     "src/fixtures.ts",
     "src/types.ts",
   ].map((path) => root(template + "/" + path));
-  const { errors, host } = diagnostics({}, files);
+  const { errors, host } = diagnostics({}, files, published);
   assert.equal(errors.length, 0, ts.formatDiagnostics(errors, host));
 });

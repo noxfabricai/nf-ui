@@ -57,9 +57,9 @@ function Workspace({
         <ShortcutKeys
           shortcuts={shortcuts}
           scopes={scopes}
-          activeScope={page}
+          currentScope={page}
           preferences={preferences}
-          onShortcut={(id) => setRan((all) => [...all, id])}
+          onPress={(id) => setRan((all) => [...all, id])}
         />
       )}
       <Tabs

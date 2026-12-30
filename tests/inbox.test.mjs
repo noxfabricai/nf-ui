@@ -39,7 +39,7 @@ const message = (rest) => ({
 });
 const opened = (rest, props) =>
   html({
-    openId: "1",
+    selected: "1",
     thread: { id: "1", subject: "Hello", messages: [message(rest)] },
     ...props,
   });
@@ -147,7 +147,7 @@ test("names cannot reverse their text to hide a file type", () => {
 
 test("content of another message is not shown", () => {
   const output = html({
-    openId: "1",
+    selected: "1",
     thread: {
       id: "2",
       subject: "Other",

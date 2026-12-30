@@ -113,7 +113,7 @@ export function tableFor(
         {
           field: "time",
           label: "Time",
-          format: { type: "dateTime" },
+          format: { type: "date-time" },
           width: 210,
         },
         { field: "endpoint", label: "Endpoint", format: { type: "code" } },
@@ -146,7 +146,7 @@ export function tableFor(
       {
         field: "time",
         label: "Time",
-        format: { type: "dateTime" },
+        format: { type: "date-time" },
         width: 210,
       },
       { field: "actor", label: "Actor", width: 180 },

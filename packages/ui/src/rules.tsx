@@ -20,7 +20,7 @@ export type RulesEditorProps = RootProps & {
   actions: string[];
   value: RuleSet;
   onChange: (value: RuleSet) => void;
-  newRule: () => Rule;
+  createRule: () => Rule;
   evaluate: (
     sample: string,
     rules: RuleSet,
@@ -33,7 +33,7 @@ export function RulesEditor({
   actions,
   value,
   onChange,
-  newRule,
+  createRule,
   evaluate,
   messages,
   ...host
@@ -204,7 +204,7 @@ export function RulesEditor({
         <Button
           data-rule-focus=""
           onClick={() => {
-            const rule = newRule();
+            const rule = createRule();
             focus.current = rule.id;
             update([...value.rules, rule]);
           }}

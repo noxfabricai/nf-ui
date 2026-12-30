@@ -20,11 +20,12 @@ import { keepFocus } from "./focus.js";
 import { Notice } from "./layout.js";
 import { rootAttributes, type RootProps } from "./root.js";
 import { useRowWindow } from "./row-window.js";
-type Redactor = (value: unknown) => unknown;
+/** Returns a copy of a value without the parts to hide. */
+export type PayloadRedactor = (value: unknown) => unknown;
 export type JSONInspectorProps = RootProps & {
   value: unknown;
   parseText?: boolean;
-  redact?: Redactor;
+  redact?: PayloadRedactor;
   maxBytes?: number;
   messages?: MessageOverrides<"JSONInspector">;
 };
@@ -296,7 +297,7 @@ export type LogSink = {
 export type LiveLogViewerProps = RootProps & {
   subscribe: (sink: LogSink) => () => void;
   capacity?: number;
-  redact?: Redactor;
+  redact?: PayloadRedactor;
   messages?: MessageOverrides<"LiveLogViewer">;
 };
 function highlight(text: string, query: string) {
@@ -342,7 +343,7 @@ const LogRow = /* @__PURE__ */ memo(function LogRow({
   query: string;
   open: boolean;
   onToggle: (id: string) => void;
-  redact?: Redactor;
+  redact?: PayloadRedactor;
 }) {
   return (
     <>
@@ -388,7 +389,7 @@ function LogRows({
   query: string;
   expanded: string;
   onToggle: (id: string) => void;
-  redact?: Redactor;
+  redact?: PayloadRedactor;
   messages?: MessageOverrides<"LiveLogViewer">;
 }) {
   const { t } = useCopy("LiveLogViewer", english.LiveLogViewer, messages);
