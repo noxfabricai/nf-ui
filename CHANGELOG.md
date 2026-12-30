@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **DataTable** with an empty value no longer makes the page scroll sideways on narrow screens, or adds blank space below a long table. The other tables that scroll in their own area, the folder list of **Inbox** and the widgets of **DashboardBuilder** had the same problem. [#218](https://github.com/noxfabricai/nf-ui/issues/218)
+
 ## 1.0.0
 
 2026-12-30 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v1.0.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/10)
