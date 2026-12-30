@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## 0.10.0
+
+2026-12-30 · [Release](https://github.com/noxfabricai/nf-ui/releases/tag/v0.10.0) · [Milestone](https://github.com/noxfabricai/nf-ui/milestone/9)
+
 Props and callbacks from 0.9.0 keep working. Some English text and accessible names changed, see below.
 
 ### Added
