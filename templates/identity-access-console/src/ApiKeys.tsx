@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useRef } from "react";
-import { ApiKeyManager, EmptyState, Skeleton } from "@noxfabric/ui";
+import { ApiKeyManager, Skeleton } from "@noxfabric/ui";
 import type { IdentityAdapter } from "./adapter";
 import { LoadError, useLoad } from "./shell/load";
 import styles from "./Identity.module.css";
@@ -34,23 +34,15 @@ export function ApiKeysView({ adapter }: { adapter: IdentityAdapter }) {
       )}
       {/* It stays when a refresh fails, because it can show a value once. */}
       {data ? (
-        <>
-          {!data.keys.length && (
-            <EmptyState
-              title="No API keys yet"
-              description="Create the first one below. Its value is shown once."
-            />
-          )}
-          <ApiKeyManager
-            keys={data.keys}
-            scopes={data.options.scopes}
-            environments={data.options.environments}
-            creationPolicy={{ maximumExpiryDays: 365 }}
-            onCreate={(draft) => refresh(adapter.createApiKey(draft))}
-            onRotate={(id) => refresh(adapter.rotateApiKey(id))}
-            onRevoke={(id) => refresh(adapter.revokeApiKey(id))}
-          />
-        </>
+        <ApiKeyManager
+          keys={data.keys}
+          scopes={data.options.scopes}
+          environments={data.options.environments}
+          creationPolicy={{ maximumExpiryDays: 365 }}
+          onCreate={(draft) => refresh(adapter.createApiKey(draft))}
+          onRotate={(id) => refresh(adapter.rotateApiKey(id))}
+          onRevoke={(id) => refresh(adapter.revokeApiKey(id))}
+        />
       ) : (
         error === undefined && (
           <Skeleton label="Loading API keys" className={styles.block} />

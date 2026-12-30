@@ -2,7 +2,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   Breadcrumbs,
-  Notice,
   PageHeader,
   ResourceWizard,
   Skeleton,
@@ -52,7 +51,6 @@ export function CreatePage({
   const attempt = useRef({ key: "", requestId: "" });
 
   async function create(values: ResourceValues) {
-    setFailure("");
     const key = JSON.stringify(values);
     try {
       if (shown.current?.key !== key)
@@ -98,15 +96,6 @@ export function CreatePage({
         aria-label="New resource"
         className={styles.stack}
       >
-        {failure && (
-          <Notice
-            tone="danger"
-            role="alert"
-            title="The resource was not created"
-          >
-            {failure}
-          </Notice>
-        )}
         {error !== undefined ? (
           <LoadError
             title="Could not load the options"
@@ -133,6 +122,7 @@ export function CreatePage({
               );
             }}
             onCreate={create}
+            messages={{ failed: "The resource was not created. " + failure }}
           />
         )}
       </div>

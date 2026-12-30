@@ -1,7 +1,7 @@
 # Vite React starter
 
 A standalone Vite 8 and React 19 console built on the published
-[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.6.0`. It has
+[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.10.0`. It has
 theme and density controls and a server-paged resource list with synthetic,
 empty and error fixtures.
 
@@ -50,7 +50,7 @@ npm run typecheck
 
 | Package | Version | Why |
 | --- | --- | --- |
-| `@noxfabric/ui` | `0.6.0` | The components, styles and tokens |
+| `@noxfabric/ui` | `0.10.0` | The components, styles and tokens |
 | `react`, `react-dom` | `^19.2.0` | Peer of `@noxfabric/ui` |
 | `@fontsource-variable/instrument-sans` | `^6` | The UI typeface |
 | `@fontsource/commit-mono` | `^6` | The monospace typeface |

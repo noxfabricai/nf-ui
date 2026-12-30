@@ -65,7 +65,8 @@ test("every panel follows the time range in the URL", async ({ page }) => {
     .first()
     .getByRole("link")
     .textContent();
-  await page.getByLabel(/^Period/).selectOption({ label: "Last 15 minutes" });
+  await page.getByRole("button", { name: /^Time range/ }).press("Enter");
+  await page.getByLabel("Last 15 minutes").check();
   await page.getByLabel(/^Time zone/).selectOption("Asia/Tokyo");
   await page.getByLabel(/^Comparison/).selectOption("previous");
   await page.getByRole("button", { name: "Apply range" }).press("Enter");
@@ -134,8 +135,8 @@ test("a rollback is compared, reviewed and followed", async ({ page }) => {
   const rollback = panel(page, "Rollback");
   await expect(rollback).toBeFocused();
   await expect(
-    rollback.locator('tr[data-kind="remove"]').first(),
-  ).toContainText("checkout-api:2.14.0");
+    rollback.getByRole("row", { name: /checkout-api:2\.14\.0/ }),
+  ).toBeVisible();
   await rollback
     .getByRole("button", { name: "Preview changes" })
     .press("Enter");

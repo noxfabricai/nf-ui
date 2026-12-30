@@ -16,7 +16,7 @@ import type { Collection } from "./types";
 import { filterProblem } from "./view";
 import styles from "./CollectionExplorer.module.css";
 
-type Panel = "filter" | "views" | "columns";
+type Panel = "filter" | "columns";
 
 /** The filter, the saved views and the columns. */
 export function Toolbar<T>({
@@ -82,9 +82,13 @@ export function Toolbar<T>({
           <Button aria-haspopup="dialog" onClick={() => setOpen("filter")}>
             Build a filter
           </Button>
-          <Button aria-haspopup="dialog" onClick={() => setOpen("views")}>
-            Saved views
-          </Button>
+          <SavedViews
+            storage={storage}
+            storageKey={"views:" + collection.label}
+            current={{ ...view, page: 1 }}
+            available={names}
+            onApply={onChange}
+          />
           <Button aria-haspopup="dialog" onClick={() => setOpen("columns")}>
             Columns
           </Button>
@@ -107,25 +111,6 @@ export function Toolbar<T>({
             query={view.query}
             onApply={(query) => {
               onChange({ query, page: 1 });
-              close();
-            }}
-          />
-        </Dialog>
-      )}
-      {open === "views" && (
-        <Dialog
-          title="Saved views"
-          description="A view keeps the filter, the sort order and the columns."
-          onClose={close}
-          footer={<Button onClick={close}>Close</Button>}
-        >
-          <SavedViews
-            storage={storage}
-            storageKey={"views:" + collection.label}
-            current={{ ...view, page: 1 }}
-            available={names}
-            onApply={(next, name) => {
-              onChange(next, name);
               close();
             }}
           />

@@ -58,6 +58,9 @@ test("the Next.js template manifest matches the project", () => {
   assert.ok(manifest.customization.length >= 3);
   assert.ok(manifest.source.endsWith(template));
   assert.ok(manifest.preview.endsWith(template));
+  const ignored = readFileSync(root(".gitignore"), "utf8").split("\n");
+  for (const path of ["node_modules/", ".next/", "*.local"])
+    assert.ok(ignored.includes(path), path);
 });
 
 test("the catalog documents the Next.js template with a type-checked example", () => {

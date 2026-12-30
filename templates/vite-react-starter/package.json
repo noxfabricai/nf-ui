@@ -13,7 +13,7 @@
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6",
     "@fontsource/commit-mono": "^6",
-    "@noxfabric/ui": "0.6.0",
+    "@noxfabric/ui": "0.10.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

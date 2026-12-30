@@ -1,7 +1,7 @@
 # Billing and usage portal
 
 A standalone Vite 8 and React 19 template built on the published
-[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.7.0`.
+[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.10.0`.
 People choose a billing account and see its costs by service, region and
 project, its quotas and budgets, and its invoices. Every account has its own
 currency. The sample has accounts in US dollars, euros and Japanese yen, and an
@@ -37,7 +37,7 @@ The build uses `base: "./"`, so the same output also runs from a subfolder.
 
 | Package | Version | Why |
 | --- | --- | --- |
-| `@noxfabric/ui` | `0.7.0` | The components, styles and tokens |
+| `@noxfabric/ui` | `0.10.0` | The components, styles and tokens |
 | `react`, `react-dom` | `^19.2.0` | Peers of `@noxfabric/ui` |
 | `@fontsource-variable/instrument-sans` | `^6` | The UI typeface |
 | `@fontsource/commit-mono` | `^6` | The monospace typeface |

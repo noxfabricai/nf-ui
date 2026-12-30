@@ -1,7 +1,7 @@
 # Next.js App Router starter
 
 A standalone Next.js 16 and React 19 console built on the published
-[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.7.0`. The
+[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.10.0`. The
 server renders a resource list and a detail page. Small client islands handle
 the theme, the filters and a create dialog. Synthetic, empty and error fixtures
 show every state.
@@ -49,7 +49,7 @@ npm run typecheck
 
 | Package | Version | Why |
 | --- | --- | --- |
-| `@noxfabric/ui` | `0.7.0` | The components, styles and tokens |
+| `@noxfabric/ui` | `0.10.0` | The components, styles and tokens |
 | `next` | `16.5.3` | The framework |
 | `react`, `react-dom` | `19.3.1` | Peers of `next` and `@noxfabric/ui` |
 | `@fontsource-variable/instrument-sans` | `^6` | The UI typeface |

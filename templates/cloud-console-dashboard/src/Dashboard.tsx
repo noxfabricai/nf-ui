@@ -98,12 +98,6 @@ export function Dashboard({ adapter, scopes }: DashboardProps) {
         <ScopeSwitcher
           options={scopes}
           value={scope}
-          messages={{
-            organization: "Organization",
-            project: "Project",
-            environment: "Environment",
-            region: "Region",
-          }}
           onChange={(next) =>
             navigate(
               hrefWith(search, {

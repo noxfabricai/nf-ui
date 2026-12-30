@@ -1,7 +1,7 @@
 # Identity and access console
 
 A standalone Vite 8 and React 19 template built on the published
-[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.7.0`.
+[`@noxfabric/ui`](https://www.npmjs.com/package/@noxfabric/ui) `0.10.0`.
 People change the permissions of a role after a review, ask why somebody can or
 cannot do something, manage API keys with scopes, and search the audit history
 of all of it. A saved role changes the next answer, and every change is in the
@@ -37,7 +37,7 @@ The build uses `base: "./"`, so the same output also runs from a subfolder.
 
 | Package | Version | Why |
 | --- | --- | --- |
-| `@noxfabric/ui` | `0.7.0` | The components, styles and tokens |
+| `@noxfabric/ui` | `0.10.0` | The components, styles and tokens |
 | `react`, `react-dom` | `^19.2.0` | Peers of `@noxfabric/ui` |
 | `@fontsource-variable/instrument-sans` | `^6` | The UI typeface |
 | `@fontsource/commit-mono` | `^6` | The monospace typeface |

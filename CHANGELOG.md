@@ -23,12 +23,14 @@
 - **Registry items** link their component in `meta.reference` at `https://ui.noxfabric.com/reference.html`. The README files, the CLI, the catalog and the templates use the new address of the site too. The old address redirects. [#180](https://github.com/noxfabricai/nf-ui/issues/180)
 - **npm packages** have the site as their homepage, and keywords. [#180](https://github.com/noxfabricai/nf-ui/issues/180)
 - **Website.** The theme you choose stays after a reload and applies to the home page and the reference. The pages have icons, a preview image for shared links and a sitemap. The home page shows the newest components. [#179](https://github.com/noxfabricai/nf-ui/issues/179) [#181](https://github.com/noxfabricai/nf-ui/issues/181)
+- **Starters and templates.** All eleven install `@noxfabric/ui@0.10.0`. The Vite starter was on 0.6.0 and the others on 0.7.0. The Collection Explorer has its saved views in a menu beside the filter, and the provisioning wizard gives the reason for a failed creation in one message. A project that you copied earlier does not change. [#182](https://github.com/noxfabricai/nf-ui/issues/182)
 
 ### Fixed
 
 - **LiveLogViewer, ResourceWizard, BudgetManager, QuotaManager, InvoiceExplorer** and the other components that disable or remove the button in use keep the keyboard focus on slow computers too. After Reconnect in LiveLogViewer, for example, the focus could be lost instead of moving to Pause. [#169](https://github.com/noxfabricai/nf-ui/issues/169)
 - **LinkButton** has the same height as Button in an app without a CSS reset. It was 2px taller. The page links of Pagination had the same problem. [#170](https://github.com/noxfabricai/nf-ui/issues/170)
 - **LiveLogViewer** records can be selected and copied in Firefox 121. [#178](https://github.com/noxfabricai/nf-ui/issues/178)
+- **Starters.** The Next.js and Vite starters have a `.gitignore`, so a copy does not commit `node_modules`, build output or `*.local` files. [#182](https://github.com/noxfabricai/nf-ui/issues/182)
 
 ### Accessibility corrections
 

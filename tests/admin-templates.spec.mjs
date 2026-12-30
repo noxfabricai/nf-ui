@@ -44,7 +44,10 @@ test("the steps of the wizard follow the answers", async ({ page }) => {
   await page.getByRole("link", { name: "Create resource" }).press("Enter");
   await expect(page).toHaveURL(/view=new/);
   await expect(page.getByRole("main")).toBeFocused();
-  const steps = page.getByRole("list").filter({ hasText: "Review" });
+  const steps = page
+    .getByRole("list")
+    .filter({ hasText: "Review" })
+    .getByRole("listitem");
   await button(page, "Continue").press("Enter");
   await expect(field(page, "Name")).toHaveAttribute(
     "aria-invalid",
@@ -57,7 +60,7 @@ test("the steps of the wizard follow the answers", async ({ page }) => {
   await fill(page, "Name", "reports");
   await choose(page, "Region", "us-east-1");
   await choose(page, "Type", "Web service");
-  await expect(steps).toHaveText("1. Basics2. Compute3. Network4. Review");
+  await expect(steps).toContainText(["Basics", "Compute", "Network", "Review"]);
   await button(page, "Continue").click();
   await choose(page, "Size", "Large · 4 vCPU, 8 GB");
   await fill(page, "Instances", "21");
@@ -68,15 +71,24 @@ test("the steps of the wizard follow the answers", async ({ page }) => {
   await fill(page, "Instances", "2");
   await button(page, "Continue").click();
   await choose(page, "Access", "Public");
-  await expect(steps).toContainText("4. Domain5. Review");
+  await expect(steps).toContainText([
+    "Basics",
+    "Compute",
+    "Network",
+    "Domain",
+    "Review",
+  ]);
 
   // Another type has other steps, and the review leaves out the old answers.
   await button(page, "Back").click();
   await button(page, "Back").click();
   await choose(page, "Type", "PostgreSQL database");
-  await expect(steps).toHaveText(
-    "1. Basics2. Database3. Storage and backups4. Review",
-  );
+  await expect(steps).toContainText([
+    "Basics",
+    "Database",
+    "Storage and backups",
+    "Review",
+  ]);
   await button(page, "Continue").click();
   await choose(page, "Version", "PostgreSQL 18");
   await choose(page, "Size", "Small · 2 vCPU, 4 GB");
@@ -184,7 +196,7 @@ test("a role change is reviewed, and changes access and the history", async ({
   await button(page, "Review changes (1)").press("Enter");
   await expect(
     page.getByRole("region", { name: "Privilege changes" }),
-  ).toContainText("Secrets · Write · No explicit permission → Explicit grant");
+  ).toContainText("Secrets · WriteNo explicit permission → Explicit grant");
   await button(page, "Save changes").press("Enter");
   await expect(
     page.getByText("The permissions of Operator are saved."),
@@ -249,6 +261,7 @@ test("a link explains one access decision", async ({ page }) => {
 test("an API key shows its value once", async ({ page }) => {
   await page.goto(identity + "?view=keys");
   await expect(rows(page, "API keys")).toHaveCount(3);
+  await button(page, "Create an API key").press("Enter");
   await fill(page, "Key name", "Backup job");
   await choose(page, "Environment", "Staging");
   const expiry = new Date(Date.now() + 30 * 86_400_000);
@@ -258,7 +271,9 @@ test("an API key shows its value once", async ({ page }) => {
   const value = page.getByRole("dialog");
   await expect(value.getByText(/^sample_[0-9a-f]{32}$/)).toBeVisible();
   // The list has the new key behind the dialog, which stays open.
-  await expect(page.getByText("Backup job ·")).toBeVisible();
+  await expect(
+    rows(page, "API keys").filter({ hasText: "Backup job" }),
+  ).toBeVisible();
   await expect(value).toBeVisible();
   await value.getByRole("button").last().click();
   await expect(page.getByText(/^sample_[0-9a-f]{32}$/)).toHaveCount(0);
@@ -280,7 +295,7 @@ test("the audit history is filtered, paged and exported", async ({ page }) => {
   await expect(page.getByText("Matching events: 34")).toBeVisible();
   await button(page, "Next page").click();
   await expect(page.getByText("Page 2 of 4")).toBeVisible();
-  await expect(rows(page, "Audit events").first()).toContainText("req_5023");
+  await expect(button(page, "Inspect req_5023")).toBeVisible();
   await fill(page, "Operation", "api_key");
   await page.getByLabel("Operation").press("Enter");
   await expect(page).toHaveURL(/audit\.operation=api_key/);
@@ -411,7 +426,7 @@ test("every page of the consoles is empty and fails on its own", async ({
 }) => {
   for (const [url, empty, service] of [
     [identity + "?view=access", "No people or accounts yet", "directory"],
-    [identity + "?view=keys", "No API keys yet", "credential"],
+    [identity + "?view=keys", "No API keys", "credential"],
     [identity + "?view=audit", "No audit events yet", "audit"],
     [billing + "?view=usage", "No usage yet", "usage"],
     [billing + "?view=budgets", "No budgets yet", "budget"],
