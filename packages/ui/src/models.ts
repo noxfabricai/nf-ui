@@ -46,3 +46,15 @@ export {
   type ShortcutPreferences,
   type ShortcutScope,
 } from "./shortcut-models.js";
+export type {
+  InboxAddress,
+  InboxAttachment,
+  InboxFilter,
+  InboxFolder,
+  InboxFolderRole,
+  InboxMessage,
+  InboxOutcome,
+  InboxQuery,
+  InboxThread,
+  InboxThreadMessage,
+} from "./inbox-models.js";

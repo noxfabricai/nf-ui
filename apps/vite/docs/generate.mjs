@@ -89,6 +89,8 @@ const types = [
   "announcements",
   "notification-models",
   "notifications",
+  "inbox-models",
+  "inbox",
   "help-models",
   "help",
   "shortcut-models",

@@ -464,6 +464,39 @@ NotificationCenter lists important updates from your services. Your app loads th
 
 For a badge in your navigation, count with the same rules: `mergeNotifications(notifications).filter((item) => !item.read).length` from `@noxfabric/ui/models`. The Next.js examples are at `/notifications` and `/notifications-classic`.
 
+## A mailbox
+
+Inbox shows mail or support messages with folders, a list and a reading panel. Your app loads one page of mail for `query`, and runs every action:
+
+```tsx
+<Inbox
+  folders={folders}
+  mail={page.messages}
+  total={page.total}
+  query={query}
+  onQueryChange={setQuery}
+  isLoading={isLoading}
+  openId={openId}
+  onOpenChange={setOpenId}
+  thread={thread}
+  isThreadLoading={isThreadLoading}
+  onReadChange={async (ids, read) => {
+    await saveReadState(ids, read)
+    await reload()
+  }}
+  onArchive={archive}
+  onReply={(message) => setReply(message)}
+  replyEditor={reply && <ReplyForm message={reply} onSent={() => setReply(null)} />}
+/>
+```
+
+- **Actions.** Each callback adds its controls, so leave out what your backend does not support. Pass the new data back before the promise resolves. Reject when nothing changed, or resolve with `{ failed: ids }` when some messages did not. Those stay selected, and people can retry.
+- **Space.** The folder column shows from 960px of width. Below 640px, the list and the message take turns. `layout="compact"` never shows the folder column.
+- **Safety.** Plain text is shown as text. Sanitize HTML on your server and pass it as `sanitizedHtml`. It is shown in a frame without scripts, forms or access to your page, and images from other servers stay blocked. `remoteImages="ask"` lets people load them.
+- **Nothing leaves the browser on its own.** The component sends, stores and downloads nothing. Marking a message as read when it opens is also up to you.
+
+The [mailbox guide](https://github.com/noxfabricai/nf-ui/blob/main/docs/inbox.md) covers the data, a backend connection and security. The Next.js examples are at `/tables/mail` and `/tables-classic/mail`.
+
 ## Help beside the page
 
 HelpPanel shows documentation for the current page without leaving it. Wrap the page in it, and keep it mounted while the help is closed:

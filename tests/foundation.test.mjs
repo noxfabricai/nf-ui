@@ -142,6 +142,9 @@ test("interactive modules retain client boundaries", () => {
     "dashboard",
     "notifications",
     "help",
+    "inbox",
+    "inbox-parts",
+    "inbox-reader",
     "shortcuts",
     "locale",
   ])

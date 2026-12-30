@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import * as english from "./catalog.js";
 import { keepFocus } from "./focus.js";
 import { Notice } from "./layout.js";
@@ -14,6 +14,7 @@ import { CopyButton } from "./copy-button.js";
 import { JSONInspector, type JSONInspectorProps } from "./payload.js";
 import { Tabs } from "./tabs.js";
 import { rootAttributes, type RootProps } from "./root.js";
+import { useUrlSelection } from "./url-selection.js";
 
 export type TimelineEvent = {
   id: string;
@@ -35,27 +36,6 @@ export type EventTimelineProps = RootProps & {
   eventDetail?: (eventId: string) => ReactNode;
   messages?: MessageOverrides<"EventTimeline">;
 };
-function useEventSelection(key: string | undefined, selected?: string) {
-  const [id, setId] = useState("");
-  useEffect(() => {
-    if (!key) return;
-    const restore = () =>
-      setId(new URLSearchParams(location.search).get(key) || "");
-    restore();
-    window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
-  }, [key]);
-  function choose(id: string) {
-    if (key) {
-      const url = new URL(location.href);
-      if (id) url.searchParams.set(key, id);
-      else url.searchParams.delete(key);
-      history.pushState(history.state, "", url);
-    }
-    setId(id);
-  }
-  return [selected ?? id, choose] as const;
-}
 export function EventTimeline({
   events,
   selected,
@@ -70,7 +50,7 @@ export function EventTimeline({
 }: EventTimelineProps) {
   const { t } = useCopy("EventTimeline", english.EventTimeline, messages);
   const { timeZone = "UTC" } = useLocale();
-  const [id, choose] = useEventSelection(urlKey, selected);
+  const [id, choose] = useUrlSelection(urlKey, selected);
   const ordered = [...events].sort(
     (a, b) => a.time - b.time || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
   );
@@ -190,7 +170,7 @@ function Delivery({
   ...host
 }: MessageInspectorProps) {
   const { t } = useCopy("MessageInspector", english.MessageInspector, messages);
-  const [id, choose] = useEventSelection(urlKey, selected);
+  const [id, choose] = useUrlSelection(urlKey, selected);
   const root = useRef<HTMLDivElement>(null),
     replayButton = useRef<HTMLButtonElement>(null),
     confirmButton = useRef<HTMLButtonElement>(null);

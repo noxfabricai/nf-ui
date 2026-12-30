@@ -147,13 +147,14 @@ Use stable IDs for events, spans and log entries. Keep authorization and sensiti
 
 ## Collections and workspaces
 
-The [interactive reference](https://noxfabricai.github.io/nf-ui/reference.html#DataTable) includes prop contracts, working controls and typed examples for all 73 components.
+The [interactive reference](https://noxfabricai.github.io/nf-ui/reference.html#DataTable) includes prop contracts, working controls and typed examples for all 85 components.
 
 | Workflow | Components |
 | --- | --- |
 | Explore and compare | DataTable, FilterBuilder, SavedViews, ComparisonTable |
 | Navigate resources | ResourceTree, ResourcePicker, SplitPanel, Navigation |
 | Operate a workspace | CommandPalette, ScopeSwitcher, BulkActionBar, OperationsCenter |
+| Read and answer mail | Inbox. See the [mailbox guide](docs/inbox.md) |
 
 The application owns data, permissions, routing and side effects. Use a client module for interactive controls in Next.js. For filtering and shareable view state, import the browser-independent helpers from `@noxfabric/ui/models`.
 

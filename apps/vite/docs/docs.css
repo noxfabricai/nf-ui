@@ -258,6 +258,10 @@ p a {
 .sample,
 .preview {
   margin-top: 18px;
+}
+.sample,
+.preview,
+.demo-frame {
   background:
     radial-gradient(var(--nf-edge) 0.75px, transparent 0.85px) 0 0/14px 14px,
     var(--nf-paper);
@@ -291,6 +295,19 @@ p a {
 .preview {
   justify-content: center;
   flex-wrap: wrap;
+}
+/* Demo controls stay above the frame, which then only holds the component. */
+.preview:has(.demo) {
+  display: block;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.demo > [role="group"] [aria-pressed="true"] {
+  background: var(--nf-tint);
+}
+.demo-center {
+  justify-content: center;
 }
 .code {
   position: relative;
@@ -501,7 +518,8 @@ pre {
   overflow-wrap: anywhere;
 }
 @media (max-width: 560px) {
-  .preview {
+  .preview:not(:has(.demo)),
+  .demo-frame {
     padding: 18px 8px;
   }
 }

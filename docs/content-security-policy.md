@@ -37,6 +37,12 @@ HelpPanel uses the stylesheet too, except for `headerOffset`. A strict policy
 blocks that value in server-rendered markup, so help that is already open in the
 first response can sit under a sticky header until it is closed and opened again.
 
+Inbox shows formatted mail in a `srcdoc` frame, which inherits the policy of
+your page and adds its own. A page policy without `style-src 'unsafe-inline'`
+also removes the inline styles of the mail, and its images need `https:` in
+`img-src` after people choose to load them. The plain text is not affected.
+Never loosen `script-src` for mail: the frame runs no scripts.
+
 The production docs include inline preview swatches and brand examples.
 Those decorations may differ under a strict attribute policy.
 

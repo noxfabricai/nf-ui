@@ -9,6 +9,8 @@ export const titles: Record<View, string> = {
   logs: "Delivery logs",
   audit: "Audit records",
 };
+/** Pages of the console without a table. */
+export const pageTitles = { ...titles, mail: "Mail Inbox" };
 
 const day = 86_400_000;
 const start = Date.UTC(2026, 11, 1, 9, 30);

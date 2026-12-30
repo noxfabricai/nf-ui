@@ -22,6 +22,7 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/instrument-sans/index.css";
 import "@fontsource/commit-mono/400.css";
 import {
+  Inbox,
   Mail,
   ScanLine,
   Bookmark,
@@ -46,6 +47,7 @@ import {
   Activity,
   Menu,
 } from "lucide-react";
+import { MailInbox } from "../next/MailInbox.tsx";
 import "./style.css";
 const brand = "nf-ui",
   states = ["Delivered", "Bounced", "Deferred", "Failed"];
@@ -242,6 +244,8 @@ function App() {
   function urlFor(obj) {
     const params = new URLSearchParams({
       ...p,
+      section: "",
+      mail: "",
       v: "1",
       columns: JSON.stringify(cols),
       ...obj,
@@ -281,7 +285,11 @@ function App() {
         setMobile(false);
         if (!modal && p.peek) go({ peek: "" });
       }
-      if (e.key === "/" && !modal && !/INPUT|SELECT/.test(e.target.tagName)) {
+      if (
+        e.key === "/" &&
+        !modal &&
+        !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
+      ) {
         e.preventDefault();
         document.querySelector("input[type=search]")?.focus();
       }
@@ -346,7 +354,9 @@ function App() {
   }
   const m = data.find((x) => x.id === (p.message || p.peek)) || data[2],
     full = !!p.message,
-    detail = full || p.peek;
+    detail = full || p.peek,
+    inMail = p.section === "mail",
+    mailUrl = location.pathname + "?section=mail";
   const messageUrl = (id) =>
     urlFor({ message: id, peek: "", tab: "", event: "" });
   const inspect = (id) => go({ message: id, peek: "", tab: "", event: "" });
@@ -562,6 +572,12 @@ function App() {
                 href: logsUrl,
               },
               {
+                id: "mail",
+                group: "Workspace",
+                label: "Mail Inbox",
+                href: mailUrl,
+              },
+              {
                 id: "settings",
                 group: "Workspace",
                 label: "Preferences",
@@ -608,11 +624,17 @@ function App() {
               href: messageUrl(m.id),
               icon: <ScanLine />,
             },
+            {
+              id: "mail",
+              label: "Mail Inbox",
+              href: mailUrl,
+              icon: <Inbox />,
+            },
           ]}
           workspace="acme"
           storage={localStorage}
           breadcrumbs={false}
-          active={full ? "inspect" : p.view ? "" : "logs"}
+          active={inMail ? "mail" : full ? "inspect" : p.view ? "" : "logs"}
           linkComponent={AppLink}
           collapsed={collapsed && !mobile}
           mobile={mobile}
@@ -649,7 +671,17 @@ function App() {
       </aside>
       <main>
         <div className="inner">
-          {full ? (
+          {inMail ? (
+            <>
+              <div className="line title">
+                <h1>Mail Inbox</h1>
+              </div>
+              <p>
+                Sample mail that stays in this browser tab. Nothing is sent.
+              </p>
+              <MailInbox urlKey="mail" />
+            </>
+          ) : full ? (
             <>
               <button
                 className="plain"

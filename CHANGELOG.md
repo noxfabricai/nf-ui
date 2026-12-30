@@ -15,6 +15,7 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **ScopePicker** shows a `description` for each scope and lists scopes with the same `group` together. It also shows how many are selected, and selects all of them at once. ApiKeyManager accepts the same scopes. `ScopeChoice` is a new type. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **SplitPanel** accepts `title`, which names the detail pane in its header. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
 - **BulkActionBar** actions accept `destructive`, for actions that delete or stop something. [#74](https://github.com/noxfabricai/nf-ui/issues/74)
+- **Inbox** is a new component: a mailbox with folders, labels, search, filters, bulk actions and a reading panel for conversations. Your app loads the mail and runs every action. Formatted mail opens in a sandboxed frame without scripts, and images from other servers are blocked. See the [mailbox guide](docs/inbox.md). [#164](https://github.com/noxfabricai/nf-ui/issues/164)
 
 ### Changed
 

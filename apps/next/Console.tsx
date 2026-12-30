@@ -9,13 +9,15 @@ import {
 import type { ThemeProps } from "@noxfabric/ui";
 import { AppLink } from "./AppLink";
 import { ConsoleNav } from "./ConsoleNav";
-import { titles, type TableConfig, type View } from "./console-data";
+import { MailInbox } from "./MailInbox";
+import { pageTitles, type TableConfig, type View } from "./console-data";
 import styles from "./console.module.css";
 
 export type ConsoleProps = {
   base: string;
-  view: View;
-  table: TableConfig;
+  view: View | "mail";
+  /** Left out on the mail page. */
+  table?: TableConfig;
   record?: string | null;
   canExport: boolean;
 };
@@ -34,7 +36,7 @@ export function Console({
         <ConsoleNav base={base} active={view} />
         <main className="nf-stack">
           <PageHeader
-            title={titles[view]}
+            title={pageTitles[view]}
             breadcrumbs={
               <Breadcrumbs
                 linkComponent={AppLink}
@@ -44,26 +46,34 @@ export function Console({
                     label: "Acme console",
                     href: base + "/invoices",
                   },
-                  ...(view === "invoices"
+                  ...(view === "invoices" || view === "mail"
                     ? []
                     : [{ id: "delivery", label: "Delivery" }]),
-                  { id: view, label: titles[view], href: base + "/" + view },
+                  {
+                    id: view,
+                    label: pageTitles[view],
+                    href: base + "/" + view,
+                  },
                 ]}
               />
             }
           />
           {record && <Notice title={record}>Record details</Notice>}
-          <DataTable
-            {...table}
-            linkComponent={AppLink}
-            toolbar={
-              view === "audit" && canExport ? (
-                <LinkButton size="small" href="/audit-export" download>
-                  Export audit records
-                </LinkButton>
-              ) : undefined
-            }
-          />
+          {table ? (
+            <DataTable
+              {...table}
+              linkComponent={AppLink}
+              toolbar={
+                view === "audit" && canExport ? (
+                  <LinkButton size="small" href="/audit-export" download>
+                    Export audit records
+                  </LinkButton>
+                ) : undefined
+              }
+            />
+          ) : (
+            <MailInbox urlKey="mail" />
+          )}
         </main>
       </div>
     </Theme>
