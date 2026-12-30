@@ -10,7 +10,8 @@ public API.
 
 Use [GitHub Issues](https://github.com/noxfabricai/nf-ui/issues/new/choose) for
 questions, reproducible bugs and feature proposals. Choose the matching issue
-template. Search existing issues first, include the package version and
+template. Report a security problem privately, as described in
+[SECURITY.md](SECURITY.md). Search existing issues first, include the package version and
 framework, and remove credentials and customer data from reproductions.
 
 Maintainers review issues as time permits; there is no guaranteed response
@@ -22,7 +23,17 @@ and its issue order are recorded in [release-plan.json](release-plan.json) and
 
 ## Set up
 
-Use Node.js 24 and npm 11. From the repository root:
+Use Node.js 24 and npm 11. Fork the repository on GitHub, then clone your fork
+and add the original as `upstream`. Maintainers with write access can clone the
+repository directly.
+
+```sh
+git clone https://github.com/<your-login>/nf-ui.git
+cd nf-ui
+git remote add upstream https://github.com/noxfabricai/nf-ui.git
+```
+
+From the repository root:
 
 ```sh
 npm ci
@@ -71,13 +82,29 @@ commit generated build output, package tarballs or credentials.
 
 ## Pull requests
 
-Create a branch from current `main` and keep it current before review. Link
+Comment on the issue before you start, so that two people do not work on the
+same change. Discuss a new component or a public API change in an issue first.
+
+Create a branch in your fork from current `main`, named after the change:
+
+```sh
+git fetch upstream
+git switch -c fix-dialog-focus upstream/main
+git push -u origin fix-dialog-focus
+```
+
+Then open a PR against `main` of `noxfabricai/nf-ui`. Leave "Allow edits by
+maintainers" on, and keep the branch current before review. Link
 the issue the PR fully implements with a closing keyword such as `Closes #123`.
 If the PR covers only part of an issue, link it without a closing keyword and
 say what remains. Describe the visible change, public API effect, checks run
 and any known limitations. Keep unrelated changes out of the PR.
 
-CI and review must pass before merge. A merged PR does not itself publish a
-package: [the release gate](docs/releasing.md) checks the active milestone,
-main CI and package versions. Do not bump package versions or publish a release
-in a component PR.
+The checks run on GitHub's own runners. For a PR from a fork, a maintainer
+approves each run after reading the change, so checks can wait for a while.
+You can also enable Actions in your fork and see the results there first.
+
+The checks and a maintainer's review must pass before merge. A merged PR does
+not itself publish a package: [the release gate](docs/releasing.md) checks the
+active milestone, main CI and package versions. Do not bump package versions or
+publish a release in a component PR.
