@@ -269,7 +269,7 @@ Version 0.2 adds DataTable, FilterBuilder, SavedViews, ResourceTree, SplitPanel,
 
 Import query and URL helpers from `@noxfabric/ui/models`. Pass stable resource IDs, scope cache keys by workspace and abort obsolete searches using the supplied signal. Use the paged table for variable-height content.
 
-[Explore live examples and prop contracts](https://noxfabricai.github.io/nf-ui/#DataTable)
+[Explore live examples and prop contracts](https://ui.noxfabric.com/#DataTable)
 
 ## Observability and debugging
 
@@ -281,7 +281,7 @@ Version 0.3 includes TimeRangePicker, ChartPanel, MetricsExplorer, LiveLogViewer
 - Keep log subscriptions stable and return cleanup. Supply unique IDs, sanitized log messages and safe headers. Use a synchronous JSON redactor for payloads, responses and span metadata. Never deliver secrets to browser clients.
 - For replay, return a confirmed attempt with a unique ID, request ID, response, payload, HTTP code, timestamp and duration. Reject failures and persist confirmed results in your host.
 
-[Observability examples](https://noxfabricai.github.io/nf-ui/#TimeRangePicker) · [Trace investigation](https://noxfabricai.github.io/nf-ui/#ServiceTopology)
+[Observability examples](https://ui.noxfabric.com/#TimeRangePicker) · [Trace investigation](https://ui.noxfabric.com/#ServiceTopology)
 
 ## Charts
 
@@ -599,7 +599,7 @@ import { yamlCodec } from '@noxfabric/ui/yaml'
 
 Masking hides values from the screen and copied diffs. Never send secrets to browser clients, and validate and authorize every change on the server.
 
-[Lifecycle examples](https://noxfabricai.github.io/nf-ui/#ResourceWizard)
+[Lifecycle examples](https://ui.noxfabric.com/#ResourceWizard)
 
 ## Identity and governance
 

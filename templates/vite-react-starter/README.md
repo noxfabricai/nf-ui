@@ -5,7 +5,7 @@ A standalone Vite 8 and React 19 console built on the published
 theme and density controls and a server-paged resource list with synthetic,
 empty and error fixtures.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/starter/>
+- Preview: <https://ui.noxfabric.com/starter/>
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/vite-react-starter>
 - Manifest: [template.json](template.json)
 

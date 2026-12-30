@@ -5,13 +5,27 @@ import {
   DiffViewer,
   LiveLogViewer,
   MessageInspector,
-  PageHeader,
   StatusIndicator,
   Tabs,
   TraceWaterfall,
 } from "@noxfabric/ui";
 
 /* Everything here is sample data. No scene sends a request. */
+
+/** Looks like PageHeader. That one is an h1, and this page has its own. */
+function SceneHeader({ title, description, meta }) {
+  return (
+    <div className="nf-page-header">
+      <div>
+        <div className="nf-row">
+          <div className="nf-page-title">{title}</div>
+          {meta}
+        </div>
+        <div className="nf-supporting">{description}</div>
+      </div>
+    </div>
+  );
+}
 const start = Date.UTC(2026, 2, 8, 6);
 
 const deliveries = [
@@ -78,7 +92,7 @@ export function Inspect() {
   if (!open)
     return (
       <>
-        <PageHeader title="Messages" description="Last hour, production" />
+        <SceneHeader title="Messages" description="Last hour, production" />
         <DataTable
           label="Messages"
           mode="unpaged"
@@ -91,7 +105,7 @@ export function Inspect() {
     );
   return (
     <>
-      <PageHeader title="msg_481" description="Delivered, but the webhook did not answer" />
+      <SceneHeader title="msg_481" description="Delivered, but the webhook did not answer" />
       <MessageInspector
         message={message}
         events={events}
@@ -147,7 +161,7 @@ function subscribe(sink) {
 export function Trace() {
   return (
     <>
-      <PageHeader title="trace_7C2" description="Webhook for msg_481, second attempt" />
+      <SceneHeader title="trace_7C2" description="Webhook for msg_481, second attempt" />
       <Tabs
         label="Trace details"
         items={[
@@ -182,7 +196,7 @@ const plan = async () => {
 export function Review() {
   return (
     <>
-      <PageHeader
+      <SceneHeader
         title="Change r18"
         description="Give slow endpoints more time"
         meta={<StatusIndicator status="info">Waiting for review</StatusIndicator>}

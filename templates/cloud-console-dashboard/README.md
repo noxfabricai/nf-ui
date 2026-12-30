@@ -6,9 +6,9 @@ It shows one scope at a time: an organization, project, environment and
 region. Usage metrics, quotas, recent activity and incident banners follow the
 scope, and each panel loads and fails on its own.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/cloud-console-dashboard/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/cloud-console-dashboard/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/cloud-console-dashboard/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/cloud-console-dashboard/>, with its
+  [empty](https://ui.noxfabric.com/templates/cloud-console-dashboard/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/cloud-console-dashboard/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/cloud-console-dashboard>
 - Manifest: [template.json](template.json)

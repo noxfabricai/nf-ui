@@ -16,6 +16,17 @@
     "node": ">=22"
   },
   "description": "Offline component catalog SDK for NoxFabric UI",
+  "keywords": [
+    "noxfabric",
+    "nf-ui",
+    "react",
+    "design-system",
+    "component-catalog",
+    "documentation",
+    "sdk"
+  ],
+  "homepage": "https://ui.noxfabric.com/",
+  "bugs": "https://github.com/noxfabricai/nf-ui/issues",
   "exports": {
     ".": {
       "types": "./index.d.ts",

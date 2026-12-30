@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="system">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -28,15 +28,57 @@
       name="description"
       content="React components for cloud consoles, developer tools and operational dashboards. Logs, traces, deployments, access and billing, for Vite and Next.js."
     />
-    <link rel="canonical" href="https://noxfabricai.github.io/nf-ui/" />
+    <link rel="canonical" href="https://ui.noxfabric.com/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NF-UI" />
     <meta property="og:title" content="NF-UI · Build the control plane" />
     <meta
       property="og:description"
       content="React components for cloud consoles, developer tools and operational dashboards."
     />
-    <meta property="og:url" content="https://noxfabricai.github.io/nf-ui/" />
+    <meta property="og:url" content="https://ui.noxfabric.com/" />
+    <meta property="og:image" content="https://ui.noxfabric.com/social.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Build the control plane. NF-UI, React components for cloud consoles."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="alternate" type="text/plain" href="./llms.txt" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "NF-UI",
+            "alternateName": "nf-ui",
+            "url": "https://ui.noxfabric.com/",
+            "publisher": { "@id": "https://noxfabric.com/#organization" }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "NF-UI",
+            "description": "React components for cloud consoles, developer tools and operational dashboards.",
+            "url": "https://ui.noxfabric.com/",
+            "image": "https://ui.noxfabric.com/social.png",
+            "codeRepository": "https://github.com/noxfabricai/nf-ui",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "React",
+            "license": "https://opensource.org/license/mit",
+            "author": { "@id": "https://noxfabric.com/#organization" }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://noxfabric.com/#organization",
+            "name": "NoxFabric",
+            "url": "https://noxfabric.com/",
+            "sameAs": ["https://github.com/noxfabricai"]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

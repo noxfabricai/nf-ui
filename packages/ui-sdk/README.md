@@ -29,4 +29,4 @@ components without a root.
 getComponent("CostExplorer")?.styling?.parts; // ["cost-explorer"]
 ```
 
-[Component reference](https://noxfabricai.github.io/nf-ui/) · [Source](https://github.com/noxfabricai/nf-ui)
+[Component reference](https://ui.noxfabric.com/) · [Source](https://github.com/noxfabricai/nf-ui)

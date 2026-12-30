@@ -1,6 +1,7 @@
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useMemo } from "react";
 import { CopyButton, Theme } from "@noxfabric/ui";
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun } from "lucide-react";
+import { useSiteTheme } from "../theme.js";
 import { Assembly } from "./assembly.jsx";
 import site from "./site.json";
 
@@ -47,9 +48,7 @@ const NavLinks = () =>
   ));
 
 export function Landing({ Walkthrough, Examples }) {
-  const [systemDark, setSystemDark] = useState(false),
-    [override, setOverride] = useState(null);
-  const dark = override ?? systemDark;
+  const { isDark, choose } = useSiteTheme();
   // The same elements on every render. A change before their code has loaded
   // would make React replace the HTML of these sections with nothing.
   const [walkthrough, examples] = useMemo(
@@ -61,18 +60,8 @@ export function Landing({ Walkthrough, Examples }) {
       )),
     [Walkthrough, Examples],
   );
-  useEffect(() => {
-    const query = matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setSystemDark(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
   return (
-    <Theme
-      className="landing"
-      theme={override === null ? "system" : dark ? "dark" : "light"}
-    >
+    <Theme className="landing" theme="inherit">
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -85,10 +74,10 @@ export function Landing({ Walkthrough, Examples }) {
           <button
             type="button"
             className="icon"
-            aria-label={dark ? "Use light theme" : "Use dark theme"}
-            onClick={() => setOverride(!dark)}
+            aria-label={isDark ? "Use light theme" : "Use dark theme"}
+            onClick={() => choose(isDark ? "light" : "dark")}
           >
-            {dark ? <Sun /> : <Moon />}
+            {isDark ? <Sun /> : <Moon />}
           </button>
           <details
             className="menu"
@@ -154,7 +143,7 @@ export function Landing({ Walkthrough, Examples }) {
           </ul>
         </section>
         <Theme
-          theme={dark ? "light" : "dark"}
+          theme="inherit"
           className="install"
           id="install"
           role="region"
@@ -188,6 +177,8 @@ export function Landing({ Walkthrough, Examples }) {
           <a href={repo + "/blob/main/CHANGELOG.md"}>Changelog</a>
           <a href={repo + "/blob/main/docs/accessibility.md"}>Accessibility</a>
           <a href="./llms.txt">llms.txt</a>
+          <a href="https://www.npmjs.com/package/@noxfabric/ui">npm</a>
+          <a href="https://noxfabric.com/">NoxFabric</a>
         </nav>
       </footer>
     </Theme>

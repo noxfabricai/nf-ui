@@ -477,6 +477,11 @@ footer nav a:hover {
   gap: 2px 16px;
   margin-top: 10px;
 }
+/* The list inside NotificationCenter keeps its own layout. */
+.group ul:has(> .nf-notification) {
+  display: block;
+  margin-top: 0;
+}
 .chapter-notes li a,
 .group li a {
   display: inline-block;
@@ -540,7 +545,21 @@ footer nav a:hover {
   background: var(--nf-tint);
 }
 
-/* Install */
+/* Install, in the opposite theme. It is right before any script runs. */
+.landing .install {
+  --nf-when-light: ;
+  --nf-when-dark: initial;
+}
+[data-theme="dark"] .install {
+  --nf-when-light: initial;
+  --nf-when-dark: ;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .install {
+    --nf-when-light: initial;
+    --nf-when-dark: ;
+  }
+}
 .install {
   margin-top: clamp(64px, 8vw, 120px);
   background: var(--nf-surface);

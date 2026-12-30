@@ -6,9 +6,9 @@ It shows metrics, requests, one trace and live logs for the same time range,
 service and correlation ID. Open a request to see its trace and only its logs.
 The URL holds the filters, and each panel loads and fails on its own.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/observability-workspace/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/observability-workspace/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/observability-workspace/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/observability-workspace/>, with its
+  [empty](https://ui.noxfabric.com/templates/observability-workspace/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/observability-workspace/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/observability-workspace>
 - Manifest: [template.json](template.json)

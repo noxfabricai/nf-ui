@@ -92,7 +92,7 @@ test("the other published files stay where they were", async ({ request }) => {
   ])
     expect((await request.get("/docs/" + path)).ok(), path).toBe(true);
   const catalog = await (await request.get("/docs/components.json")).json();
-  expect(catalog.components[0].url).toMatch(/\/nf-ui\/reference\.html#/);
+  expect(catalog.components[0].url).toMatch(/^https:\/\/ui\.noxfabric\.com\/reference\.html#/);
 });
 
 test("the walkthrough plays, pauses, resumes and replays", async ({ page }) => {
@@ -163,9 +163,9 @@ test("changing the theme early keeps the sections that load later", async ({ bro
   const page = await context.newPage();
   await page.goto("http://127.0.0.1:4217/docs/", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Use light theme" }).click();
-  await expect(page.locator(".landing")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator("#walkthrough .frame")).toHaveCount(1);
-  await expect(page.locator("#components .group")).toHaveCount(5);
+  await expect(page.locator("#components .group")).toHaveCount(6);
   await context.close();
 });
 

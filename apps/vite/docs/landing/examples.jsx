@@ -3,6 +3,7 @@ import {
   ChartPanel,
   DataTable,
   DependencyGraph,
+  NotificationCenter,
   PermissionsMatrix,
   UsageMeter,
 } from "@noxfabric/ui";
@@ -141,6 +142,47 @@ const Usage = () => (
     <UsageMeter label="Log storage" used={12} limit={50} unit="GB" resetPeriod="never" />
   </div>
 );
+const received = [
+  {
+    id: "evt_9120",
+    title: "Replication is behind",
+    message: "Reads from the replicas can be up to 4 minutes old.",
+    severity: "critical",
+    source: "Managed PostgreSQL",
+    occurredAt: "2026-03-08T10:42:00Z",
+  },
+  {
+    id: "evt_9114",
+    title: "Webhook endpoint keeps failing",
+    message: "18 deliveries in a row returned status 503. Retries continue.",
+    severity: "warning",
+    source: "Webhooks",
+    occurredAt: "2026-03-08T09:15:00Z",
+  },
+  {
+    id: "evt_9077",
+    title: "Backup completed",
+    severity: "info",
+    source: "Managed PostgreSQL",
+    occurredAt: "2026-03-07T22:05:00Z",
+    read: true,
+  },
+];
+function Notifications() {
+  const [items, setItems] = useState(received);
+  return (
+    <NotificationCenter
+      headingLevel={4}
+      notifications={items}
+      onReadChange={(changed, read) => {
+        const ids = changed.map(({ id }) => id);
+        setItems((all) =>
+          all.map((item) => (ids.includes(item.id) ? { ...item, read } : item)),
+        );
+      }}
+    />
+  );
+}
 
 const groups = [
   ["Observability", "See what happened, from a chart down to one log record.", Latency],
@@ -148,6 +190,7 @@ const groups = [
   ["Lifecycle", "Create, compare, deploy and roll back with a review before each change.", Graph],
   ["Identity", "Show who can do what, and why. Edit roles, policies and keys.", Access],
   ["Billing", "Explain usage, cost and invoices before anyone has to ask.", Usage],
+  ["Newest", "Read mail, arrange a dashboard and catch up on notifications in the console.", Notifications],
 ];
 export function Examples() {
   return groups.map(([name, text, Example]) => (

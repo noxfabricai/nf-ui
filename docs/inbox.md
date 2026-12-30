@@ -7,7 +7,7 @@ Inbox shows mail or support messages in a console: folders, a list and a reading
   <img src="assets/inbox-light.png" alt="An inbox with folders on the left, a list of messages in the middle, and an open conversation with two attachments on the right">
 </picture>
 
-Try it in the [component reference](https://noxfabricai.github.io/nf-ui/reference.html#Inbox) or in the [console demo](https://noxfabricai.github.io/nf-ui/console/?section=mail). Both use sample mail in memory.
+Try it in the [component reference](https://ui.noxfabric.com/reference.html#Inbox) or in the [console demo](https://ui.noxfabric.com/console/?section=mail). Both use sample mail in memory.
 
 ## The data
 
@@ -133,7 +133,7 @@ Opening a message does not mark it as read. Call your own function in `onOpenCha
 
 `onCompose`, `onReply`, `onReplyAll`, `onForward` and `onEditDraft` tell your app what people want. Render your own form in `newMessage`, which covers the reading panel, or in `replyEditor`, which sits under the conversation. Set it back to `null` when it closes. Move the focus into your form when it opens. Inbox returns it afterwards.
 
-Keep the text when sending fails, and ask before you discard a long draft, for example with [UnsavedChangesGuard](https://noxfabricai.github.io/nf-ui/reference.html#UnsavedChangesGuard).
+Keep the text when sending fails, and ask before you discard a long draft, for example with [UnsavedChangesGuard](https://ui.noxfabric.com/reference.html#UnsavedChangesGuard).
 
 ## Security and privacy
 

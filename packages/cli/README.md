@@ -32,4 +32,4 @@ The stylesheet goes to standard output and the contrast findings go to standard 
 
 The CLI uses the bundled UI catalog through `@noxfabric/ui-sdk`. The list and show commands support JSON output for automation.
 
-[Component reference](https://noxfabricai.github.io/nf-ui/) · [Source](https://github.com/noxfabricai/nf-ui)
+[Component reference](https://ui.noxfabric.com/) · [Source](https://github.com/noxfabricai/nf-ui)

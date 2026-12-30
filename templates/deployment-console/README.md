@@ -6,9 +6,9 @@ It lists the services and opens one of them: the progress of its deployment, its
 revisions, and the services that depend on it. Choose a revision to compare its
 configuration with the current one, then review the plan to roll back.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/deployment-console/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/deployment-console/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/deployment-console/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/deployment-console/>, with its
+  [empty](https://ui.noxfabric.com/templates/deployment-console/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/deployment-console/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/deployment-console>
 - Manifest: [template.json](template.json)

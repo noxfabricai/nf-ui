@@ -16,6 +16,17 @@
     "node": ">=22"
   },
   "description": "Explore the NoxFabric UI component catalog from the command line",
+  "keywords": [
+    "noxfabric",
+    "nf-ui",
+    "cli",
+    "react",
+    "design-system",
+    "design-tokens",
+    "component-catalog"
+  ],
+  "homepage": "https://ui.noxfabric.com/",
+  "bugs": "https://github.com/noxfabricai/nf-ui/issues",
   "bin": {
     "noxfabric": "./cli.mjs"
   },

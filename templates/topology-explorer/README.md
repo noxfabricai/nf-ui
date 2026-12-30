@@ -6,9 +6,9 @@ It shows the resources of an environment as a tree and as a dependency graph.
 Both select the resource in the inspector, which links to the ones around it. Show
 the impact of a change to mark everything that depends on the selection.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/topology-explorer/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/topology-explorer/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/topology-explorer/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/topology-explorer/>, with its
+  [empty](https://ui.noxfabric.com/templates/topology-explorer/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/topology-explorer/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/topology-explorer>
 - Manifest: [template.json](template.json)

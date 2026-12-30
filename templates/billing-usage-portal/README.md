@@ -7,9 +7,9 @@ project, its quotas and budgets, and its invoices. Every account has its own
 currency. The sample has accounts in US dollars, euros and Japanese yen, and an
 invoice in another currency than its account.
 
-- Preview: <https://noxfabricai.github.io/nf-ui/templates/billing-usage-portal/>, with its
-  [empty](https://noxfabricai.github.io/nf-ui/templates/billing-usage-portal/?source=empty)
-  and [error](https://noxfabricai.github.io/nf-ui/templates/billing-usage-portal/?source=error)
+- Preview: <https://ui.noxfabric.com/templates/billing-usage-portal/>, with its
+  [empty](https://ui.noxfabric.com/templates/billing-usage-portal/?source=empty)
+  and [error](https://ui.noxfabric.com/templates/billing-usage-portal/?source=error)
   fixtures
 - Source: <https://github.com/noxfabricai/nf-ui/tree/main/templates/billing-usage-portal>
 - Manifest: [template.json](template.json)
