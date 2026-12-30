@@ -13,17 +13,19 @@ import {
 /* Everything here is sample data. No scene sends a request. */
 
 /** Looks like PageHeader. That one is an h1, and this page has its own. */
-const SceneHeader = ({ title, description, meta }) => (
-  <div className="nf-page-header">
-    <div>
-      <div className="nf-row">
-        <div className="nf-page-title">{title}</div>
-        {meta}
+function SceneHeader({ title, description, meta }) {
+  return (
+    <div className="nf-page-header">
+      <div>
+        <div className="nf-row">
+          <div className="nf-page-title">{title}</div>
+          {meta}
+        </div>
+        <div className="nf-supporting">{description}</div>
       </div>
-      <div className="nf-supporting">{description}</div>
     </div>
-  </div>
-);
+  );
+}
 const start = Date.UTC(2026, 2, 8, 6);
 
 const deliveries = [
