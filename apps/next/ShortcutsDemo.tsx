@@ -12,6 +12,7 @@ import {
   type ShortcutPreferences,
 } from "@noxfabric/ui";
 import { scopes, shortcuts } from "./shortcut-data";
+import { Demo } from "./Demo";
 
 const labels = new Map(shortcuts.map(({ id, label }) => [id, label]));
 
@@ -87,14 +88,17 @@ const listen = "Run the shortcuts on this page";
 export function ShortcutListenerDemo({ startListening = true }: DemoProps) {
   const [listening, setListening] = useState(startListening);
   return (
-    <div className="nf-stack">
-      <Checkbox
-        label={listen}
-        checked={listening}
-        onChange={(e) => setListening(e.target.checked)}
-      />
+    <Demo
+      controls={
+        <Checkbox
+          label={listen}
+          checked={listening}
+          onChange={(e) => setListening(e.target.checked)}
+        />
+      }
+    >
       <Workspace listening={listening} />
-    </div>
+    </Demo>
   );
 }
 
@@ -114,22 +118,25 @@ export function ShortcutsDemo({ startListening = true }: DemoProps) {
     />
   );
   return (
-    <div className="nf-stack">
-      <div className="nf-row">
-        <Checkbox
-          label={listen}
-          checked={listening}
-          onChange={(e) => setListening(e.target.checked)}
-        />
-        <Checkbox
-          label="Simulate save failure"
-          checked={failSave}
-          onChange={(e) => setFailSave(e.target.checked)}
-        />
-        {simulate("Simulate loading", "loading")}
-        {simulate("Simulate a failed request", "error")}
-        {simulate("Read-only", "readonly")}
-      </div>
+    <Demo
+      controls={
+        <>
+          <Checkbox
+            label={listen}
+            checked={listening}
+            onChange={(e) => setListening(e.target.checked)}
+          />
+          <Checkbox
+            label="Simulate save failure"
+            checked={failSave}
+            onChange={(e) => setFailSave(e.target.checked)}
+          />
+          {simulate("Simulate loading", "loading")}
+          {simulate("Simulate a failed request", "error")}
+          {simulate("Read-only", "readonly")}
+        </>
+      }
+    >
       <Workspace preferences={saved} listening={listening} />
       <ShortcutManager
         shortcuts={shortcuts}
@@ -151,6 +158,6 @@ export function ShortcutsDemo({ startListening = true }: DemoProps) {
         }
         onRetry={() => setMode("ready")}
       />
-    </div>
+    </Demo>
   );
 }

@@ -233,12 +233,13 @@ export function DependencyGraph({
           </div>
         )}
       </div>
-      <details>
+      <details className="nf-disclosure">
         <summary>{t("textView", { count: resources.length })}</summary>
-        <ul>
+        <ul className="nf-relations">
           {resources.map((r) => (
             <li key={r.id}>
               <Button
+                size="small"
                 aria-pressed={active.id === r.id}
                 onClick={() => choose(r)}
               >

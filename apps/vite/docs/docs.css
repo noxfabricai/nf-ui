@@ -382,7 +382,7 @@ pre {
     gap: 8px;
   }
   .github,
-  kbd,
+  .head kbd,
   .head code {
     display: none;
   }

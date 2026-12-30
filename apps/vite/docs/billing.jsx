@@ -4,6 +4,7 @@ import { PricingDemo } from "../../next/PricingDemo";
 import { InvoiceDemo } from "../../next/InvoiceDemo";
 import { QuotaDemo } from "../../next/QuotaDemo";
 import { BudgetDemo } from "../../next/BudgetDemo";
+import { Demo } from "../../next/Demo";
 import { Alerts, Costs } from "../../next/Costs.tsx";
 import { costsFor, quotas } from "../../next/billing-data.ts";
 
@@ -11,19 +12,22 @@ const december = costsFor("december");
 function Meters() {
   const [state, setState] = useState("ready");
   return (
-    <div className="wide nf-stack">
-      <div className="nf-row">
-        {["ready", "loading", "failed"].map((name) => (
-          <Button
-            key={name}
-            size="small"
-            aria-pressed={state === name}
-            onClick={() => setState(name)}
-          >
-            {{ ready: "Ready", loading: "Loading", failed: "Failed" }[name]}
-          </Button>
-        ))}
-      </div>
+    <Demo
+      controls={
+        <>
+          {["ready", "loading", "failed"].map((name) => (
+            <Button
+              key={name}
+              size="small"
+              aria-pressed={state === name}
+              onClick={() => setState(name)}
+            >
+              {{ ready: "Ready", loading: "Loading", failed: "Failed" }[name]}
+            </Button>
+          ))}
+        </>
+      }
+    >
       <Panel title="Usage this month" headingLevel={3}>
         {quotas.map(({ id, ...quota }, i) => (
           <UsageMeter
@@ -39,7 +43,7 @@ function Meters() {
           />
         ))}
       </Panel>
-    </div>
+    </Demo>
   );
 }
 export function BillingPreview({ name }) {

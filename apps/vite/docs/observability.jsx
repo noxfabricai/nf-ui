@@ -11,10 +11,12 @@ import {
   EventTimeline,
   MessageInspector,
   Button,
+  Checkbox,
   Field,
   Select,
 } from "@noxfabric/ui";
 import { encodeTimeRange, decodeTimeRange } from "@noxfabric/ui/models";
+import { Demo } from "../../next/Demo.tsx";
 const minute = 60000;
 const start = Date.UTC(2026, 2, 8, 6);
 const initial = {
@@ -127,31 +129,34 @@ function DailyDemo() {
     [legend, setLegend] = useState("top"),
     [state, setState] = useState("ready");
   return (
-    <>
-      <div className="nf-row">
-        <Field label="Chart type">
-          <Select value={mode} onChange={(e) => setMode(e.target.value)}>
-            <option value="bar">Bars</option>
-            <option value="line">Lines</option>
-            <option value="area">Areas</option>
-          </Select>
-        </Field>
-        <Field label="Legend">
-          <Select value={legend} onChange={(e) => setLegend(e.target.value)}>
-            <option value="top">Top</option>
-            <option value="bottom">Bottom</option>
-            <option value="none">None</option>
-          </Select>
-        </Field>
-        <Field label="Data">
-          <Select value={state} onChange={(e) => setState(e.target.value)}>
-            <option value="ready">Loaded</option>
-            <option value="refresh">Refreshing</option>
-            <option value="loading">Loading</option>
-            <option value="empty">Empty</option>
-          </Select>
-        </Field>
-      </div>
+    <Demo
+      controls={
+        <>
+          <Field label="Chart type">
+            <Select value={mode} onChange={(e) => setMode(e.target.value)}>
+              <option value="bar">Bars</option>
+              <option value="line">Lines</option>
+              <option value="area">Areas</option>
+            </Select>
+          </Field>
+          <Field label="Legend">
+            <Select value={legend} onChange={(e) => setLegend(e.target.value)}>
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+              <option value="none">None</option>
+            </Select>
+          </Field>
+          <Field label="Data">
+            <Select value={state} onChange={(e) => setState(e.target.value)}>
+              <option value="ready">Loaded</option>
+              <option value="refresh">Refreshing</option>
+              <option value="loading">Loading</option>
+              <option value="empty">Empty</option>
+            </Select>
+          </Field>
+        </>
+      }
+    >
       <ChartPanel
         title="Cache hit rate"
         range={{ ...month, zone: "UTC" }}
@@ -167,7 +172,7 @@ function DailyDemo() {
             : hitRate.map((s) => ({ ...s, points: [] }))
         }
       />
-    </>
+    </Demo>
   );
 }
 function SeriesDemo({ name }) {
@@ -209,7 +214,7 @@ function SeriesDemo({ name }) {
     })),
   }));
   const Chart = name === "MetricsExplorer" ? MetricsExplorer : ChartPanel;
-  return (
+  const view = (
     <div className="wide nf-stack">
       {name === "TimeRangePicker" && (
         <>
@@ -238,7 +243,13 @@ function SeriesDemo({ name }) {
         annotations={[{ time: start + 60 * minute, label: "Deployment" }]}
         series={series}
       />
-      {name === "ChartPanel" && <DailyDemo />}
+    </div>
+  );
+  if (name !== "ChartPanel") return view;
+  return (
+    <div className="demo nf-stack">
+      <div className="demo-frame">{view}</div>
+      <DailyDemo />
     </div>
   );
 }
@@ -289,36 +300,39 @@ function Logs({ service }) {
     [emit, long],
   );
   return (
-    <div className="wide nf-stack">
-      <div className="nf-row">
-        <Button aria-pressed={stream} onClick={() => setStream(!stream)}>
-          {stream ? "Stop stream" : "Start stream"}
-        </Button>
-        <Button onClick={() => emit(30)}>Stream 30 entries</Button>
-        <Button
-          aria-pressed={long}
-          onClick={() => {
-            counter.current = 0;
-            setLong(!long);
-          }}
-        >
-          10,000 entries
-        </Button>
-        <Button
-          onClick={() => {
-            sink.current?.disconnected();
-            sink.current = null;
-          }}
-        >
-          Disconnect
-        </Button>
-      </div>
+    <Demo
+      controls={
+        <>
+          <Button aria-pressed={stream} onClick={() => setStream(!stream)}>
+            {stream ? "Stop stream" : "Start stream"}
+          </Button>
+          <Button onClick={() => emit(30)}>Stream 30 entries</Button>
+          <Button
+            aria-pressed={long}
+            onClick={() => {
+              counter.current = 0;
+              setLong(!long);
+            }}
+          >
+            10,000 entries
+          </Button>
+          <Button
+            onClick={() => {
+              sink.current?.disconnected();
+              sink.current = null;
+            }}
+          >
+            Disconnect
+          </Button>
+        </>
+      }
+    >
       <LiveLogViewer
         key={String(long)}
         capacity={long ? 10000 : 20}
         subscribe={subscribe}
       />
-    </div>
+    </Demo>
   );
 }
 function DeliveryDemo() {
@@ -327,15 +341,15 @@ function DeliveryDemo() {
     [suppressed, setSuppressed] = useState(false);
   const count = useRef(1);
   return (
-    <div className="wide nf-stack">
-      <label>
-        <input
-          type="checkbox"
+    <Demo
+      controls={
+        <Checkbox
+          label="Simulate replay failure"
           checked={fail}
           onChange={(e) => setFail(e.target.checked)}
-        />{" "}
-        Simulate replay failure
-      </label>
+        />
+      }
+    >
       <MessageInspector
         message={{ ...message, suppressed }}
         events={events}
@@ -371,7 +385,7 @@ function DeliveryDemo() {
           <Button onClick={() => setManage(false)}>Cancel</Button>
         </div>
       )}
-    </div>
+    </Demo>
   );
 }
 export function ObservabilityPreview({ name }) {
@@ -429,14 +443,18 @@ export function ObservabilityPreview({ name }) {
       return <DeliveryDemo />;
     case "JSONInspector":
       return (
-        <div className="nf-stack wide">
-          <div className="nf-row">
-            {["Sample", "Malformed", "Oversized"].map((m) => (
-              <Button key={m} onClick={() => setMode(m)}>
-                {m}
-              </Button>
-            ))}
-          </div>
+        <Demo
+          controls={["Sample", "Malformed", "Oversized"].map((m) => (
+            <Button
+              key={m}
+              size="small"
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+            >
+              {m}
+            </Button>
+          ))}
+        >
           <JSONInspector
             key={mode}
             value={
@@ -456,7 +474,7 @@ export function ObservabilityPreview({ name }) {
               request: { ...obj.request, token: "[redacted]" },
             })}
           />
-        </div>
+        </Demo>
       );
     case "AlertRuleEditor":
       return (

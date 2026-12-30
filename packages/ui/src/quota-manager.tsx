@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import * as english from "./catalog.js";
+import { keepFocus } from "./focus.js";
 import { Field, Select, TextInput } from "./forms.js";
 import { EmptyState, Notice, Panel } from "./layout.js";
 import { useCopy } from "./locale.js";
@@ -62,11 +63,11 @@ export function QuotaManager({ scopes, requests, onRequest, messages, ...host }:
           )}
           <Panel title={t("history")} headingLevel={3}>
             {scoped.length ? (
-              <ul>
+              <ul className="nf-requests">
                 {scoped.map((request) => (
                   <li key={request.id}>
                     <StatusIndicator status={tones[request.status]}>{t(request.status)}</StatusIndicator>
-                    {" "}{t("requested", { value: formatValue(request.desiredLimit, undefined, locale ?? "en-US") })}
+                    <span>{t("requested", { value: formatValue(request.desiredLimit, undefined, locale ?? "en-US") })}</span>
                     {request.note && <p>{request.note}</p>}
                   </li>
                 ))}
@@ -91,25 +92,34 @@ function RequestForm({ scope, onRequest, messages }: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
+    const form = event.currentTarget;
+    const focused = document.activeElement;
     const amount = Number(desired);
     if (
       !desired.trim() || !Number.isSafeInteger(amount) ||
       amount <= scope.limit || (scope.maximum !== undefined && amount > scope.maximum)
     ) {
       setFeedback("invalid");
+      requestAnimationFrame(() => form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus());
       return;
     }
     submitting.current = true;
     setFeedback("pending");
-    try {
-      await onRequest({ scopeId: scope.id, desiredLimit: amount });
-      setDesired("");
-      setFeedback("sent");
-    } catch {
-      setFeedback("failed");
-    } finally {
-      submitting.current = false;
-    }
+    await keepFocus(
+      form,
+      async () => {
+        try {
+          await onRequest({ scopeId: scope.id, desiredLimit: amount });
+          setDesired("");
+          setFeedback("sent");
+        } catch {
+          setFeedback("failed");
+        } finally {
+          submitting.current = false;
+        }
+      },
+      () => focused as HTMLElement | null,
+    );
   }
   return (
     <form className="nf-stack" noValidate onSubmit={submit}>
@@ -128,9 +138,11 @@ function RequestForm({ scope, onRequest, messages }: {
           }}
         />
       </Field>
-      <div><Button type="submit" isLoading={feedback === "pending"}>{t("request")}</Button></div>
       {feedback === "failed" && <Notice tone="danger" role="alert">{t("failed")}</Notice>}
-      {feedback === "sent" && <Notice role="status">{t("sent")}</Notice>}
+      {feedback === "sent" && <Notice tone="success" role="status">{t("sent")}</Notice>}
+      <div className="nf-panel-foot">
+        <Button type="submit" tone="primary" isLoading={feedback === "pending"}>{t("request")}</Button>
+      </div>
     </form>
   );
 }

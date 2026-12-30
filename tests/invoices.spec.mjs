@@ -17,8 +17,10 @@ for (const path of ["/invoices", "/invoices-classic"]) {
       await page.keyboard.press("Enter");
       await expect(scope.getByText("-$10.00")).toBeVisible();
       await expect(scope.getByText("$6.50")).toBeVisible();
-      await scope.getByRole("button", { name: "Download statement for invoice INV-213" }).click();
+      const download = scope.getByRole("button", { name: "Download statement for invoice INV-213" });
+      await download.click();
       await expect(scope.getByRole("alert")).toContainText("could not be downloaded");
+      await expect(download).toBeFocused();
     }
   });
 }

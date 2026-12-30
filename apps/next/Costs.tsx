@@ -17,6 +17,7 @@ import {
   rangeOf,
   type Period,
 } from "./billing-data";
+import { Demo } from "./Demo";
 
 function download({ rows, currency, range }: CostExport) {
   const url = URL.createObjectURL(
@@ -45,12 +46,15 @@ export function Costs({ initial }: { initial: CostEntry[] }) {
     setEntries(costsFor(id));
   }
   return (
-    <div className="nf-stack">
-      <Checkbox
-        label="Simulate failures"
-        checked={fail}
-        onChange={(e) => setFail(e.target.checked)}
-      />
+    <Demo
+      controls={
+        <Checkbox
+          label="Simulate failures"
+          checked={fail}
+          onChange={(e) => setFail(e.target.checked)}
+        />
+      }
+    >
       <CostExplorer
         entries={entries}
         range={rangeOf(period)}
@@ -66,19 +70,22 @@ export function Costs({ initial }: { initial: CostEntry[] }) {
           download(request);
         }}
       />
-    </div>
+    </Demo>
   );
 }
 export function Alerts() {
   const [dismissed, setDismissed] = useState<string[]>([]),
     [fail, setFail] = useState(false);
   return (
-    <div className="nf-stack">
-      <Checkbox
-        label="Simulate dismissal failure"
-        checked={fail}
-        onChange={(e) => setFail(e.target.checked)}
-      />
+    <Demo
+      controls={
+        <Checkbox
+          label="Simulate dismissal failure"
+          checked={fail}
+          onChange={(e) => setFail(e.target.checked)}
+        />
+      }
+    >
       <QuotaAlerts
         quotas={quotas.filter((quota) => !dismissed.includes(quota.id))}
         onDismiss={async (id) => {
@@ -86,6 +93,6 @@ export function Alerts() {
           setDismissed((ids) => [...ids, id]);
         }}
       />
-    </div>
+    </Demo>
   );
 }

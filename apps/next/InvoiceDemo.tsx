@@ -29,12 +29,13 @@ const invoices: InvoiceExplorerProps["invoices"] = [
   },
 ];
 const onDownload = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 200));
   throw new Error("Statement service unavailable");
 };
 
 export function InvoiceDemo() {
   return (
-    <div className="nf-stack">
+    <div className="nf-stack wide">
       <Theme theme="light" density="comfortable">
         <InvoiceExplorer invoices={invoices} periods={periods} onDownload={onDownload} />
       </Theme>

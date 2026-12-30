@@ -24,6 +24,7 @@ import {
   storageUsed,
   type DashboardFilters,
 } from "./dashboard-data";
+import { Demo } from "./Demo";
 
 const compact = new Intl.NumberFormat("en-US", {
   notation: "compact",
@@ -160,38 +161,41 @@ export function DashboardDemo() {
     [failWidget],
   );
   return (
-    <div className="nf-stack">
-      <div className="nf-row">
-        <Checkbox
-          label="Simulate widget failure"
-          checked={failWidget}
-          onChange={(e) => setFailWidget(e.target.checked)}
-        />
-        <Checkbox
-          label="Simulate save failure"
-          checked={failSave}
-          onChange={(e) => setFailSave(e.target.checked)}
-        />
-        <Button size="small" onClick={() => setOpened(opened + 1)}>
-          Reopen dashboard
-        </Button>
-        <Button
-          size="small"
-          onClick={() => {
-            const other = readDashboardLayout(layout, widgets);
-            other.revision += 1;
-            other.arrangements.wide.reverse();
-            setStored(JSON.stringify(other));
-          }}
-        >
-          Save in another tab
-        </Button>
-        <span className="nf-supporting">
-          {dirty
-            ? "Unsaved layout"
-            : `Saved revision: ${layout?.revision ?? "none"}`}
-        </span>
-      </div>
+    <Demo
+      controls={
+        <>
+          <Checkbox
+            label="Simulate widget failure"
+            checked={failWidget}
+            onChange={(e) => setFailWidget(e.target.checked)}
+          />
+          <Checkbox
+            label="Simulate save failure"
+            checked={failSave}
+            onChange={(e) => setFailSave(e.target.checked)}
+          />
+          <Button size="small" onClick={() => setOpened(opened + 1)}>
+            Reopen dashboard
+          </Button>
+          <Button
+            size="small"
+            onClick={() => {
+              const other = readDashboardLayout(layout, widgets);
+              other.revision += 1;
+              other.arrangements.wide.reverse();
+              setStored(JSON.stringify(other));
+            }}
+          >
+            Save in another tab
+          </Button>
+          <span className="nf-supporting">
+            {dirty
+              ? "Unsaved layout"
+              : `Saved revision: ${layout?.revision ?? "none"}`}
+          </span>
+        </>
+      }
+    >
       <DashboardBuilder
         key={opened}
         title="Production overview"
@@ -245,6 +249,6 @@ export function DashboardDemo() {
           </div>
         }
       />
-    </div>
+    </Demo>
   );
 }

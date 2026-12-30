@@ -14,9 +14,12 @@ for (const path of ["/quotas", "/quotas-classic"]) {
       await desired.fill("99");
       await desired.press("Enter");
       await expect(scope.getByRole("alert")).toContainText("could not be submitted");
+      // The field is disabled while the request runs, and gets the focus back.
+      await expect(desired).toBeFocused();
       await desired.fill("16");
       await desired.press("Enter");
       await expect(scope.getByText("Increase request submitted.")).toBeVisible();
+      await expect(scope.locator("li").first()).toHaveCSS("list-style-type", "none");
       const region = scope.getByRole("combobox", { name: "Region or scope" });
       await region.focus();
       await page.keyboard.press("ArrowDown");

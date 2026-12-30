@@ -73,10 +73,14 @@ Props and callbacks from 0.9.0 keep working. Some English text and accessible na
 - **OperationsCenter** lists all operations in one panel with aligned columns. The state is a badge that starts with a capital letter, and the progress bar uses the accent color. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
 - **PageOutline** wraps long names between their words, such as Service and Announcements. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
 - **New message keys** to translate are also in Navigation, ScopeSwitcher, CommandPalette, ResourcePicker and OperationsCenter. [#75](https://github.com/noxfabricai/nf-ui/issues/75)
+- **QuotaManager and BudgetManager** have their button on the right in a footer, as the primary action, with the result above it. The increase requests are a list with lines instead of bullets, and the budget figures are in columns. [#70](https://github.com/noxfabricai/nf-ui/issues/70)
+- **InvoiceExplorer and DependencyGraph** use the chevron of nf-ui in place of the arrow of the browser, and the text view of DependencyGraph has a line between resources instead of bullets. [#70](https://github.com/noxfabricai/nf-ui/issues/70)
+- **PricingCalculator** shows the charges in columns, and its times read "Dec 20, 2026, 00:00 UTC", as in the other components. [#70](https://github.com/noxfabricai/nf-ui/issues/70)
 - **Website.** The [home page](https://noxfabricai.github.io/nf-ui/) now shows what the components do, with a walkthrough of a failed webhook. The component reference moved to [`reference.html`](https://noxfabricai.github.io/nf-ui/reference.html), and old links to its sections still work. The packages do not change. [#153](https://github.com/noxfabricai/nf-ui/issues/153)
 
 ### Accessibility corrections
 
+- **QuotaManager, BudgetManager and InvoiceExplorer** keep the focus after a request, when the field or button in use was disabled. A rejected form moves the focus to the first field with an error. [#70](https://github.com/noxfabricai/nf-ui/issues/70)
 - **ResourceWizard** moves the focus to the new step, or to the first field with an error. **PolicyEditor** keeps the focus in the editor when a statement is removed, and moves it to an empty field. [#73](https://github.com/noxfabricai/nf-ui/issues/73)
 - **ChangePreview and ApprovalPanel** keep the focus when the button in use is disabled or removed after a failed or finished request. [#72](https://github.com/noxfabricai/nf-ui/issues/72)
 - **AlertRuleEditor** links each error to its field and moves the focus to the first one. [#77](https://github.com/noxfabricai/nf-ui/issues/77)

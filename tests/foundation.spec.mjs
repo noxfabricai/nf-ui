@@ -351,3 +351,14 @@ for (const route of ["/", "/classic"])
         await expect(page.getByText("Median latency")).toBeVisible();
     },
   );
+
+test("demo controls stay outside the preview frame", async ({ page }) => {
+  await page.goto("/docs/reference.html");
+  const demos = page.getByRole("group", { name: "Demo controls", exact: true });
+  expect(await demos.count()).toBeGreaterThan(15);
+  await expect(page.locator(".demo-frame [aria-label='Demo controls']")).toHaveCount(0);
+  const inside = page
+    .locator(".demo-frame, .preview:not(:has(.demo))")
+    .getByText(/^Simulate /);
+  await expect(inside).toHaveCount(0);
+});
