@@ -680,7 +680,9 @@ td:first-child > .nf-grid-skeleton {
     animation: none;
   }
 }
+/* Positioned, so hidden text inside scrolls along and cannot widen the page. */
 .nf-overflow {
+  position: relative;
   overflow: auto;
   max-height: 70vh;
   overscroll-behavior: contain;
@@ -4686,6 +4688,7 @@ a.nf-button[href]:hover {
   grid-template-rows: auto auto minmax(0, 1fr);
 }
 .nf-dashboard-body {
+  position: relative;
   min-width: 0;
   overflow-x: auto;
 }
@@ -5330,6 +5333,7 @@ a.nf-button[href]:hover {
   display: none;
 }
 .nf-mail-folders {
+  position: relative;
   padding: var(--nf-space-sm);
   overflow: auto;
   overscroll-behavior: contain;
